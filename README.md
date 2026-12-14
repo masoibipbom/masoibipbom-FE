@@ -17,6 +17,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Khóa zoom màn hình](docs/features/no-zoom.md): viewport, `touch-action`, chặn cử chỉ chụm
   - [Triển khai lên Vercel](docs/features/deploy.md): `vercel.json`, biến môi trường, CORS của BE
 - [Hướng dẫn cho AI agent và quy ước dự án](AGENTS.md)
+- [Prompt tạo ảnh thẻ vai](docs/card-art-prompt.md): quy cách file và prompt cho 8 lá thẻ
 - Luật chơi và giao thức với server nằm trong repo BE: `docs/game-rules.md`, `docs/features/rooms.md`, `docs/features/realtime-protocol.md`
 
 ## 1. Cài đặt

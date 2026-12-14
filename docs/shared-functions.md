@@ -116,9 +116,9 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
 - **`palette.ts`**: `documentPalette()` đọc 14 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
 - **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`. Dùng trong `Daylight.tsx`.
-- **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{title, revealed, onFlip}`; tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).
-- **`role-card.ts`**: `FLIP_SECS`, `flipProgress(current, target, delta)`, `easeInOut(t)`, `cardRotation(progress)`, `cardLift(progress)`, `fitFontSize(text, maxWidth, start, min, measure)`.
-- **`role-card-texture.ts`**: `createCardTexture()`, `paintCardBack(texture, palette)`, `paintCardFront(texture, palette, title)`, `loadCardFont(title)`. Vẽ Canvas 2D rồi đặt `needsUpdate`; người gọi phải `dispose()` texture.
+- **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{role, title, revealed, onFlip}` (`role` để chọn ảnh mặt trước); tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).
+- **`role-card.ts`**: `FLIP_SECS`, `flipProgress(current, target, delta)`, `easeInOut(t)`, `cardRotation(progress)`, `cardLift(progress)`, `fitFontSize(text, maxWidth, start, min, measure)`, `NAME_BAND` (tỉ lệ dải tên ở đáy mặt trước), `cardArtUrl(face)` → `/cards/<face>.webp` với `face` là id vai hoặc `back`.
+- **`role-card-texture.ts`**: `createCardTexture()`, `paintCardBack(texture, palette, art?)`, `paintCardFront(texture, palette, title, art?)`, `loadCardFont(title)`, `loadCardArt(url)` → `HTMLImageElement` hoặc `null` khi ảnh lỗi hay chưa có. Có `art` thì vẽ ảnh, không có thì vẽ kiểu cũ. Vẽ Canvas 2D rồi đặt `needsUpdate`; người gọi phải `dispose()` texture.
 
 ## Hỗ trợ test — [src/test/](../src/test/)
 

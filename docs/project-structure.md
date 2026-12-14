@@ -15,7 +15,7 @@
 ├── tsconfig.node.json     #   vite.config.ts
 ├── eslint.config.js       # ESLint flat config + rule project/no-comments
 ├── .prettierrc.json       # không dấu chấm phẩy, nháy đơn, rộng 100 cột
-├── .gitattributes         # ép LF; mp4, png, glb là binary
+├── .gitattributes         # ép LF; mp4, png, jpg, webp, glb là binary
 ├── .env.example           # mẫu biến VITE_API_URL; bản thật là .env.local (git ignore)
 ├── vercel.json            # rewrite mọi đường dẫn về index.html cho SPA, xem features/deploy.md
 ├── public/                # file tĩnh Vite chép nguyên vào gốc bản build
@@ -25,6 +25,7 @@
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
 │   ├── cutscenes/         # 12 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
+│   ├── cards/             # (chưa có) ảnh thẻ vai anh trai tạo: back.webp + 7 vai, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh

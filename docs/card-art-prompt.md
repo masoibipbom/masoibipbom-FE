@@ -1,0 +1,124 @@
+# Prompt tạo ảnh thẻ vai
+
+Hướng dẫn tạo bằng AI 8 ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và 7 mặt trước, mỗi vai một ảnh. Anh trai chốt ngày 2026-12-14:
+
+- Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
+- **Ảnh không có chữ.** FE tự in tên vai lên dải tối ở đáy mặt trước, bằng font Texturina của game.
+- Claude soạn prompt dưới đây. Prompt dùng cùng bảng màu và cùng thế giới với video cutscene ([../../masoibipbom-BE/docs/cutscene-prompt.md](../../masoibipbom-BE/docs/cutscene-prompt.md)), nhưng vẽ theo kiểu tranh sơn dầu cổ trên giấy da như lá bài tarot cũ, để thẻ trông cổ xưa.
+
+Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
+
+## 1. Quy cách file
+
+Quy cách do Claude đề xuất. Anh trai muốn đổi mục nào thì báo để Claude sửa code theo.
+
+| Mục          | Giá trị                                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Thư mục      | `public/cards/`                                                                                                                                  |
+| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp` (trùng id vai của giao thức) |
+| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                      |
+| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)       |
+| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                             |
+| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                     |
+| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và in tên vai. Không đặt chi tiết quan trọng ở đó                           |
+
+Thiếu file nào thì thẻ vẽ kiểu cũ cho mặt đó, nên có thể thả từng file vào dần.
+
+## 2. Luật ẩn thông tin
+
+- **Mặt sau giống hệt nhau cho mọi người** và không gợi ý vai nào: không có Sói, không có màu đỏ thẫm hay hồng làm chủ đạo. Ai liếc sang điện thoại người khác lúc thẻ còn úp cũng không đoán được gì.
+- **Mặt trước chỉ hiện trên máy của chính người đó**, nên được vẽ rõ vai. Dù vậy, nên giữ tông màu tối để màn hình sáng không lộ ra từ xa: Sói không nên đỏ rực cả lá bài.
+- **Không giống người thật:** nhân vật trùm mũ, mặt chìm trong bóng tối hoặc quay nghiêng, giống quy tắc của video.
+
+## 3. Khối style dán vào mọi prompt
+
+Dán **nguyên văn** khối dưới đây vào đầu mọi prompt.
+
+```text
+STYLE: Antique hand-painted tarot card, aged oil painting on cracked parchment, dark fantasy medieval, visible brush strokes, subtle gold leaf highlights, soft vignette, worn and slightly burnt edges. Ornate engraved gilded border with Celtic knotwork framing the whole card. Color palette: deep midnight blue (#0B1426, #1C3A5E) shadows, cool silver moonlight (#C9D6E3), warm amber (#E8A33D) and soft gold (#F4C97A) light, aged wood brown (#5A4632). Low-key lighting, restrained saturation. Vertical 2:3 portrait card, full bleed, centered composition.
+WORLD: A remote medieval mountain village of dark timber houses with moss-covered thatched roofs and hanging lanterns, dense pine forest and misty mountains, a large full moon at night.
+PEOPLE: Figures wear coarse hooded cloaks; faces are always hidden in shadow or turned away.
+```
+
+Với **mặt trước** (7 vai), thêm dòng này ngay sau khối style:
+
+```text
+LAYOUT: The lower quarter of the card is a plain, dark, empty area inside the border with no objects and no details, reserved for a title added later.
+```
+
+### Negative prompt chung
+
+Công cụ có ô negative prompt thì dán vào đó; không có thì thêm vào cuối prompt sau chữ `Avoid:`.
+
+```text
+text, letters, words, numbers, title, caption, banner with writing, scroll with writing, watermark, logo, signature, modern objects, photograph, photorealistic, 3D render, anime, cartoon, neon colors, oversaturated, identifiable faces, close-up face, distorted hands, extra limbs, horizontal framing, cropped border, blood, gore
+```
+
+## 4. Quy trình để 8 ảnh đồng bộ
+
+1. **Làm mặt sau trước.** Chọn ảnh ưng nhất và giữ làm ảnh tham chiếu phong cách.
+2. **Dựng mặt trước từ ảnh tham chiếu** nếu công cụ hỗ trợ (image reference/style reference), để khung viền và chất giấy giống nhau giữa các lá.
+3. **Cố định thiết lập:** cùng công cụ, cùng model, cùng tỉ lệ 2:3; có `seed` thì dùng một seed.
+4. **Mỗi lá tạo 3–4 bản rồi chọn.** Xếp 8 lá cạnh nhau để so tông màu và khung.
+5. **Xuất và nén** theo bảng ở mục 1, thả vào `public/cards/`, rồi báo Claude kiểm tra trên thẻ 3D.
+
+## 5. Prompt từng lá
+
+Mỗi prompt đầy đủ gồm: khối style, dòng `LAYOUT` (chỉ mặt trước), phần `SCENE` dưới đây, rồi negative prompt.
+
+### `back`: mặt sau chung
+
+```text
+SCENE: Card back design. A perfectly symmetrical ornamental pattern: a large silver full moon in the center, encircled by a ring of pine branches and fine gold filigree, small stars scattered across a deep midnight blue field, the same pattern mirrored top and bottom. No characters, no animals, no wolf.
+```
+
+### `werewolf`: Sói
+
+```text
+SCENE: A huge werewolf with matted dark grey fur and glowing deep crimson (#8B1E2D) eyes, half hidden in shadow at the edge of a pine forest, the full moon behind it faintly tinted red, mist curling around its legs. Menacing but not gory.
+```
+
+### `villager`: Dân
+
+```text
+SCENE: A humble villager in a coarse brown hooded wool cloak, face hidden in shadow, holding a lit lantern in front of a dark timber house with a moss-covered thatched roof, warm amber lantern glow against the blue night.
+```
+
+### `seer`: Tiên tri
+
+```text
+SCENE: An old seer in a grey hooded robe, face hidden in shadow, hands cupped around a crystal orb glowing with silver moonlight, an open eye motif engraved into the border, candles and drifting mist around.
+```
+
+### `guard`: Bảo vệ
+
+```text
+SCENE: A village guard in worn leather armor and a hooded cloak, face hidden under the hood, holding a round wooden shield with an iron boss and a spear, standing watch at the wooden village gate beside a burning torch.
+```
+
+### `witch`: Phù thủy
+
+```text
+SCENE: A hooded witch, face hidden in shadow, holding up two small glass vials: one glowing soft gold, one dark with curling black smoke. Dried herbs hang behind her and a black iron cauldron glows faintly amber.
+```
+
+### `hunter`: Thợ săn
+
+```text
+SCENE: A hunter seen as a silhouette in a wide-brimmed hat and long coat, holding an antique flintlock hunting rifle, standing on a misty forest path under the full moon.
+```
+
+### `cupid`: Cupid
+
+```text
+SCENE: A hooded young archer with small feathered wings folded on the back, face hidden, drawing a wooden bow; the arrow trails a thin rose-pink (#E57A9A) thread that glows softly in the candlelight.
+```
+
+## 6. Checklist trước khi thả vào repo
+
+- [ ] Đủ 8 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
+- [ ] Không có chữ hay ký tự giả chữ nào trên ảnh.
+- [ ] 26% dưới cùng của mặt trước trống, không có chi tiết quan trọng.
+- [ ] Mặt sau không gợi ý vai nào.
+- [ ] Không thấy rõ mặt người.
+- [ ] Đặt 8 lá cạnh nhau: cùng khung, cùng chất giấy, cùng tông màu.
