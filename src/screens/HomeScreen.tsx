@@ -4,6 +4,7 @@ import { credentialStore, roomsApi } from '../app/services'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { Panel, Screen } from '../components/Screen'
+import { Heading, Title } from '../components/Title'
 import { httpFailureText } from '../lobby/messages'
 import { checkNickname, nicknameProblemText, normalizeRoomCode } from '../lobby/validation'
 import styles from './HomeScreen.module.css'
@@ -56,12 +57,12 @@ export function HomeScreen() {
     <Screen>
       <header className={styles.brand}>
         <img className={styles.logo} src="/favicon-192.png" alt="" width={96} height={96} />
-        <h1 className={styles.title}>Ma Sói Bịp Bợm</h1>
+        <Title>Ma Sói Bịp Bợm</Title>
       </header>
 
       <Panel>
         <form className={styles.form} onSubmit={createRoom} noValidate>
-          <h2 className={styles.heading}>Tạo phòng mới</h2>
+          <Heading>Tạo phòng mới</Heading>
           <Field
             label="Tên của bạn"
             value={nickname}
@@ -78,7 +79,7 @@ export function HomeScreen() {
 
       <Panel>
         <form className={styles.form} onSubmit={joinRoom} noValidate>
-          <h2 className={styles.heading}>Vào phòng có sẵn</h2>
+          <Heading>Vào phòng có sẵn</Heading>
           <Field
             label="Mã phòng"
             value={code}

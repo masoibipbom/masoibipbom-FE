@@ -93,6 +93,7 @@ function PlayerRow({
             </Button>
             <Button
               variant={confirm === 'kick' ? 'danger' : 'primary'}
+              size="sm"
               onClick={run}
               busy={pending}
             >

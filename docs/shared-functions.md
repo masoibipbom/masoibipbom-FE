@@ -6,20 +6,28 @@
 
 [src/styles/tokens.css](../src/styles/tokens.css) khai báo biến CSS trên `:root`, được nạp một lần qua [global.css](../src/styles/global.css). Component dùng `var(--color-…)` trong file `*.module.css` của mình, không viết mã màu rời rạc.
 
-Giá trị lấy từ bảng màu của cutscene trong tài liệu BE (`docs/cutscene-prompt.md`, mục _Bảng màu_), để giao diện cùng tông với video.
+10 màu đầu lấy từ bảng màu của cutscene trong tài liệu BE (`docs/cutscene-prompt.md`, mục _Bảng màu_), để giao diện cùng tông với video. 4 màu đá rêu thêm ngày 2026-12-14 cho [giao diện đá rêu](features/stone-ui.md); phần mô tả làng trong tài liệu cutscene có mái phủ rêu nên vẫn cùng tông.
 
-| Biến                | Mã        | Vai trò                              |
-| ------------------- | --------- | ------------------------------------ |
-| `--color-night`     | `#0B1426` | Nền đêm, nền ứng dụng, `theme-color` |
-| `--color-night-mid` | `#1C3A5E` | Đêm, mảng giữa                       |
-| `--color-moonlight` | `#C9D6E3` | Ánh trăng, màu chữ mặc định          |
-| `--color-amber`     | `#E8A33D` | Ánh sáng ngày, đuốc, đèn lồng        |
-| `--color-sunrise`   | `#F4C97A` | Nắng sớm                             |
-| `--color-dawn`      | `#F2B48C` | Bình minh u ám                       |
-| `--color-wolf`      | `#8B1E2D` | Điểm nhấn Sói                        |
-| `--color-lovers`    | `#E57A9A` | Điểm nhấn Cặp đôi                    |
-| `--color-wood`      | `#5A4632` | Gỗ, đất                              |
-| `--color-mist`      | `#8C96A3` | Sương                                |
+| Biến                 | Mã        | Vai trò                              |
+| -------------------- | --------- | ------------------------------------ |
+| `--color-night`      | `#0B1426` | Nền đêm, nền ứng dụng, `theme-color` |
+| `--color-night-mid`  | `#1C3A5E` | Đêm, mảng giữa                       |
+| `--color-moonlight`  | `#C9D6E3` | Ánh trăng, màu chữ mặc định          |
+| `--color-amber`      | `#E8A33D` | Ánh sáng ngày, đuốc, đèn lồng        |
+| `--color-sunrise`    | `#F4C97A` | Nắng sớm                             |
+| `--color-dawn`       | `#F2B48C` | Bình minh u ám                       |
+| `--color-wolf`       | `#8B1E2D` | Điểm nhấn Sói                        |
+| `--color-lovers`     | `#E57A9A` | Điểm nhấn Cặp đôi                    |
+| `--color-wood`       | `#5A4632` | Gỗ, đất                              |
+| `--color-mist`       | `#8C96A3` | Sương                                |
+| `--color-moss`       | `#5C7A35` | Rêu sáng trên mép nút                |
+| `--color-moss-deep`  | `#3F5A24` | Rêu tối                              |
+| `--color-stone`      | `#585C54` | Mặt đá của nút, nhãn                 |
+| `--color-stone-dark` | `#262923` | Viền, cạnh dày và rãnh của đá        |
+
+`--font-game` là font duy nhất của app (Texturina, dự phòng Georgia/serif). `global.css` gán nó cho `body` và cho `button`, `input`, `select`, `textarea` kế thừa. Font khai báo trong [src/styles/fonts.css](../src/styles/fonts.css).
+
+`palette.ts` của cảnh 3D chỉ đọc 10 màu đầu.
 
 ## Cấu hình — [src/config.ts](../src/config.ts)
 
@@ -60,9 +68,12 @@ Hàm thuần, không I/O:
 
 ## Component — [src/components/](../src/components/)
 
-- **`Button`**: `variant` `primary` | `secondary` | `danger` | `ghost`; `busy` vừa khóa nút vừa đặt `aria-busy`. Mặc định `type="button"`.
-- **`Field`**: nhãn + ô nhập + dòng lỗi (`aria-invalid`, `aria-describedby`). Cỡ chữ 16px để Safari iOS không tự phóng to khi chạm. **`ErrorText`**: dòng lỗi `role="alert"`, không hiện gì khi `null`.
-- **`Screen`**: khung màn hình nổi trên cảnh 3D, có lề safe area; `align` `center` | `stretch`. **`Panel`**: khối nền mờ.
+Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone-ui.md).
+
+- **`Button`**: nút đá rêu. `variant`: `primary` (chữ hổ phách), `secondary` (chữ trăng), `danger` (đá ám đỏ), `ghost` (chữ trơn gạch chấm, không có đá). `size` `md` (cao 48px, mặc định) | `sm` (44px, dùng cho chip và nút +/−). `busy` vừa khóa nút vừa đặt `aria-busy`. Truyền `aria-pressed` thì nút có trạng thái chọn: lún xuống, chữ sáng. Mặc định `type="button"`.
+- **`Field`**: nhãn + ô nhập kiểu rãnh khắc + dòng lỗi (`aria-invalid` làm viền đỏ, `aria-describedby`). Cỡ chữ 16px để Safari iOS không tự phóng to khi chạm. **`ErrorText`**: dòng lỗi `role="alert"`, không hiện gì khi `null`.
+- **`Screen`**: khung màn hình nổi trên cảnh 3D, có lề safe area; `align` `center` | `stretch`. **`Panel`**: phiến đá tối mờ có khung Kenney. Khối khác muốn cùng kiểu thì dùng `composes: panel from '…/components/Screen.module.css'` rồi chỉnh `padding`, `max-width` (như `Lobby`, `RoomHeader`). Nội dung cần cách mép ít nhất khoảng 1.2rem để không đè lên khung.
+- **`Title`** (`h1`) và **`Heading`** (`h2`), file [Title.tsx](../src/components/Title.tsx): tiêu đề có thanh phân cách hai bên, nhận `children` và `className`. `Title` giữ chữ trên một dòng, thanh phân cách tự co khi màn hẹp.
 - **`QrCode({value, label})`**: dùng `encode` của `uqr` (mức sửa lỗi M, viền 2 ô) rồi vẽ SVG, màu lấy từ biến CSS.
 
 ## Lệnh trong phòng — [src/screens/room/room-commands.ts](../src/screens/room/room-commands.ts)

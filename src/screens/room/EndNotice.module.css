@@ -3,9 +3,7 @@
 }
 
 .title {
-  margin: 0 0 0.5rem;
-  color: var(--color-amber);
-  font-size: 1.2rem;
+  margin-bottom: 0.75rem;
 }
 
 .body {

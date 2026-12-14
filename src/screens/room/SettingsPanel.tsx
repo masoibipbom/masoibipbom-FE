@@ -47,15 +47,15 @@ export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
         <legend className={styles.legend}>Quản trò</legend>
         <div className={styles.choices}>
           {MODERATOR_MODES.map((mode) => (
-            <button
+            <Button
               key={mode}
-              type="button"
-              className={mode === settings.moderator_mode ? styles.chosen : styles.choice}
+              variant="secondary"
+              size="sm"
               aria-pressed={mode === settings.moderator_mode}
               onClick={() => update({ moderator_mode: mode })}
             >
               {MODERATOR_MODE_LABELS[mode]}
-            </button>
+            </Button>
           ))}
         </div>
       </fieldset>
@@ -87,29 +87,31 @@ export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
               <span className={styles.rowLabel}>{label}</span>
               <span className={styles.stepper}>
                 {editable && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     className={styles.step}
                     aria-label={`Giảm ${label.toLowerCase()}`}
                     disabled={value <= limit.min}
                     onClick={() => update({ [key]: stepNumber(value, limit, -1) })}
                   >
                     −
-                  </button>
+                  </Button>
                 )}
                 <span className={styles.value}>
                   {key === 'max_players' ? `${value} người` : formatSeconds(value)}
                 </span>
                 {editable && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     className={styles.step}
                     aria-label={`Tăng ${label.toLowerCase()}`}
                     disabled={value >= limit.max}
                     onClick={() => update({ [key]: stepNumber(value, limit, 1) })}
                   >
                     +
-                  </button>
+                  </Button>
                 )}
               </span>
             </div>

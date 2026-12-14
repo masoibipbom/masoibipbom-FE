@@ -21,6 +21,8 @@
 │   ├── favicon-32.png     # icon tab, từ assets/logo.png
 │   ├── favicon-192.png    # icon tab độ phân giải cao, từ assets/logo.png
 │   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, từ assets/logo2.png
+│   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
+│   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh
@@ -49,7 +51,7 @@
     ├── app/
     │   └── services.ts    # roomsApi và credentialStore dùng chung cho các màn hình
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
-    ├── components/        # Button, Field/ErrorText, Screen/Panel, QrCode
+    ├── components/        # Button, Field/ErrorText, Screen/Panel, Title/Heading, QrCode (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
@@ -57,8 +59,9 @@
     ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
-        ├── tokens.css     # bảng màu dùng chung (biến CSS)
-        └── global.css     # reset tối thiểu, nền đêm, chữ màu trăng
+        ├── tokens.css     # bảng màu và font dùng chung (biến CSS)
+        ├── fonts.css      # @font-face của Texturina, chia theo unicode-range
+        └── global.css     # reset tối thiểu, nền đêm, chữ màu trăng, font chung
 ```
 
 ## Phân lớp

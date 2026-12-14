@@ -1,0 +1,67 @@
+.ornate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+
+.text {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.ornament {
+  flex: 0 1 4.5rem;
+  min-width: 1.5rem;
+  height: 0.65rem;
+  background: var(--ornament-color);
+  -webkit-mask: url('/ui/divider.png') right center / auto 100% no-repeat;
+  mask: url('/ui/divider.png') right center / auto 100% no-repeat;
+}
+
+.mirrored {
+  transform: scaleX(-1);
+}
+
+.title {
+  --ornament-color: var(--color-amber);
+  color: var(--color-sunrise);
+  font-size: clamp(1.6rem, 8vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 1px 0 var(--color-wood),
+    0 2px 0 color-mix(in srgb, var(--color-wood) 70%, var(--color-night)),
+    0 3px 0 color-mix(in srgb, var(--color-wood) 45%, var(--color-night)),
+    0 0 18px color-mix(in srgb, var(--color-amber) 45%, transparent);
+}
+
+.title {
+  gap: 0.45rem;
+}
+
+.title .text {
+  flex: none;
+  white-space: nowrap;
+}
+
+.title .ornament {
+  height: 0.8rem;
+}
+
+.heading {
+  --ornament-color: color-mix(in srgb, var(--color-amber) 75%, var(--color-mist));
+  color: var(--color-sunrise);
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 var(--color-stone-dark);
+}
+
+.heading .ornament {
+  flex-basis: 3rem;
+  height: 0.55rem;
+}

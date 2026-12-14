@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router'
 import { Button } from '../../components/Button'
 import { Panel, Screen } from '../../components/Screen'
+import { Heading } from '../../components/Title'
 import { endNoticeText } from '../../lobby/messages'
 import type { ConnectionEnd } from '../../protocol/constants'
 import styles from './EndNotice.module.css'
@@ -31,7 +32,7 @@ export function EndNotice({ end, code, onReconnect }: EndNoticeProps) {
   return (
     <Screen>
       <Panel className={styles.panel}>
-        <h2 className={styles.title}>{text.title}</h2>
+        <Heading className={styles.title}>{text.title}</Heading>
         {text.body && <p className={styles.body}>{text.body}</p>}
         <div className={styles.actions}>
           <Button onClick={primary.run}>{primary.label}</Button>

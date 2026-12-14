@@ -1,19 +1,61 @@
 .header {
+  composes: panel from '../../components/Screen.module.css';
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--color-night) 75%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  gap: 0.5rem;
+  max-width: none;
+  padding: 1.1rem 1.3rem;
 }
 
 .codeBlock {
   display: flex;
   flex-direction: column;
+}
+
+.codeRow {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.copy {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.75rem;
+  margin-right: -0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-mist);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.copy:active {
+  color: var(--color-moonlight);
+}
+
+.copy:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: -4px;
+}
+
+.copied {
+  color: var(--color-sunrise);
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .caption {
@@ -28,6 +70,8 @@
   font-weight: 700;
   letter-spacing: 0.18em;
   font-variant-numeric: tabular-nums;
+  -webkit-user-select: all;
+  user-select: all;
 }
 
 .actions {
@@ -60,7 +104,7 @@
 
 .qrCode {
   margin: 0.75rem 0 0.25rem;
-  color: var(--color-amber);
+  color: var(--color-sunrise);
   font-size: 1.6rem;
   font-weight: 700;
   letter-spacing: 0.2em;
