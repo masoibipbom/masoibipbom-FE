@@ -12,6 +12,13 @@ export const ROLE_NAMES: Record<RoleView, string> = {
   witch: 'Phù thủy',
   hunter: 'Thợ săn',
   cupid: 'Cupid',
+  half_wolf: 'Bán sói',
+}
+
+export const TURNED_ROLE_NAME = 'Bán sói (đã hóa Sói)'
+
+export function roleName(role: RoleView, turned: boolean): string {
+  return role === 'half_wolf' && turned ? TURNED_ROLE_NAME : ROLE_NAMES[role]
 }
 
 export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
@@ -25,6 +32,8 @@ export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
     'Có một bình cứu và một bình độc cho cả ván. Ban đêm được biết ai vừa bị Sói cắn. Không được đầu độc chính mình.',
   hunter: 'Khi chết vì bất kỳ lý do gì, bạn phải bắn một người.',
   cupid: 'Đêm đầu tiên ghép hai người thành cặp đôi. Một người chết thì người kia chết theo.',
+  half_wolf:
+    'Bạn thuộc phe Dân, ban đêm không có hành động. Nếu bị Sói cắn mà không được cứu, bạn không chết mà hóa Sói và từ đêm sau thức dậy cùng bầy Sói.',
 }
 
 export const PHASE_TITLES: Record<PhaseKindView, string> = {

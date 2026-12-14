@@ -2,7 +2,13 @@ import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
 import { Heading } from '../../../components/Title'
-import { NO_WINNER_TEXT, ROLE_DESCRIPTIONS, ROLE_NAMES, WINNER_TEXT } from '../../../game/labels'
+import {
+  NO_WINNER_TEXT,
+  ROLE_DESCRIPTIONS,
+  ROLE_NAMES,
+  WINNER_TEXT,
+  roleName,
+} from '../../../game/labels'
 import { bySeat, playerDirectory } from '../../../game/players'
 import { isTargetAction } from '../../../game/prompt'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -105,11 +111,14 @@ export function Deaths({ view, empty }: { view: StateView; empty: string | null 
       <p className={styles.text}>Người vừa chết:</p>
       <ul className={styles.deaths}>
         {deaths.map((id) => {
-          const role = directory.get(id)?.role ?? null
+          const player = directory.get(id)
+          const role = player?.role ?? null
           return (
             <li key={id} className={styles.death}>
               <span>{directory.name(id)}</span>
-              {role !== null && <span className={styles.role}>{ROLE_NAMES[role]}</span>}
+              {role !== null && (
+                <span className={styles.role}>{roleName(role, player?.turned ?? false)}</span>
+              )}
             </li>
           )
         })}
@@ -170,7 +179,9 @@ export function GameOverPanel({ view }: { view: StateView }) {
             className={winners.has(player.id) ? `${styles.result} ${styles.winner}` : styles.result}
           >
             <span className={player.alive ? undefined : styles.dead}>{player.nickname}</span>
-            <span className={styles.role}>{player.role ? ROLE_NAMES[player.role] : ''}</span>
+            <span className={styles.role}>
+              {player.role ? roleName(player.role, player.turned) : ''}
+            </span>
             <span className={styles.mark}>{winners.has(player.id) ? 'Thắng' : ''}</span>
           </li>
         ))}
@@ -183,6 +194,28 @@ export function GameOverPanel({ view }: { view: StateView }) {
         <p className={styles.text}>Chờ {host?.nickname ?? 'chủ phòng'} mở ván mới…</p>
       )}
       <ErrorText>{back.error}</ErrorText>
+    </div>
+  )
+}
+
+export function TurnedNotice({ view }: { view: StateView }) {
+  const [dismissed, setDismissed] = useState(false)
+  const { role, turned, alive, knowledge } = view.you
+  if (role !== 'half_wolf' || !turned || !alive || dismissed || view.room.status !== 'in_game') {
+    return null
+  }
+  const team = knowledge?.wolf_team ?? []
+  const directory = playerDirectory(view.players)
+  return (
+    <div className={styles.notice} role="status">
+      <p className={styles.noticeText}>
+        Đêm qua bạn bị Sói cắn và đã <strong>hóa Sói</strong>. Từ đêm nay bạn thức dậy cùng bầy
+        Sói và thuộc phe Sói.
+        {team.length > 0 && <> Đồng đội: {directory.names(team)}.</>}
+      </p>
+      <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
+        Đã hiểu
+      </Button>
     </div>
   )
 }

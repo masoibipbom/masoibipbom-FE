@@ -14,7 +14,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
       settings: {
         max_players: 15,
         moderator_mode: 'auto',
-        roles: { seer: true, guard: true, witch: false, hunter: false, cupid: false },
+        roles: { seer: true, guard: true, witch: false, hunter: false, cupid: false, half_wolf: false },
         roles_customized: false,
         night_step_secs: 25,
         discussion_secs: 180,
@@ -35,9 +35,17 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
         is_host: true,
         is_spectator: false,
         role: null,
+        turned: false,
       },
     ],
-    you: { player_id: HOST_ID, role: null, alive: true, lover_id: null, knowledge: null },
+    you: {
+      player_id: HOST_ID,
+      role: null,
+      turned: false,
+      alive: true,
+      lover_id: null,
+      knowledge: null,
+    },
     phase: {
       kind: 'lobby',
       night: null,
@@ -80,6 +88,7 @@ export function lobbyPlayer(seat: number, overrides: Partial<PlayerView> = {}): 
     is_host: false,
     is_spectator: false,
     role: null,
+    turned: false,
     ...overrides,
   }
 }

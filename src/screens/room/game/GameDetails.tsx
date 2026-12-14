@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ALIGNMENT_TEXT, ROLE_NAMES } from '../../../game/labels'
+import { ALIGNMENT_TEXT, roleName } from '../../../game/labels'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
 import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
 import type { SeerResultView } from '../../../protocol/generated/SeerResultView'
@@ -40,14 +40,14 @@ function SeerResults({
 
 export function YouPanel({ view }: { view: StateView }) {
   const directory = playerDirectory(view.players)
-  const { role, lover_id: loverId, knowledge, alive } = view.you
+  const { role, turned, lover_id: loverId, knowledge, alive } = view.you
   if (role === null) {
     return null
   }
   return (
     <dl className={styles.facts}>
       <Fact label="Vai của bạn">
-        {ROLE_NAMES[role]}
+        {roleName(role, turned)}
         {!alive && ' (đã chết)'}
       </Fact>
       {loverId !== null && <Fact label="Người yêu của bạn">{directory.name(loverId)}</Fact>}
@@ -86,7 +86,7 @@ export function GamePlayerList({ view }: { view: StateView }) {
           </span>
           {!player.alive && <span className={styles.tag}>Đã chết</span>}
           {player.role !== null && player.id !== youId && (
-            <span className={styles.tag}>{ROLE_NAMES[player.role]}</span>
+            <span className={styles.tag}>{roleName(player.role, player.turned)}</span>
           )}
           {player.id === youId && <span className={styles.tag}>Bạn</span>}
           {player.id === loverId && <span className={styles.lover}>Người yêu</span>}

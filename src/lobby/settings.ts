@@ -21,7 +21,14 @@ export const NUMBER_LIMITS: Record<NumberSettingKey, NumberLimit> = {
 
 export type RoleKey = keyof RolesView
 
-export const ROLE_ORDER: readonly RoleKey[] = ['seer', 'guard', 'witch', 'hunter', 'cupid']
+export const ROLE_ORDER: readonly RoleKey[] = [
+  'seer',
+  'guard',
+  'witch',
+  'hunter',
+  'cupid',
+  'half_wolf',
+]
 
 export const ROLE_LABELS: Record<RoleKey, string> = {
   seer: 'Tiên tri',
@@ -29,6 +36,7 @@ export const ROLE_LABELS: Record<RoleKey, string> = {
   witch: 'Phù thủy',
   hunter: 'Thợ săn',
   cupid: 'Cupid',
+  half_wolf: 'Bán sói',
 }
 
 export const MODERATOR_MODES: readonly ModeratorModeView[] = [

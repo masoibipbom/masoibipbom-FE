@@ -18,6 +18,7 @@ import {
   GameOverPanel,
   HunterPanel,
   LoverNotice,
+  TurnedNotice,
   NightPanel,
   RoleReveal,
 } from './PhasePanels'
@@ -102,6 +103,7 @@ export function GameScreen({ view }: { view: StateView }) {
         <div id="game-sheet-content" className={styles.content} hidden={!open}>
           <PausePanel view={view} />
           <LoverNotice view={view} />
+          <TurnedNotice view={view} />
           <PhaseBody view={view} />
           <ModeratorBoard view={view} />
           <HostControls view={view} />
