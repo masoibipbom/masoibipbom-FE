@@ -1,0 +1,6 @@
+# Chuẩn hóa xuống dòng LF trong repo, khớp với Prettier (endOfLine: lf) trên cả Windows lẫn Vercel.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.glb binary

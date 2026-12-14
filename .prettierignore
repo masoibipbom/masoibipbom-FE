@@ -1,0 +1,4 @@
+dist
+coverage
+assets
+pnpm-lock.yaml
