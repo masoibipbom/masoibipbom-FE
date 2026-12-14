@@ -1,6 +1,6 @@
 import { Html, useAnimations, useGLTF } from '@react-three/drei'
-import { useEffect, useMemo } from 'react'
-import { type Material, Mesh, type Object3D } from 'three'
+import { useEffect, useMemo, useRef } from 'react'
+import { type AnimationAction, LoopOnce, type Material, Mesh, type Object3D } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { type CharacterModel, characterUrl } from './characters'
 import type { Placement } from './layout'
@@ -14,10 +14,11 @@ export type AvatarProps = {
   readonly isYou: boolean
   readonly isHost: boolean
   readonly connected: boolean
+  readonly alive: boolean
 }
 
 const CHARACTER_SCALE = 1.6
-const LABEL_HEIGHT = { sit: 1.05, idle: 1.3 }
+const LABEL_HEIGHT = { sit: 1.05, idle: 1.3, die: 0.55 }
 const OFFLINE_OPACITY = 0.35
 
 type CharacterInstance = {
@@ -41,6 +42,14 @@ function instantiate(scene: Object3D): CharacterInstance {
   return { root, materials }
 }
 
+function holdLastFrame(action: AnimationAction, skipToEnd: boolean): void {
+  action.setLoop(LoopOnce, 1)
+  action.clampWhenFinished = true
+  if (skipToEnd) {
+    action.time = action.getClip().duration
+  }
+}
+
 function applyPresence(materials: readonly Material[], connected: boolean): void {
   for (const material of materials) {
     material.transparent = !connected
@@ -57,18 +66,29 @@ export function Avatar({
   isYou,
   isHost,
   connected,
+  alive,
 }: AvatarProps) {
   const gltf = useGLTF(characterUrl(model), false, false)
   const instance = useMemo(() => instantiate(gltf.scene), [gltf.scene])
   const { actions } = useAnimations(gltf.animations, instance.root)
 
+  const deadOnMount = useRef(!alive)
+
   useEffect(() => {
-    const action = actions[pose]
-    action?.reset().play()
-    return () => {
-      action?.stop()
+    const action = actions[alive ? pose : 'die']
+    if (!action) {
+      return
     }
-  }, [actions, pose])
+    action.reset()
+    if (!alive) {
+      holdLastFrame(action, deadOnMount.current)
+    }
+    deadOnMount.current = false
+    action.play()
+    return () => {
+      action.stop()
+    }
+  }, [actions, pose, alive])
 
   useEffect(() => {
     applyPresence(instance.materials, connected)
@@ -88,6 +108,7 @@ export function Avatar({
     isYou && styles.you,
     isHost && styles.host,
     !connected && styles.offline,
+    !alive && styles.dead,
   ]
     .filter(Boolean)
     .join(' ')
@@ -95,7 +116,12 @@ export function Avatar({
   return (
     <group position={[placement.x, 0, placement.z]} rotation={[0, placement.facing, 0]}>
       <primitive object={instance.root} scale={CHARACTER_SCALE} />
-      <Html position={[0, LABEL_HEIGHT[pose], 0]} center pointerEvents="none" zIndexRange={[10, 0]}>
+      <Html
+        position={[0, LABEL_HEIGHT[alive ? pose : 'die'], 0]}
+        center
+        pointerEvents="none"
+        zIndexRange={[10, 0]}
+      >
         <span className={labelClass}>{nickname}</span>
       </Html>
     </group>

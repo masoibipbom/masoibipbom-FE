@@ -1,0 +1,183 @@
+import { useState } from 'react'
+import { Button } from '../../../components/Button'
+import { ErrorText } from '../../../components/Field'
+import { Heading } from '../../../components/Title'
+import { NO_WINNER_TEXT, ROLE_DESCRIPTIONS, ROLE_NAMES, WINNER_TEXT } from '../../../game/labels'
+import { bySeat, playerDirectory } from '../../../game/players'
+import { isTargetAction } from '../../../game/prompt'
+import type { StateView } from '../../../protocol/generated/StateView'
+import { useCommand } from '../room-commands'
+import { TargetPrompt } from './TargetPrompt'
+import styles from './PhasePanels.module.css'
+
+export function RoleReveal({ view }: { view: StateView }) {
+  const [revealed, setRevealed] = useState(false)
+  const ready = useCommand()
+  const role = view.you.role
+  const prompt = view.prompt?.action === 'ready' ? view.prompt : null
+  const team = view.you.knowledge?.wolf_team ?? []
+  const directory = playerDirectory(view.players)
+
+  if (role === null) {
+    return <p className={styles.text}>Mọi người đang xem vai của mình.</p>
+  }
+
+  return (
+    <div className={styles.stack}>
+      <div className={revealed ? `${styles.card} ${styles.open}` : styles.card}>
+        {revealed ? (
+          <>
+            <Heading>{ROLE_NAMES[role]}</Heading>
+            <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
+            {role === 'werewolf' && (
+              <p className={styles.highlight}>
+                {team.length === 0
+                  ? 'Bạn là Sói duy nhất.'
+                  : `Đồng đội Sói: ${directory.names(team)}.`}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className={styles.text}>Che màn hình rồi lật thẻ để xem vai của bạn.</p>
+        )}
+      </div>
+      <Button variant="secondary" size="sm" onClick={() => setRevealed((value) => !value)}>
+        {revealed ? 'Úp thẻ' : 'Lật thẻ'}
+      </Button>
+      {prompt &&
+        (prompt.submitted ? (
+          <p className={styles.text} role="status">
+            Đã sẵn sàng. Chờ mọi người…
+          </p>
+        ) : (
+          <Button busy={ready.pending} onClick={() => void ready.send({ type: 'ready' })}>
+            Sẵn sàng
+          </Button>
+        ))}
+      <ErrorText>{ready.error}</ErrorText>
+    </div>
+  )
+}
+
+function idleText(view: StateView): string | null {
+  if (view.moderator !== null) {
+    return 'Bạn đang làm quản trò đứng ngoài.'
+  }
+  if (!view.you.alive) {
+    return 'Bạn đã chết. Hãy giữ im lặng và theo dõi ván.'
+  }
+  return null
+}
+
+function IdleText({ view }: { view: StateView }) {
+  const text = idleText(view)
+  return text === null ? null : <p className={styles.text}>{text}</p>
+}
+
+export function NightPanel({ view }: { view: StateView }) {
+  const prompt = view.prompt
+  if (prompt && isTargetAction(prompt.action)) {
+    return (
+      <TargetPrompt
+        key={`${view.phase.night}-${view.phase.step}-${prompt.action}`}
+        view={view}
+        prompt={prompt}
+        action={prompt.action}
+      />
+    )
+  }
+  return <p className={styles.text}>{idleText(view) ?? 'Chờ tới lượt tiếp theo…'}</p>
+}
+
+export function Deaths({ view, empty }: { view: StateView; empty: string | null }) {
+  const directory = playerDirectory(view.players)
+  const deaths = view.phase.last_deaths
+  if (deaths.length === 0) {
+    return empty === null ? null : <p className={styles.text}>{empty}</p>
+  }
+  return (
+    <div className={styles.stack}>
+      <p className={styles.text}>Người vừa chết:</p>
+      <ul className={styles.deaths}>
+        {deaths.map((id) => {
+          const role = directory.get(id)?.role ?? null
+          return (
+            <li key={id} className={styles.death}>
+              <span>{directory.name(id)}</span>
+              {role !== null && <span className={styles.role}>{ROLE_NAMES[role]}</span>}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
+
+export function DawnPanel({ view }: { view: StateView }) {
+  return (
+    <div className={styles.stack}>
+      <Deaths view={view} empty="Đêm qua không ai chết." />
+      <IdleText view={view} />
+    </div>
+  )
+}
+
+export function DiscussionPanel({ view }: { view: StateView }) {
+  return (
+    <div className={styles.stack}>
+      <p className={styles.text}>
+        Mọi người thảo luận trực tiếp, tìm ra Sói rồi chuẩn bị bỏ phiếu.
+      </p>
+      <Deaths view={view} empty={null} />
+      <IdleText view={view} />
+    </div>
+  )
+}
+
+export function HunterPanel({ view }: { view: StateView }) {
+  const prompt = view.prompt
+  if (prompt?.action === 'hunter_shoot') {
+    return <TargetPrompt key="hunter" view={view} prompt={prompt} action="hunter_shoot" />
+  }
+  return (
+    <div className={styles.stack}>
+      <p className={styles.text}>Thợ săn đang chọn người để bắn.</p>
+      <Deaths view={view} empty={null} />
+    </div>
+  )
+}
+
+export function GameOverPanel({ view }: { view: StateView }) {
+  const back = useCommand()
+  const result = view.phase.result
+  const winners = new Set(result?.winners ?? [])
+  const youAreHost = view.room.host_id === view.you.player_id
+  const host = view.players.find((player) => player.is_host)
+  const players = view.players.filter((player) => !player.is_spectator).sort(bySeat)
+
+  return (
+    <div className={styles.stack}>
+      <Heading>{result?.winner ? WINNER_TEXT[result.winner] : NO_WINNER_TEXT}</Heading>
+      <ul className={styles.results}>
+        {players.map((player) => (
+          <li
+            key={player.id}
+            className={winners.has(player.id) ? `${styles.result} ${styles.winner}` : styles.result}
+          >
+            <span className={player.alive ? undefined : styles.dead}>{player.nickname}</span>
+            <span className={styles.role}>{player.role ? ROLE_NAMES[player.role] : ''}</span>
+            <span className={styles.mark}>{winners.has(player.id) ? 'Thắng' : ''}</span>
+          </li>
+        ))}
+      </ul>
+      {youAreHost ? (
+        <Button busy={back.pending} onClick={() => void back.send({ type: 'return_to_lobby' })}>
+          Về phòng chờ
+        </Button>
+      ) : (
+        <p className={styles.text}>Chờ {host?.nickname ?? 'chủ phòng'} mở ván mới…</p>
+      )}
+      <ErrorText>{back.error}</ErrorText>
+    </div>
+  )
+}

@@ -1,0 +1,152 @@
+import { useState } from 'react'
+import { Button } from '../../../components/Button'
+import { ErrorText } from '../../../components/Field'
+import { ALIGNMENT_TEXT } from '../../../game/labels'
+import { playerDirectory } from '../../../game/players'
+import {
+  EMPTY_SELECTION,
+  PROMPT_COPY,
+  type Selection,
+  type TargetAction,
+  promptCommand,
+  selectionLimit,
+  toggleTarget,
+} from '../../../game/prompt'
+import type { PromptView } from '../../../protocol/generated/PromptView'
+import type { StateView } from '../../../protocol/generated/StateView'
+import { useCommand } from '../room-commands'
+import styles from './TargetPrompt.module.css'
+
+type TargetPromptProps = {
+  readonly view: StateView
+  readonly prompt: PromptView
+  readonly action: TargetAction
+}
+
+export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
+  const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION)
+  const { send, pending, error } = useCommand()
+  const directory = playerDirectory(view.players)
+  const copy = PROMPT_COPY[action]
+  const limit = selectionLimit(action)
+  const youId = view.you.player_id
+  const knowledge = view.you.knowledge
+  const witch = action === 'witch_act' ? (knowledge?.witch ?? null) : null
+  const wolfChoices = action === 'wolf_choose' ? (prompt.wolf_choices ?? {}) : null
+  const canChange = action === 'wolf_choose'
+  const locked = prompt.submitted && !canChange
+  const command = promptCommand(action, selection)
+  const poisonLocked = witch !== null && witch.poison_used
+  const bitten = prompt.bitten_id ?? null
+
+  const wolvesOn = (target: string) =>
+    wolfChoices === null
+      ? []
+      : Object.entries(wolfChoices)
+          .filter(([, chosen]) => chosen === target)
+          .map(([wolf]) => wolf)
+          .sort((a, b) => directory.seat(a) - directory.seat(b))
+
+  const seerResult =
+    action === 'seer_check' && prompt.submitted
+      ? knowledge?.seer_results.find((result) => result.target === selection.targets[0])
+      : undefined
+
+  return (
+    <div className={styles.prompt}>
+      <p className={styles.title}>{copy.title}</p>
+
+      {action === 'guard_protect' && knowledge?.guard_last_target && (
+        <p className={styles.note}>
+          Đêm trước bạn đã bảo vệ {directory.name(knowledge.guard_last_target)}.
+        </p>
+      )}
+
+      {witch !== null && (
+        <div className={styles.witch}>
+          <p className={styles.note}>
+            {bitten === null
+              ? 'Bạn không thấy ai bị Sói cắn đêm nay.'
+              : `Đêm nay Sói cắn ${directory.name(bitten)}.`}
+          </p>
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-pressed={selection.save}
+            disabled={locked || witch.save_used || bitten === null}
+            onClick={() => setSelection((current) => ({ ...current, save: !current.save }))}
+          >
+            {witch.save_used ? 'Đã dùng bình cứu' : 'Dùng bình cứu'}
+          </Button>
+          <p className={styles.note}>
+            {poisonLocked
+              ? 'Bạn đã dùng bình độc.'
+              : 'Bình độc: chọn một người bên dưới nếu muốn dùng.'}
+          </p>
+        </div>
+      )}
+
+      <ul className={styles.targets}>
+        {prompt.targets.map((id) => {
+          const wolves = wolvesOn(id)
+          const pressed =
+            selection.targets.length > 0
+              ? selection.targets.includes(id)
+              : wolfChoices !== null && wolfChoices[youId] === id
+          return (
+            <li key={id}>
+              <Button
+                variant="secondary"
+                size="sm"
+                className={styles.target}
+                aria-pressed={pressed}
+                disabled={locked || pending || poisonLocked}
+                onClick={() =>
+                  setSelection((current) => ({
+                    ...current,
+                    targets: toggleTarget(current.targets, id, limit),
+                  }))
+                }
+              >
+                <span className={styles.name}>
+                  {directory.name(id)}
+                  {id === youId && <span className={styles.you}> (bạn)</span>}
+                </span>
+                {wolves.length > 0 && (
+                  <span className={styles.badge}>Sói chọn: {directory.names(wolves)}</span>
+                )}
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+
+      {seerResult && (
+        <p className={styles.result} role="status">
+          {directory.name(seerResult.target)} là {ALIGNMENT_TEXT[seerResult.alignment]}.
+        </p>
+      )}
+
+      {prompt.submitted ? (
+        <p className={styles.done} role="status">
+          {copy.done}
+        </p>
+      ) : null}
+
+      {!locked && (
+        <Button
+          busy={pending}
+          disabled={command === null}
+          onClick={() => {
+            if (command !== null) {
+              void send(command)
+            }
+          }}
+        >
+          {copy.confirm}
+        </Button>
+      )}
+      <ErrorText>{error}</ErrorText>
+    </div>
+  )
+}

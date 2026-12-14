@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { Suspense, useMemo } from 'react'
 import { PerspectiveCamera } from 'three'
 import type { PlayerView } from '../protocol/generated/PlayerView'
+import { bySeat } from '../game/players'
 import { useRoom } from '../store/room-store'
 import { Avatar } from './Avatar'
 import { characterForSeat } from './characters'
@@ -10,10 +11,6 @@ import { cameraDistance, circleRadius, seatPlacements, standingPlacements } from
 const CAMERA_ELEVATION = 0.62
 const CAMERA_EASE = 4
 const SHEET_SHIFT = 0.55
-
-function bySeat(a: PlayerView, b: PlayerView): number {
-  return a.seat - b.seat
-}
 
 function CameraRig({ radius }: { radius: number }) {
   useFrame((state, delta) => {
@@ -66,6 +63,7 @@ export function Gathering() {
           isYou={player.id === youId}
           isHost={player.is_host}
           connected={player.connected}
+          alive={player.alive}
         />
       </Suspense>
     )

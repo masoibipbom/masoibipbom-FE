@@ -1,0 +1,104 @@
+import { useState } from 'react'
+import { Screen } from '../../../components/Screen'
+import { SoundToggle } from '../../../cutscene/SoundToggle'
+import { phaseTitle } from '../../../game/labels'
+import { formatClock } from '../../../game/players'
+import { useNow } from '../../../game/use-now'
+import type { StateView } from '../../../protocol/generated/StateView'
+import { phaseClock } from '../../../store/clock'
+import { useRoom } from '../../../store/room-store'
+import { RoomHeader } from '../RoomHeader'
+import { HostControls, PausePanel } from './ControlPanels'
+import { GamePlayerList, ModeratorBoard, YouPanel } from './GameDetails'
+import {
+  DawnPanel,
+  DiscussionPanel,
+  GameOverPanel,
+  HunterPanel,
+  NightPanel,
+  RoleReveal,
+} from './PhasePanels'
+import { VotePanel } from './VotePanel'
+import styles from './GameScreen.module.css'
+
+const CLOCK_TICK_MS = 250
+
+function PhaseClock({ view }: { view: StateView }) {
+  const offset = useRoom((state) => state.clockOffsetMs)
+  const now = useNow(CLOCK_TICK_MS)
+  const clock = phaseClock(view, offset, now)
+  if (clock === null) {
+    return null
+  }
+  const prefix =
+    view.room.paused !== null ? 'Tạm dừng · ' : clock.waitingCutscene ? 'Chờ video · ' : ''
+  return (
+    <span className={styles.clock}>
+      {prefix}
+      <span className={styles.time}>{formatClock(clock.remainingMs)}</span>
+    </span>
+  )
+}
+
+function PhaseBody({ view }: { view: StateView }) {
+  switch (view.phase.kind) {
+    case 'role_reveal':
+      return <RoleReveal view={view} />
+    case 'night':
+      return <NightPanel view={view} />
+    case 'dawn':
+      return <DawnPanel view={view} />
+    case 'hunter_shot':
+      return <HunterPanel view={view} />
+    case 'discussion':
+      return <DiscussionPanel view={view} />
+    case 'vote':
+      return <VotePanel view={view} />
+    case 'game_over':
+      return <GameOverPanel view={view} />
+    case 'lobby':
+      return null
+  }
+}
+
+export function GameScreen({ view }: { view: StateView }) {
+  const [expanded, setExpanded] = useState(false)
+  const { kind, night, step } = view.phase
+
+  return (
+    <Screen align="stretch">
+      <RoomHeader code={view.room.code} invite={false}>
+        <SoundToggle />
+      </RoomHeader>
+
+      <section className={styles.sheet} aria-label="Trong ván">
+        <button
+          type="button"
+          className={styles.handle}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          <span className={styles.grip} />
+          <span className={styles.summary}>
+            <strong>{phaseTitle(kind, night, step)}</strong>
+            <PhaseClock view={view} />
+          </span>
+          <span className={styles.toggle}>{expanded ? 'Thu gọn' : 'Chi tiết'}</span>
+        </button>
+
+        <div className={styles.content}>
+          <PausePanel view={view} />
+          <PhaseBody view={view} />
+          <ModeratorBoard view={view} />
+          <HostControls view={view} />
+          {expanded && (
+            <div className={styles.details}>
+              <YouPanel view={view} />
+              <GamePlayerList view={view} />
+            </div>
+          )}
+        </div>
+      </section>
+    </Screen>
+  )
+}

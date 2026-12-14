@@ -1,0 +1,152 @@
+import type { ReactNode } from 'react'
+import { ALIGNMENT_TEXT, ROLE_NAMES } from '../../../game/labels'
+import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
+import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
+import type { SeerResultView } from '../../../protocol/generated/SeerResultView'
+import type { StateView } from '../../../protocol/generated/StateView'
+import type { WitchView } from '../../../protocol/generated/WitchView'
+import styles from './GameDetails.module.css'
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className={styles.fact}>
+      <dt>{label}</dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
+function witchText(witch: WitchView): string {
+  const save = witch.save_used ? 'đã dùng bình cứu' : 'còn bình cứu'
+  const poison = witch.poison_used ? 'đã dùng bình độc' : 'còn bình độc'
+  return `${save}, ${poison}`
+}
+
+function SeerResults({
+  results,
+  directory,
+}: {
+  results: readonly SeerResultView[]
+  directory: PlayerDirectory
+}) {
+  return (
+    <>
+      {results
+        .map((result) => `${directory.name(result.target)}: ${ALIGNMENT_TEXT[result.alignment]}`)
+        .join(' · ')}
+    </>
+  )
+}
+
+export function YouPanel({ view }: { view: StateView }) {
+  const directory = playerDirectory(view.players)
+  const { role, lover_id: loverId, knowledge, alive } = view.you
+  if (role === null) {
+    return null
+  }
+  return (
+    <dl className={styles.facts}>
+      <Fact label="Vai của bạn">
+        {ROLE_NAMES[role]}
+        {!alive && ' (đã chết)'}
+      </Fact>
+      {loverId !== null && <Fact label="Người yêu của bạn">{directory.name(loverId)}</Fact>}
+      {knowledge !== null && knowledge.wolf_team.length > 0 && (
+        <Fact label="Đồng đội Sói">{directory.names(knowledge.wolf_team)}</Fact>
+      )}
+      {knowledge !== null && knowledge.seer_results.length > 0 && (
+        <Fact label="Kết quả soi">
+          <SeerResults results={knowledge.seer_results} directory={directory} />
+        </Fact>
+      )}
+      {knowledge?.witch && <Fact label="Bình thuốc">{witchText(knowledge.witch)}</Fact>}
+      {knowledge?.guard_last_target && (
+        <Fact label="Đêm trước bảo vệ">{directory.name(knowledge.guard_last_target)}</Fact>
+      )}
+    </dl>
+  )
+}
+
+export function GamePlayerList({ view }: { view: StateView }) {
+  const youId = view.you.player_id
+  const loverId = view.you.lover_id
+  const team = new Set(view.you.knowledge?.wolf_team ?? [])
+  const players = [...view.players].sort(bySeat)
+  return (
+    <ul className={styles.players}>
+      {players.map((player) => (
+        <li key={player.id} className={styles.player}>
+          <span
+            className={player.connected ? styles.online : styles.offline}
+            aria-label={player.connected ? 'Đang kết nối' : 'Mất kết nối'}
+          />
+          <span className={styles.seat}>{player.seat + 1}</span>
+          <span className={player.alive ? styles.name : `${styles.name} ${styles.dead}`}>
+            {player.nickname}
+          </span>
+          {!player.alive && <span className={styles.tag}>Đã chết</span>}
+          {player.role !== null && player.id !== youId && (
+            <span className={styles.tag}>{ROLE_NAMES[player.role]}</span>
+          )}
+          {player.id === youId && <span className={styles.tag}>Bạn</span>}
+          {player.id === loverId && <span className={styles.lover}>Người yêu</span>}
+          {team.has(player.id) && <span className={styles.wolf}>Sói</span>}
+          {player.is_host && <span className={styles.host}>Chủ phòng</span>}
+          {player.is_spectator && <span className={styles.tag}>Đứng ngoài</span>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function NightFacts({ board, directory }: { board: ModeratorView; directory: PlayerDirectory }) {
+  const night = board.night
+  if (night === null) {
+    return null
+  }
+  const wolfChoices = Object.entries(night.wolf_choices)
+    .map(([wolf, target]) => `${directory.name(wolf)} → ${directory.name(target)}`)
+    .join(' · ')
+  return (
+    <>
+      <Fact label="Đã gửi ở lượt này">
+        {night.submitted.length > 0 ? directory.names(night.submitted) : 'Chưa ai'}
+      </Fact>
+      {night.cupid_pair && <Fact label="Cupid ghép">{directory.names(night.cupid_pair)}</Fact>}
+      {night.guard_target && <Fact label="Bảo vệ chọn">{directory.name(night.guard_target)}</Fact>}
+      {wolfChoices !== '' && <Fact label="Sói đang chọn">{wolfChoices}</Fact>}
+      {night.bitten && <Fact label="Sói chốt cắn">{directory.name(night.bitten)}</Fact>}
+      {night.witch_save && <Fact label="Phù thủy">Dùng bình cứu</Fact>}
+      {night.witch_poison && (
+        <Fact label="Phù thủy đầu độc">{directory.name(night.witch_poison)}</Fact>
+      )}
+    </>
+  )
+}
+
+export function ModeratorBoard({ view }: { view: StateView }) {
+  const board = view.moderator
+  if (board === null) {
+    return null
+  }
+  const directory = playerDirectory(view.players)
+  return (
+    <section className={styles.board} aria-label="Bảng quản trò">
+      <p className={styles.boardTitle}>Bảng quản trò</p>
+      <dl className={styles.facts}>
+        <Fact label="Cặp đôi">{board.lovers ? directory.names(board.lovers) : 'Chưa ghép'}</Fact>
+        <Fact label="Phù thủy">{witchText(board.witch)}</Fact>
+        <Fact label="Đêm trước Bảo vệ">
+          {board.guard_last_target ? directory.name(board.guard_last_target) : 'Không ai'}
+        </Fact>
+        {board.seer_results.length > 0 && (
+          <Fact label="Tiên tri đã soi">
+            <SeerResults results={board.seer_results} directory={directory} />
+          </Fact>
+        )}
+        {board.hunter && <Fact label="Thợ săn đang bắn">{directory.name(board.hunter)}</Fact>}
+        <NightFacts board={board} directory={directory} />
+      </dl>
+    </section>
+  )
+}

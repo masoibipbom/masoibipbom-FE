@@ -4,7 +4,7 @@
 
 ## Mục đích
 
-Người chơi tạo phòng hoặc vào phòng bằng mã hay QR, ngồi quanh đống lửa trong phòng chờ. Chủ phòng chỉnh cài đặt, mời người ra, nhượng quyền rồi bắt đầu ván. Màn hình trong ván thuộc F3; khi phòng chuyển sang `in_game` thì F2 chỉ hiện thông báo chờ.
+Người chơi tạo phòng hoặc vào phòng bằng mã hay QR, ngồi quanh đống lửa trong phòng chờ. Chủ phòng chỉnh cài đặt, mời người ra, nhượng quyền rồi bắt đầu ván. Khi phòng chuyển sang `in_game` thì sang màn hình trong ván: [in-game.md](in-game.md). Thanh mã phòng có thêm nút "Bật tiếng" cho cutscene, và 12 video được tải trước ngay từ phòng chờ.
 
 Hợp đồng gốc nằm ở BE: `docs/features/rooms.md` (HTTP) và `docs/features/realtime-protocol.md` (mục _Lobby_, _Cài đặt phòng_, _Mã lỗi_, _Mã đóng kết nối_). Lớp mạng dùng lại [room-connection.md](room-connection.md).
 

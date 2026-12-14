@@ -3,11 +3,13 @@ import { Navigate, useParams } from 'react-router'
 import { credentialStore, roomsApi } from '../../app/services'
 import { Panel, Screen } from '../../components/Screen'
 import { endpoints } from '../../config'
+import { CutsceneStage } from '../../cutscene/CutsceneStage'
 import { normalizeRoomCode } from '../../lobby/validation'
 import type { RoomConnection } from '../../net/connection'
 import { connectRoom } from '../../net/room-session'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
+import { GameScreen } from './game/GameScreen'
 import { Lobby } from './Lobby'
 import { type RoomCommands, RoomCommandsContext } from './room-commands'
 import styles from './RoomScreen.module.css'
@@ -85,15 +87,9 @@ function Room({ code }: { code: string }) {
           Mất kết nối, đang thử lại…
         </div>
       )}
-      {view.room.status === 'lobby' ? (
-        <Lobby view={view} />
-      ) : (
-        <Screen>
-          <Panel>
-            <p className={styles.waiting}>Ván đang diễn ra. Màn hình trong ván sẽ có ở bước F3.</p>
-          </Panel>
-        </Screen>
-      )}
+      <CutsceneStage>
+        {view.room.status === 'lobby' ? <Lobby view={view} /> : <GameScreen view={view} />}
+      </CutsceneStage>
     </RoomCommandsContext>
   )
 }

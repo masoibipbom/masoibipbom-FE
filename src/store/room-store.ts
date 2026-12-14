@@ -20,6 +20,7 @@ export type RoomSnapshot = {
   readonly view: StateView | null
   readonly clockOffsetMs: number
   readonly cutscenes: readonly Cutscene[]
+  readonly cutsceneSeq: number
   readonly lastError: RoomError | null
 }
 
@@ -41,6 +42,7 @@ const initialSnapshot: RoomSnapshot = {
   view: null,
   clockOffsetMs: 0,
   cutscenes: [],
+  cutsceneSeq: 0,
   lastError: null,
 }
 
@@ -77,7 +79,12 @@ export function createRoomStore() {
       set((current) => applyServerMessage(current, message, receivedAt)),
     setStatus: (status) => set({ status }),
     setEnd: (end) => set({ end }),
-    shiftCutscene: () => set((current) => ({ cutscenes: current.cutscenes.slice(1) })),
+    shiftCutscene: () =>
+      set((current) =>
+        current.cutscenes.length === 0
+          ? {}
+          : { cutscenes: current.cutscenes.slice(1), cutsceneSeq: current.cutsceneSeq + 1 },
+      ),
     clearError: () => set({ lastError: null }),
     reset: () => set(initialSnapshot),
   }))

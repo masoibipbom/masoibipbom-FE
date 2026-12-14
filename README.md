@@ -2,7 +2,7 @@
 
 Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện thoại, viết bằng TypeScript, React, Vite và React Three Fiber. Backend nằm ở repo riêng `masoibipbom-BE`.
 
-> **Trạng thái:** xong F1 (kết nối BE, store) và mã F2: tạo/vào phòng, phòng chờ, cảnh làng 3D. F2 đã thử với BE thật trên Chrome headless, chưa thử trên iPhone. Màn hình trong ván là F3.
+> **Trạng thái:** xong F1 (kết nối BE, store), F2 (tạo/vào phòng, phòng chờ, cảnh làng 3D) và mã F3 (màn hình trong ván, cutscene, ngày/đêm). Đã thử với BE thật trong trình duyệt trên máy tính, **chưa thử trên iPhone**.
 
 ## Tài liệu
 
@@ -13,6 +13,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Vào phòng và phòng chờ](docs/features/lobby.md)
   - [Cảnh làng 3D](docs/features/village-scene.md): model Kenney CC0, bố trí, hiệu năng
   - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, font Texturina
+  - [Màn hình trong ván và cutscene](docs/features/in-game.md)
 - [Hướng dẫn cho AI agent và quy ước dự án](AGENTS.md)
 - Luật chơi và giao thức với server nằm trong repo BE: `docs/game-rules.md`, `docs/features/rooms.md`, `docs/features/realtime-protocol.md`
 

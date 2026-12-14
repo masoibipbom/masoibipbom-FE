@@ -1,0 +1,68 @@
+import type { AlignmentView } from '../protocol/generated/AlignmentView'
+import type { NightStepView } from '../protocol/generated/NightStepView'
+import type { PhaseKindView } from '../protocol/generated/PhaseKindView'
+import type { RoleView } from '../protocol/generated/RoleView'
+import type { WinnerView } from '../protocol/generated/WinnerView'
+
+export const ROLE_NAMES: Record<RoleView, string> = {
+  werewolf: 'Sói',
+  villager: 'Dân',
+  seer: 'Tiên tri',
+  guard: 'Bảo vệ',
+  witch: 'Phù thủy',
+  hunter: 'Thợ săn',
+  cupid: 'Cupid',
+}
+
+export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
+  werewolf:
+    'Mỗi đêm cùng bầy Sói chọn trùng một người để cắn. Phe Sói thắng khi số Sói còn sống không ít hơn số người còn lại.',
+  villager: 'Không có hành động ban đêm. Tìm ra Sói qua thảo luận và bỏ phiếu.',
+  seer: 'Mỗi đêm soi một người để biết người đó Tốt hay Xấu. Không soi được chính mình.',
+  guard:
+    'Mỗi đêm bảo vệ một người khỏi Sói cắn. Được tự bảo vệ, nhưng không được chọn cùng một người hai đêm liền.',
+  witch:
+    'Có một bình cứu và một bình độc cho cả ván. Ban đêm được biết ai vừa bị Sói cắn. Không được đầu độc chính mình.',
+  hunter: 'Khi chết vì bất kỳ lý do gì, bạn phải bắn một người.',
+  cupid: 'Đêm đầu tiên ghép hai người thành cặp đôi. Một người chết thì người kia chết theo.',
+}
+
+export const PHASE_TITLES: Record<PhaseKindView, string> = {
+  lobby: 'Phòng chờ',
+  role_reveal: 'Xem vai',
+  night: 'Đêm',
+  dawn: 'Trời sáng',
+  hunter_shot: 'Thợ săn bắn',
+  discussion: 'Thảo luận',
+  vote: 'Bỏ phiếu',
+  game_over: 'Hết ván',
+}
+
+export const NIGHT_STEP_NAMES: Record<NightStepView, string> = {
+  cupid: 'Cupid',
+  guard: 'Bảo vệ',
+  wolves: 'Sói',
+  witch: 'Phù thủy',
+  seer: 'Tiên tri',
+}
+
+export const ALIGNMENT_TEXT: Record<AlignmentView, string> = {
+  good: 'Tốt',
+  evil: 'Xấu',
+}
+
+export const WINNER_TEXT: Record<WinnerView, string> = {
+  village: 'Dân làng thắng',
+  werewolves: 'Phe Sói thắng',
+  lovers: 'Cặp đôi thắng',
+}
+
+export const NO_WINNER_TEXT = 'Không ai thắng'
+
+export function phaseTitle(kind: PhaseKindView, night: number | null, step: NightStepView | null) {
+  if (kind !== 'night') {
+    return PHASE_TITLES[kind]
+  }
+  const head = night === null ? 'Đêm' : `Đêm ${night}`
+  return step === null ? head : `${head} · lượt ${NIGHT_STEP_NAMES[step]}`
+}

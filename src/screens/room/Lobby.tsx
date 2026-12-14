@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../../components/Button'
 import { ErrorText } from '../../components/Field'
 import { Screen } from '../../components/Screen'
+import { SoundToggle } from '../../cutscene/SoundToggle'
 import { countPlayers, roleSetupText } from '../../lobby/settings'
 import type { StateView } from '../../protocol/generated/StateView'
 import { PlayerList } from './PlayerList'
@@ -22,7 +23,9 @@ export function Lobby({ view }: { view: StateView }) {
 
   return (
     <Screen align="stretch">
-      <RoomHeader code={view.room.code} />
+      <RoomHeader code={view.room.code}>
+        <SoundToggle />
+      </RoomHeader>
 
       <section className={styles.sheet} aria-label="Phòng chờ">
         <button

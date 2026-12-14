@@ -32,3 +32,9 @@
 .offline {
   opacity: 0.55;
 }
+
+.dead {
+  color: var(--color-mist);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-wolf);
+}

@@ -24,3 +24,29 @@ export function remainingMs(
   }
   return Math.max(0, deadlineMs - reference)
 }
+
+export type PhaseClock = {
+  readonly remainingMs: number
+  readonly waitingCutscene: boolean
+}
+
+export function phaseClock(
+  view: Pick<StateView, 'server_time' | 'room' | 'phase'>,
+  offsetMs: number,
+  now: number,
+): PhaseClock | null {
+  const remaining = remainingMs(view, offsetMs, now)
+  if (remaining === null) {
+    return null
+  }
+  const until = view.phase.cutscene_until === null ? NaN : Date.parse(view.phase.cutscene_until)
+  const deadline = view.phase.deadline_at === null ? NaN : Date.parse(view.phase.deadline_at)
+  if (Number.isNaN(until) || Number.isNaN(deadline)) {
+    return { remainingMs: remaining, waitingCutscene: false }
+  }
+  const phaseLength = Math.max(0, deadline - until)
+  if (remaining > phaseLength) {
+    return { remainingMs: phaseLength, waitingCutscene: true }
+  }
+  return { remainingMs: remaining, waitingCutscene: false }
+}

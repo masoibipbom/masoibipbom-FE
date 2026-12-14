@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../../components/Button'
 import { QrCode } from '../../components/QrCode'
@@ -7,7 +7,13 @@ import styles from './RoomHeader.module.css'
 
 type ShareState = 'idle' | 'copied' | 'failed'
 
-export function RoomHeader({ code }: { code: string }) {
+type RoomHeaderProps = {
+  readonly code: string
+  readonly invite?: boolean
+  readonly children?: ReactNode
+}
+
+export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
   const [showQr, setShowQr] = useState(false)
   const [share, setShare] = useState<ShareState>('idle')
   const [codeCopy, setCodeCopy] = useState<ShareState>('idle')
@@ -66,12 +72,17 @@ export function RoomHeader({ code }: { code: string }) {
         </span>
       </div>
       <div className={styles.actions}>
-        <Button variant="secondary" size="sm" onClick={() => setShowQr(true)}>
-          QR
-        </Button>
-        <Button variant="secondary" size="sm" onClick={shareLink}>
-          {share === 'copied' ? 'Đã chép' : 'Mời'}
-        </Button>
+        {children}
+        {invite && (
+          <>
+            <Button variant="secondary" size="sm" onClick={() => setShowQr(true)}>
+              QR
+            </Button>
+            <Button variant="secondary" size="sm" onClick={shareLink}>
+              {share === 'copied' ? 'Đã chép' : 'Mời'}
+            </Button>
+          </>
+        )}
       </div>
       {codeCopy === 'failed' && (
         <p className={styles.fallback}>

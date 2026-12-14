@@ -1,20 +1,21 @@
 # Cảnh làng 3D
 
-> **Trạng thái:** có từ F2, dùng làm nền cho mọi màn hình. Đã xem ảnh chụp từ Chrome headless (màn 390×844, WebGL bằng SwiftShader) với 5 người chơi thật qua BE. **Chưa thử trên iPhone**, nên hiệu năng chưa đo.
+> **Trạng thái:** có từ F2, dùng làm nền cho mọi màn hình. F3 thêm ánh sáng ngày/đêm và nhân vật chết. Đã xem ảnh chụp từ Chrome headless (màn 390×844, WebGL bằng SwiftShader) với 5 người chơi thật qua BE. **Chưa thử trên iPhone**, nên hiệu năng chưa đo.
 
 ## Mục đích
 
-Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi thành vòng quanh lửa, quản trò đứng ngoài thì đứng phía sau. Cảnh chỉ hiển thị điều `state` công khai: tên, ghế, ai là chủ phòng, ai đang kết nối. Chuyển ngày/đêm, chết và lật thẻ vai thuộc F3.
+Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi thành vòng quanh lửa, quản trò đứng ngoài thì đứng phía sau. Cảnh chỉ hiển thị điều `state` công khai: tên, ghế, ai là chủ phòng, ai đang kết nối, ai còn sống, pha ngày hay đêm. Ngày/đêm và người chết có từ F3 ([in-game.md](in-game.md#cảnh-3d)); lật thẻ vai 3D chưa làm.
 
 ## Thành phần
 
 | File                                                   | Việc                                                                                         |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [VillageScene.tsx](../../src/scene/VillageScene.tsx)   | `<Canvas>` cố định phủ màn hình, `pointer-events: none`; nền, sương, đèn trời, sao, mặt đất  |
+| [VillageScene.tsx](../../src/scene/VillageScene.tsx)   | `<Canvas>` cố định phủ màn hình, `pointer-events: none`; mặt đất                             |
+| [Daylight.tsx](../../src/scene/Daylight.tsx)           | Nền, sương, đèn trời, sao; chuyển dần giữa đêm và ngày theo `phase.kind`                     |
 | [Campfire.tsx](../../src/scene/Campfire.tsx)           | Đống lửa dựng bằng khối: khúc gỗ, vòng đá, ngọn lửa và đèn điểm nhấp nháy                    |
 | [Village.tsx](../../src/scene/Village.tsx)             | Nhà, cây, đá, đèn lồng từ model GLB, vị trí cố định theo seed                                |
 | [Gathering.tsx](../../src/scene/Gathering.tsx)         | Đọc `players` từ store, xếp chỗ ngồi, điều khiển camera                                      |
-| [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit` hoặc `idle`, nhãn tên bằng `Html` của drei                |
+| [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit`, `idle` hoặc `die` (người chết), nhãn tên bằng `Html`     |
 | [layout.ts](../../src/scene/layout.ts)                 | Hàm thuần: bán kính vòng, vị trí ghế, khoảng cách camera theo tỉ lệ màn hình, vị trí nhà cây |
 | [characters.ts](../../src/scene/characters.ts)         | Ghế → nhân vật                                                                               |
 | [village-models.ts](../../src/scene/village-models.ts) | Danh sách model làng và nạp trước                                                            |
@@ -43,14 +44,14 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 - `public/models/town/Textures/colormap.png` thật ra là file **`variation-a.png`** của pack (mái xanh dương/tím), đổi tên vì GLB trỏ cứng tới `Textures/colormap.png` (anh trai chọn màu này ngày 2026-12-14).
 - `fence`, `cart`, `stall-bench` đã chép theo danh sách được duyệt nhưng **chưa dùng** trong cảnh.
 - Không dùng các nhân vật alien, robot, zombie, knight, soldier, raider, worker vì dễ bị hiểu là gợi ý vai hoặc trạng thái chết.
-- Mỗi nhân vật có 32 hoạt ảnh (`idle`, `sit`, `die`, `emote-yes`…), sẵn cho F3.
+- Mỗi nhân vật có 32 hoạt ảnh (`idle`, `sit`, `die`, `emote-yes`…). Đang dùng `sit`, `idle`, `die`.
 - Nhà ghép từ 4 mảnh tường 1 ô và một mái, phóng to 1.8 lần, cửa quay vào lửa.
 
 ## Tài nguyên và hiệu năng
 
 - Model nạp bằng `useGLTF` của drei với `useDraco = false`, `useMeshopt = false` để không tải bộ giải nén từ CDN. Model làng được nạp trước lúc tải trang; nhân vật chỉ nạp khi có người ngồi ghế tương ứng.
 - Model nằm trong bộ nhớ đệm của `useGLTF` suốt phiên chơi, không giải phóng. Mỗi `Avatar` clone khung xương (`SkeletonUtils.clone`) và clone material để chỉnh độ trong riêng; material clone được `dispose()` khi avatar bị gỡ, texture dùng chung không bị giải phóng.
-- `dpr` tối đa 2. Không đổ bóng. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng.
+- `dpr` tối đa 2. Không đổ bóng. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng. Chuyển ngày/đêm chỉ đổi màu và cường độ của các đèn này, không thêm đèn.
 - Ước tính draw call: làng khoảng 80, mỗi nhân vật 2. Chưa đo trên iPhone.
 
 ## Kiểm thử
@@ -62,5 +63,5 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 ## Giới hạn
 
 - Mới xem qua ảnh chụp headless; màu và độ sáng trên màn iPhone có thể khác.
-- Chưa đo FPS, nhiệt độ máy trên iPhone; chưa giảm tần suất vẽ khi phát cutscene (F4).
+- Chưa đo FPS, nhiệt độ máy trên iPhone; chưa giảm tần suất vẽ khi phát cutscene.
 - Nhà chưa gộp mesh hay instancing; làm khi đo thấy chậm.

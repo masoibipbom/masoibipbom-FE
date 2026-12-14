@@ -1,6 +1,6 @@
 # Thành phần dùng chung
 
-> **Trạng thái:** có lớp mạng và store của F1; component, hàm phòng chờ và cảnh 3D của F2. Hành vi chi tiết: [features/room-connection.md](features/room-connection.md), [features/lobby.md](features/lobby.md), [features/village-scene.md](features/village-scene.md).
+> **Trạng thái:** có lớp mạng và store của F1; component, hàm phòng chờ và cảnh 3D của F2; hàm trong ván và cutscene của F3. Hành vi chi tiết: [features/room-connection.md](features/room-connection.md), [features/lobby.md](features/lobby.md), [features/village-scene.md](features/village-scene.md), [features/in-game.md](features/in-game.md).
 
 ## Bảng màu
 
@@ -51,7 +51,9 @@
 
 - **`roomStore`**, **`useRoom(selector)`**: trạng thái phòng dùng chung cho UI 2D và cảnh 3D. **`createRoomStore()`** tạo store riêng cho test.
 - **`applyServerMessage(snapshot, message, receivedAt)`**: hàm thuần cập nhật trạng thái theo một message.
-- **`remainingMs(view, clockOffsetMs, now)`**, **`clockOffsetMs(serverTime, receivedAt)`**: thời gian còn lại của pha, đứng yên khi tạm dừng.
+- **`remainingMs(view, clockOffsetMs, now)`**, **`clockOffsetMs(serverTime, receivedAt)`**: thời gian còn lại tới `deadline_at`, đứng yên khi tạm dừng.
+- **`phaseClock(view, clockOffsetMs, now)`** → `{remainingMs, waitingCutscene} | null`: như trên nhưng không tính phần cutscene còn chiếu; khi `now < cutscene_until` thì đứng yên ở thời lượng pha và `waitingCutscene = true`.
+- **`cutscenes`**, **`cutsceneSeq`**, **`shiftCutscene()`**: hàng đợi cutscene; `cutsceneSeq` tăng mỗi lần lấy ra (hàng rỗng thì không đổi), để hai cutscene trùng tên liền nhau vẫn là hai lượt phát.
 
 ## Dịch vụ — [src/app/services.ts](../src/app/services.ts)
 
@@ -66,6 +68,24 @@ Hàm thuần, không I/O:
 - **`messages.ts`**: `httpFailureText(HttpFailure)`, `commandErrorText(RequestFailureCode)`, `endNoticeText(ConnectionEnd)` → `{title, body, action}`. Bảng câu chữ khai báo bằng `Record` theo kiểu sinh từ BE, nên BE thêm mã lỗi mới thì `tsc` báo thiếu.
 - **`settings.ts`**: `NUMBER_LIMITS`, `ROLE_ORDER`, `ROLE_LABELS`, `MODERATOR_MODES`, `MODERATOR_MODE_LABELS`, `stepNumber(value, limit, ±1)`, `formatSeconds(s)`, `countPlayers(players)` (bỏ quản trò đứng ngoài), `roleSetupText(role_setup, roles)`. Giới hạn số chép từ tài liệu BE chỉ để chặn nút +/−; server vẫn kiểm tra.
 
+## Trong ván — [src/game/](../src/game/)
+
+Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: chỉ đổi `state` thành chữ và lệnh.
+
+- **`labels.ts`**: `ROLE_NAMES`, `ROLE_DESCRIPTIONS`, `PHASE_TITLES`, `NIGHT_STEP_NAMES`, `ALIGNMENT_TEXT`, `WINNER_TEXT`, `NO_WINNER_TEXT`, `phaseTitle(kind, night, step)`. Khai báo bằng `Record` theo kiểu sinh từ BE, nên BE thêm vai hay pha mới thì `tsc` báo thiếu.
+- **`prompt.ts`**: `PROMPT_COPY` (câu hướng dẫn, nút xác nhận, câu sau khi gửi theo `prompt.action`), `isTargetAction(action)`, `selectionLimit(action)` (Cupid 2, còn lại 1), `toggleTarget(selected, id, limit)`, `promptCommand(action, {targets, save})` → `ClientMessage | null` (`null` khi chưa chọn đủ).
+- **`votes.ts`**: `tallyVotes(votes, seatOf)` → `{byTarget, abstained}`: gom người vote theo mục tiêu, xếp theo ghế. Chỉ để hiển thị, không quyết định ai bị treo.
+- **`moderator.ts`**: `moderatorControls(view)` → `{skip, extend, pause, resume, end}` theo bảng quyền M3.2 của BE; `canVoteResume(view)`; `EXTEND_SECONDS = 30`.
+- **`players.ts`**: `bySeat`, `playerDirectory(players)` → `{name, names, seat, get}` (id lạ trả `UNKNOWN_PLAYER`), `formatClock(ms)` → `m:ss` làm tròn lên.
+- **`use-now.ts`**: hook `useNow(intervalMs)` trả `Date.now()` cập nhật theo chu kỳ, tự dọn timer.
+
+## Cutscene — [src/cutscene/](../src/cutscene/)
+
+- **`CutsceneStage`**: bọc nội dung phòng, phát hàng đợi cutscene trên một thẻ `<video>` toàn màn hình, tải trước 12 video, cung cấp `CutsceneSoundContext`. Chi tiết: [features/in-game.md](features/in-game.md#cutscene).
+- **`useCutsceneSound()`** → `{soundOn, setSound(on)}`; ngoài `CutsceneStage` thì `setSound` không làm gì.
+- **`SoundToggle`**: nút đá `size="sm"` có `aria-pressed`, bật/tắt tiếng video.
+- **`cutscenes.ts`**: `CUTSCENE_IDS` (đủ 12 id của giao thức), `cutsceneUrl(id)` → `/cutscenes/<id>.mp4`, `CUTSCENE_WATCHDOG_MS`.
+
 ## Component — [src/components/](../src/components/)
 
 Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone-ui.md).
@@ -79,6 +99,7 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 ## Lệnh trong phòng — [src/screens/room/room-commands.ts](../src/screens/room/room-commands.ts)
 
 - **`RoomCommandsContext`**: `RoomScreen` cung cấp `{request(ClientMessage)}` trỏ tới kết nối hiện tại. Ngoài phòng thì mọi lệnh trả `disconnected`.
+- **`RoomHeader({code, invite?, children?})`**: thanh mã phòng. `invite = false` ẩn nút QR và Mời; `children` là nút thêm đặt trước chúng (ví dụ `SoundToggle`).
 - **`useCommand()`** → `{send, pending, error}`. `send(message)` trả `Promise<boolean>`; `error` là câu tiếng Việt từ `commandErrorText`. Mỗi lần gọi hook có trạng thái riêng, nên lỗi hiện đúng chỗ thao tác.
 
 ## Cảnh 3D — [src/scene/](../src/scene/)
@@ -87,6 +108,7 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `facingCenter(x, z)`.
 - **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
 - **`palette.ts`**: `documentPalette()` đọc 10 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
+- **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`. Dùng trong `Daylight.tsx`.
 
 ## Hỗ trợ test — [src/test/](../src/test/)
 

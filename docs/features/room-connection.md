@@ -93,15 +93,15 @@ Màn hình hiển thị theo `code`, không hiện nguyên `message` kỹ thuậ
 
 `roomStore` (zustand vanilla) và hook `useRoom(selector)`. Trạng thái:
 
-| Field           | Ý nghĩa                                                                                                  |
-| --------------- | -------------------------------------------------------------------------------------------------------- |
-| `status`        | `idle` \| `connecting` \| `open` \| `reconnecting` \| `closed`                                           |
-| `end`           | `ConnectionEnd` khi phiên kết thúc, ngược lại `null`                                                     |
-| `playerId`      | Lấy từ `welcome`                                                                                         |
-| `view`          | `StateView` mới nhất. `state` có `version` **nhỏ hơn** bản đang giữ bị bỏ; bằng hoặc lớn hơn thì thay cả |
-| `clockOffsetMs` | `server_time` trừ giờ máy lúc nhận `state`, tính lại mỗi lần nhận                                        |
-| `cutscenes`     | Hàng đợi `cutscene.id` theo thứ tự nhận; `shiftCutscene()` lấy ra cái đầu sau khi phát xong              |
-| `lastError`     | `error` không gắn lệnh nào (ví dụ `rate_limited`, `bad_message`); `clearError()` để xóa                  |
+| Field           | Ý nghĩa                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `status`        | `idle` \| `connecting` \| `open` \| `reconnecting` \| `closed`                                                    |
+| `end`           | `ConnectionEnd` khi phiên kết thúc, ngược lại `null`                                                              |
+| `playerId`      | Lấy từ `welcome`                                                                                                  |
+| `view`          | `StateView` mới nhất. `state` có `version` **nhỏ hơn** bản đang giữ bị bỏ; bằng hoặc lớn hơn thì thay cả          |
+| `clockOffsetMs` | `server_time` trừ giờ máy lúc nhận `state`, tính lại mỗi lần nhận                                                 |
+| `cutscenes`     | Hàng đợi `cutscene.id` theo thứ tự nhận; `shiftCutscene()` lấy ra cái đầu sau khi phát xong và tăng `cutsceneSeq` |
+| `lastError`     | `error` không gắn lệnh nào (ví dụ `rate_limited`, `bad_message`); `clearError()` để xóa                           |
 
 Nhận `state` bằng `version` hiện tại vẫn thay (Claude chọn) vì sau khi kết nối lại server gửi lại `state` đầy đủ có thể cùng `version`.
 

@@ -27,6 +27,18 @@ describe('room store', () => {
     expect(store.getState().cutscenes).toEqual(['lynch', 'lover_died', 'win_village'])
     store.getState().shiftCutscene()
     expect(store.getState().cutscenes).toEqual(['lover_died', 'win_village'])
+    expect(store.getState().cutsceneSeq).toBe(1)
+  })
+
+  it('đếm lượt phát để hai cutscene trùng tên liên tiếp vẫn là hai lượt; hàng rỗng thì không đổi', () => {
+    const store = createRoomStore()
+    store.getState().shiftCutscene()
+    expect(store.getState().cutsceneSeq).toBe(0)
+    store.getState().receive({ type: 'cutscene', data: { id: 'lover_died' } }, 0)
+    store.getState().receive({ type: 'cutscene', data: { id: 'lover_died' } }, 0)
+    store.getState().shiftCutscene()
+    expect(store.getState().cutscenes).toEqual(['lover_died'])
+    expect(store.getState().cutsceneSeq).toBe(1)
   })
 
   it('ghi lại người chơi, lỗi không gắn lệnh và trạng thái kết nối; reset về ban đầu', () => {
