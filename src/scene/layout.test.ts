@@ -6,6 +6,8 @@ import {
   cameraDistance,
   circleRadius,
   seatPlacements,
+  groundScatter,
+  villageExtras,
   villageProps,
 } from './layout'
 
@@ -67,5 +69,34 @@ describe('villageProps', () => {
     for (const prop of villageProps(7, counts)) {
       expect(Math.hypot(prop.x, prop.z)).toBeGreaterThan(clearing)
     }
+  })
+})
+
+describe('villageExtras', () => {
+  it('có hàng rào, ghế và xe kéo, không lấn vòng ngồi và chừa phía camera', () => {
+    const extras = villageExtras(8)
+    expect(extras.filter((prop) => prop.kind === 'fence')).toHaveLength(6)
+    expect(extras.filter((prop) => prop.kind === 'bench')).toHaveLength(2)
+    expect(extras.filter((prop) => prop.kind === 'cart')).toHaveLength(1)
+    const clearing = circleRadius(15) + 1.8 + 1
+    for (const prop of extras) {
+      expect(Math.hypot(prop.x, prop.z)).toBeGreaterThan(clearing)
+      const fromCameraSide = Math.abs(Math.atan2(prop.z, prop.x) - Math.PI / 2)
+      expect(fromCameraSide).toBeGreaterThan(CAMERA_GAP_HALF_ANGLE - 0.1)
+    }
+  })
+})
+
+describe('groundScatter', () => {
+  it('cố định theo seed, nằm trong vành khăn, rải cả phía camera vì vật thấp', () => {
+    const items = groundScatter(3, 200, 6, 20)
+    expect(items).toEqual(groundScatter(3, 200, 6, 20))
+    expect(items).toHaveLength(200)
+    for (const item of items) {
+      const radius = Math.hypot(item.x, item.z)
+      expect(radius).toBeGreaterThanOrEqual(6 - 1e-9)
+      expect(radius).toBeLessThanOrEqual(20 + 1e-9)
+    }
+    expect(items.some((item) => item.z > 0 && Math.abs(item.x) < item.z)).toBe(true)
   })
 })

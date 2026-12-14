@@ -7,6 +7,7 @@ import { CutsceneStage } from '../../cutscene/CutsceneStage'
 import { normalizeRoomCode } from '../../lobby/validation'
 import type { RoomConnection } from '../../net/connection'
 import { connectRoom } from '../../net/room-session'
+import { watchWake } from '../../net/wake'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
 import { GameScreen } from './game/GameScreen'
@@ -54,7 +55,9 @@ function Room({ code }: { code: string }) {
       credentialStore,
     })
     connection.current = opened
+    const stopWatching = watchWake(() => opened.resume())
     return () => {
+      stopWatching()
       opened.stop()
       connection.current = null
       roomStore.getState().reset()

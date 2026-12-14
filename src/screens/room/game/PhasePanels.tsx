@@ -7,6 +7,7 @@ import { bySeat, playerDirectory } from '../../../game/players'
 import { isTargetAction } from '../../../game/prompt'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { useCommand } from '../room-commands'
+import { RoleCard3D } from '../../../scene/RoleCard3D'
 import { TargetPrompt } from './TargetPrompt'
 import styles from './PhasePanels.module.css'
 
@@ -24,23 +25,26 @@ export function RoleReveal({ view }: { view: StateView }) {
 
   return (
     <div className={styles.stack}>
-      <div className={revealed ? `${styles.card} ${styles.open}` : styles.card}>
-        {revealed ? (
-          <>
-            <Heading>{ROLE_NAMES[role]}</Heading>
-            <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
-            {role === 'werewolf' && (
-              <p className={styles.highlight}>
-                {team.length === 0
-                  ? 'Bạn là Sói duy nhất.'
-                  : `Đồng đội Sói: ${directory.names(team)}.`}
-              </p>
-            )}
-          </>
-        ) : (
-          <p className={styles.text}>Che màn hình rồi lật thẻ để xem vai của bạn.</p>
-        )}
-      </div>
+      <RoleCard3D
+        title={ROLE_NAMES[role]}
+        revealed={revealed}
+        onFlip={() => setRevealed((value) => !value)}
+      />
+      {revealed ? (
+        <div className={styles.stack} role="status">
+          <p className={styles.srOnly}>Vai của bạn: {ROLE_NAMES[role]}</p>
+          <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
+          {role === 'werewolf' && (
+            <p className={styles.highlight}>
+              {team.length === 0
+                ? 'Bạn là Sói duy nhất.'
+                : `Đồng đội Sói: ${directory.names(team)}.`}
+            </p>
+          )}
+        </div>
+      ) : (
+        <p className={styles.text}>Che màn hình rồi chạm vào thẻ để xem vai của bạn.</p>
+      )}
       <Button variant="secondary" size="sm" onClick={() => setRevealed((value) => !value)}>
         {revealed ? 'Úp thẻ' : 'Lật thẻ'}
       </Button>
@@ -178,6 +182,26 @@ export function GameOverPanel({ view }: { view: StateView }) {
         <p className={styles.text}>Chờ {host?.nickname ?? 'chủ phòng'} mở ván mới…</p>
       )}
       <ErrorText>{back.error}</ErrorText>
+    </div>
+  )
+}
+
+export function LoverNotice({ view }: { view: StateView }) {
+  const [dismissed, setDismissed] = useState<string | null>(null)
+  const loverId = view.you.lover_id
+  if (loverId === null || loverId === dismissed || view.room.status !== 'in_game') {
+    return null
+  }
+  const directory = playerDirectory(view.players)
+  return (
+    <div className={styles.notice} role="status">
+      <p className={styles.noticeText}>
+        Bạn và <strong>{directory.name(loverId)}</strong> là cặp đôi. Một người chết thì người kia
+        chết theo.
+      </p>
+      <Button variant="secondary" size="sm" onClick={() => setDismissed(loverId)}>
+        Đã hiểu
+      </Button>
     </div>
   )
 }

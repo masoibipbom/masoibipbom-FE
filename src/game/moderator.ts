@@ -1,6 +1,7 @@
 import type { StateView } from '../protocol/generated/StateView'
 
 export const EXTEND_SECONDS = 30
+export const END_GAME_HOLD_MS = 5_000
 
 export type ModeratorControls = {
   readonly skip: boolean

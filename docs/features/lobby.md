@@ -19,7 +19,7 @@ Hợp đồng gốc nằm ở BE: `docs/features/rooms.md` (HTTP) và `docs/feat
 
 - Đường dẫn `/join/{CODE}` theo tài liệu BE. `/room/:code` do Claude chọn.
 - `VITE_API_URL` thiếu hoặc sai thì mọi đường dẫn chỉ hiện thông báo lỗi cấu hình.
-- Mở thẳng `/join/...` hay `/room/...` cần server trả `index.html` cho mọi đường dẫn. `pnpm dev` đã làm vậy; cấu hình rewrite trên Vercel để tới F5.
+- Mở thẳng `/join/...` hay `/room/...` cần server trả `index.html` cho mọi đường dẫn. `pnpm dev` đã làm vậy; trên Vercel dùng rewrite trong [vercel.json](../../vercel.json), xem [deploy.md](deploy.md).
 
 ## Luồng chính
 

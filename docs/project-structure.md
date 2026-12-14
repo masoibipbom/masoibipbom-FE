@@ -1,6 +1,6 @@
 # Cấu trúc dự án
 
-> **Trạng thái:** xong F1 (lớp mạng, store), F2 (vào phòng, phòng chờ, cảnh làng 3D) và mã F3 (màn hình trong ván, cutscene, ngày/đêm). F2 và F3 đã thử với BE thật trong trình duyệt trên máy tính, chưa thử trên iPhone. Cây dưới đây chỉ liệt kê những gì đang có trong repo.
+> **Trạng thái:** xong F1 (lớp mạng, store), F2 (vào phòng, phòng chờ, cảnh làng 3D), F3 (màn hình trong ván, cutscene, ngày/đêm), F4 (lật thẻ vai 3D, thông báo cặp đôi) và F5 (cấu hình Vercel, kết nối lại khi app quay lại). F2–F5 đã thử với BE thật trong trình duyệt trên máy tính, chưa thử trên iPhone. Cây dưới đây chỉ liệt kê những gì đang có trong repo.
 
 ## Cây thư mục
 
@@ -17,21 +17,22 @@
 ├── .prettierrc.json       # không dấu chấm phẩy, nháy đơn, rộng 100 cột
 ├── .gitattributes         # ép LF; mp4, png, glb là binary
 ├── .env.example           # mẫu biến VITE_API_URL; bản thật là .env.local (git ignore)
+├── vercel.json            # rewrite mọi đường dẫn về index.html cho SPA, xem features/deploy.md
 ├── public/                # file tĩnh Vite chép nguyên vào gốc bản build
-│   ├── favicon-32.png     # icon tab, từ assets/logo.png
-│   ├── favicon-192.png    # icon tab độ phân giải cao, từ assets/logo.png
-│   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, từ assets/logo2.png
+│   ├── favicon-32.png     # icon tab, từ scripts/logo/logo.png
+│   ├── favicon-192.png    # icon tab độ phân giải cao, từ scripts/logo/logo.png
+│   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, từ scripts/logo/logo2.png
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
-│   ├── cutscenes/         # 12 video cutscene chép từ assets/, tên trùng cutscene.id, xem features/in-game.md
+│   ├── cutscenes/         # 12 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh
 ├── scripts/
-│   ├── make-icons.ps1     # tạo lại các icon trong public/ từ logo gốc (Windows PowerShell)
+│   ├── logo/              # logo gốc anh trai tạo (logo.png, logo2.png), chỉ make-icons.ps1 dùng
+│   ├── make-icons.ps1     # tạo lại các icon trong public/ từ scripts/logo/ (Windows PowerShell)
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
-├── assets/                # bản gốc video cutscene và logo anh trai tạo; Vite không phục vụ thư mục này
 └── src/
     ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục
     ├── App.tsx            # router + cảnh 3D nền; báo lỗi khi thiếu VITE_API_URL
@@ -44,7 +45,8 @@
     ├── net/
     │   ├── http.ts        # tạo phòng, vào phòng, xem phòng
     │   ├── credentials.ts # lưu token theo mã phòng trong localStorage
-    │   ├── connection.ts  # WebSocket: auth, ping, req_id, mã đóng, kết nối lại
+    │   ├── connection.ts  # WebSocket: auth, ping, req_id, mã đóng, kết nối lại, resume
+    │   ├── wake.ts        # nghe trang hiện lại / có mạng để gọi resume
     │   └── room-session.ts # nối kết nối với store, xóa token khi phiên kết thúc
     ├── store/
     │   ├── room-store.ts  # store zustand của phòng + hook useRoom
@@ -53,14 +55,15 @@
     │   └── services.ts    # roomsApi và credentialStore dùng chung cho các màn hình
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, useNow
-    ├── cutscene/          # CutsceneStage (phát video, tải trước), SoundToggle, danh sách cutscene
-    ├── components/        # Button, Field/ErrorText, Screen/Panel, Title/Heading, QrCode (giao diện đá rêu)
+    ├── cutscene/          # CutsceneStage (phát video, tải trước, nối âm thanh), SoundToggle (icon loa), danh sách cutscene
+    ├── audio/             # Web Audio: tiếng bấm tự tạo, nhạc nền ngày/đêm
+    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
     │   └── room/          #   /room/:code: kết nối, phòng chờ, cài đặt, thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
-    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera, ngày/đêm
+    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera, ngày/đêm, thẻ vai lật 3D
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)
@@ -117,7 +120,7 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 | `@react-three/drei` 10.7.9    | `scene/`: `useGLTF`, `Clone`, `useAnimations`, `Html`, `Stars` (anh trai duyệt ngày 2026-12-14) |
 | `uqr` 0.1.3                   | `components/QrCode.tsx`: mã hóa QR, FE tự vẽ SVG (anh trai duyệt ngày 2026-12-14)               |
 
-## Tài nguyên trong `assets/`
+## Video và logo của anh trai
 
-- Logo: `logo.png` (đầu sói, nền trong suốt) làm icon tab; `logo2.png` (nền tím, có chữ) làm icon màn hình chính iPhone, vì iOS tô nền trong suốt thành màu đen (anh trai chốt ngày 2026-12-14). Icon trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì chạy lại lệnh này.
-- 12 video cutscene (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Vite không phục vụ `assets/`, nên bản dùng trong app là bản chép ở `public/cutscenes/` (anh trai chốt ngày 2026-12-14). Đổi video thì chép lại cả hai chỗ.
+- Logo trong `scripts/logo/`: `logo.png` (đầu sói, nền trong suốt) làm icon tab; `logo2.png` (nền tím, có chữ) làm icon màn hình chính iPhone, vì iOS tô nền trong suốt thành màu đen (anh trai chốt ngày 2026-12-14). Icon trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì chạy lại lệnh này.
+- 12 video cutscene trong `public/cutscenes/` (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Thư mục `assets/` cũ (chứa bản trùng của video và logo) đã bỏ ngày 2026-12-14 theo ý anh trai; lấy lại được từ lịch sử git.

@@ -1,6 +1,6 @@
 # Thành phần dùng chung
 
-> **Trạng thái:** có lớp mạng và store của F1; component, hàm phòng chờ và cảnh 3D của F2; hàm trong ván và cutscene của F3. Hành vi chi tiết: [features/room-connection.md](features/room-connection.md), [features/lobby.md](features/lobby.md), [features/village-scene.md](features/village-scene.md), [features/in-game.md](features/in-game.md).
+> **Trạng thái:** có lớp mạng và store của F1; component, hàm phòng chờ và cảnh 3D của F2; hàm trong ván và cutscene của F3; `HoldButton` và âm thanh (`src/audio/`); thẻ vai 3D của F4; `resume` và `watchWake` của F5. Hành vi chi tiết: [features/room-connection.md](features/room-connection.md), [features/lobby.md](features/lobby.md), [features/village-scene.md](features/village-scene.md), [features/in-game.md](features/in-game.md).
 
 ## Bảng màu
 
@@ -27,7 +27,7 @@
 
 `--font-game` là font duy nhất của app (Texturina, dự phòng Georgia/serif). `global.css` gán nó cho `body` và cho `button`, `input`, `select`, `textarea` kế thừa. Font khai báo trong [src/styles/fonts.css](../src/styles/fonts.css).
 
-`palette.ts` của cảnh 3D chỉ đọc 10 màu đầu.
+`palette.ts` của cảnh 3D đọc 10 màu đầu cùng `stone` và `stone-dark`.
 
 ## Cấu hình — [src/config.ts](../src/config.ts)
 
@@ -44,8 +44,9 @@
 
 - **`createRoomsApi(httpBase, fetch?)`**: `createRoom`, `joinRoom`, `getRoom`, trả `HttpResult<T>`, không `throw`. **`roomSocketUrl(wsBase, code)`**: đường dẫn WebSocket của phòng.
 - **`createCredentialStore(storage)`**: `load`, `save`, `clear` token theo mã phòng; nuốt lỗi của storage.
-- **`createRoomConnection(options)`**: `start`, `stop`, `request(ClientMessage)` → `Promise<RequestResult>`. Nhận `socketFactory` để test; mặc định dùng `WebSocket` của trình duyệt.
+- **`createRoomConnection(options)`**: `start`, `stop`, `resume` (kết nối lại ngay hoặc `ping` thử khi app quay lại, xem [features/room-connection.md](features/room-connection.md)), `request(ClientMessage)` → `Promise<RequestResult>`. Nhận `socketFactory` để test; mặc định dùng `WebSocket` của trình duyệt.
 - **`connectRoom(options)`**: reset store, mở kết nối, đổ message vào store, xóa token khi phiên kết thúc (`forgetsCredentials(end)`). Trả `RoomConnection`; màn hình phải gọi `stop()` khi rời phòng.
+- **`watchWake(onWake, page?, network?)`** ([wake.ts](../src/net/wake.ts)): gọi `onWake` khi trang hiện lại (`visibilitychange`), có mạng (`online`) hoặc khôi phục từ bộ nhớ đệm (`pageshow`). Mặc định nghe `document` và `window`; trả hàm gỡ listener.
 
 ## Store — [src/store/](../src/store/)
 
@@ -73,7 +74,7 @@ Hàm thuần, không I/O:
 Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: chỉ đổi `state` thành chữ và lệnh.
 
 - **`labels.ts`**: `ROLE_NAMES`, `ROLE_DESCRIPTIONS`, `PHASE_TITLES`, `NIGHT_STEP_NAMES`, `ALIGNMENT_TEXT`, `WINNER_TEXT`, `NO_WINNER_TEXT`, `phaseTitle(kind, night, step)`. Khai báo bằng `Record` theo kiểu sinh từ BE, nên BE thêm vai hay pha mới thì `tsc` báo thiếu.
-- **`prompt.ts`**: `PROMPT_COPY` (câu hướng dẫn, nút xác nhận, câu sau khi gửi theo `prompt.action`), `isTargetAction(action)`, `selectionLimit(action)` (Cupid 2, còn lại 1), `toggleTarget(selected, id, limit)`, `promptCommand(action, {targets, save})` → `ClientMessage | null` (`null` khi chưa chọn đủ).
+- **`prompt.ts`**: `PROMPT_COPY` (câu hướng dẫn, nút xác nhận, câu sau khi gửi theo `prompt.action`), `isTargetAction(action)`, `selectionLimit(action)` (Cupid 2, còn lại 1), `toggleTarget(selected, id, limit)`, `promptCommand(action, {targets, save})` → `ClientMessage | null` (`null` khi chưa chọn đủ), `awaitsAction(prompt)` (có `prompt` chưa gửi).
 - **`votes.ts`**: `tallyVotes(votes, seatOf)` → `{byTarget, abstained}`: gom người vote theo mục tiêu, xếp theo ghế. Chỉ để hiển thị, không quyết định ai bị treo.
 - **`moderator.ts`**: `moderatorControls(view)` → `{skip, extend, pause, resume, end}` theo bảng quyền M3.2 của BE; `canVoteResume(view)`; `EXTEND_SECONDS = 30`.
 - **`players.ts`**: `bySeat`, `playerDirectory(players)` → `{name, names, seat, get}` (id lạ trả `UNKNOWN_PLAYER`), `formatClock(ms)` → `m:ss` làm tròn lên.
@@ -83,14 +84,20 @@ Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: ch
 
 - **`CutsceneStage`**: bọc nội dung phòng, phát hàng đợi cutscene trên một thẻ `<video>` toàn màn hình, tải trước 12 video, cung cấp `CutsceneSoundContext`. Chi tiết: [features/in-game.md](features/in-game.md#cutscene).
 - **`useCutsceneSound()`** → `{soundOn, setSound(on)}`; ngoài `CutsceneStage` thì `setSound` không làm gì.
-- **`SoundToggle`**: nút đá `size="sm"` có `aria-pressed`, bật/tắt tiếng video.
+- **`SoundToggle`**: nút đá `size="sm"` chỉ có icon loa, `aria-pressed`, `aria-label`; bật/tắt chung tiếng video, tiếng bấm và nhạc nền.
 - **`cutscenes.ts`**: `CUTSCENE_IDS` (đủ 12 id của giao thức), `cutsceneUrl(id)` → `/cutscenes/<id>.mp4`, `CUTSCENE_WATCHDOG_MS`.
+
+## Âm thanh — [src/audio/](../src/audio/)
+
+- **`createAudioEngine()`**: `setEnabled(on)` (gọi trong thao tác chạm: tạo `AudioContext`, phát hai thẻ nhạc), `setMusic(track, ducked)`, `playSfx(kind)` (không làm gì khi tắt tiếng), `dispose()`. `CutsceneStage` giữ một engine.
+- **`sounds.ts`**: `SFX_TONES`, `sfxKindFor(variant)`, `MUSIC_TRACKS`, `musicMix(track, enabled, ducked)`, các hằng `MUSIC_VOLUME`, `MUSIC_DUCK`, `MUSIC_FADE_SECS`. Chi tiết: [features/in-game.md](features/in-game.md#âm-thanh).
 
 ## Component — [src/components/](../src/components/)
 
 Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone-ui.md).
 
-- **`Button`**: nút đá rêu. `variant`: `primary` (chữ hổ phách), `secondary` (chữ trăng), `danger` (đá ám đỏ), `ghost` (chữ trơn gạch chấm, không có đá). `size` `md` (cao 48px, mặc định) | `sm` (44px, dùng cho chip và nút +/−). `busy` vừa khóa nút vừa đặt `aria-busy`. Truyền `aria-pressed` thì nút có trạng thái chọn: lún xuống, chữ sáng. Mặc định `type="button"`.
+- **`Button`**: nút đá rêu. `variant`: `primary` (chữ hổ phách), `secondary` (chữ trăng), `danger` (đá ám đỏ), `ghost` (chữ trơn gạch chấm, không có đá). `size` `md` (cao 48px, mặc định) | `sm` (44px, dùng cho chip và nút +/−). `busy` vừa khóa nút vừa đặt `aria-busy`. Truyền `aria-pressed` thì nút có trạng thái chọn: lún xuống, chữ sáng. Mặc định `type="button"`. Gắn `data-variant` để `CutsceneStage` chọn tiếng bấm.
+- **`HoldButton({durationMs, onComplete, holdingLabel, children, variant?, size?, busy?, disabled?})`**: nút phải nhấn giữ đủ `durationMs` mới gọi `onComplete`; hiện tiến độ và `holdingLabel(giâyCònLại)`. Hủy khi thả, mất pointer capture hoặc mất focus; bàn phím giữ phím cách/Enter. Hàm thuần ở [hold.ts](../src/components/hold.ts): `holdProgress`, `holdSecondsLeft`, `isHoldKey`. Dùng cho nút Kết thúc ván.
 - **`Field`**: nhãn + ô nhập kiểu rãnh khắc + dòng lỗi (`aria-invalid` làm viền đỏ, `aria-describedby`). Cỡ chữ 16px để Safari iOS không tự phóng to khi chạm. **`ErrorText`**: dòng lỗi `role="alert"`, không hiện gì khi `null`.
 - **`Screen`**: khung màn hình nổi trên cảnh 3D, có lề safe area; `align` `center` | `stretch`. **`Panel`**: phiến đá tối mờ có khung Kenney. Khối khác muốn cùng kiểu thì dùng `composes: panel from '…/components/Screen.module.css'` rồi chỉnh `padding`, `max-width` (như `Lobby`, `RoomHeader`). Nội dung cần cách mép ít nhất khoảng 1.2rem để không đè lên khung.
 - **`Title`** (`h1`) và **`Heading`** (`h2`), file [Title.tsx](../src/components/Title.tsx): tiêu đề có thanh phân cách hai bên, nhận `children` và `className`. `Title` giữ chữ trên một dòng, thanh phân cách tự co khi màn hẹp.
@@ -107,8 +114,11 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`VillageScene`**: canvas nền đặt một lần trong `App`. Chi tiết: [features/village-scene.md](features/village-scene.md).
 - **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `facingCenter(x, z)`.
 - **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
-- **`palette.ts`**: `documentPalette()` đọc 10 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
+- **`palette.ts`**: `documentPalette()` đọc 12 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
 - **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`. Dùng trong `Daylight.tsx`.
+- **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{title, revealed, onFlip}`; tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).
+- **`role-card.ts`**: `FLIP_SECS`, `flipProgress(current, target, delta)`, `easeInOut(t)`, `cardRotation(progress)`, `cardLift(progress)`, `fitFontSize(text, maxWidth, start, min, measure)`.
+- **`role-card-texture.ts`**: `createCardTexture()`, `paintCardBack(texture, palette)`, `paintCardFront(texture, palette, title)`, `loadCardFont(title)`. Vẽ Canvas 2D rồi đặt `needsUpdate`; người gọi phải `dispose()` texture.
 
 ## Hỗ trợ test — [src/test/](../src/test/)
 

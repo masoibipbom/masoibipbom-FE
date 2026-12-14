@@ -1,6 +1,6 @@
 import { Clone, useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
-import { type Prop, villageProps } from './layout'
+import { type Prop, villageExtras, villageProps } from './layout'
 import {
   ROCK_MODELS,
   ROOF_MODELS,
@@ -67,11 +67,22 @@ function VillageProp({ prop }: { prop: Prop }) {
       )
     case 'lantern':
       return <Model name="lantern" position={position} scale={prop.scale} />
+    case 'fence':
+      return <Model name="fence" position={position} rotation={prop.rotation} scale={prop.scale} />
+    case 'cart':
+      return <Model name="cart" position={position} rotation={prop.rotation} scale={prop.scale} />
+    case 'bench':
+      return (
+        <Model name="stall-bench" position={position} rotation={prop.rotation} scale={prop.scale} />
+      )
   }
 }
 
 export function Village() {
-  const props = useMemo(() => villageProps(VILLAGE_SEED, VILLAGE_COUNTS), [])
+  const props = useMemo(
+    () => [...villageProps(VILLAGE_SEED, VILLAGE_COUNTS), ...villageExtras(VILLAGE_COUNTS.houses)],
+    [],
+  )
   return (
     <group>
       {props.map((prop, index) => (

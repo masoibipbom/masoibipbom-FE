@@ -21,7 +21,14 @@ export function Button({
     .filter(Boolean)
     .join(' ')
   return (
-    <button {...rest} type={type} className={classes} disabled={disabled || busy} aria-busy={busy}>
+    <button
+      {...rest}
+      type={type}
+      data-variant={variant}
+      className={classes}
+      disabled={disabled || busy}
+      aria-busy={busy}
+    >
       {children}
     </button>
   )

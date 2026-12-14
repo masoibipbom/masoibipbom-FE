@@ -1,6 +1,6 @@
 # Kết nối phòng (F1)
 
-> **Trạng thái:** xong F1. Màn hình F2 dùng lớp này: [lobby.md](lobby.md). Chưa thử với BE thật hay trên iPhone, mới kiểm bằng unit test với socket và server giả.
+> **Trạng thái:** xong F1; F5 thêm `resume()` và `watchWake`. Màn hình F2–F4 dùng lớp này và đã chạy với BE thật trong trình duyệt trên máy tính ([lobby.md](lobby.md), [in-game.md](in-game.md)). **Chưa thử trên iPhone thật.**
 
 ## Mục đích
 
@@ -85,6 +85,7 @@ Màn hình hiển thị theo `code`, không hiện nguyên `message` kỹ thuậ
 
 - **Kết nối lại:** mọi mã đóng khác (1000 `heartbeat_timeout`, 1006 mất mạng, 1013 `try_again_later`…) thì chờ 1s, 2s, 4s, 8s rồi 15s cho mỗi lần sau, mở lại và gửi lại `auth` bằng token cũ. Nhận `welcome` thì đếm lại từ 1 giây. Lệnh đang chờ bị trả `'disconnected'`.
 - **Phòng đã mất (`room_gone`):** trình duyệt không cho biết mã HTTP khi upgrade WebSocket thất bại, nên không thấy được 404 như tài liệu BE mô tả. Vì vậy, khi socket đóng mà **chưa từng mở được**, FE gọi `GET /api/v1/rooms/{code}`: 404 thì kết thúc với `room_gone`; mạng lỗi hoặc phòng vẫn còn thì kết nối lại như thường (Claude chọn).
+- **Kết nối lại khi app quay lại (F5):** `RoomScreen` gọi `watchWake` ([net/wake.ts](../../src/net/wake.ts)) để nghe `visibilitychange` (chỉ khi trang hiện lại), `online` và `pageshow`, rồi gọi `connection.resume()`. Nếu đang chờ backoff thì mở lại ngay, báo `reconnecting`, đếm lại từ 1 giây. Nếu socket đang mở thì gửi `ping` thử: nhận bất kỳ message nào trong 5 giây (`RESUME_PROBE_MS`) thì giữ nguyên; im lặng thì đóng socket cũ bằng mã 1000, trả `'disconnected'` cho lệnh đang chờ và mở socket mới ngay (Claude chọn, vì sau khi iPhone khóa màn hình socket có thể đã chết mà chưa báo `close`). Socket đang mở dở hoặc đang có `ping` thử thì `resume()` không làm gì.
 - **`stop()`:** đóng socket bằng mã 1000, hủy heartbeat và hẹn giờ kết nối lại, trả `'disconnected'` cho lệnh đang chờ. Sự kiện đến muộn từ socket cũ bị bỏ qua.
 
 `connectRoom` trong `net/room-session.ts` nối các phần trên: reset store, mở kết nối, đổ message vào store, xóa token theo bảng trên khi phiên kết thúc.
@@ -117,11 +118,11 @@ Nhận `state` bằng `version` hiện tại vẫn thay (Claude chọn) vì sau 
 - `protocol/constants.test.ts`, `protocol/guards.test.ts`: mã đóng, backoff, kiểm tra message.
 - `net/http.test.ts`: đường dẫn, body, lỗi server, lỗi mạng, response sai dạng (dùng `fetch` giả).
 - `net/credentials.test.ts`: lưu theo mã phòng, dữ liệu hỏng, storage ném lỗi.
-- `net/connection.test.ts`: `auth`, `ping`, `req_id` với `ack`/`error`, hết hạn chờ, mã đóng kết thúc phiên, backoff, `room_gone`, `stop()`. Dùng socket giả (`src/test/fake-socket.ts`) và đồng hồ giả của Vitest.
+- `net/connection.test.ts`: `auth`, `ping`, `req_id` với `ack`/`error`, hết hạn chờ, mã đóng kết thúc phiên, backoff, `room_gone`, `stop()`, `resume()` (bỏ qua backoff, `ping` thử giữ hoặc bỏ socket, bỏ qua sự kiện của socket cũ).
+- `net/wake.test.ts`: gọi lại khi trang hiện lại, `online`, `pageshow`; bỏ qua khi trang bị ẩn; gỡ listener. Dùng socket giả (`src/test/fake-socket.ts`) và đồng hồ giả của Vitest.
 - `net/room-session.test.ts`, `store/*.test.ts`: nối vào store, xóa token, bỏ `state` cũ, hàng đợi cutscene, đồng hồ khi tạm dừng.
 
 ## Giới hạn
 
-- Chưa chạy với BE thật và chưa thử trên iPhone.
-- Chưa kết nối lại ngay khi app quay lại từ nền hoặc có mạng trở lại (sự kiện `visibilitychange`, `online`); hiện chỉ dựa vào backoff. Để F5 khi thử trên iPhone.
+- `resume()` đã thử trong trình duyệt trên máy tính bằng cách phát sự kiện giả và chặn `WebSocket.send` (F5): socket còn sống thì chỉ gửi `ping`; socket bị chặn thì 5 giây sau mở socket mới và gửi lại `auth`, phòng chờ vẫn giữ. **Chưa thử trên iPhone thật** (khóa màn hình, chuyển app, tắt Wi-Fi).
 - Thêm lệnh mới ở BE mà quên thêm vào `ClientMessage` thì FE không có kiểu cho lệnh đó (xem tài liệu BE, mục _Kiểu TypeScript cho FE_).

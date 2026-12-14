@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  awaitsAction,
   EMPTY_SELECTION,
   isTargetAction,
   promptCommand,
@@ -59,5 +60,13 @@ describe('promptCommand', () => {
     expect(isTargetAction('ready')).toBe(false)
     expect(isTargetAction('vote')).toBe(false)
     expect(isTargetAction('decoy')).toBe(true)
+  })
+})
+
+describe('awaitsAction', () => {
+  it('chỉ báo cần thao tác khi có prompt chưa gửi', () => {
+    expect(awaitsAction(null)).toBe(false)
+    expect(awaitsAction({ action: 'vote', targets: ['p2'], submitted: false })).toBe(true)
+    expect(awaitsAction({ action: 'decoy', targets: ['p2'], submitted: true })).toBe(false)
   })
 })

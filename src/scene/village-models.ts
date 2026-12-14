@@ -12,6 +12,9 @@ const ALL_MODELS = [
   ...SIDE_WALL_MODELS,
   'wall-wood-door',
   'lantern',
+  'fence',
+  'cart',
+  'stall-bench',
 ] as const
 
 export type VillageModel = (typeof ALL_MODELS)[number]

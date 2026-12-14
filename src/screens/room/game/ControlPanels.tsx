@@ -1,7 +1,12 @@
-import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
-import { EXTEND_SECONDS, canVoteResume, moderatorControls } from '../../../game/moderator'
+import { HoldButton } from '../../../components/HoldButton'
+import {
+  END_GAME_HOLD_MS,
+  EXTEND_SECONDS,
+  canVoteResume,
+  moderatorControls,
+} from '../../../game/moderator'
 import { playerDirectory } from '../../../game/players'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { useCommand } from '../room-commands'
@@ -58,7 +63,6 @@ export function PausePanel({ view }: { view: StateView }) {
 }
 
 export function HostControls({ view }: { view: StateView }) {
-  const [confirmEnd, setConfirmEnd] = useState(false)
   const command = useCommand()
   const controls = moderatorControls(view)
   if (!controls.skip && !controls.extend && !controls.pause && !controls.end) {
@@ -100,35 +104,17 @@ export function HostControls({ view }: { view: StateView }) {
             Tạm dừng
           </Button>
         )}
-        {controls.end && !confirmEnd && (
-          <Button variant="danger" size="sm" onClick={() => setConfirmEnd(true)}>
-            Kết thúc ván
-          </Button>
-        )}
       </div>
-      {confirmEnd && (
+      {controls.end && (
         <div className={styles.row}>
-          <span>Kết thúc ván này? Không ai thắng.</span>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={command.pending}
-            onClick={() => setConfirmEnd(false)}
-          >
-            Thôi
-          </Button>
-          <Button
-            variant="danger"
-            size="sm"
+          <HoldButton
+            durationMs={END_GAME_HOLD_MS}
             busy={command.pending}
-            onClick={async () => {
-              if (await command.send({ type: 'end_game' })) {
-                setConfirmEnd(false)
-              }
-            }}
+            holdingLabel={(seconds) => `Giữ thêm ${seconds} giây…`}
+            onComplete={() => void command.send({ type: 'end_game' })}
           >
-            Kết thúc
-          </Button>
+            Giữ 5 giây để kết thúc ván
+          </HoldButton>
         </div>
       )}
       <ErrorText>{command.error}</ErrorText>

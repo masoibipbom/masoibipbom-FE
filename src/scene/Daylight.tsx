@@ -10,6 +10,7 @@ const NIGHT = { hemisphere: 1.2, sun: 0.6 }
 const DAY = { hemisphere: 1.7, sun: 1.6 }
 const FOG_NEAR = 16
 const FOG_FAR = 40
+const MAX_DELTA = 0.1
 
 export function Daylight({ palette }: { palette: Palette }) {
   const day = useRoom((state) => isDaytime(state.view?.phase.kind))
@@ -36,7 +37,7 @@ export function Daylight({ palette }: { palette: Palette }) {
   const fog = useMemo(() => new Fog(palette.night, FOG_NEAR, FOG_FAR), [palette])
 
   useFrame((_, delta) => {
-    progress.current = stepDaylight(progress.current, day ? 1 : 0, delta)
+    progress.current = stepDaylight(progress.current, day ? 1 : 0, Math.min(delta, MAX_DELTA))
     const t = progress.current
     background.lerpColors(colors.nightSky, colors.daySky, t)
     fog.color.copy(background)

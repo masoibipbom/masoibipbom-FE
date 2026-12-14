@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Button } from '../../../components/Button'
 import { Screen } from '../../../components/Screen'
 import { SoundToggle } from '../../../cutscene/SoundToggle'
 import { phaseTitle } from '../../../game/labels'
 import { formatClock } from '../../../game/players'
+import { awaitsAction } from '../../../game/prompt'
 import { useNow } from '../../../game/use-now'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { phaseClock } from '../../../store/clock'
@@ -15,6 +17,7 @@ import {
   DiscussionPanel,
   GameOverPanel,
   HunterPanel,
+  LoverNotice,
   NightPanel,
   RoleReveal,
 } from './PhasePanels'
@@ -62,6 +65,7 @@ function PhaseBody({ view }: { view: StateView }) {
 }
 
 export function GameScreen({ view }: { view: StateView }) {
+  const [open, setOpen] = useState(true)
   const [expanded, setExpanded] = useState(false)
   const { kind, night, step } = view.phase
 
@@ -71,26 +75,44 @@ export function GameScreen({ view }: { view: StateView }) {
         <SoundToggle />
       </RoomHeader>
 
-      <section className={styles.sheet} aria-label="Trong ván">
+      <section
+        className={open ? styles.sheet : `${styles.sheet} ${styles.collapsed}`}
+        aria-label="Trong ván"
+      >
         <button
           type="button"
           className={styles.handle}
-          aria-expanded={expanded}
-          onClick={() => setExpanded((value) => !value)}
+          aria-expanded={open}
+          aria-controls="game-sheet-content"
+          onClick={() => setOpen((value) => !value)}
         >
           <span className={styles.grip} />
           <span className={styles.summary}>
             <strong>{phaseTitle(kind, night, step)}</strong>
             <PhaseClock view={view} />
           </span>
-          <span className={styles.toggle}>{expanded ? 'Thu gọn' : 'Chi tiết'}</span>
+          <span className={styles.toggle}>
+            {open ? 'Thu xuống' : 'Mở lên'}
+            {!open && awaitsAction(view.prompt) && (
+              <span className={styles.badge}>Cần thao tác</span>
+            )}
+          </span>
         </button>
 
-        <div className={styles.content}>
+        <div id="game-sheet-content" className={styles.content} hidden={!open}>
           <PausePanel view={view} />
+          <LoverNotice view={view} />
           <PhaseBody view={view} />
           <ModeratorBoard view={view} />
           <HostControls view={view} />
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-expanded={expanded}
+            onClick={() => setExpanded((value) => !value)}
+          >
+            {expanded ? 'Ẩn chi tiết' : 'Xem chi tiết'}
+          </Button>
           {expanded && (
             <div className={styles.details}>
               <YouPanel view={view} />

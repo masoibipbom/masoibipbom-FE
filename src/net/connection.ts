@@ -33,6 +33,7 @@ export type SocketHandle = {
 export type SocketFactory = (url: string, handlers: SocketHandlers) => SocketHandle
 
 export const ABNORMAL_CLOSE = 1006
+export const RESUME_PROBE_MS = 5_000
 const NORMAL_CLOSE = 1000
 
 export const browserSocketFactory: SocketFactory = (url, handlers) => {
@@ -56,11 +57,13 @@ export type RoomConnectionOptions = {
   readonly socketFactory?: SocketFactory
   readonly now?: () => number
   readonly requestTimeoutMs?: number
+  readonly probeTimeoutMs?: number
 }
 
 export type RoomConnection = {
   start(): void
   stop(): void
+  resume(): void
   request(message: ClientMessage): Promise<RequestResult>
 }
 
@@ -73,6 +76,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
   const factory = options.socketFactory ?? browserSocketFactory
   const now = options.now ?? Date.now
   const timeoutMs = options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS
+  const probeMs = options.probeTimeoutMs ?? RESUME_PROBE_MS
   const pending = new Map<string, Pending>()
 
   let socket: SocketHandle | null = null
@@ -84,6 +88,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
   let requestCounter = 0
   let heartbeat: ReturnType<typeof setInterval> | null = null
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  let probeTimer: ReturnType<typeof setTimeout> | null = null
 
   function send(payload: object): void {
     socket?.send(JSON.stringify(payload))
@@ -114,6 +119,37 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
       clearInterval(heartbeat)
       heartbeat = null
     }
+  }
+
+  function stopProbe(): void {
+    if (probeTimer !== null) {
+      clearTimeout(probeTimer)
+      probeTimer = null
+    }
+  }
+
+  function cancelReconnect(): void {
+    if (reconnectTimer !== null) {
+      clearTimeout(reconnectTimer)
+      reconnectTimer = null
+    }
+  }
+
+  function abandonSocket(): void {
+    generation += 1
+    stopHeartbeat()
+    stopProbe()
+    cancelReconnect()
+    socket?.close(NORMAL_CLOSE)
+    socket = null
+    ready = false
+    failPending()
+  }
+
+  function reconnectNow(): void {
+    abandonSocket()
+    attempt = 0
+    open('reconnecting')
   }
 
   function finish(end: ConnectionEnd): void {
@@ -168,6 +204,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
       return
     }
     stopHeartbeat()
+    stopProbe()
     socket = null
     ready = false
     failPending()
@@ -195,12 +232,12 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
     })
   }
 
-  function open(): void {
+  function open(status: ConnectionStatus = attempt === 0 ? 'connecting' : 'reconnecting'): void {
     generation += 1
     const current = generation
     opened = false
     ready = false
-    options.onStatus(attempt === 0 ? 'connecting' : 'reconnecting')
+    options.onStatus(status)
     const handlers: SocketHandlers = {
       onOpen: () => {
         if (current !== generation) {
@@ -214,6 +251,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
         if (current !== generation || typeof data !== 'string') {
           return
         }
+        stopProbe()
         const message = parseServerMessage(data)
         if (message !== null) {
           handleMessage(message)
@@ -243,17 +281,28 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
         return
       }
       stopped = true
-      generation += 1
-      stopHeartbeat()
-      if (reconnectTimer !== null) {
-        clearTimeout(reconnectTimer)
-        reconnectTimer = null
-      }
-      socket?.close(NORMAL_CLOSE)
-      socket = null
-      ready = false
-      failPending()
+      abandonSocket()
       options.onStatus('closed')
+    },
+    resume() {
+      if (stopped) {
+        return
+      }
+      if (reconnectTimer !== null) {
+        reconnectNow()
+        return
+      }
+      if (!ready || socket === null || probeTimer !== null) {
+        return
+      }
+      const current = generation
+      send({ type: 'ping' })
+      probeTimer = setTimeout(() => {
+        probeTimer = null
+        if (!stopped && current === generation) {
+          reconnectNow()
+        }
+      }, probeMs)
     },
     request(message) {
       if (!ready || socket === null) {

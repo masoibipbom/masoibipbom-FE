@@ -17,44 +17,13 @@
   text-align: center;
 }
 
-.card {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.6rem;
-  min-height: 9rem;
-  padding: 1rem;
-  border: 2px solid var(--color-stone-dark);
-  border-radius: 10px;
-  background:
-    repeating-linear-gradient(
-      45deg,
-      color-mix(in srgb, var(--color-stone) 40%, transparent) 0 6px,
-      transparent 6px 12px
-    ),
-    var(--color-stone-dark);
-  transition: transform 300ms ease-out;
-}
-
-.open {
-  background: color-mix(in srgb, var(--color-stone-dark) 70%, var(--color-night));
-  animation: flip 360ms ease-out;
-}
-
-@keyframes flip {
-  from {
-    transform: rotateY(90deg);
-  }
-
-  to {
-    transform: rotateY(0deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .open {
-    animation: none;
-  }
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .deaths,
@@ -101,4 +70,25 @@
   color: var(--color-amber);
   font-weight: 700;
   text-align: right;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--color-lovers);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-lovers) 14%, transparent);
+}
+
+.noticeText {
+  margin: 0;
+  color: var(--color-moonlight);
+  text-align: center;
+}
+
+.noticeText strong {
+  color: var(--color-lovers);
 }

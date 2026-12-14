@@ -1,5 +1,6 @@
 import type { ClientMessage } from '../protocol/generated/ClientMessage'
 import type { PromptActionView } from '../protocol/generated/PromptActionView'
+import type { PromptView } from '../protocol/generated/PromptView'
 
 export type TargetAction = Exclude<PromptActionView, 'ready' | 'vote'>
 
@@ -90,4 +91,8 @@ export function promptCommand(action: TargetAction, selection: Selection): Clien
     case 'hunter_shoot':
       return first === undefined ? null : { type: action, data: { target: first } }
   }
+}
+
+export function awaitsAction(prompt: PromptView | null): boolean {
+  return prompt !== null && !prompt.submitted
 }

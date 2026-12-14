@@ -9,6 +9,10 @@ export const PALETTE_KEYS = [
   'lovers',
   'wood',
   'mist',
+  'stone',
+  'stone-dark',
+  'moss',
+  'moss-deep',
 ] as const
 
 export type PaletteKey = (typeof PALETTE_KEYS)[number]
@@ -28,6 +32,10 @@ export function readPalette(readVariable: (name: string) => string): Palette {
     lovers: read('lovers'),
     wood: read('wood'),
     mist: read('mist'),
+    stone: read('stone'),
+    'stone-dark': read('stone-dark'),
+    moss: read('moss'),
+    'moss-deep': read('moss-deep'),
   }
 }
 

@@ -2,7 +2,7 @@
 
 Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện thoại, viết bằng TypeScript, React, Vite và React Three Fiber. Backend nằm ở repo riêng `masoibipbom-BE`.
 
-> **Trạng thái:** xong F1 (kết nối BE, store), F2 (tạo/vào phòng, phòng chờ, cảnh làng 3D) và mã F3 (màn hình trong ván, cutscene, ngày/đêm). Đã thử với BE thật trong trình duyệt trên máy tính, **chưa thử trên iPhone**.
+> **Trạng thái:** xong F1 (kết nối BE, store), F2 (tạo/vào phòng, phòng chờ, cảnh làng 3D), F3 (màn hình trong ván, cutscene, ngày/đêm) F4 (lật thẻ vai 3D, thông báo cặp đôi, ngừng vẽ cảnh làng khi chiếu video) và F5 (cấu hình Vercel, kết nối lại khi app quay lại). Đã thử với BE thật trong trình duyệt trên máy tính, **chưa thử trên iPhone**.
 
 ## Tài liệu
 
@@ -14,6 +14,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Cảnh làng 3D](docs/features/village-scene.md): model Kenney CC0, bố trí, hiệu năng
   - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, font Texturina
   - [Màn hình trong ván và cutscene](docs/features/in-game.md)
+  - [Triển khai lên Vercel](docs/features/deploy.md): `vercel.json`, biến môi trường, CORS của BE
 - [Hướng dẫn cho AI agent và quy ước dự án](AGENTS.md)
 - Luật chơi và giao thức với server nằm trong repo BE: `docs/game-rules.md`, `docs/features/rooms.md`, `docs/features/realtime-protocol.md`
 
@@ -35,6 +36,8 @@ pnpm dev        # http://localhost:5173
 pnpm build      # build ra dist/
 pnpm preview    # xem bản build
 ```
+
+Deploy lên Vercel: xem [docs/features/deploy.md](docs/features/deploy.md) (chưa deploy thử).
 
 Cổng 5173 được cố định vì BE mặc định chỉ nhận origin `http://localhost:5173` (biến `CORS_ALLOWED_ORIGINS` của BE).
 

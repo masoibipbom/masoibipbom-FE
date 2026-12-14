@@ -44,7 +44,7 @@ export function cameraDistance(
   return Math.max(halfWidth / Math.tan(horizontalHalf), halfHeight / Math.tan(verticalHalf))
 }
 
-export type PropKind = 'house' | 'tree' | 'rock' | 'lantern'
+export type PropKind = 'house' | 'tree' | 'rock' | 'lantern' | 'fence' | 'cart' | 'bench'
 
 export type Prop = {
   readonly kind: PropKind
@@ -131,4 +131,56 @@ export function villageProps(seed: number, counts: VillageCounts): Prop[] {
     })
   }
   return props
+}
+
+function onArc(fraction: number, radius: number, kind: PropKind, scale: number): Prop {
+  const angle = arcAngle(fraction)
+  const x = radius * Math.cos(angle)
+  const z = radius * Math.sin(angle)
+  return { kind, variant: 0, x, z, rotation: facingCenter(x, z) + Math.PI / 2, scale }
+}
+
+export const FENCE_RADIUS = 10.5
+export const FENCE_SCALE = 1.8
+
+export function villageExtras(houses: number): Prop[] {
+  const props: Prop[] = []
+  const step = FENCE_SCALE / FENCE_RADIUS / OPEN_ARC
+  for (const gap of [2, 4, 6]) {
+    const center = gap / houses
+    props.push(onArc(center - step / 2, FENCE_RADIUS, 'fence', FENCE_SCALE))
+    props.push(onArc(center + step / 2, FENCE_RADIUS, 'fence', FENCE_SCALE))
+  }
+  props.push(onArc(0.25, 6.8, 'bench', 1.8))
+  props.push(onArc(0.75, 6.8, 'bench', 1.8))
+  props.push(onArc(0.5, 8, 'cart', 1.8))
+  return props
+}
+
+export type Scatter = {
+  readonly x: number
+  readonly z: number
+  readonly rotation: number
+  readonly scale: number
+  readonly variant: number
+}
+
+export function groundScatter(
+  seed: number,
+  count: number,
+  minRadius: number,
+  maxRadius: number,
+): Scatter[] {
+  const random = seededRandom(seed)
+  return Array.from({ length: count }, () => {
+    const angle = random() * Math.PI * 2
+    const radius = minRadius + Math.sqrt(random()) * (maxRadius - minRadius)
+    return {
+      x: radius * Math.cos(angle),
+      z: radius * Math.sin(angle),
+      rotation: random() * Math.PI * 2,
+      scale: 0.7 + random() * 0.6,
+      variant: Math.floor(random() * 4),
+    }
+  })
 }

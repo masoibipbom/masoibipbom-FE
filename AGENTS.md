@@ -92,7 +92,7 @@ pnpm build            # typecheck rồi build ra dist/
 
 - Chỉ commit hoặc push khi anh trai yêu cầu. Khi đang ở `main`, tạo nhánh mới trước khi commit.
 - Không commit `node_modules/`, `dist/`, `.env` hoặc file chứa secrets. Commit `pnpm-lock.yaml`.
-- Không sửa, đổi tên hay xóa file trong `assets/` khi anh trai chưa đồng ý: đó là video và logo anh trai tự làm.
+- Không sửa, đổi tên hay xóa video trong `public/cutscenes/` và logo trong `scripts/logo/` khi anh trai chưa đồng ý: đó là video và logo anh trai tự làm. Thư mục `assets/` cũ đã bỏ ngày 2026-12-14 (anh trai đồng ý); bản gốc còn trong lịch sử git.
 - Thêm hoặc bỏ model trong `public/models/` cần anh trai duyệt; ghi nguồn và giấy phép vào [docs/features/village-scene.md](docs/features/village-scene.md).
 
 ## Phạm vi và thứ tự ưu tiên

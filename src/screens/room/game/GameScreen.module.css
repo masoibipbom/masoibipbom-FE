@@ -50,9 +50,26 @@
   font-weight: 700;
 }
 
+.collapsed {
+  padding-bottom: 1rem;
+}
+
 .toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
   color: var(--color-sunrise);
   font-size: 0.85rem;
+}
+
+.badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-amber);
+  color: var(--color-night);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
 .content {
@@ -63,6 +80,10 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   padding: 0.4rem 0.2rem 0.2rem;
+}
+
+.content[hidden] {
+  display: none;
 }
 
 .details {

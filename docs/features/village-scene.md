@@ -1,10 +1,10 @@
 # Cảnh làng 3D
 
-> **Trạng thái:** có từ F2, dùng làm nền cho mọi màn hình. F3 thêm ánh sáng ngày/đêm và nhân vật chết. Đã xem ảnh chụp từ Chrome headless (màn 390×844, WebGL bằng SwiftShader) với 5 người chơi thật qua BE. **Chưa thử trên iPhone**, nên hiệu năng chưa đo.
+> **Trạng thái:** có từ F2, dùng làm nền cho mọi màn hình. F3 thêm ánh sáng ngày/đêm và nhân vật chết; F4 cho cảnh ngừng vẽ lúc chiếu cutscene. Đã xem ảnh chụp từ Chrome headless (màn 390×844, WebGL bằng SwiftShader) với 5 người chơi thật qua BE. **Chưa thử trên iPhone**, nên hiệu năng chưa đo.
 
 ## Mục đích
 
-Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi thành vòng quanh lửa, quản trò đứng ngoài thì đứng phía sau. Cảnh chỉ hiển thị điều `state` công khai: tên, ghế, ai là chủ phòng, ai đang kết nối, ai còn sống, pha ngày hay đêm. Ngày/đêm và người chết có từ F3 ([in-game.md](in-game.md#cảnh-3d)); lật thẻ vai 3D chưa làm.
+Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi thành vòng quanh lửa, quản trò đứng ngoài thì đứng phía sau. Cảnh chỉ hiển thị điều `state` công khai: tên, ghế, ai là chủ phòng, ai đang kết nối, ai còn sống, pha ngày hay đêm. Ngày/đêm và người chết có từ F3 ([in-game.md](in-game.md#cảnh-3d)); lật thẻ vai 3D có từ F4 nhưng nằm ở canvas riêng của màn xem vai (`RoleCard3D`).
 
 ## Thành phần
 
@@ -19,6 +19,7 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 | [layout.ts](../../src/scene/layout.ts)                 | Hàm thuần: bán kính vòng, vị trí ghế, khoảng cách camera theo tỉ lệ màn hình, vị trí nhà cây |
 | [characters.ts](../../src/scene/characters.ts)         | Ghế → nhân vật                                                                               |
 | [village-models.ts](../../src/scene/village-models.ts) | Danh sách model làng và nạp trước                                                            |
+| [RoleCard3D.tsx](../../src/scene/RoleCard3D.tsx)       | Thẻ vai lật 3D ở màn xem vai, canvas riêng, không thuộc cảnh làng                            |
 | [palette.ts](../../src/scene/palette.ts)               | Đọc màu từ biến CSS trong `tokens.css`, để cảnh và giao diện dùng chung một bảng màu         |
 
 ## Quy tắc bố trí
@@ -52,6 +53,7 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 - Model nạp bằng `useGLTF` của drei với `useDraco = false`, `useMeshopt = false` để không tải bộ giải nén từ CDN. Model làng được nạp trước lúc tải trang; nhân vật chỉ nạp khi có người ngồi ghế tương ứng.
 - Model nằm trong bộ nhớ đệm của `useGLTF` suốt phiên chơi, không giải phóng. Mỗi `Avatar` clone khung xương (`SkeletonUtils.clone`) và clone material để chỉnh độ trong riêng; material clone được `dispose()` khi avatar bị gỡ, texture dùng chung không bị giải phóng.
 - `dpr` tối đa 2. Không đổ bóng. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng. Chuyển ngày/đêm chỉ đổi màu và cường độ của các đèn này, không thêm đèn.
+- Khi hàng đợi cutscene khác rỗng, `<Canvas frameloop="never">`: video phủ toàn màn nên không cần vẽ cảnh.
 - Ước tính draw call: làng khoảng 80, mỗi nhân vật 2. Chưa đo trên iPhone.
 
 ## Kiểm thử
@@ -63,5 +65,5 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 ## Giới hạn
 
 - Mới xem qua ảnh chụp headless; màu và độ sáng trên màn iPhone có thể khác.
-- Chưa đo FPS, nhiệt độ máy trên iPhone; chưa giảm tần suất vẽ khi phát cutscene.
+- Chưa đo FPS, nhiệt độ máy trên iPhone. Từ F4 cảnh ngừng vẽ trong lúc phát cutscene.
 - Nhà chưa gộp mesh hay instancing; làm khi đo thấy chậm.

@@ -1,6 +1,6 @@
 # Màn hình trong ván và cutscene (F3)
 
-> **Trạng thái:** xong mã F3 ngày 2026-12-14. Đã thử với BE thật trong trình duyệt của Claude (khổ 375×812): 1 người thật + 4 bot, chơi trọn một ván tới `win_village`, mở ván thứ hai rồi kết thúc bằng `end_game`. **Chưa thử trên iPhone thật**, chi tiết ở mục _Kiểm thử_.
+> **Trạng thái:** xong mã F3 và F4 ngày 2026-12-14. Đã thử với BE thật trong trình duyệt của Claude (khổ 375×812): 1 người thật + 4 bot, chơi trọn một ván tới `win_village`, mở ván thứ hai rồi kết thúc bằng `end_game`. **Chưa thử trên iPhone thật**, chi tiết ở mục _Kiểm thử_.
 
 ## Mục đích
 
@@ -29,17 +29,19 @@ FE chỉ hiển thị `state` và gửi lệnh; mọi kiểm tra luật (mục t
 
 Sau đó anh trai cho phép Claude tự quyết theo phương án đề xuất. Những chi tiết Claude chọn được ghi "Claude chọn" bên dưới.
 
+**F4 (Claude chọn, anh trai chưa duyệt):** không tài liệu nào định nghĩa F4. Claude lấy phạm vi là các việc F3 để lại: lật thẻ vai 3D, ngừng vẽ cảnh làng lúc chiếu video, và thêm thông báo cặp đôi.
+
 ## Màn hình
 
 [GameScreen.tsx](../../src/screens/room/game/GameScreen.tsx) thay cho câu chờ cũ trong `RoomScreen` khi `room.status` khác `lobby`.
 
-- **Thanh trên:** mã phòng và nút "Bật tiếng". Ẩn nút QR và Mời vì người mới không vào được khi đang chơi.
-- **Đầu sheet:** tên pha (`Đêm 2 · lượt Bảo vệ`…) và đồng hồ. Chạm để mở "Chi tiết".
-- **Thân sheet**, theo thứ tự: bảng tạm dừng (nếu có), nội dung pha, bảng quản trò đứng ngoài (nếu có), nút quản trò (nếu có), phần chi tiết khi mở.
+- **Thanh trên:** mã phòng và nút loa (bật/tắt tiếng). Ẩn nút QR và Mời vì người mới không vào được khi đang chơi.
+- **Đầu sheet:** tên pha (`Đêm 2 · lượt Bảo vệ`…) và đồng hồ. Chạm để **thu xuống** hoặc **mở lên** (anh trai yêu cầu, vì có máy bị sheet che mất cảnh 3D). Thu xuống thì chỉ còn thanh này ở đáy màn (khoảng 112px ở khổ 375×812, so với khoảng 585px khi mở), nhãn "Thu xuống"/"Mở lên", `aria-expanded`. Khi đang thu mà có `prompt` chưa gửi thì hiện nhãn "Cần thao tác" (`awaitsAction`). Ban đêm mọi người đều có `prompt` (kể cả thao tác giả) nên nhãn này không làm lộ vai. Sheet mặc định mở; không tự mở lại khi sang pha (Claude chọn). Thân sheet chỉ bị ẩn bằng `hidden`, không gỡ khỏi cây, nên lựa chọn đang dở không mất.
+- **Thân sheet**, theo thứ tự: bảng tạm dừng (nếu có), thông báo cặp đôi (nếu có), nội dung pha, bảng quản trò đứng ngoài (nếu có), nút quản trò (nếu có), nút "Xem chi tiết"/"Ẩn chi tiết" và phần chi tiết khi mở.
 
 | `phase.kind`  | Hiển thị                                                                                                                                                                                                                                      |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `role_reveal` | Thẻ úp, nút "Lật thẻ"/"Úp thẻ" (Claude chọn, để người ngồi cạnh không nhìn thấy). Mặt thẻ: tên vai, mô tả, đồng đội Sói. Nút "Sẵn sàng" gửi `ready`                                                                                           |
+| `role_reveal` | Thẻ vai 3D úp (từ F4, xem _Cảnh 3D_). Chạm vào thẻ hoặc nút "Lật thẻ"/"Úp thẻ" để lật. Mặt thẻ ghi tên vai; mô tả và đồng đội Sói hiện dưới thẻ khi đã lật. Nút "Sẵn sàng" gửi `ready`                                                        |
 | `night`       | Theo `prompt.action`: danh sách `prompt.targets` (chung cho mọi người) và nút xác nhận. Không có `prompt` thì báo đã chết, đang làm quản trò, hoặc chờ lượt                                                                                   |
 | `dawn`        | Người vừa chết (`last_deaths`, kèm vai nếu `players[].role` có giá trị) hoặc "Đêm qua không ai chết"                                                                                                                                          |
 | `hunter_shot` | Thợ săn thấy danh sách để bắn (`hunter_shoot`); người khác thấy "Thợ săn đang chọn người để bắn"                                                                                                                                              |
@@ -74,9 +76,13 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 
 - `host_plays`, `host_spectates`: Bỏ qua (`mod_skip`, ẩn khi tạm dừng), +30 giây (`mod_extend`), Tạm dừng (`mod_pause`, ẩn khi quản trò đã tạm dừng), Kết thúc ván.
 - `auto`: chỉ Bỏ qua và +30 giây ở `discussion`, `vote`; Kết thúc ván.
-- "Kết thúc ván" hỏi lại "Kết thúc ván này? Không ai thắng." rồi mới gửi `end_game`.
+- "Kết thúc ván": từ 2026-12-14 anh trai đổi bước xác nhận thành **nhấn giữ 5 giây** (`END_GAME_HOLD_MS`) vì nút dễ bị bấm nhầm. Nút "Giữ 5 giây để kết thúc ván" nằm riêng một hàng dưới các nút quản trò; khi giữ thì có lớp tối chạy từ trái sang và chữ "Giữ thêm N giây…". Thả tay, kéo ngón tay làm mất pointer capture hoặc rời focus thì hủy; giữ đủ 5 giây thì gửi `end_game`. Bàn phím: giữ phím cách hoặc Enter. Nút đặt `touch-action: none` để kéo nhẹ ngón tay không thành cuộn trang và tự hủy.
 - **Tạm dừng** (`room.paused`): sheet hiện người mất kết nối. Chủ phòng có "Chơi tiếp" (`mod_resume`). Khi chủ phòng đang mất kết nối, người khác có "Đồng ý chơi tiếp" (`vote_resume`, `aria-pressed` khi đã đồng ý) và số người đã đồng ý trên số người đang kết nối.
 - **Quản trò đứng ngoài** (`view.moderator` khác `null`): bảng cặp đôi, bình thuốc, người Bảo vệ đêm trước, kết quả soi, Thợ săn đang bắn, và trong đêm: ai đã gửi, lựa chọn của Cupid, Bảo vệ, Sói, Phù thủy.
+
+### Thông báo cặp đôi
+
+Từ F4: khi `you.lover_id` có giá trị và ván đang chạy, đầu sheet hiện khung viền màu `lovers` "Bạn và _tên_ là cặp đôi. Một người chết thì người kia chết theo." (`LoverNotice` trong `PhasePanels.tsx`). Nút "Đã hiểu" ẩn khung; thông báo hiện lại nếu trang tải lại. Tên lấy từ `players`, FE không tự suy ra cặp đôi.
 
 ### Đồng hồ
 
@@ -94,9 +100,9 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 - Phát cái đầu hàng đợi `cutscenes` của store. Hết video (`ended`), video lỗi (`error`) hoặc quá **20 giây** (`CUTSCENE_WATCHDOG_MS`, Claude chọn, dài hơn video dài nhất 15 giây) thì gọi `shiftCutscene()` sang cái tiếp theo.
 - `play()` có tiếng bị trình duyệt chặn thì tự tắt tiếng rồi phát lại; vẫn lỗi thì bỏ qua video đó. Giao diện vẫn bám `state`, không chờ sự kiện của video.
 - Store có thêm `cutsceneSeq`, tăng mỗi lần `shiftCutscene`, để hai cutscene trùng tên liền nhau vẫn được phát hai lần.
-- **Bật tiếng** ([SoundToggle.tsx](../../src/cutscene/SoundToggle.tsx)) có ở thanh trên của phòng chờ, màn trong ván và góc lớp phủ khi đang chiếu. Nút có `aria-pressed`. Khi bật lúc không có video, FE gọi `play()` rồi `pause()` ngay trong thao tác chạm để trình duyệt cho phép thẻ video đó phát có tiếng về sau. Trạng thái tiếng không lưu; tải lại trang thì trở về tắt tiếng.
+- **Nút loa** ([SoundToggle.tsx](../../src/cutscene/SoundToggle.tsx)) có ở thanh trên của phòng chờ, màn trong ván và góc lớp phủ khi đang chiếu. Từ 2026-12-14 nút chỉ có icon (anh trai yêu cầu): loa có sóng khi đang bật, loa gạch chéo khi đang tắt, vẽ bằng SVG trong mã như các icon khác của repo. Nút có `aria-pressed` và `aria-label`/`title` "Bật tiếng" hoặc "Tắt tiếng". Nút này điều khiển chung tiếng video, tiếng bấm và nhạc nền (xem _Âm thanh_). Khi bật lúc không có video, FE gọi `play()` rồi `pause()` ngay trong thao tác chạm để trình duyệt cho phép thẻ video đó phát có tiếng về sau. Trạng thái tiếng không lưu; tải lại trang thì trở về tắt tiếng.
 - **Tải trước:** 12 thẻ `<video preload="auto" muted>` ẩn, có mặt suốt khi ở trong phòng.
-- Video tĩnh nằm ở `public/cutscenes/<cutscene.id>.mp4`, chép từ `assets/` ngày 2026-12-14 (anh trai đồng ý). File gốc trong `assets/` giữ nguyên. Đổi video thì chép lại cả hai chỗ, và cập nhật thời lượng ở BE (`Cutscene::secs`).
+- Video tĩnh nằm ở `public/cutscenes/<cutscene.id>.mp4`, chép từ `assets/` ngày 2026-12-14 (anh trai đồng ý). Cùng ngày, anh trai đồng ý bỏ thư mục `assets/` vì 12 video ở đó giống hệt từng byte bản trong `public/cutscenes/`; `public/cutscenes/` giờ là bản duy nhất. Đổi video thì thay file ở đó và cập nhật thời lượng ở BE (`Cutscene::secs`).
 
 ### Thời lượng video và BE
 
@@ -104,9 +110,20 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 
 Cùng ngày, `Cutscene::secs` ở BE (`src/realtime/game.rs`) được đổi từ 10 giây chung sang thời lượng từng video làm tròn lên. **BE đang chạy phải khởi động lại** mới dùng số mới.
 
+## Âm thanh
+
+Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp cho mọi nút; nhạc nền do anh trai gửi file, đổi theo ngày/đêm; cả hai đi theo nút loa, mặc định tắt.
+
+- [audio-engine.ts](../../src/audio/audio-engine.ts): một `AudioContext` tạo lần đầu khi bật tiếng (trong thao tác chạm). Tạo khi bật tiếng chứ không tạo sẵn, vì trình duyệt chỉ cho chạy âm thanh sau thao tác của người dùng.
+- **Tiếng bấm:** `CutsceneStage` nghe `click` ở pha capture trên `document`; nút không bị `disabled` thì phát tiếng theo `data-variant` của `Button` (`primary` → `confirm` hai nốt lên, `danger` → `danger` trầm đi xuống, còn lại → `tap` ngắn). Tiếng là sóng `OscillatorNode` dưới 0,25 giây ([sounds.ts](../../src/audio/sounds.ts)), không có file nào. Nút thường không phải `Button` (ô chọn người, thanh sheet) phát `tap`. Chỉ có tiếng trong phòng (phòng chờ và trong ván) vì nút loa chỉ có ở đó.
+- **Nhạc nền:** hai file `public/music/night.mp3` (phòng chờ, xem vai, đêm) và `public/music/day.mp3` (các pha ngày), theo `isDaytime`. **Chưa có file**: anh trai sẽ gửi; khi thiếu file, thẻ audio báo lỗi và app im lặng, không báo gì cho người chơi. Hai bản cùng phát lặp khi bật tiếng; độ lớn đi qua `GainNode` (`musicMix`) và chuyển dần trong khoảng 1 giây, vì `volume` của thẻ media không đặt được trên Safari iOS (điều này chưa kiểm chứng trên máy thật). Khi đang chiếu cutscene, nhạc nhỏ còn 15% (`MUSIC_DUCK`). Tắt tiếng thì dừng cả hai thẻ audio.
+- Gỡ `CutsceneStage` thì `dispose()` đóng `AudioContext`, gỡ thẻ audio.
+
 ## Cảnh 3D
 
 - [Daylight.tsx](../../src/scene/Daylight.tsx): nền, sương, đèn bán cầu, đèn hướng chuyển dần giữa đêm và ngày trong 3 giây (`DAYLIGHT_TRANSITION_SECS`). Ban ngày ẩn sao. Màu lấy từ `tokens.css`: trời ngày trộn `dawn` và `sunrise`, đất `wood`, nắng `sunrise`. Pha nào là ngày: `isDaytime` trong [day-cycle.ts](../../src/scene/day-cycle.ts).
+- [RoleCard3D.tsx](../../src/scene/RoleCard3D.tsx) (F4): `<Canvas>` riêng cao 14rem chỉ có trong màn xem vai, `frameloop="demand"` nên chỉ vẽ lúc đang lật. Thẻ là một hộp mỏng; mặt sau và mặt trước là `CanvasTexture` vẽ bằng Canvas 2D ([role-card-texture.ts](../../src/scene/role-card-texture.ts)): mặt sau sọc đá với mặt trăng, mặt trước tên vai bằng font Texturina, tự thu nhỏ chữ khi tên dài. Chờ font tải xong thì vẽ lại mặt trước. Lật nửa vòng trong 0,7 giây, nhấc thẻ lên giữa chừng ([role-card.ts](../../src/scene/role-card.ts)). Texture được `dispose()` khi gỡ. Canvas để `aria-hidden`; tên vai được đọc qua một dòng ẩn trong vùng `role="status"`.
+- [VillageScene.tsx](../../src/scene/VillageScene.tsx) (F4): khi hàng đợi cutscene khác rỗng, `frameloop="never"` để không vẽ cảnh làng phía sau video. `Daylight` giới hạn `delta` mỗi khung 0,1 giây để khung đầu sau video không nhảy thẳng sang ngày.
 - [Avatar.tsx](../../src/scene/Avatar.tsx): `alive = false` thì phát `die` một lần và giữ khung cuối; nhãn tên gạch ngang. Avatar được gắn khi người đó đã chết (vào lại giữa ván) thì nhảy thẳng tới khung cuối. Về phòng chờ (`alive` lại `true`) thì ngồi lại.
 
 ## Message WebSocket dùng tới
@@ -124,26 +141,31 @@ Cùng ngày, `Cutscene::secs` ở BE (`src/realtime/game.rs`) được đổi t�
 
 Unit test (Vitest, môi trường Node, không có DOM):
 
-- `game/prompt.test.ts`: chọn 1 hay 2 người, bỏ chọn, lệnh gửi lên cho từng `prompt.action`, Phù thủy gửi khi không dùng bình.
+- `components/hold.test.ts`: tiến độ giữ, số giây còn lại, phím giữ.
+- `audio/sounds.test.ts`: chọn tiếng theo kiểu nút, tiếng ngắn và nhỏ, độ lớn nhạc theo ngày/đêm, tắt tiếng và lúc chiếu cutscene.
+- `game/prompt.test.ts`: chọn 1 hay 2 người, bỏ chọn, lệnh gửi lên cho từng `prompt.action`, Phù thủy gửi khi không dùng bình, `awaitsAction`.
 - `game/votes.test.ts`: gom phiếu theo mục tiêu, xếp theo ghế, phiếu trắng.
 - `game/moderator.test.ts`: nút quản trò theo chế độ, pha, tạm dừng; `canVoteResume`.
 - `game/players.test.ts`: tra tên, ghế; định dạng đồng hồ.
 - `store/clock.test.ts`: `phaseClock` lúc chiếu cutscene, sau khi chiếu, tạm dừng giữa lúc chiếu.
 - `store/room-store.test.ts`: `cutsceneSeq`.
 - `scene/day-cycle.test.ts`: pha ngày/đêm, bước chuyển ánh sáng.
+- `scene/role-card.test.ts`: tiến độ lật, góc xoay và độ nhấc, thu nhỏ cỡ chữ theo độ rộng.
 - `cutscene/cutscenes.test.ts`: đủ 12 cutscene và mỗi cái có file trong `public/cutscenes/`.
 
 Đã thử bằng tay trong trình duyệt của Claude (Chromium, khổ 375×812) với BE local, 1 người thật làm chủ phòng ở `host_plays` + 4 bot bằng script Node:
 
 - Xem vai (lật thẻ, Sẵn sàng), `night_falls` phát toàn màn tắt tiếng, đêm với thao tác giả (chọn có `aria-pressed`, xóa lựa chọn khi sang bước), sáng có người chết (ánh sáng ngày, nhân vật nằm), Bỏ qua thảo luận, bảng bỏ phiếu cập nhật trực tiếp, Tạm dừng → Chơi tiếp, +30 giây, `lynch` + `win_village` phát lần lượt, màn hết ván, Về phòng chờ (cảnh về đêm, mọi người ngồi lại), Kết thúc ván có xác nhận → `no_winner`, nút Bật tiếng.
+- Nút giữ 5 giây, tiếng bấm, nút loa (khổ 800×600, BE local, 1 người thật + 5 bot): bấm nhanh không kết thúc ván; giữ 2 giây rồi thả thì chữ hiện "Giữ thêm 4 giây…" rồi trở lại, ván vẫn chạy; giữ đủ 5 giây (bằng phím Enter) thì ván kết thúc và phát `no_winner`. Bật tiếng thì `AudioContext` chạy và mỗi lần bấm nút tạo `OscillatorNode` (đếm bằng script). Không nghe được tiếng thật trong trình duyệt của Claude. Nhạc nền chưa thử vì chưa có file.
+- Thu xuống/mở lên sheet (khổ 800×600 có ảnh chụp, khổ 375×812 đo bằng script): thanh thu gọn hiện tên pha, đồng hồ, "Mở lên" và "Cần thao tác" ở màn xem vai; mở lại thì thẻ vai và nút vẫn còn; "Xem chi tiết" mở danh sách người chơi.
+- F4, khổ 375×812 và 800×600, 1 người thật + 5 bot, có Cupid: chạm vào thẻ để lật (vai Phù thủy), nút Lật thẻ (vai Bảo vệ) với ảnh chụp giữa lúc lật và khi lật xong (chữ đúng chiều), texture mặt sau và mặt trước có dấu tiếng Việt, thông báo cặp đôi sau lượt Cupid và nút Đã hiểu, không có lỗi console mới. Chưa kiểm chứng bằng số liệu rằng cảnh làng ngừng vẽ trong lúc chiếu video (chỉ dựa vào prop `frameloop`).
 - **Chưa thử trên màn của người thật:** hành động của Sói, Tiên tri, Bảo vệ, Phù thủy, Cupid, Thợ săn (bot đã gửi các lệnh này và server nhận, nhưng giao diện của các vai đó chưa được xem); quản trò đứng ngoài; `vote_resume` khi chủ phòng rớt mạng; tạm dừng do rớt mạng; chế độ `auto`.
-- **Chưa thử trên iPhone thật:** phát video có tiếng sau khi chạm "Bật tiếng" (cách mở khóa bằng `play()` + `pause()` chưa được kiểm chứng trên Safari iOS), `playsinline`, `preload="auto"` (Safari iOS có thể bỏ qua), hiệu năng cảnh 3D khi đổi ánh sáng, safe area của nút Bật tiếng trên lớp phủ.
+- **Chưa thử trên iPhone thật:** phát video có tiếng sau khi chạm "Bật tiếng" (cách mở khóa bằng `play()` + `pause()` chưa được kiểm chứng trên Safari iOS), `playsinline`, `preload="auto"` (Safari iOS có thể bỏ qua), hiệu năng cảnh 3D khi đổi ánh sáng, hai WebGL context cùng lúc ở màn xem vai (cảnh làng + thẻ), safe area của nút loa trên lớp phủ, tiếng bấm và nhạc nền trên Safari iOS (công tắc im lặng của iPhone có thể tắt tiếng Web Audio; nhạc nền có bị video cutscene ngắt không), nhấn giữ 5 giây bằng ngón tay thật.
 
 ## Giới hạn
 
 - Tải trước 12 video (khoảng 60 MB) có thể tốn nhiều dữ liệu di động; chưa đo trình duyệt có tải hết hay không.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
-- Chưa giảm tần suất vẽ cảnh 3D trong lúc chiếu video.
-- Thẻ vai là 2D; lật thẻ 3D để sau.
+- Màn xem vai mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
+- Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.
 - Nút trong danh sách mục tiêu không có `aria-label` riêng; tên đọc ra là chữ trong nút.
-- Người yêu chỉ được báo trong phần "Chi tiết", chưa có thông báo nổi.

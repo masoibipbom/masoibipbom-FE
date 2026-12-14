@@ -20,6 +20,14 @@ export const CUTSCENE_IDS: readonly Cutscene[] = Object.keys(CUTSCENE_SET).filte
 )
 
 export const CUTSCENE_WATCHDOG_MS = 20_000
+export const CUTSCENE_FADE_SECS = 0.9
+
+export function shouldFadeOut(currentTime: number, duration: number, fadeSecs: number): boolean {
+  if (!Number.isFinite(duration) || duration <= 0) {
+    return false
+  }
+  return duration - currentTime <= fadeSecs
+}
 
 export function cutsceneUrl(id: Cutscene): string {
   return `/cutscenes/${id}.mp4`

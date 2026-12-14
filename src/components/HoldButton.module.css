@@ -1,0 +1,19 @@
+.hold {
+  overflow: hidden;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-night) 45%, transparent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.label {
+  position: relative;
+}

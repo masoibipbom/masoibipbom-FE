@@ -1,8 +1,10 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense, useState } from 'react'
+import { useRoom } from '../store/room-store'
 import { Campfire } from './Campfire'
 import { Daylight } from './Daylight'
 import { Gathering } from './Gathering'
+import { Undergrowth } from './Undergrowth'
 import { documentPalette } from './palette'
 import { Village } from './Village'
 import { preloadVillageModels } from './village-models'
@@ -14,9 +16,11 @@ const MAX_PIXEL_RATIO = 2
 
 export function VillageScene() {
   const [palette] = useState(documentPalette)
+  const playingCutscene = useRoom((state) => state.cutscenes.length > 0)
   return (
     <div className={styles.stage} aria-hidden="true">
       <Canvas
+        frameloop={playingCutscene ? 'never' : 'always'}
         dpr={[1, MAX_PIXEL_RATIO]}
         camera={{ fov: 50, near: 0.1, far: 120, position: [0, 9, 14] }}
       >
@@ -26,6 +30,7 @@ export function VillageScene() {
           <meshStandardMaterial color={palette.wood} />
         </mesh>
         <Campfire palette={palette} />
+        <Undergrowth palette={palette} />
         <Suspense fallback={null}>
           <Village />
         </Suspense>
