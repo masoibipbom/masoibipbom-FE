@@ -1,6 +1,6 @@
 # Kết nối phòng (F1)
 
-> **Trạng thái:** xong F1. Có lớp mạng và store nhưng **chưa có màn hình nào dùng tới**; giao diện vào phòng và lobby thuộc F2. Chưa thử với BE thật hay trên iPhone, mới kiểm bằng unit test với socket và server giả.
+> **Trạng thái:** xong F1. Màn hình F2 dùng lớp này: [lobby.md](lobby.md). Chưa thử với BE thật hay trên iPhone, mới kiểm bằng unit test với socket và server giả.
 
 ## Mục đích
 
@@ -122,6 +122,6 @@ Nhận `state` bằng `version` hiện tại vẫn thay (Claude chọn) vì sau 
 
 ## Giới hạn
 
-- Chưa chạy với BE thật và chưa thử trên iPhone; sẽ làm cùng màn hình ở F2.
+- Chưa chạy với BE thật và chưa thử trên iPhone.
 - Chưa kết nối lại ngay khi app quay lại từ nền hoặc có mạng trở lại (sự kiện `visibilitychange`, `online`); hiện chỉ dựa vào backoff. Để F5 khi thử trên iPhone.
 - Thêm lệnh mới ở BE mà quên thêm vào `ClientMessage` thì FE không có kiểu cho lệnh đó (xem tài liệu BE, mục _Kiểu TypeScript cho FE_).

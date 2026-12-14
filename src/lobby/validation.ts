@@ -17,9 +17,7 @@ export function checkNickname(raw: string): NicknameCheck {
 }
 
 export function nicknameProblemText(reason: 'empty' | 'too_long'): string {
-  return reason === 'empty'
-    ? 'Nhập tên của bạn.'
-    : `Tên dài tối đa ${NICKNAME_MAX_CHARS} ký tự.`
+  return reason === 'empty' ? 'Nhập tên của bạn.' : `Tên dài tối đa ${NICKNAME_MAX_CHARS} ký tự.`
 }
 
 export function normalizeRoomCode(raw: string): string | null {

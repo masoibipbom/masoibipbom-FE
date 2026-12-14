@@ -15,15 +15,6 @@ export type PaletteKey = (typeof PALETTE_KEYS)[number]
 
 export type Palette = Readonly<Record<PaletteKey, string>>
 
-export const OUTFIT_KEYS: readonly PaletteKey[] = [
-  'night-mid',
-  'dawn',
-  'mist',
-  'sunrise',
-  'wood',
-  'moonlight',
-]
-
 export function readPalette(readVariable: (name: string) => string): Palette {
   const read = (key: PaletteKey) => readVariable(`--color-${key}`).trim()
   return {
@@ -43,9 +34,4 @@ export function readPalette(readVariable: (name: string) => string): Palette {
 export function documentPalette(): Palette {
   const style = getComputedStyle(document.documentElement)
   return readPalette((name) => style.getPropertyValue(name))
-}
-
-export function outfitColor(palette: Palette, seat: number): string {
-  const key = OUTFIT_KEYS[seat % OUTFIT_KEYS.length] ?? 'mist'
-  return palette[key]
 }

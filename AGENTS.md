@@ -28,24 +28,25 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc, mỗi ngư�
 
 Các lựa chọn dưới đây **đã được anh trai chốt ngày 2026-12-14**. Không đổi hay thêm thư viện lõi khi anh trai chưa đồng ý.
 
-| Thành phần             | Lựa chọn                                                                                                                                                                        |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ngôn ngữ               | TypeScript 6.0 (ghim 6.0.x vì `typescript-eslint` 8.75 chỉ hỗ trợ `<6.1.0`)                                                                                                     |
-| UI                     | React 19 + Vite 8                                                                                                                                                               |
-| 3D                     | Three.js qua React Three Fiber. Làm cảnh 3D ngay từ đầu: làng low-poly, đống lửa, avatar chibi ngồi quanh, chuyển ngày/đêm bằng ánh sáng, lật thẻ vai 3D, model GLB từ pack CC0 |
-| Cutscene               | Video MP4 do anh trai tạo, phát bằng thẻ `<video>`                                                                                                                              |
-| Định tuyến             | `react-router`                                                                                                                                                                  |
-| Trạng thái             | `zustand`                                                                                                                                                                       |
-| CSS                    | CSS Modules; bảng màu là biến CSS trong [src/styles/tokens.css](src/styles/tokens.css)                                                                                          |
-| Lint, format, test     | ESLint + Prettier + Vitest                                                                                                                                                      |
-| Gói                    | pnpm 12                                                                                                                                                                         |
-| Kiểu message WebSocket | Sinh bằng crate `ts-rs` từ BE vào `src/protocol/generated/`, cập nhật bằng `pnpm sync:protocol`                                                                                 |
+| Thành phần             | Lựa chọn                                                                                                                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ngôn ngữ               | TypeScript 6.0 (ghim 6.0.x vì `typescript-eslint` 8.75 chỉ hỗ trợ `<6.1.0`)                                                                                                                                                     |
+| UI                     | React 19 + Vite 8                                                                                                                                                                                                               |
+| 3D                     | Three.js qua React Three Fiber + `@react-three/drei`. Làm cảnh 3D ngay từ đầu: làng low-poly, đống lửa, avatar chibi ngồi quanh, chuyển ngày/đêm bằng ánh sáng, lật thẻ vai 3D, model GLB CC0 của Kenney trong `public/models/` |
+| QR                     | `uqr` (mã hóa), FE tự vẽ SVG                                                                                                                                                                                                    |
+| Cutscene               | Video MP4 do anh trai tạo, phát bằng thẻ `<video>`                                                                                                                                                                              |
+| Định tuyến             | `react-router`                                                                                                                                                                                                                  |
+| Trạng thái             | `zustand`                                                                                                                                                                                                                       |
+| CSS                    | CSS Modules; bảng màu là biến CSS trong [src/styles/tokens.css](src/styles/tokens.css)                                                                                                                                          |
+| Lint, format, test     | ESLint + Prettier + Vitest                                                                                                                                                                                                      |
+| Gói                    | pnpm 12                                                                                                                                                                                                                         |
+| Kiểu message WebSocket | Sinh bằng crate `ts-rs` từ BE vào `src/protocol/generated/`, cập nhật bằng `pnpm sync:protocol`                                                                                                                                 |
 
 Phiên bản từng gói được ghim chính xác trong [package.json](package.json). Không tự nâng cấp hàng loạt.
 
 - Cấu trúc thư mục: [docs/project-structure.md](docs/project-structure.md).
 - Thành phần dùng chung: [docs/shared-functions.md](docs/shared-functions.md).
-- Tài liệu tính năng: `docs/features/` (chưa có tính năng nào).
+- Tài liệu tính năng: [docs/features/](docs/features/).
 - Hướng dẫn cài đặt và chạy: [README.md](README.md).
 
 ### Nguồn sự thật nằm ở repo BE
@@ -92,6 +93,7 @@ pnpm build            # typecheck rồi build ra dist/
 - Chỉ commit hoặc push khi anh trai yêu cầu. Khi đang ở `main`, tạo nhánh mới trước khi commit.
 - Không commit `node_modules/`, `dist/`, `.env` hoặc file chứa secrets. Commit `pnpm-lock.yaml`.
 - Không sửa, đổi tên hay xóa file trong `assets/` khi anh trai chưa đồng ý: đó là video và logo anh trai tự làm.
+- Thêm hoặc bỏ model trong `public/models/` cần anh trai duyệt; ghi nguồn và giấy phép vào [docs/features/village-scene.md](docs/features/village-scene.md).
 
 ## Phạm vi và thứ tự ưu tiên
 

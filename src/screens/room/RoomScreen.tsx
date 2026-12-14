@@ -1,0 +1,99 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Navigate, useParams } from 'react-router'
+import { credentialStore, roomsApi } from '../../app/services'
+import { Panel, Screen } from '../../components/Screen'
+import { endpoints } from '../../config'
+import { normalizeRoomCode } from '../../lobby/validation'
+import type { RoomConnection } from '../../net/connection'
+import { connectRoom } from '../../net/room-session'
+import { roomStore, useRoom } from '../../store/room-store'
+import { EndNotice } from './EndNotice'
+import { Lobby } from './Lobby'
+import { type RoomCommands, RoomCommandsContext } from './room-commands'
+import styles from './RoomScreen.module.css'
+
+export function RoomScreen() {
+  const { code: rawCode = '' } = useParams()
+  const code = normalizeRoomCode(rawCode)
+  if (!code) {
+    return <Navigate to="/" replace />
+  }
+  return <Room key={code} code={code} />
+}
+
+function Room({ code }: { code: string }) {
+  const [credentials] = useState(() => credentialStore.load(code))
+  const [attempt, setAttempt] = useState(0)
+  const connection = useRef<RoomConnection | null>(null)
+  const status = useRoom((state) => state.status)
+  const end = useRoom((state) => state.end)
+  const view = useRoom((state) => state.view)
+
+  const commands = useMemo<RoomCommands>(
+    () => ({
+      request: (message) =>
+        connection.current
+          ? connection.current.request(message)
+          : Promise.resolve({ ok: false, code: 'disconnected', message: 'Chưa kết nối tới phòng' }),
+    }),
+    [],
+  )
+
+  useEffect(() => {
+    if (!credentials || !endpoints || !roomsApi) {
+      return
+    }
+    const opened = connectRoom({
+      endpoints,
+      code,
+      credentials,
+      api: roomsApi,
+      store: roomStore,
+      credentialStore,
+    })
+    connection.current = opened
+    return () => {
+      opened.stop()
+      connection.current = null
+      roomStore.getState().reset()
+    }
+  }, [code, credentials, attempt])
+
+  if (!credentials) {
+    return <Navigate to={`/join/${code}`} replace />
+  }
+  if (end === 'left') {
+    return <Navigate to="/" replace />
+  }
+  if (end) {
+    return <EndNotice end={end} code={code} onReconnect={() => setAttempt((n) => n + 1)} />
+  }
+  if (!view) {
+    return (
+      <Screen>
+        <Panel>
+          <p className={styles.waiting}>Đang vào phòng {code}…</p>
+        </Panel>
+      </Screen>
+    )
+  }
+
+  return (
+    <RoomCommandsContext value={commands}>
+      {status === 'reconnecting' && (
+        <div className={styles.banner} role="status">
+          Mất kết nối, đang thử lại…
+        </div>
+      )}
+      {view.room.status === 'lobby' ? (
+        <Lobby view={view} />
+      ) : (
+        <Screen>
+          <Panel>
+            <p className={styles.waiting}>Ván đang diễn ra. Màn hình trong ván sẽ có ở bước F3.</p>
+          </Panel>
+        </Screen>
+      )}
+    </RoomCommandsContext>
+  )
+}

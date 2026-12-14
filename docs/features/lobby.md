@@ -1,0 +1,101 @@
+# Vào phòng và phòng chờ (F2)
+
+> **Trạng thái:** đã viết xong mã F2. Đã qua typecheck, lint, unit test cho phần logic thuần và build. **Chưa chạy với BE thật, chưa mở trên trình duyệt hay iPhone**, nên bố cục, cảnh 3D và luồng mạng thật chưa được nhìn tận mắt.
+
+## Mục đích
+
+Người chơi tạo phòng hoặc vào phòng bằng mã hay QR, ngồi quanh đống lửa trong phòng chờ. Chủ phòng chỉnh cài đặt, mời người ra, nhượng quyền rồi bắt đầu ván. Màn hình trong ván thuộc F3; khi phòng chuyển sang `in_game` thì F2 chỉ hiện thông báo chờ.
+
+Hợp đồng gốc nằm ở BE: `docs/features/rooms.md` (HTTP) và `docs/features/realtime-protocol.md` (mục _Lobby_, _Cài đặt phòng_, _Mã lỗi_, _Mã đóng kết nối_). Lớp mạng dùng lại [room-connection.md](room-connection.md).
+
+## Định tuyến
+
+| Đường dẫn     | Màn hình                                               | Mã                                                           |
+| ------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
+| `/`           | Màn chính: tạo phòng, nhập mã phòng                    | [HomeScreen.tsx](../../src/screens/HomeScreen.tsx)           |
+| `/join/:code` | Xem phòng, nhập tên rồi vào. QR của phòng trỏ tới đây  | [JoinScreen.tsx](../../src/screens/JoinScreen.tsx)           |
+| `/room/:code` | Kết nối WebSocket, phòng chờ, thông báo kết thúc phiên | [room/RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx) |
+| Khác          | Chuyển về `/`                                          | [App.tsx](../../src/App.tsx)                                 |
+
+- Đường dẫn `/join/{CODE}` theo tài liệu BE. `/room/:code` do Claude chọn.
+- `VITE_API_URL` thiếu hoặc sai thì mọi đường dẫn chỉ hiện thông báo lỗi cấu hình.
+- Mở thẳng `/join/...` hay `/room/...` cần server trả `index.html` cho mọi đường dẫn. `pnpm dev` đã làm vậy; cấu hình rewrite trên Vercel để tới F5.
+
+## Luồng chính
+
+1. **Tạo phòng:** nhập tên → `POST /api/v1/rooms` → lưu token theo mã phòng → `/room/{code}`.
+2. **Vào bằng mã:** nhập 6 chữ số ở màn chính → `/join/{code}`. Quét QR cũng tới đây.
+3. **`/join/{code}`:**
+   - Đã có token của phòng này trong máy thì chuyển ngay sang `/room/{code}` để vào lại.
+   - Chưa có token: gọi `GET /api/v1/rooms/{code}`, hiện số người. Phòng không ở `lobby` hoặc đã đủ người thì báo và không cho nhập tên. Server vẫn kiểm tra lại khi vào.
+   - Nhập tên → `POST /api/v1/rooms/{code}/players` → lưu token → `/room/{code}` (thay lịch sử để nút Back không quay lại form).
+4. **`/room/{code}`:** không có token thì chuyển về `/join/{code}`. Có token thì `connectRoom`; rời màn hình thì `stop()` và xóa store.
+
+Tên được kiểm tra sớm ở FE (`lobby/validation.ts`): trim, 1–10 ký tự Unicode tính theo code point như `chars().count()` của BE. Mã phòng chỉ nhận đúng 6 chữ số ASCII.
+
+## Phòng chờ
+
+Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi bên trên (anh trai chốt ngày 2026-12-14):
+
+- **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút **QR** mở mã QR lớn chứa `<origin>/join/{code}` (gói `uqr`, chạm để đóng); nút **Mời** dùng Web Share API, máy không hỗ trợ thì chép link, chép cũng lỗi thì hiện link để tự chép.
+- **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay).
+  - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false`, nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
+  - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
+- **Danh sách người chơi** ([PlayerList.tsx](../../src/screens/room/PlayerList.tsx)): theo `seat`, chấm sáng khi đang kết nối, nhãn _Bạn_, _Chủ phòng_, _Đứng ngoài_. Chủ phòng thấy nút **Nhượng** (tắt khi người kia mất kết nối, vì BE trả `invalid_target`) và **Mời ra**, cả hai có bước xác nhận.
+- **Cài đặt** ([SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx)): người thường chỉ xem. Chủ phòng chỉnh:
+  - Chế độ quản trò (3 lựa chọn).
+  - 5 vai đặc biệt bật/tắt; khi `roles_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`).
+  - `max_players` (bước 1), `night_step_secs` (bước 5 giây), `discussion_secs` (bước 30 giây), `vote_secs` (bước 5 giây). Nút +/− dừng ở giới hạn ghi trong tài liệu BE; server vẫn là nơi kiểm tra. Bước nhảy do Claude chọn.
+  - `reveal_role_on_death`, `witch_sees_bite_after_save`.
+
+Mỗi thao tác gửi một lệnh rồi **chờ `state` mới**, không cập nhật lạc quan. Trong lúc chờ `ack`, nhóm nút liên quan bị khóa.
+
+## Lệnh WebSocket dùng tới
+
+| Lệnh              | Gửi từ                                              |
+| ----------------- | --------------------------------------------------- |
+| `update_settings` | Cài đặt, chỉ gửi phần thay đổi                      |
+| `kick`            | Danh sách người chơi                                |
+| `transfer_host`   | Danh sách người chơi                                |
+| `start_game`      | Nút Bắt đầu ván                                     |
+| `leave`           | Nút Rời phòng; server đóng 4006 → về màn hình chính |
+
+Lệnh đi qua `useCommand()` ([room-commands.ts](../../src/screens/room/room-commands.ts)), trả `true/false` và giữ câu lỗi tiếng Việt cho thao tác đó.
+
+## Lỗi và rớt mạng
+
+- **Lỗi HTTP:** hiện theo `code` qua `httpFailureText` ([lobby/messages.ts](../../src/lobby/messages.ts)); lỗi mạng và response lạ có câu riêng. Không hiện nguyên `message` của server.
+- **Lỗi lệnh:** `commandErrorText` cho mọi `ErrorCode` của BE, cộng `disconnected` và `timeout` của FE. Hiện ngay dưới thao tác vừa bấm.
+- **Đang kết nối lại:** dải thông báo "Mất kết nối, đang thử lại…" ở đầu màn hình; vẫn hiện `state` cũ.
+- **Phiên kết thúc** ([EndNotice.tsx](../../src/screens/room/EndNotice.tsx)), theo bảng mã đóng của BE:
+
+| `ConnectionEnd`    | Hiện                                | Nút chính                                    |
+| ------------------ | ----------------------------------- | -------------------------------------------- |
+| `auth_failed`      | Phiên vào phòng đã hết hiệu lực     | Vào lại phòng → `/join/{code}`               |
+| `kicked`           | Bạn đã bị mời ra khỏi phòng         | Về màn hình chính                            |
+| `session_replaced` | Phòng đang mở ở nơi khác            | Dùng ở máy này: mở kết nối mới bằng token cũ |
+| `room_closed`      | Phòng đã đóng                       | Về màn hình chính                            |
+| `reload_required`  | Cần tải lại trang                   | Tải lại trang                                |
+| `room_gone`        | Phòng không còn tồn tại             | Về màn hình chính                            |
+| `left`             | Không hiện, về thẳng màn hình chính | —                                            |
+
+"Dùng ở máy này" chỉ chạy khi người dùng bấm, nên hai thiết bị không tự giành phiên của nhau (Claude chọn).
+
+## Kiểm thử
+
+Chạy `pnpm test`, môi trường Node, không cần BE:
+
+- `lobby/validation.test.ts`: tên (trim, đếm Unicode, quá dài), mã phòng (giữ số 0, chặn chữ số không phải ASCII), link QR.
+- `lobby/messages.test.ts`: ánh xạ lỗi HTTP theo `code`, lỗi mạng, hành động của từng `ConnectionEnd`.
+- `lobby/settings.test.ts`: bước +/− dừng ở giới hạn, định dạng thời gian, đếm người chơi bỏ quản trò đứng ngoài, chuỗi bộ vai.
+
+Component React chưa có test vì môi trường test chưa có DOM; thêm thư viện test DOM thì cần anh trai duyệt.
+
+**Thử tay** (chưa làm): chạy BE (`cargo run`) và `pnpm dev`, mở `http://localhost:5173` ở vài thẻ trình duyệt, tạo phòng, vào bằng mã và bằng link `/join/{code}`, đổi cài đặt, nhượng chủ phòng, mời ra, rời phòng, tắt BE để xem kết nối lại. Thử trên iPhone qua LAN cần thêm origin LAN vào `CORS_ALLOWED_ORIGINS` của BE.
+
+## Giới hạn
+
+- Chưa chạy thật với BE, chưa mở trên trình duyệt hay iPhone.
+- Bảng dưới chỉ mở/thu gọn bằng chạm, chưa kéo.
+- Kiểm tra "đủ người" ở `/join` dựa trên `player_count`/`max_players` lúc tải trang; server vẫn quyết định khi vào.
+- Bundle JS khoảng 1,3 MB (gzip ~370 KB), phần lớn là three.js; chưa tách chunk.

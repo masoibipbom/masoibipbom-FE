@@ -1,0 +1,34 @@
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-night) 70%, transparent);
+  color: var(--color-moonlight);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.host::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-amber);
+}
+
+.you {
+  background: var(--color-amber);
+  color: var(--color-night);
+  font-weight: 600;
+}
+
+.you.host::before {
+  background: var(--color-night);
+}
+
+.offline {
+  opacity: 0.55;
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CAMERA_GAP_HALF_ANGLE,
   MIN_CIRCLE_RADIUS,
   SEAT_SPACING,
   cameraDistance,
@@ -47,12 +48,24 @@ describe('cameraDistance', () => {
 })
 
 describe('villageProps', () => {
-  it('is deterministic and keeps the clearing around the fire empty', () => {
-    const props = villageProps(7, 8, 20)
-    expect(villageProps(7, 8, 20)).toEqual(props)
-    expect(props).toHaveLength(28)
-    for (const prop of props) {
-      expect(Math.hypot(prop.x, prop.z)).toBeGreaterThan(8)
+  const counts = { houses: 8, trees: 20, rocks: 6, lanterns: 4 }
+
+  it('is deterministic', () => {
+    expect(villageProps(7, counts)).toEqual(villageProps(7, counts))
+    expect(villageProps(7, counts)).toHaveLength(38)
+  })
+
+  it('leaves the side facing the camera open', () => {
+    for (const prop of villageProps(7, counts)) {
+      const fromCameraSide = Math.abs(Math.atan2(prop.z, prop.x) - Math.PI / 2)
+      expect(fromCameraSide).toBeGreaterThan(CAMERA_GAP_HALF_ANGLE - 0.1)
+    }
+  })
+
+  it('keeps the seats around a full fire clear', () => {
+    const clearing = circleRadius(15) + 1.8 + 1
+    for (const prop of villageProps(7, counts)) {
+      expect(Math.hypot(prop.x, prop.z)).toBeGreaterThan(clearing)
     }
   })
 })

@@ -1,0 +1,64 @@
+# Cảnh làng 3D
+
+> **Trạng thái:** có từ F2, dùng làm nền cho mọi màn hình. Đã typecheck, lint và build; **chưa mở trên trình duyệt hay iPhone**, nên góc camera, độ sáng, kích thước nhân vật và hiệu năng chưa được nhìn hay đo thật.
+
+## Mục đích
+
+Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi thành vòng quanh lửa, quản trò đứng ngoài thì đứng phía sau. Cảnh chỉ hiển thị điều `state` công khai: tên, ghế, ai là chủ phòng, ai đang kết nối. Chuyển ngày/đêm, chết và lật thẻ vai thuộc F3.
+
+## Thành phần
+
+| File                                                   | Việc                                                                                         |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| [VillageScene.tsx](../../src/scene/VillageScene.tsx)   | `<Canvas>` cố định phủ màn hình, `pointer-events: none`; nền, sương, đèn trời, sao, mặt đất  |
+| [Campfire.tsx](../../src/scene/Campfire.tsx)           | Đống lửa dựng bằng khối: khúc gỗ, vòng đá, ngọn lửa và đèn điểm nhấp nháy                    |
+| [Village.tsx](../../src/scene/Village.tsx)             | Nhà, cây, đá, đèn lồng từ model GLB, vị trí cố định theo seed                                |
+| [Gathering.tsx](../../src/scene/Gathering.tsx)         | Đọc `players` từ store, xếp chỗ ngồi, điều khiển camera                                      |
+| [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit` hoặc `idle`, nhãn tên bằng `Html` của drei                |
+| [layout.ts](../../src/scene/layout.ts)                 | Hàm thuần: bán kính vòng, vị trí ghế, khoảng cách camera theo tỉ lệ màn hình, vị trí nhà cây |
+| [characters.ts](../../src/scene/characters.ts)         | Ghế → nhân vật                                                                               |
+| [village-models.ts](../../src/scene/village-models.ts) | Danh sách model làng và nạp trước                                                            |
+| [palette.ts](../../src/scene/palette.ts)               | Đọc màu từ biến CSS trong `tokens.css`, để cảnh và giao diện dùng chung một bảng màu         |
+
+## Quy tắc bố trí
+
+- **Chỗ ngồi:** người chơi (không phải quản trò đứng ngoài) xếp theo `seat`, đều quanh vòng tròn, ghế đầu ở phía xa camera, mọi người quay mặt vào lửa. Bán kính `max(2.2, số người × 1.25 / 2π)` để 15 người không chạm nhau.
+- **Quản trò đứng ngoài** (`is_spectator`) đứng phía sau vòng, hoạt ảnh `idle`.
+- **Nhân vật theo ghế** (anh trai chốt ngày 2026-12-14): ghế `n` dùng nhân vật thứ `n mod 13`. Trên mọi máy giống nhau, không trùng khi phòng ≤ 13 người. Ở lobby có người rời thì ghế dồn lên nên người vào sau đổi nhân vật; trong ván ghế không đổi.
+- **Mất kết nối:** nhân vật mờ đi (độ trong 0.35), nhãn tên nhạt.
+- **Nhãn tên:** chấm vàng là chủ phòng, nền vàng là chính mình.
+- **Camera:** góc nhìn từ trên xuống khoảng 35°. Khoảng cách tính theo tỉ lệ khung hình để cả vòng vừa bề ngang màn hình dọc; điểm nhìn hạ thấp để đống lửa nằm ở nửa trên, chừa chỗ cho bảng phía dưới. Đổi số người thì camera trượt mượt tới vị trí mới.
+
+## Model và giấy phép
+
+Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `License.txt` đi kèm trong từng thư mục). Anh trai tải tay ngày 2026-12-14 và duyệt danh sách file.
+
+| Thư mục                     | Pack                 | File                                                                                                                                                          | Dung lượng |
+| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `public/models/town/`       | Fantasy Town Kit 2.0 | `wall-wood`, `wall-wood-door`, `wall-wood-window-shutters`, `roof-point`, `roof-high-point`, 4 loại cây, 2 loại đá, `lantern`, `fence`, `cart`, `stall-bench` | ~0,3 MB    |
+| `public/models/characters/` | Mini Characters 2.0  | `character-female-a`…`f`, `character-male-a`…`g` (13 người thường)                                                                                            | ~3,2 MB    |
+
+- `public/models/town/Textures/colormap.png` thật ra là file **`variation-a.png`** của pack (mái xanh dương/tím), đổi tên vì GLB trỏ cứng tới `Textures/colormap.png` (anh trai chọn màu này ngày 2026-12-14).
+- `fence`, `cart`, `stall-bench` đã chép theo danh sách được duyệt nhưng **chưa dùng** trong cảnh.
+- Không dùng các nhân vật alien, robot, zombie, knight, soldier, raider, worker vì dễ bị hiểu là gợi ý vai hoặc trạng thái chết.
+- Mỗi nhân vật có 32 hoạt ảnh (`idle`, `sit`, `die`, `emote-yes`…), sẵn cho F3.
+- Nhà ghép từ 4 mảnh tường 1 ô và một mái, phóng to 1.8 lần, cửa quay vào lửa.
+
+## Tài nguyên và hiệu năng
+
+- Model nạp bằng `useGLTF` của drei với `useDraco = false`, `useMeshopt = false` để không tải bộ giải nén từ CDN. Model làng được nạp trước lúc tải trang; nhân vật chỉ nạp khi có người ngồi ghế tương ứng.
+- Model nằm trong bộ nhớ đệm của `useGLTF` suốt phiên chơi, không giải phóng. Mỗi `Avatar` clone khung xương (`SkeletonUtils.clone`) và clone material để chỉnh độ trong riêng; material clone được `dispose()` khi avatar bị gỡ, texture dùng chung không bị giải phóng.
+- `dpr` tối đa 2. Không đổ bóng. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng.
+- Ước tính draw call: làng khoảng 80, mỗi nhân vật 2. Chưa đo trên iPhone.
+
+## Kiểm thử
+
+- `scene/layout.test.ts`: ghế đầu ở phía sau và quay vào lửa, 15 ghế không chạm nhau, camera lùi xa hơn khi màn hình dọc, vị trí làng cố định theo seed và không lấn vào vòng ngồi.
+- `scene/characters.test.ts`: 13 ghế đầu có 13 nhân vật khác nhau, vòng lại từ ghế 14.
+- Phần render chưa có test tự động (cần WebGL).
+
+## Giới hạn
+
+- Chưa nhìn tận mắt: có thể phải chỉnh tỉ lệ nhân vật, góc camera, cường độ đèn sau khi thử.
+- Chưa đo FPS, nhiệt độ máy trên iPhone; chưa giảm tần suất vẽ khi phát cutscene (F4).
+- Nhà chưa gộp mesh hay instancing; làm khi đo thấy chậm.

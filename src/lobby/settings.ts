@@ -31,7 +31,11 @@ export const ROLE_LABELS: Record<RoleKey, string> = {
   cupid: 'Cupid',
 }
 
-export const MODERATOR_MODES: readonly ModeratorModeView[] = ['auto', 'host_plays', 'host_spectates']
+export const MODERATOR_MODES: readonly ModeratorModeView[] = [
+  'auto',
+  'host_plays',
+  'host_spectates',
+]
 
 export const MODERATOR_MODE_LABELS: Record<ModeratorModeView, string> = {
   auto: 'Máy làm quản trò',

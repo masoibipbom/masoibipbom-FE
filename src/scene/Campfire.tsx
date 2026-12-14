@@ -1,0 +1,64 @@
+import { useFrame } from '@react-three/fiber'
+import { useRef } from 'react'
+import type { Group, PointLight } from 'three'
+import type { Palette } from './palette'
+
+const LOG_ANGLES = [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]
+const STONE_COUNT = 9
+const LIGHT_INTENSITY = 18
+
+export function Campfire({ palette }: { palette: Palette }) {
+  const flames = useRef<Group>(null)
+  const light = useRef<PointLight>(null)
+  const elapsed = useRef(0)
+
+  useFrame((_, delta) => {
+    elapsed.current += delta
+    const time = elapsed.current
+    const flicker = 1 + Math.sin(time * 11) * 0.07 + Math.sin(time * 6.7 + 1.3) * 0.05
+    if (flames.current) {
+      flames.current.scale.set(1, flicker, 1)
+    }
+    if (light.current) {
+      light.current.intensity = LIGHT_INTENSITY * flicker
+    }
+  })
+
+  return (
+    <group>
+      {LOG_ANGLES.map((angle) => (
+        <mesh key={angle} position={[0, 0.12, 0]} rotation={[0, angle, Math.PI / 2 - 0.25]}>
+          <cylinderGeometry args={[0.09, 0.11, 1.1, 6]} />
+          <meshStandardMaterial color={palette.wood} flatShading />
+        </mesh>
+      ))}
+      {Array.from({ length: STONE_COUNT }, (_, index) => {
+        const angle = (index / STONE_COUNT) * Math.PI * 2
+        return (
+          <mesh key={index} position={[Math.cos(angle) * 0.75, 0.08, Math.sin(angle) * 0.75]}>
+            <dodecahedronGeometry args={[0.14, 0]} />
+            <meshStandardMaterial color={palette.mist} flatShading />
+          </mesh>
+        )
+      })}
+      <group ref={flames} position={[0, 0.15, 0]}>
+        <mesh position={[0, 0.35, 0]}>
+          <coneGeometry args={[0.32, 0.8, 7]} />
+          <meshBasicMaterial color={palette.amber} transparent opacity={0.9} />
+        </mesh>
+        <mesh position={[0.05, 0.3, 0.04]}>
+          <coneGeometry args={[0.18, 0.55, 6]} />
+          <meshBasicMaterial color={palette.sunrise} />
+        </mesh>
+      </group>
+      <pointLight
+        ref={light}
+        position={[0, 0.9, 0]}
+        color={palette.amber}
+        intensity={LIGHT_INTENSITY}
+        distance={16}
+        decay={1.6}
+      />
+    </group>
+  )
+}

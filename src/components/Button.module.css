@@ -1,0 +1,40 @@
+.button {
+  min-height: 2.75rem;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.primary {
+  background: var(--color-amber);
+  color: var(--color-night);
+}
+
+.secondary {
+  background: var(--color-night-mid);
+  border-color: color-mix(in srgb, var(--color-moonlight) 25%, transparent);
+  color: var(--color-moonlight);
+}
+
+.danger {
+  background: transparent;
+  border-color: var(--color-wolf);
+  color: var(--color-dawn);
+}
+
+.ghost {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.7rem;
+  background: transparent;
+  color: var(--color-moonlight);
+  font-weight: 500;
+}

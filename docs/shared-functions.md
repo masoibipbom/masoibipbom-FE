@@ -1,6 +1,6 @@
 # Thành phần dùng chung
 
-> **Trạng thái:** có lớp mạng và store của F1; chưa có component dùng chung. Hành vi chi tiết: [features/room-connection.md](features/room-connection.md).
+> **Trạng thái:** có lớp mạng và store của F1; component, hàm phòng chờ và cảnh 3D của F2. Hành vi chi tiết: [features/room-connection.md](features/room-connection.md), [features/lobby.md](features/lobby.md), [features/village-scene.md](features/village-scene.md).
 
 ## Bảng màu
 
@@ -45,7 +45,40 @@ Giá trị lấy từ bảng màu của cutscene trong tài liệu BE (`docs/cut
 - **`applyServerMessage(snapshot, message, receivedAt)`**: hàm thuần cập nhật trạng thái theo một message.
 - **`remainingMs(view, clockOffsetMs, now)`**, **`clockOffsetMs(serverTime, receivedAt)`**: thời gian còn lại của pha, đứng yên khi tạm dừng.
 
+## Dịch vụ — [src/app/services.ts](../src/app/services.ts)
+
+- **`roomsApi`**: `createRoomsApi(endpoints.httpBase)`, `null` khi thiếu `VITE_API_URL` (khi đó `App` chỉ hiện lỗi cấu hình).
+- **`credentialStore`**: `createCredentialStore` trên `window.localStorage`; lỗi của storage bị nuốt như mô tả ở F1.
+
+## Phòng chờ — [src/lobby/](../src/lobby/)
+
+Hàm thuần, không I/O:
+
+- **`validation.ts`**: `checkNickname(raw)` → `{ok, nickname}` hoặc `{ok: false, reason: 'empty' | 'too_long'}` (trim, 1–10 code point); `nicknameProblemText(reason)`; `normalizeRoomCode(raw)` → 6 chữ số hoặc `null`; `joinLink(origin, code)` → link trong QR.
+- **`messages.ts`**: `httpFailureText(HttpFailure)`, `commandErrorText(RequestFailureCode)`, `endNoticeText(ConnectionEnd)` → `{title, body, action}`. Bảng câu chữ khai báo bằng `Record` theo kiểu sinh từ BE, nên BE thêm mã lỗi mới thì `tsc` báo thiếu.
+- **`settings.ts`**: `NUMBER_LIMITS`, `ROLE_ORDER`, `ROLE_LABELS`, `MODERATOR_MODES`, `MODERATOR_MODE_LABELS`, `stepNumber(value, limit, ±1)`, `formatSeconds(s)`, `countPlayers(players)` (bỏ quản trò đứng ngoài), `roleSetupText(role_setup, roles)`. Giới hạn số chép từ tài liệu BE chỉ để chặn nút +/−; server vẫn kiểm tra.
+
+## Component — [src/components/](../src/components/)
+
+- **`Button`**: `variant` `primary` | `secondary` | `danger` | `ghost`; `busy` vừa khóa nút vừa đặt `aria-busy`. Mặc định `type="button"`.
+- **`Field`**: nhãn + ô nhập + dòng lỗi (`aria-invalid`, `aria-describedby`). Cỡ chữ 16px để Safari iOS không tự phóng to khi chạm. **`ErrorText`**: dòng lỗi `role="alert"`, không hiện gì khi `null`.
+- **`Screen`**: khung màn hình nổi trên cảnh 3D, có lề safe area; `align` `center` | `stretch`. **`Panel`**: khối nền mờ.
+- **`QrCode({value, label})`**: dùng `encode` của `uqr` (mức sửa lỗi M, viền 2 ô) rồi vẽ SVG, màu lấy từ biến CSS.
+
+## Lệnh trong phòng — [src/screens/room/room-commands.ts](../src/screens/room/room-commands.ts)
+
+- **`RoomCommandsContext`**: `RoomScreen` cung cấp `{request(ClientMessage)}` trỏ tới kết nối hiện tại. Ngoài phòng thì mọi lệnh trả `disconnected`.
+- **`useCommand()`** → `{send, pending, error}`. `send(message)` trả `Promise<boolean>`; `error` là câu tiếng Việt từ `commandErrorText`. Mỗi lần gọi hook có trạng thái riêng, nên lỗi hiện đúng chỗ thao tác.
+
+## Cảnh 3D — [src/scene/](../src/scene/)
+
+- **`VillageScene`**: canvas nền đặt một lần trong `App`. Chi tiết: [features/village-scene.md](features/village-scene.md).
+- **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `facingCenter(x, z)`.
+- **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
+- **`palette.ts`**: `documentPalette()` đọc 10 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
+
 ## Hỗ trợ test — [src/test/](../src/test/)
 
 - **`lobbyState(version)`**, **`discussionState(serverTime, deadlineAt, paused)`**: `StateView` mẫu đúng kiểu.
+- **`lobbyPlayer(seat, overrides)`**: `PlayerView` mẫu.
 - **`fakeSockets()`**, **`serverSends(socket, message)`**: socket giả cho `createRoomConnection`, ghi lại message đã gửi và cho test giả lập server.

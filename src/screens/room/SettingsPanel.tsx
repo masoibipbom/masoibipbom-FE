@@ -1,0 +1,166 @@
+import { useId } from 'react'
+import { Button } from '../../components/Button'
+import { ErrorText } from '../../components/Field'
+import {
+  MODERATOR_MODES,
+  MODERATOR_MODE_LABELS,
+  NUMBER_LIMITS,
+  type NumberSettingKey,
+  ROLE_LABELS,
+  ROLE_ORDER,
+  type RoleKey,
+  formatSeconds,
+  stepNumber,
+} from '../../lobby/settings'
+import type { SettingsData } from '../../protocol/generated/SettingsData'
+import type { SettingsView } from '../../protocol/generated/SettingsView'
+import { useCommand } from './room-commands'
+import styles from './SettingsPanel.module.css'
+
+type SettingsPanelProps = {
+  readonly settings: SettingsView
+  readonly editable: boolean
+}
+
+const NUMBER_ROWS: readonly { key: NumberSettingKey; label: string }[] = [
+  { key: 'max_players', label: 'Số người tối đa' },
+  { key: 'night_step_secs', label: 'Mỗi lượt ban đêm' },
+  { key: 'discussion_secs', label: 'Thảo luận' },
+  { key: 'vote_secs', label: 'Bỏ phiếu' },
+]
+
+export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
+  const { send, pending, error } = useCommand()
+  const locked = !editable || pending
+
+  function update(data: SettingsData) {
+    void send({ type: 'update_settings', data })
+  }
+
+  function toggleRole(key: RoleKey) {
+    update({ roles: { [key]: !settings.roles[key] } })
+  }
+
+  return (
+    <div className={styles.panel}>
+      <fieldset className={styles.group} disabled={locked}>
+        <legend className={styles.legend}>Quản trò</legend>
+        <div className={styles.choices}>
+          {MODERATOR_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={mode === settings.moderator_mode ? styles.chosen : styles.choice}
+              aria-pressed={mode === settings.moderator_mode}
+              onClick={() => update({ moderator_mode: mode })}
+            >
+              {MODERATOR_MODE_LABELS[mode]}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className={styles.group} disabled={locked}>
+        <legend className={styles.legend}>Vai đặc biệt</legend>
+        {ROLE_ORDER.map((key) => (
+          <Switch
+            key={key}
+            label={ROLE_LABELS[key]}
+            checked={settings.roles[key]}
+            onChange={() => toggleRole(key)}
+          />
+        ))}
+        {settings.roles_customized && editable && (
+          <Button variant="ghost" onClick={() => update({ roles: 'suggested' })}>
+            Dùng bộ vai gợi ý
+          </Button>
+        )}
+      </fieldset>
+
+      <fieldset className={styles.group} disabled={locked}>
+        <legend className={styles.legend}>Thời gian và số người</legend>
+        {NUMBER_ROWS.map(({ key, label }) => {
+          const value = settings[key]
+          const limit = NUMBER_LIMITS[key]
+          return (
+            <div key={key} className={styles.row}>
+              <span className={styles.rowLabel}>{label}</span>
+              <span className={styles.stepper}>
+                {editable && (
+                  <button
+                    type="button"
+                    className={styles.step}
+                    aria-label={`Giảm ${label.toLowerCase()}`}
+                    disabled={value <= limit.min}
+                    onClick={() => update({ [key]: stepNumber(value, limit, -1) })}
+                  >
+                    −
+                  </button>
+                )}
+                <span className={styles.value}>
+                  {key === 'max_players' ? `${value} người` : formatSeconds(value)}
+                </span>
+                {editable && (
+                  <button
+                    type="button"
+                    className={styles.step}
+                    aria-label={`Tăng ${label.toLowerCase()}`}
+                    disabled={value >= limit.max}
+                    onClick={() => update({ [key]: stepNumber(value, limit, 1) })}
+                  >
+                    +
+                  </button>
+                )}
+              </span>
+            </div>
+          )
+        })}
+      </fieldset>
+
+      <fieldset className={styles.group} disabled={locked}>
+        <legend className={styles.legend}>Luật thêm</legend>
+        <Switch
+          label="Lộ vai khi chết"
+          checked={settings.reveal_role_on_death}
+          onChange={() => update({ reveal_role_on_death: !settings.reveal_role_on_death })}
+        />
+        <Switch
+          label="Phù thủy vẫn thấy người bị cắn sau khi đã cứu"
+          checked={settings.witch_sees_bite_after_save}
+          onChange={() =>
+            update({ witch_sees_bite_after_save: !settings.witch_sees_bite_after_save })
+          }
+        />
+      </fieldset>
+
+      <ErrorText>{error}</ErrorText>
+    </div>
+  )
+}
+
+function Switch({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string
+  checked: boolean
+  onChange: () => void
+}) {
+  const id = useId()
+  return (
+    <div className={styles.row}>
+      <label className={styles.rowLabel} htmlFor={id}>
+        {label}
+      </label>
+      <input
+        id={id}
+        className={styles.switch}
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        onChange={onChange}
+      />
+    </div>
+  )
+}

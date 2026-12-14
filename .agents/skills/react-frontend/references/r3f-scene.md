@@ -1,6 +1,6 @@
 # Cảnh 3D
 
-Cảnh đã được anh trai duyệt: làng low-poly, đống lửa, avatar chibi ngồi quanh, chuyển ngày/đêm bằng ánh sáng, lật thẻ vai 3D, model GLB từ pack CC0. Dùng Three.js qua React Three Fiber; `@react-three/drei` **chưa** được duyệt, hỏi trước khi thêm.
+Cảnh đã được anh trai duyệt: làng low-poly, đống lửa, avatar chibi ngồi quanh, chuyển ngày/đêm bằng ánh sáng, lật thẻ vai 3D, model GLB từ pack CC0. Dùng Three.js qua React Three Fiber và `@react-three/drei` (duyệt ngày 2026-12-14). Mã hiện có, model và giấy phép: `docs/features/village-scene.md`.
 
 ## Dữ liệu và trạng thái
 
@@ -12,6 +12,8 @@ Cảnh đã được anh trai duyệt: làng low-poly, đống lửa, avatar chi
 
 Đã kiểm chứng trong mã nguồn `@react-three/fiber` 9.8.2 (`removeChild`): khi component bị gỡ, R3F tự gọi `dispose()` cho object khai báo bằng JSX, **trừ** `<primitive object={...} />`, `THREE.Scene` và object đặt `dispose={null}`.
 
+- `useGLTF` của drei: luôn truyền `useDraco = false`, `useMeshopt = false` (model hiện tại không nén) để không tải bộ giải nén từ CDN.
+- Nhân vật có khung xương phải clone bằng `SkeletonUtils.clone`, không dùng `Clone` của drei hay `scene.clone()`.
 - Model GLB gắn bằng `<primitive>` không được tự giải phóng. Hoặc giữ model trong bộ nhớ đệm suốt phiên chơi, hoặc tự gọi `dispose()` cho geometry, material và texture khi chắc không dùng lại.
 - `material.dispose()` không giải phóng texture gắn vào nó; texture phải được giải phóng riêng.
 - Dọn listener, `requestAnimationFrame` và timer tự tạo trong effect.

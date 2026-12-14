@@ -11,7 +11,7 @@ export function circleRadius(count: number): number {
   return Math.max(MIN_CIRCLE_RADIUS, (count * SEAT_SPACING) / (2 * Math.PI))
 }
 
-function facingCenter(x: number, z: number): number {
+export function facingCenter(x: number, z: number): number {
   return Math.atan2(-x, -z)
 }
 
@@ -44,12 +44,22 @@ export function cameraDistance(
   return Math.max(halfWidth / Math.tan(horizontalHalf), halfHeight / Math.tan(verticalHalf))
 }
 
+export type PropKind = 'house' | 'tree' | 'rock' | 'lantern'
+
 export type Prop = {
-  readonly kind: 'house' | 'tree'
+  readonly kind: PropKind
+  readonly variant: number
   readonly x: number
   readonly z: number
   readonly rotation: number
   readonly scale: number
+}
+
+export type VillageCounts = {
+  readonly houses: number
+  readonly trees: number
+  readonly rocks: number
+  readonly lanterns: number
 }
 
 function seededRandom(seed: number): () => number {
@@ -63,31 +73,61 @@ function seededRandom(seed: number): () => number {
   }
 }
 
-export function villageProps(seed: number, houses: number, trees: number): Prop[] {
+export const CAMERA_GAP_HALF_ANGLE = 1
+
+const CAMERA_SIDE_ANGLE = Math.PI / 2
+const OPEN_ARC = 2 * Math.PI - 2 * CAMERA_GAP_HALF_ANGLE
+
+function arcAngle(fraction: number): number {
+  return CAMERA_SIDE_ANGLE + CAMERA_GAP_HALF_ANGLE + fraction * OPEN_ARC
+}
+
+export function villageProps(seed: number, counts: VillageCounts): Prop[] {
   const random = seededRandom(seed)
+  const variant = () => Math.floor(random() * 4)
   const props: Prop[] = []
-  for (let index = 0; index < houses; index += 1) {
-    const angle = (index / houses) * 2 * Math.PI + (random() - 0.5) * 0.3
+  for (let index = 0; index < counts.houses; index += 1) {
+    const angle = arcAngle((index + 0.5) / counts.houses) + (random() - 0.5) * 0.15
     const radius = 9 + random() * 2.5
     const x = radius * Math.cos(angle)
     const z = radius * Math.sin(angle)
     props.push({
       kind: 'house',
+      variant: variant(),
       x,
       z,
       rotation: facingCenter(x, z),
-      scale: 0.9 + random() * 0.4,
+      scale: 1.8,
     })
   }
-  for (let index = 0; index < trees; index += 1) {
-    const angle = random() * 2 * Math.PI
+  for (let index = 0; index < counts.lanterns; index += 1) {
+    const angle = arcAngle((index + 0.5) / counts.lanterns)
+    const x = 6.5 * Math.cos(angle)
+    const z = 6.5 * Math.sin(angle)
+    props.push({ kind: 'lantern', variant: 0, x, z, rotation: 0, scale: 1.4 })
+  }
+  for (let index = 0; index < counts.trees; index += 1) {
+    const angle = arcAngle(random())
     const radius = 12.5 + random() * 8
     props.push({
       kind: 'tree',
+      variant: variant(),
       x: radius * Math.cos(angle),
       z: radius * Math.sin(angle),
       rotation: random() * Math.PI * 2,
-      scale: 0.8 + random() * 0.7,
+      scale: 1.4 + random() * 0.8,
+    })
+  }
+  for (let index = 0; index < counts.rocks; index += 1) {
+    const angle = arcAngle(random())
+    const radius = 7.5 + random() * 6
+    props.push({
+      kind: 'rock',
+      variant: variant(),
+      x: radius * Math.cos(angle),
+      z: radius * Math.sin(angle),
+      rotation: random() * Math.PI * 2,
+      scale: 0.8 + random() * 0.6,
     })
   }
   return props

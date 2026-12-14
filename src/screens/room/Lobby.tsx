@@ -1,0 +1,88 @@
+import { useState } from 'react'
+import { Button } from '../../components/Button'
+import { ErrorText } from '../../components/Field'
+import { Screen } from '../../components/Screen'
+import { countPlayers, roleSetupText } from '../../lobby/settings'
+import type { StateView } from '../../protocol/generated/StateView'
+import { PlayerList } from './PlayerList'
+import { RoomHeader } from './RoomHeader'
+import { SettingsPanel } from './SettingsPanel'
+import { useCommand } from './room-commands'
+import styles from './Lobby.module.css'
+
+export function Lobby({ view }: { view: StateView }) {
+  const [expanded, setExpanded] = useState(false)
+  const [confirmLeave, setConfirmLeave] = useState(false)
+  const start = useCommand()
+  const leave = useCommand()
+  const youAreHost = view.room.host_id === view.you.player_id
+  const host = view.players.find((player) => player.is_host)
+  const playerCount = countPlayers(view.players)
+  const { settings, role_setup: roleSetup } = view.room
+
+  return (
+    <Screen align="stretch">
+      <RoomHeader code={view.room.code} />
+
+      <section className={styles.sheet} aria-label="Phòng chờ">
+        <button
+          type="button"
+          className={styles.handle}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((value) => !value)}
+        >
+          <span className={styles.grip} />
+          <span className={styles.summary}>
+            <strong>
+              {playerCount}/{settings.max_players} người chơi
+            </strong>
+            <span className={styles.roles}>{roleSetupText(roleSetup, settings.roles)}</span>
+          </span>
+          <span className={styles.toggle}>{expanded ? 'Thu gọn' : 'Chi tiết'}</span>
+        </button>
+
+        {!roleSetup.valid && (
+          <p className={styles.warning}>Bộ vai không chừa được Dân nào: bớt vai đặc biệt.</p>
+        )}
+
+        {expanded && (
+          <div className={styles.details}>
+            <PlayerList players={view.players} youId={view.you.player_id} youAreHost={youAreHost} />
+            <SettingsPanel settings={settings} editable={youAreHost} />
+            {confirmLeave ? (
+              <div className={styles.leave}>
+                <span>Rời phòng này?</span>
+                <Button variant="ghost" onClick={() => setConfirmLeave(false)}>
+                  Thôi
+                </Button>
+                <Button
+                  variant="danger"
+                  busy={leave.pending}
+                  onClick={() => void leave.send({ type: 'leave' })}
+                >
+                  Rời phòng
+                </Button>
+              </div>
+            ) : (
+              <Button variant="danger" onClick={() => setConfirmLeave(true)}>
+                Rời phòng
+              </Button>
+            )}
+            <ErrorText>{leave.error}</ErrorText>
+          </div>
+        )}
+
+        <div className={styles.footer}>
+          {youAreHost ? (
+            <Button busy={start.pending} onClick={() => void start.send({ type: 'start_game' })}>
+              Bắt đầu ván
+            </Button>
+          ) : (
+            <p className={styles.waiting}>Chờ {host?.nickname ?? 'chủ phòng'} bắt đầu ván…</p>
+          )}
+          <ErrorText>{start.error}</ErrorText>
+        </div>
+      </section>
+    </Screen>
+  )
+}

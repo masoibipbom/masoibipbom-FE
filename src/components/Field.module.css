@@ -1,0 +1,32 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.label {
+  font-size: 0.85rem;
+  color: var(--color-mist);
+}
+
+.input {
+  min-height: 2.75rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--color-moonlight) 25%, transparent);
+  border-radius: 0.75rem;
+  background: var(--color-night);
+  color: var(--color-moonlight);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.input:focus {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 1px;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-dawn);
+  font-size: 0.85rem;
+}

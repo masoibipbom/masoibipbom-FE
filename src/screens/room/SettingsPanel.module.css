@@ -1,0 +1,131 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: 0.35rem;
+  padding: 0;
+  color: var(--color-mist);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.choice,
+.chosen {
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.65rem;
+  font: inherit;
+  text-align: left;
+}
+
+.choice {
+  border: 1px solid color-mix(in srgb, var(--color-moonlight) 20%, transparent);
+  background: transparent;
+  color: var(--color-moonlight);
+}
+
+.chosen {
+  border: 1px solid var(--color-amber);
+  background: color-mix(in srgb, var(--color-amber) 18%, transparent);
+  color: var(--color-sunrise);
+}
+
+.choice:disabled,
+.chosen:disabled {
+  opacity: 0.75;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.5rem;
+}
+
+.rowLabel {
+  flex: 1;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.step {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid color-mix(in srgb, var(--color-moonlight) 25%, transparent);
+  border-radius: 0.6rem;
+  background: var(--color-night-mid);
+  color: var(--color-moonlight);
+  font: inherit;
+  font-size: 1.1rem;
+}
+
+.step:disabled {
+  opacity: 0.4;
+}
+
+.value {
+  min-width: 5.5rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.switch {
+  flex: none;
+  width: 2.75rem;
+  height: 1.6rem;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--color-night-mid);
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 0.2rem;
+  left: 0.2rem;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--color-moonlight);
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--color-amber);
+}
+
+.switch:checked::after {
+  transform: translateX(1.15rem);
+}
+
+.switch:disabled {
+  opacity: 0.75;
+}

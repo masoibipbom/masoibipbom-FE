@@ -1,9 +1,29 @@
-import styles from './App.module.css'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { Panel, Screen } from './components/Screen'
+import { endpoints } from './config'
+import { VillageScene } from './scene/VillageScene'
+import { HomeScreen } from './screens/HomeScreen'
+import { JoinScreen } from './screens/JoinScreen'
+import { RoomScreen } from './screens/room/RoomScreen'
 
 export function App() {
   return (
-    <main className={styles.shell}>
-      <h1 className={styles.title}>Ma Sói Bịp Bợm</h1>
-    </main>
+    <BrowserRouter>
+      <VillageScene />
+      {endpoints ? (
+        <Routes>
+          <Route path="/" element={<HomeScreen />} />
+          <Route path="/join/:code" element={<JoinScreen />} />
+          <Route path="/room/:code" element={<RoomScreen />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      ) : (
+        <Screen>
+          <Panel>
+            <p>Thiếu hoặc sai biến VITE_API_URL nên không biết địa chỉ server.</p>
+          </Panel>
+        </Screen>
+      )}
+    </BrowserRouter>
   )
 }
