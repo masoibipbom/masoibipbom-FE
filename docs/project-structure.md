@@ -16,6 +16,7 @@
 ├── eslint.config.js       # ESLint flat config + rule project/no-comments
 ├── .prettierrc.json       # không dấu chấm phẩy, nháy đơn, rộng 100 cột
 ├── .gitattributes         # ép LF; mp4, png, glb là binary
+├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 ├── assets/                # video cutscene và logo anh trai tạo, chưa được Vite phục vụ
 └── src/
     ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục

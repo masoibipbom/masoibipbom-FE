@@ -95,6 +95,7 @@ pnpm build            # typecheck rồi build ra dist/
 ## Phạm vi và thứ tự ưu tiên
 
 - Tuân theo chỉ dẫn hệ thống, nhà phát triển và yêu cầu trực tiếp của anh trai; áp dụng hướng dẫn trong tệp này cho toàn bộ repository.
+- Khi làm frontend, đọc và áp dụng [skill react-frontend](.agents/skills/react-frontend/SKILL.md). Đọc thêm các tài liệu tham chiếu được skill chỉ định theo nội dung công việc.
 - Kiểm tra mã nguồn, `package.json`, lockfile và quy ước sẵn có trước khi thay đổi. Với phần mới chưa có tiền lệ (âm thanh, PWA, nén video…), không tự chọn thư viện hay kiến trúc khi chưa trao đổi với anh trai.
 - Giữ thay đổi tập trung vào yêu cầu; không ghi đè hoặc xóa thay đổi của người khác. Không tự deploy hay gửi thông tin ra bên ngoài khi chưa được phép.
 
