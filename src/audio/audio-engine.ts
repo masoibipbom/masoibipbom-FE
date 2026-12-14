@@ -4,13 +4,16 @@ import {
   type MusicTrack,
   SFX_TONES,
   type SfxKind,
-  musicMix,
+  musicLevel,
+  startsFromBeginning,
 } from './sounds'
 
-type Music = {
+type Deck = {
   readonly element: HTMLAudioElement
   readonly source: MediaElementAudioSourceNode
   readonly gain: GainNode
+  track: MusicTrack | null
+  pauseTimer: number | null
 }
 
 type Route = {
@@ -20,7 +23,7 @@ type Route = {
 
 type Graph = {
   readonly context: AudioContext
-  readonly music: Readonly<Record<MusicTrack, Music>>
+  readonly decks: readonly [Deck, Deck]
 }
 
 export type AudioEngine = {
@@ -43,10 +46,34 @@ function routeVideo(context: AudioContext, element: HTMLVideoElement): Route | n
   }
 }
 
-const TRACKS: readonly MusicTrack[] = ['night', 'day']
+function silentWavUrl(): string {
+  const bytes = new Uint8Array(46)
+  const view = new DataView(bytes.buffer)
+  const text = (offset: number, value: string) => {
+    for (let index = 0; index < value.length; index += 1) {
+      view.setUint8(offset + index, value.charCodeAt(index))
+    }
+  }
+  text(0, 'RIFF')
+  view.setUint32(4, bytes.length - 8, true)
+  text(8, 'WAVE')
+  text(12, 'fmt ')
+  view.setUint32(16, 16, true)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  view.setUint32(24, 8000, true)
+  view.setUint32(28, 8000, true)
+  view.setUint16(32, 1, true)
+  view.setUint16(34, 8, true)
+  text(36, 'data')
+  view.setUint32(40, 2, true)
+  bytes[44] = 128
+  bytes[45] = 128
+  return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`
+}
 
-function createMusic(context: AudioContext, track: MusicTrack): Music {
-  const element = new Audio(MUSIC_TRACKS[track])
+function createDeck(context: AudioContext): Deck {
+  const element = new Audio()
   element.loop = true
   element.preload = 'auto'
   element.addEventListener('error', () => element.pause())
@@ -54,16 +81,67 @@ function createMusic(context: AudioContext, track: MusicTrack): Music {
   const gain = context.createGain()
   gain.gain.value = 0
   source.connect(gain).connect(context.destination)
-  return { element, source, gain }
+  return { element, source, gain, track: null, pauseTimer: null }
+}
+
+function clearPause(deck: Deck): void {
+  if (deck.pauseTimer !== null) {
+    window.clearTimeout(deck.pauseTimer)
+    deck.pauseTimer = null
+  }
+}
+
+function fadeTo(context: AudioContext, deck: Deck, level: number): void {
+  const now = context.currentTime
+  deck.gain.gain.cancelScheduledValues(now)
+  deck.gain.gain.setTargetAtTime(level, now, MUSIC_FADE_SECS / 3)
+}
+
+function fadeOut(context: AudioContext, deck: Deck): void {
+  fadeTo(context, deck, 0)
+  if (deck.pauseTimer !== null || deck.element.paused) {
+    return
+  }
+  deck.pauseTimer = window.setTimeout(() => {
+    deck.pauseTimer = null
+    deck.element.pause()
+  }, MUSIC_FADE_SECS * 1000)
+}
+
+function spareDeck(decks: readonly [Deck, Deck]): Deck {
+  const [first, second] = decks
+  if (first.element.paused) {
+    return first
+  }
+  if (second.element.paused) {
+    return second
+  }
+  return first.gain.gain.value <= second.gain.gain.value ? first : second
+}
+
+function unlockDeck(deck: Deck, silent: string): void {
+  if (deck.track !== null) {
+    return
+  }
+  deck.element.src = silent
+  deck.element
+    .play()
+    .then(() => {
+      if (deck.track === null) {
+        deck.element.pause()
+      }
+    })
+    .catch(() => undefined)
 }
 
 export function createAudioEngine(): AudioEngine {
   let graph: Graph | null = null
   let enabled = false
-  let track: MusicTrack = 'night'
+  let track: MusicTrack = 'menu'
   let ducked = false
   let video: HTMLVideoElement | null = null
   let videoRoute: Route | null = null
+  let silent: string | null = null
 
   function ensureGraph(): Graph | null {
     if (graph !== null) {
@@ -75,7 +153,7 @@ export function createAudioEngine(): AudioEngine {
     const context = new AudioContext()
     graph = {
       context,
-      music: { night: createMusic(context, 'night'), day: createMusic(context, 'day') },
+      decks: [createDeck(context), createDeck(context)],
     }
     if (video !== null) {
       videoRoute = routeVideo(context, video)
@@ -87,10 +165,30 @@ export function createAudioEngine(): AudioEngine {
     if (graph === null) {
       return
     }
-    const mix = musicMix(track, enabled, ducked)
-    const now = graph.context.currentTime
-    for (const name of TRACKS) {
-      graph.music[name].gain.gain.setTargetAtTime(mix[name], now, MUSIC_FADE_SECS / 3)
+    const { context, decks } = graph
+    const level = musicLevel(track, enabled, ducked)
+    let active = decks.find((deck) => deck.track === track) ?? null
+    if (level > 0 && active === null) {
+      active = spareDeck(decks)
+      clearPause(active)
+      active.track = track
+      active.gain.gain.cancelScheduledValues(context.currentTime)
+      active.gain.gain.setValueAtTime(0, context.currentTime)
+      active.element.src = MUSIC_TRACKS[track]
+    }
+    for (const deck of decks) {
+      if (deck !== active || level === 0) {
+        fadeOut(context, deck)
+        continue
+      }
+      clearPause(deck)
+      if (deck.element.paused) {
+        if (startsFromBeginning(track)) {
+          deck.element.currentTime = 0
+        }
+        deck.element.play().catch(() => undefined)
+      }
+      fadeTo(context, deck, level)
     }
   }
 
@@ -99,9 +197,11 @@ export function createAudioEngine(): AudioEngine {
       enabled = next
       if (!next) {
         if (graph !== null) {
-          applyMix()
-          for (const name of TRACKS) {
-            graph.music[name].element.pause()
+          for (const deck of graph.decks) {
+            clearPause(deck)
+            deck.gain.gain.cancelScheduledValues(graph.context.currentTime)
+            deck.gain.gain.setValueAtTime(0, graph.context.currentTime)
+            deck.element.pause()
           }
         }
         return
@@ -111,10 +211,11 @@ export function createAudioEngine(): AudioEngine {
         return
       }
       void current.context.resume().catch(() => undefined)
-      for (const name of TRACKS) {
-        current.music[name].element.play().catch(() => undefined)
-      }
       applyMix()
+      silent ??= silentWavUrl()
+      for (const deck of current.decks) {
+        unlockDeck(deck, silent)
+      }
     },
     setMusic(nextTrack, nextDucked) {
       track = nextTrack
@@ -182,13 +283,13 @@ export function createAudioEngine(): AudioEngine {
       if (graph === null) {
         return
       }
-      for (const name of TRACKS) {
-        const music = graph.music[name]
-        music.element.pause()
-        music.element.removeAttribute('src')
-        music.element.load()
-        music.source.disconnect()
-        music.gain.disconnect()
+      for (const deck of graph.decks) {
+        clearPause(deck)
+        deck.element.pause()
+        deck.element.removeAttribute('src')
+        deck.element.load()
+        deck.source.disconnect()
+        deck.gain.disconnect()
       }
       void graph.context.close().catch(() => undefined)
       graph = null

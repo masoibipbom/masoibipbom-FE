@@ -1,6 +1,7 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { credentialStore, roomsApi } from '../app/services'
+import { CornerSoundToggle } from '../audio/SoundToggle'
 import { Button } from '../components/Button'
 import { ErrorText, Field } from '../components/Field'
 import { Panel, Screen } from '../components/Screen'
@@ -96,6 +97,7 @@ function JoinRoom({ code }: { code: string }) {
 
   return (
     <Screen>
+      <CornerSoundToggle />
       <Panel>
         <div className={styles.header}>
           <span className={styles.caption}>Phòng</span>

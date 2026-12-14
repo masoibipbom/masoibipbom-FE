@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { credentialStore, roomsApi } from '../app/services'
+import { CornerSoundToggle } from '../audio/SoundToggle'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
 import { Panel, Screen } from '../components/Screen'
@@ -55,6 +56,7 @@ export function HomeScreen() {
 
   return (
     <Screen>
+      <CornerSoundToggle />
       <header className={styles.brand}>
         <img className={styles.logo} src="/favicon-192.png" alt="" width={96} height={96} />
         <Title>Ma Sói Bịp Bợm</Title>

@@ -1,3 +1,7 @@
+import type { PhaseKindView } from '../protocol/generated/PhaseKindView'
+import type { WinnerView } from '../protocol/generated/WinnerView'
+import { isDaytime } from '../scene/day-cycle'
+
 export type SfxKind = 'tap' | 'confirm' | 'danger'
 
 export type Tone = {
@@ -28,23 +32,62 @@ export function sfxKindFor(variant: string | undefined): SfxKind {
   }
 }
 
-export type MusicTrack = 'night' | 'day'
+export type MusicTrack =
+  | 'menu'
+  | 'lobby'
+  | 'night'
+  | 'day'
+  | 'win_village'
+  | 'win_werewolves'
+  | 'win_lovers'
 
 export const MUSIC_TRACKS: Readonly<Record<MusicTrack, string>> = {
+  menu: '/music/menu.mp3',
+  lobby: '/music/in-room.mp3',
   night: '/music/night.mp3',
   day: '/music/day.mp3',
+  win_village: '/music/win_villager.mp3',
+  win_werewolves: '/music/win_werewolves.m4a',
+  win_lovers: '/music/win_cupid.mp3',
 }
+
+const WIN_TRACKS: Readonly<Record<WinnerView, MusicTrack>> = {
+  village: 'win_village',
+  werewolves: 'win_werewolves',
+  lovers: 'win_lovers',
+}
+
+const AFTER_CUTSCENE: ReadonlySet<MusicTrack> = new Set(Object.values(WIN_TRACKS))
+
+const FROM_START: ReadonlySet<MusicTrack> = new Set<MusicTrack>(['menu', 'lobby', ...AFTER_CUTSCENE])
 
 export const MUSIC_VOLUME = 0.35
 export const MUSIC_DUCK = 0.15
 export const MUSIC_FADE_SECS = 1
 
-export type MusicMix = Readonly<Record<MusicTrack, number>>
-
-export function musicMix(track: MusicTrack, enabled: boolean, ducked: boolean): MusicMix {
-  if (!enabled) {
-    return { night: 0, day: 0 }
+export function musicTrackFor(
+  kind: PhaseKindView | undefined,
+  winner: WinnerView | null | undefined,
+): MusicTrack {
+  if (kind === undefined || kind === 'lobby') {
+    return 'lobby'
   }
-  const level = ducked ? MUSIC_VOLUME * MUSIC_DUCK : MUSIC_VOLUME
-  return { night: track === 'night' ? level : 0, day: track === 'day' ? level : 0 }
+  if (kind === 'game_over' && winner) {
+    return WIN_TRACKS[winner]
+  }
+  return isDaytime(kind) ? 'day' : 'night'
+}
+
+export function musicLevel(track: MusicTrack, enabled: boolean, ducked: boolean): number {
+  if (!enabled) {
+    return 0
+  }
+  if (!ducked) {
+    return MUSIC_VOLUME
+  }
+  return AFTER_CUTSCENE.has(track) ? 0 : MUSIC_VOLUME * MUSIC_DUCK
+}
+
+export function startsFromBeginning(track: MusicTrack): boolean {
+  return FROM_START.has(track)
 }

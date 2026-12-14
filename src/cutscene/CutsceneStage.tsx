@@ -1,8 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createAudioEngine } from '../audio/audio-engine'
-import { sfxKindFor } from '../audio/sounds'
-import { isDaytime } from '../scene/day-cycle'
+import { musicTrackFor, sfxKindFor } from '../audio/sounds'
 import { roomStore, useRoom } from '../store/room-store'
 import { CUTSCENE_FADE_SECS, CUTSCENE_WATCHDOG_MS, cutsceneUrl, shouldFadeOut } from './cutscenes'
 import { type CutsceneSound, CutsceneSoundContext } from './cutscene-sound'
@@ -15,7 +14,9 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
   const [soundOn, setSoundOn] = useState(false)
   const current = useRoom((state) => state.cutscenes[0] ?? null)
   const seq = useRoom((state) => state.cutsceneSeq)
-  const daytime = useRoom((state) => isDaytime(state.view?.phase.kind))
+  const track = useRoom((state) =>
+    musicTrackFor(state.view?.phase.kind, state.view?.phase.result?.winner),
+  )
   const [engine] = useState(createAudioEngine)
 
   useEffect(() => () => engine.dispose(), [engine])
@@ -25,8 +26,8 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
   }, [engine])
 
   useEffect(() => {
-    engine.setMusic(daytime ? 'day' : 'night', current !== null)
-  }, [engine, daytime, current])
+    engine.setMusic(track, current !== null)
+  }, [engine, track, current])
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {

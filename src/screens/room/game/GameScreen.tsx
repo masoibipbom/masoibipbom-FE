@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { Screen } from '../../../components/Screen'
-import { SoundToggle } from '../../../cutscene/SoundToggle'
+import { SoundToggle } from '../../../audio/SoundToggle'
 import { phaseTitle } from '../../../game/labels'
 import { formatClock } from '../../../game/players'
 import { awaitsAction } from '../../../game/prompt'

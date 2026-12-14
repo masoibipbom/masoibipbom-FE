@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Panel, Screen } from './components/Screen'
+import { AudioProvider } from './audio/AudioProvider'
 import { endpoints } from './config'
 import { VillageScene } from './scene/VillageScene'
 import { HomeScreen } from './screens/HomeScreen'
@@ -11,12 +12,14 @@ export function App() {
     <BrowserRouter>
       <VillageScene />
       {endpoints ? (
-        <Routes>
-          <Route path="/" element={<HomeScreen />} />
-          <Route path="/join/:code" element={<JoinScreen />} />
-          <Route path="/room/:code" element={<RoomScreen />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AudioProvider>
+          <Routes>
+            <Route path="/" element={<HomeScreen />} />
+            <Route path="/join/:code" element={<JoinScreen />} />
+            <Route path="/room/:code" element={<RoomScreen />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </AudioProvider>
       ) : (
         <Screen>
           <Panel>

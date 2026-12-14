@@ -1,9 +1,9 @@
 import { Button } from '../components/Button'
-import { useCutsceneSound } from './cutscene-sound'
+import { useSound } from './sound-context'
 import styles from './SoundToggle.module.css'
 
 export function SoundToggle() {
-  const { soundOn, setSound } = useCutsceneSound()
+  const { soundOn, setSound } = useSound()
   return (
     <Button
       variant="secondary"
@@ -16,6 +16,14 @@ export function SoundToggle() {
     >
       {soundOn ? <SpeakerOnIcon /> : <SpeakerOffIcon />}
     </Button>
+  )
+}
+
+export function CornerSoundToggle() {
+  return (
+    <div className={styles.corner}>
+      <SoundToggle />
+    </div>
   )
 }
 
