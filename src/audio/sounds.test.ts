@@ -30,9 +30,9 @@ describe('tiếng bấm', () => {
 })
 
 describe('musicTrackFor', () => {
-  it('phòng chờ phát nhạc in-room, đêm và ngày theo pha', () => {
-    expect(musicTrackFor('lobby', null)).toBe('lobby')
-    expect(musicTrackFor(undefined, null)).toBe('lobby')
+  it('phòng chờ phát nhạc menu, đêm và ngày theo pha', () => {
+    expect(musicTrackFor('lobby', null)).toBe('menu')
+    expect(musicTrackFor(undefined, null)).toBe('menu')
     expect(musicTrackFor('role_reveal', null)).toBe('night')
     expect(musicTrackFor('night', null)).toBe('night')
     expect(musicTrackFor('discussion', null)).toBe('day')
@@ -48,7 +48,6 @@ describe('musicTrackFor', () => {
 
   it('trỏ đúng file anh trai đặt trong public/music', () => {
     expect(MUSIC_TRACKS.menu).toBe('/music/menu.mp3')
-    expect(MUSIC_TRACKS.lobby).toBe('/music/in_room.mp3')
     expect(MUSIC_TRACKS.win_village).toBe('/music/win_villager.mp3')
     expect(MUSIC_TRACKS.win_werewolves).toBe('/music/win_werewolves.m4a')
     expect(MUSIC_TRACKS.win_lovers).toBe('/music/win_cupid.mp3')
@@ -74,7 +73,6 @@ describe('musicLevel', () => {
 describe('startsFromBeginning', () => {
   it('nhạc chờ và nhạc thắng phát lại từ đầu, ngày đêm phát tiếp', () => {
     expect(startsFromBeginning('menu')).toBe(true)
-    expect(startsFromBeginning('lobby')).toBe(true)
     expect(startsFromBeginning('win_lovers')).toBe(true)
     expect(startsFromBeginning('day')).toBe(false)
     expect(startsFromBeginning('night')).toBe(false)

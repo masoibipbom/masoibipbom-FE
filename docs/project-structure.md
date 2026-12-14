@@ -25,7 +25,7 @@
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
 │   ├── cutscenes/         # 12 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
-│   ├── music/             # nhạc nền anh trai gửi (menu, in_room, night, day, win_*), xem features/in-game.md#âm-thanh
+│   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
 │   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 8 vai, WebP 1024×1536, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng

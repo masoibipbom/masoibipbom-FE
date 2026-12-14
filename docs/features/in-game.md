@@ -122,24 +122,23 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
 - **Tiếng bấm:** `AudioProvider` nghe `click` ở pha capture trên `document`; nút không bị `disabled` thì phát tiếng theo `data-variant` của `Button` (`primary` → `confirm` hai nốt lên, `danger` → `danger` trầm đi xuống, còn lại → `tap` ngắn). Tiếng là sóng `OscillatorNode` dưới 0,25 giây ([sounds.ts](../../src/audio/sounds.ts)), không có file nào. Nút thường không phải `Button` (ô chọn người, thanh sheet) phát `tap`. Từ 2026-12-15 có tiếng ở mọi màn vì màn nào cũng có nút loa.
 - **Nhạc nền** (`musicTrackFor` trong [sounds.ts](../../src/audio/sounds.ts)), mọi bản đều phát lặp:
 
-  | Bản              | File trong `public/music/` | Phát khi                                                                            |
-  | ---------------- | -------------------------- | ----------------------------------------------------------------------------------- |
-  | `menu`           | `menu.mp3`                 | Màn hình chính, màn nhập tên (ngoài `/room/`)                                       |
-  | `lobby`          | `in_room.mp3`              | Phòng chờ và màn tải asset, lúc mọi người chờ vào ván. Anh trai gửi ngày 2026-12-15 |
-  | `night`          | `night.mp3`                | Xem vai, ban đêm                                                                    |
-  | `day`            | `day.mp3`                  | Trời sáng, Thợ săn bắn, thảo luận, bỏ phiếu; hết ván mà không ai thắng              |
-  | `win_village`    | `win_villager.mp3`         | Hết ván, Dân làng thắng                                                             |
-  | `win_werewolves` | `win_werewolves.m4a`       | Hết ván, phe Sói thắng                                                              |
-  | `win_lovers`     | `win_cupid.mp3`            | Hết ván, Cặp đôi thắng                                                              |
+  | Bản              | File trong `public/music/` | Phát khi                                                                                                                                                                        |
+  | ---------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `menu`           | `menu.mp3`                 | Màn hình chính, màn nhập tên, phòng chờ và màn tải asset. Đi từ màn hình chính vào phòng thì nhạc phát liền mạch, không chuyển bài (anh trai chốt 2026-12-15, bỏ `in_room.mp3`) |
+  | `night`          | `night.mp3`                | Xem vai, ban đêm                                                                                                                                                                |
+  | `day`            | `day.mp3`                  | Trời sáng, Thợ săn bắn, thảo luận, bỏ phiếu; hết ván mà không ai thắng                                                                                                          |
+  | `win_village`    | `win_villager.mp3`         | Hết ván, Dân làng thắng                                                                                                                                                         |
+  | `win_werewolves` | `win_werewolves.m4a`       | Hết ván, phe Sói thắng                                                                                                                                                          |
+  | `win_lovers`     | `win_cupid.mp3`            | Hết ván, Cặp đôi thắng                                                                                                                                                          |
   - Nhạc chiến thắng chờ video `win_*` chiếu xong mới vang lên, rồi lặp cho tới khi chủ phòng về phòng chờ (anh trai chốt 2026-12-15). Trong lúc chiếu video, `musicLevel` cho bản này mức 0; các bản khác chỉ nhỏ còn 15% (`MUSIC_DUCK`).
-  - `menu`, `lobby` và nhạc thắng phát lại từ đầu mỗi lần được chọn (`startsFromBeginning`); `day` và `night` phát tiếp từ chỗ dừng lần trước.
+  - `menu` và nhạc thắng phát lại từ đầu mỗi lần được chọn (ví dụ về phòng chờ sau khi hết ván) (`startsFromBeginning`); `day` và `night` phát tiếp từ chỗ dừng lần trước.
   - Engine có **hai** thẻ `<audio>` dùng luân phiên: bản mới phát trên thẻ đang rảnh, to dần trong khoảng 1 giây, còn bản cũ nhỏ dần rồi dừng. Chỉ bản đang dùng được tải, không tải cả 7 file cùng lúc. Cả hai thẻ được "mở khóa" ngay trong lần chạm bật tiếng: thẻ thứ hai phát một đoạn WAV im lặng 2 mẫu (tạo trong mã, dạng `data:`) rồi dừng, để sau này đổi bài mà không cần chạm lại. Cách mở khóa này chưa kiểm chứng trên Safari iOS.
   - Độ lớn đi qua `GainNode`, vì `volume` của thẻ media không đặt được trên Safari iOS (chưa kiểm chứng trên máy thật). Thiếu file thì thẻ audio báo lỗi rồi dừng, app im lặng, không báo gì cho người chơi. Tắt tiếng thì dừng cả hai thẻ.
   - **Nguồn và quyền dùng:** theo tag ID3, `menu.mp3`, `night.mp3`, `day.mp3`, `win_villager.mp3`, `win_cupid.mp3` lấy từ soundtrack game _Clair Obscur: Expedition 33_ (Sandfall Interactive; hai bài thắng ghi ℗ Sandfall Interactive under license to Laced Music Ltd t/a Laced Records). `win_werewolves.m4a` không có tag nên không rõ nguồn. Ngày 2026-12-15 Claude báo rằng đây là nhạc có bản quyền và deploy công khai là phát tán; anh trai xác nhận **có quyền dùng**. Claude chưa xem giấy phép.
   - **Dung lượng** (đo từ header, 2026-12-15): MP3 320 kbps 48 kHz stereo: `menu` 3:39 8,3 MB, `night` 3:42 8,5 MB, `day` 3:52 8,9 MB, `win_cupid` 6:57 15,9 MB, `win_villager` 11:00 25,2 MB. `win_werewolves.m4a` AAC khoảng 194 kbps, 3:38, 5,0 MB, `moov` nằm cuối file (trình duyệt phải đọc đuôi file trước khi phát). Tổng khoảng 72 MB. Màn tải asset không tải trước nhạc.
 
 - Gỡ `CutsceneStage` thì engine bỏ nối thẻ video (`attachVideo(null)`). Engine chỉ `dispose()` khi gỡ `AudioProvider`, tức là khi đóng app.
-- Thử trong trình duyệt ngày 2026-12-15 (khổ 800×600, BE local, 1 người thật + 4 bot), xem qua các request mạng: bật loa ở màn hình chính thì tải `menu.mp3`; tạo phòng thì chuyển sang `in_room.mp3`; bắt đầu ván thì tải `night.mp3` và ngắt `menu.mp3`; nút loa giữ trạng thái bật khi vào phòng. Không nghe được tiếng thật trong trình duyệt của Claude. Nhạc ngày và nhạc chiến thắng mới kiểm bằng unit test, chưa chạy tới hết ván để xem.
+- Thử trong trình duyệt ngày 2026-12-15 (khổ 800×600, BE local, 1 người thật + 4 bot), xem qua các request mạng: bật loa ở màn hình chính thì tải `menu.mp3`; tạo phòng thì chuyển sang `in_room.mp3` (bản này đã bỏ sau đó); bắt đầu ván thì tải `night.mp3` và ngắt `menu.mp3`; nút loa giữ trạng thái bật khi vào phòng. Không nghe được tiếng thật trong trình duyệt của Claude. Nhạc ngày và nhạc chiến thắng mới kiểm bằng unit test, chưa chạy tới hết ván để xem.
 
 ## Cảnh 3D
 
