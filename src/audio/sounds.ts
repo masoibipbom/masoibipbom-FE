@@ -33,17 +33,11 @@ export function sfxKindFor(variant: string | undefined): SfxKind {
 }
 
 export type MusicTrack =
-  | 'menu'
-  | 'lobby'
-  | 'night'
-  | 'day'
-  | 'win_village'
-  | 'win_werewolves'
-  | 'win_lovers'
+  'menu' | 'lobby' | 'night' | 'day' | 'win_village' | 'win_werewolves' | 'win_lovers'
 
 export const MUSIC_TRACKS: Readonly<Record<MusicTrack, string>> = {
   menu: '/music/menu.mp3',
-  lobby: '/music/in-room.mp3',
+  lobby: '/music/in_room.mp3',
   night: '/music/night.mp3',
   day: '/music/day.mp3',
   win_village: '/music/win_villager.mp3',
@@ -59,7 +53,11 @@ const WIN_TRACKS: Readonly<Record<WinnerView, MusicTrack>> = {
 
 const AFTER_CUTSCENE: ReadonlySet<MusicTrack> = new Set(Object.values(WIN_TRACKS))
 
-const FROM_START: ReadonlySet<MusicTrack> = new Set<MusicTrack>(['menu', 'lobby', ...AFTER_CUTSCENE])
+const FROM_START: ReadonlySet<MusicTrack> = new Set<MusicTrack>([
+  'menu',
+  'lobby',
+  ...AFTER_CUTSCENE,
+])
 
 export const MUSIC_VOLUME = 0.35
 export const MUSIC_DUCK = 0.15

@@ -1,49 +1,53 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { createAudioEngine } from '../audio/audio-engine'
-import { musicTrackFor, sfxKindFor } from '../audio/sounds'
+import { type Sound, SoundContext, useAudioEngine, useSound } from '../audio/sound-context'
+import { SoundToggle } from '../audio/SoundToggle'
 import { roomStore, useRoom } from '../store/room-store'
 import { CUTSCENE_FADE_SECS, CUTSCENE_WATCHDOG_MS, cutsceneUrl, shouldFadeOut } from './cutscenes'
-import { type CutsceneSound, CutsceneSoundContext } from './cutscene-sound'
-import { SoundToggle } from './SoundToggle'
 import styles from './CutsceneStage.module.css'
+
+function unlockVideo(element: HTMLVideoElement): void {
+  element.muted = false
+  if (!element.paused) {
+    return
+  }
+  if (!element.getAttribute('src')) {
+    element.src = cutsceneUrl('night_falls')
+  }
+  element.play().catch(() => undefined)
+  element.pause()
+}
 
 export function CutsceneStage({ children }: { children: ReactNode }) {
   const video = useRef<HTMLVideoElement>(null)
-  const soundRef = useRef(false)
-  const [soundOn, setSoundOn] = useState(false)
+  const unlocked = useRef(false)
+  const engine = useAudioEngine()
+  const { soundOn, setSound: setAppSound } = useSound()
+  const soundRef = useRef(soundOn)
   const current = useRoom((state) => state.cutscenes[0] ?? null)
   const seq = useRoom((state) => state.cutsceneSeq)
-  const track = useRoom((state) =>
-    musicTrackFor(state.view?.phase.kind, state.view?.phase.result?.winner),
-  )
-  const [engine] = useState(createAudioEngine)
 
-  useEffect(() => () => engine.dispose(), [engine])
+  useEffect(() => {
+    soundRef.current = soundOn
+  }, [soundOn])
 
   useEffect(() => {
     engine.attachVideo(video.current)
+    return () => engine.attachVideo(null)
   }, [engine])
 
   useEffect(() => {
-    engine.setMusic(track, current !== null)
-  }, [engine, track, current])
-
-  useEffect(() => {
-    const onClick = (event: MouseEvent) => {
-      const target = event.target
-      if (!(target instanceof Element)) {
+    const onClick = () => {
+      const element = video.current
+      if (!element || !soundRef.current || unlocked.current) {
         return
       }
-      const button = target.closest('button')
-      if (button === null || button.disabled) {
-        return
-      }
-      engine.playSfx(sfxKindFor(button.dataset.variant))
+      unlocked.current = true
+      unlockVideo(element)
     }
     document.addEventListener('click', onClick, true)
     return () => document.removeEventListener('click', onClick, true)
-  }, [engine])
+  }, [])
 
   useEffect(() => {
     const element = video.current
@@ -88,7 +92,7 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
         return
       }
       soundRef.current = false
-      setSoundOn(false)
+      setAppSound(false)
       element.muted = true
       element.play().catch(finish)
     })
@@ -101,33 +105,29 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
       element.removeEventListener('error', finish)
       element.pause()
     }
-  }, [current, seq, engine])
+  }, [current, seq, engine, setAppSound])
 
   const setSound = useCallback(
     (on: boolean) => {
       soundRef.current = on
-      setSoundOn(on)
-      engine.setEnabled(on)
+      setAppSound(on)
       const element = video.current
       if (!element) {
         return
       }
       element.muted = !on
-      if (on && element.paused) {
-        if (!element.getAttribute('src')) {
-          element.src = cutsceneUrl('night_falls')
-        }
-        element.play().catch(() => undefined)
-        element.pause()
+      if (on) {
+        unlocked.current = true
+        unlockVideo(element)
       }
     },
-    [engine],
+    [setAppSound],
   )
 
-  const sound = useMemo<CutsceneSound>(() => ({ soundOn, setSound }), [soundOn, setSound])
+  const sound = useMemo<Sound>(() => ({ soundOn, setSound }), [soundOn, setSound])
 
   return (
-    <CutsceneSoundContext value={sound}>
+    <SoundContext value={sound}>
       {children}
       {createPortal(
         <div
@@ -143,6 +143,6 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
         </div>,
         document.body,
       )}
-    </CutsceneSoundContext>
+    </SoundContext>
   )
 }

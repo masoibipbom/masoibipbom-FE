@@ -48,7 +48,7 @@ describe('musicTrackFor', () => {
 
   it('trỏ đúng file anh trai đặt trong public/music', () => {
     expect(MUSIC_TRACKS.menu).toBe('/music/menu.mp3')
-    expect(MUSIC_TRACKS.lobby).toBe('/music/in-room.mp3')
+    expect(MUSIC_TRACKS.lobby).toBe('/music/in_room.mp3')
     expect(MUSIC_TRACKS.win_village).toBe('/music/win_villager.mp3')
     expect(MUSIC_TRACKS.win_werewolves).toBe('/music/win_werewolves.m4a')
     expect(MUSIC_TRACKS.win_lovers).toBe('/music/win_cupid.mp3')

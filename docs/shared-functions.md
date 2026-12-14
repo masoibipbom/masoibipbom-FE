@@ -82,9 +82,7 @@ Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: ch
 
 ## Cutscene — [src/cutscene/](../src/cutscene/)
 
-- **`CutsceneStage`**: bọc nội dung phòng, phát hàng đợi cutscene trên một thẻ `<video>` toàn màn hình (tải trước video do `src/loading/` lo), cung cấp `CutsceneSoundContext`. Chi tiết: [features/in-game.md](features/in-game.md#cutscene).
-- **`useCutsceneSound()`** → `{soundOn, setSound(on)}`; ngoài `CutsceneStage` thì `setSound` không làm gì.
-- **`SoundToggle`**: nút đá `size="sm"` chỉ có icon loa, `aria-pressed`, `aria-label`; bật/tắt chung tiếng video, tiếng bấm và nhạc nền.
+- **`CutsceneStage`**: bọc nội dung phòng, phát hàng đợi cutscene trên một thẻ `<video>` toàn màn hình (tải trước video do `src/loading/` lo). Lấy engine từ `AudioEngineContext` để nối tiếng video, và bọc lại `SoundContext` để bật tiếng thì mở khóa thẻ video. Chi tiết: [features/in-game.md](features/in-game.md#cutscene).
 - **`cutscenes.ts`**: `CUTSCENE_IDS` (đủ 12 id của giao thức), `cutsceneUrl(id)` → `/cutscenes/<id>.mp4`, `CUTSCENE_WATCHDOG_MS`, `CUTSCENE_FADE_SECS`, `shouldFadeOut(currentTime, duration, fadeSecs)`.
 
 ## Tải asset — [src/loading/](../src/loading/)
@@ -97,8 +95,11 @@ Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: ch
 
 ## Âm thanh — [src/audio/](../src/audio/)
 
-- **`createAudioEngine()`**: `setEnabled(on)` (gọi trong thao tác chạm: tạo `AudioContext`, phát hai thẻ nhạc), `setMusic(track, ducked)`, `playSfx(kind)` (không làm gì khi tắt tiếng), `attachVideo(element)` và `setVideoLevel(level, fadeSecs)` (đưa tiếng video qua `GainNode` để mờ dần), `dispose()`. `CutsceneStage` giữ một engine.
-- **`sounds.ts`**: `SFX_TONES`, `sfxKindFor(variant)`, `MUSIC_TRACKS`, `musicMix(track, enabled, ducked)`, các hằng `MUSIC_VOLUME`, `MUSIC_DUCK`, `MUSIC_FADE_SECS`. Chi tiết: [features/in-game.md](features/in-game.md#âm-thanh).
+- **`AudioProvider`** ([AudioProvider.tsx](../src/audio/AudioProvider.tsx)): bọc các route trong `App.tsx`, giữ một engine cho cả app, chọn bản nhạc theo route và `state` (`menu` ngoài phòng, còn lại theo `musicTrackFor`), nhỏ nhạc khi có cutscene, phát tiếng bấm cho mọi nút.
+- **`useSound()`** → `{soundOn, setSound(on)}`, **`useAudioEngine()`** → engine ([sound-context.ts](../src/audio/sound-context.ts)). Ngoài `AudioProvider` thì nhận giá trị im lặng, không làm gì.
+- **`SoundToggle`**, **`CornerSoundToggle`** ([SoundToggle.tsx](../src/audio/SoundToggle.tsx)): nút đá `size="sm"` chỉ có icon loa, `aria-pressed`, `aria-label`; bật/tắt chung tiếng video, tiếng bấm và nhạc nền. `CornerSoundToggle` đặt nút cố định ở góc trên bên phải (màn hình chính, màn nhập tên).
+- **`createAudioEngine()`**: `setEnabled(on)` (gọi trong thao tác chạm: tạo `AudioContext`, phát bản nhạc đang chọn, mở khóa thẻ audio thứ hai bằng WAV im lặng), `setMusic(track, ducked)` (chuyển bài qua hai thẻ audio luân phiên, to dần/nhỏ dần 1 giây), `playSfx(kind)` (không làm gì khi tắt tiếng), `attachVideo(element)` và `setVideoLevel(level, fadeSecs)` (đưa tiếng video qua `GainNode` để mờ dần), `dispose()`. `AudioProvider` giữ một engine.
+- **`sounds.ts`**: `SFX_TONES`, `sfxKindFor(variant)`, `MusicTrack` (`menu`, `lobby`, `night`, `day`, `win_village`, `win_werewolves`, `win_lovers`), `MUSIC_TRACKS` (đường dẫn file), `musicTrackFor(kind, winner)`, `musicLevel(track, enabled, ducked)` (nhạc thắng im khi đang chiếu video), `startsFromBeginning(track)`, các hằng `MUSIC_VOLUME`, `MUSIC_DUCK`, `MUSIC_FADE_SECS`. Chi tiết: [features/in-game.md](features/in-game.md#âm-thanh).
 
 ## Component — [src/components/](../src/components/)
 

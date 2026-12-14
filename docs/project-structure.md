@@ -25,6 +25,7 @@
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
 │   ├── cutscenes/         # 12 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
+│   ├── music/             # nhạc nền anh trai gửi (menu, in_room, night, day, win_*), xem features/in-game.md#âm-thanh
 │   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 8 vai, WebP 1024×1536, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
@@ -58,8 +59,8 @@
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
-    ├── cutscene/          # CutsceneStage (phát video, nối âm thanh), SoundToggle (icon loa), danh sách cutscene
-    ├── audio/             # Web Audio: tiếng bấm tự tạo, nhạc nền ngày/đêm
+    ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
+    ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha
     ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
