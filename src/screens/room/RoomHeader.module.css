@@ -50,7 +50,7 @@
   display: grid;
   place-items: center;
   padding: 1.5rem;
-  background: color-mix(in srgb, var(--color-night) 88%, transparent);
+  background: color-mix(in srgb, var(--color-night) 96%, transparent);
 }
 
 .qrCard {

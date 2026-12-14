@@ -1,6 +1,6 @@
 # Cấu trúc dự án
 
-> **Trạng thái:** xong F1 (lớp mạng, store) và mã F2 (vào phòng, phòng chờ, cảnh làng 3D). F2 chưa chạy thử với BE thật hay trên iPhone. Cây dưới đây chỉ liệt kê những gì đang có trong repo.
+> **Trạng thái:** xong F1 (lớp mạng, store) và mã F2 (vào phòng, phòng chờ, cảnh làng 3D). F2 đã thử với BE thật trên Chrome headless, chưa thử trên iPhone. Cây dưới đây chỉ liệt kê những gì đang có trong repo.
 
 ## Cây thư mục
 

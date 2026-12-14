@@ -1,6 +1,6 @@
 # Cảnh làng 3D
 
-> **Trạng thái:** có từ F2, dùng làm nền cho mọi màn hình. Đã typecheck, lint và build; **chưa mở trên trình duyệt hay iPhone**, nên góc camera, độ sáng, kích thước nhân vật và hiệu năng chưa được nhìn hay đo thật.
+> **Trạng thái:** có từ F2, dùng làm nền cho mọi màn hình. Đã xem ảnh chụp từ Chrome headless (màn 390×844, WebGL bằng SwiftShader) với 5 người chơi thật qua BE. **Chưa thử trên iPhone**, nên hiệu năng chưa đo.
 
 ## Mục đích
 
@@ -27,6 +27,8 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 - **Nhân vật theo ghế** (anh trai chốt ngày 2026-12-14): ghế `n` dùng nhân vật thứ `n mod 13`. Trên mọi máy giống nhau, không trùng khi phòng ≤ 13 người. Ở lobby có người rời thì ghế dồn lên nên người vào sau đổi nhân vật; trong ván ghế không đổi.
 - **Mất kết nối:** nhân vật mờ đi (độ trong 0.35), nhãn tên nhạt.
 - **Nhãn tên:** chấm vàng là chủ phòng, nền vàng là chính mình.
+- **Khoảng trống phía camera:** nhà, cây, đá, đèn lồng chỉ đặt ngoài cung ±1 rad quanh hướng camera, để không che đống lửa.
+- **Phiên kết thúc** (`end` khác `null`): không hiện nhân vật nào.
 - **Camera:** góc nhìn từ trên xuống khoảng 35°. Khoảng cách tính theo tỉ lệ khung hình để cả vòng vừa bề ngang màn hình dọc; điểm nhìn hạ thấp để đống lửa nằm ở nửa trên, chừa chỗ cho bảng phía dưới. Đổi số người thì camera trượt mượt tới vị trí mới.
 
 ## Model và giấy phép
@@ -59,6 +61,6 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 
 ## Giới hạn
 
-- Chưa nhìn tận mắt: có thể phải chỉnh tỉ lệ nhân vật, góc camera, cường độ đèn sau khi thử.
+- Mới xem qua ảnh chụp headless; màu và độ sáng trên màn iPhone có thể khác.
 - Chưa đo FPS, nhiệt độ máy trên iPhone; chưa giảm tần suất vẽ khi phát cutscene (F4).
 - Nhà chưa gộp mesh hay instancing; làm khi đo thấy chậm.

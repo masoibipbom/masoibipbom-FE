@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Button } from '../../components/Button'
 import { QrCode } from '../../components/QrCode'
 import { joinLink } from '../../lobby/validation'
@@ -46,21 +47,23 @@ export function RoomHeader({ code }: { code: string }) {
       </div>
       {share === 'failed' && <p className={styles.fallback}>{link}</p>}
 
-      {showQr && (
-        <div
-          className={styles.overlay}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mã QR vào phòng"
-          onClick={() => setShowQr(false)}
-        >
-          <div className={styles.qrCard}>
-            <QrCode value={link} label={`Mã QR vào phòng ${code}`} />
-            <p className={styles.qrCode}>{code}</p>
-            <p className={styles.caption}>Quét bằng camera để vào phòng. Chạm để đóng.</p>
-          </div>
-        </div>
-      )}
+      {showQr &&
+        createPortal(
+          <div
+            className={styles.overlay}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mã QR vào phòng"
+            onClick={() => setShowQr(false)}
+          >
+            <div className={styles.qrCard}>
+              <QrCode value={link} label={`Mã QR vào phòng ${code}`} />
+              <p className={styles.qrCode}>{code}</p>
+              <p className={styles.caption}>Quét bằng camera để vào phòng. Chạm để đóng.</p>
+            </div>
+          </div>,
+          document.body,
+        )}
     </header>
   )
 }

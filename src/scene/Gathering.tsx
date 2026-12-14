@@ -37,7 +37,7 @@ function CameraRig({ radius }: { radius: number }) {
 }
 
 export function Gathering() {
-  const players = useRoom((state) => state.view?.players)
+  const players = useRoom((state) => (state.end === null ? state.view?.players : undefined))
   const youId = useRoom((state) => state.view?.you.player_id)
   const seated = useMemo(
     () => (players ?? []).filter((player) => !player.is_spectator).sort(bySeat),

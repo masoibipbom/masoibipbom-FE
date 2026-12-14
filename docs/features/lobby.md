@@ -1,6 +1,6 @@
 # Vào phòng và phòng chờ (F2)
 
-> **Trạng thái:** đã viết xong mã F2. Đã qua typecheck, lint, unit test cho phần logic thuần và build. **Chưa chạy với BE thật, chưa mở trên trình duyệt hay iPhone**, nên bố cục, cảnh 3D và luồng mạng thật chưa được nhìn tận mắt.
+> **Trạng thái:** xong F2: ngày 2026-12-14 đã chạy với BE thật trong Chrome headless (giả lập màn 390×844, WebGL bằng SwiftShader), **chưa thử trên iPhone thật**. Kết quả ở mục _Kiểm thử_.
 
 ## Mục đích
 
@@ -37,7 +37,7 @@ Tên được kiểm tra sớm ở FE (`lobby/validation.ts`): trim, 1–10 ký 
 
 Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi bên trên (anh trai chốt ngày 2026-12-14):
 
-- **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút **QR** mở mã QR lớn chứa `<origin>/join/{code}` (gói `uqr`, chạm để đóng); nút **Mời** dùng Web Share API, máy không hỗ trợ thì chép link, chép cũng lỗi thì hiện link để tự chép.
+- **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút **QR** mở mã QR lớn chứa `<origin>/join/{code}` (gói `uqr`, chạm để đóng; lớp này gắn vào `document.body` qua portal vì `backdrop-filter` của đầu trang sẽ nhốt phần tử `position: fixed` bên trong nó); nút **Mời** dùng Web Share API, máy không hỗ trợ thì chép link, chép cũng lỗi thì hiện link để tự chép.
 - **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay).
   - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false`, nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
@@ -91,11 +91,22 @@ Chạy `pnpm test`, môi trường Node, không cần BE:
 
 Component React chưa có test vì môi trường test chưa có DOM; thêm thư viện test DOM thì cần anh trai duyệt.
 
-**Thử tay** (chưa làm): chạy BE (`cargo run`) và `pnpm dev`, mở `http://localhost:5173` ở vài thẻ trình duyệt, tạo phòng, vào bằng mã và bằng link `/join/{code}`, đổi cài đặt, nhượng chủ phòng, mời ra, rời phòng, tắt BE để xem kết nối lại. Thử trên iPhone qua LAN cần thêm origin LAN vào `CORS_ALLOWED_ORIGINS` của BE.
+**Thử với BE thật** (2026-12-14): BE chạy `cargo run`, FE chạy `pnpm dev`, Chrome headless điều khiển qua DevTools Protocol, mỗi người chơi một browser context riêng (localStorage riêng). Đã qua:
+
+- Tạo phòng, 4 người vào bằng `/join/{code}`; cả 5 thấy nhau, nhân vật ngồi quanh lửa.
+- Chủ phòng tăng thời gian thảo luận, bật Phù thủy; người thường thấy ngay giá trị mới và bộ vai mới, không có nút chỉnh.
+- Mời ra (số người giảm, người đó biến khỏi danh sách), nhượng chủ phòng (người cũ chuyển sang "Chờ … bắt đầu ván"), rời phòng (về `/`, token bị xóa).
+- Tắt BE: các máy hiện "Mất kết nối, đang thử lại…". Bật lại BE: phòng trong RAM đã mất nên mọi máy chuyển sang "Phòng không còn tồn tại".
+
+Lỗi tìm thấy khi thử và đã sửa: lớp QR bị bảng dưới đè; nhà phía trước che đống lửa; nhân vật của phòng đã mất vẫn ngồi quanh lửa khi phiên kết thúc.
+
+Một lần trong lúc thử, một máy bị đóng 4001 (`auth_failed`) ngay sau khi vào phòng. Dựng lại đúng trình tự kết nối hai lần của React StrictMode bằng script Node gửi `auth` ngay: 12/12 lần thành công, nên nhiều khả năng do Chrome headless vẽ 5 cảnh WebGL bằng CPU làm tab đó gửi `auth` trễ quá 10 giây. Chưa chứng minh được chắc chắn; cần để ý khi thử trên điện thoại thật.
+
+Thử trên iPhone qua LAN cần thêm origin LAN vào `CORS_ALLOWED_ORIGINS` của BE.
 
 ## Giới hạn
 
-- Chưa chạy thật với BE, chưa mở trên trình duyệt hay iPhone.
+- Chưa thử trên iPhone thật (Safari, safe area, bàn phím ảo, Web Share).
 - Bảng dưới chỉ mở/thu gọn bằng chạm, chưa kéo.
 - Kiểm tra "đủ người" ở `/join` dựa trên `player_count`/`max_players` lúc tải trang; server vẫn quyết định khi vào.
 - Bundle JS khoảng 1,3 MB (gzip ~370 KB), phần lớn là three.js; chưa tách chunk.
