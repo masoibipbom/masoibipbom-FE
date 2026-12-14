@@ -17,7 +17,12 @@
 ├── .prettierrc.json       # không dấu chấm phẩy, nháy đơn, rộng 100 cột
 ├── .gitattributes         # ép LF; mp4, png, glb là binary
 ├── .env.example           # mẫu biến VITE_API_URL; bản thật là .env.local (git ignore)
+├── public/                # file tĩnh Vite chép nguyên vào gốc bản build
+│   ├── favicon-32.png     # icon tab, từ assets/logo.png
+│   ├── favicon-192.png    # icon tab độ phân giải cao, từ assets/logo.png
+│   └── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, từ assets/logo2.png
 ├── scripts/
+│   ├── make-icons.ps1     # tạo lại các icon trong public/ từ logo gốc (Windows PowerShell)
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 ├── assets/                # video cutscene và logo anh trai tạo, chưa được Vite phục vụ
@@ -74,5 +79,6 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 
 ## Tài nguyên trong `assets/`
 
+- Logo: `logo.png` (đầu sói, nền trong suốt) làm icon tab; `logo2.png` (nền tím, có chữ) làm icon màn hình chính iPhone, vì iOS tô nền trong suốt thành màu đen (anh trai chốt ngày 2026-12-14). Icon trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì chạy lại lệnh này.
 - 12 video cutscene (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE) và 2 logo.
 - Vite chỉ phục vụ file tĩnh trong `public/` hoặc file được import, nên hiện các file này **chưa** xuất hiện trong bản build. Cách đưa vào (chuyển sang `public/` hay import) sẽ chốt khi làm tính năng cutscene.
