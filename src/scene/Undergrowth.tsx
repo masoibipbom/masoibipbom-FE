@@ -1,13 +1,22 @@
 import { useFrame } from '@react-three/fiber'
-import { type RefObject, useLayoutEffect, useMemo, useRef } from 'react'
-import { BufferAttribute, Color, type InstancedMesh, Object3D, type Points } from 'three'
+import { type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  DoubleSide,
+  type InstancedMesh,
+  Object3D,
+  type Points,
+} from 'three'
 import { isDaytime } from './day-cycle'
+import { tuftPositions } from './grass-tuft'
 import { type Scatter, groundScatter } from './layout'
 import type { Palette } from './palette'
 import { useRoom } from '../store/room-store'
 
-const NEAR_GRASS = 220
-const FAR_GRASS = 220
+const NEAR_GRASS = 90
+const FAR_GRASS = 90
 const GRASS_COUNT = NEAR_GRASS + FAR_GRASS
 const NEAR_RADIUS = 7.5
 const FLOWER_COUNT = 110
@@ -23,6 +32,13 @@ type Layer = {
   readonly baseScale: [number, number, number]
   readonly tilt: number
   readonly colors: readonly [string, ...string[]]
+}
+
+function createTuftGeometry(): BufferGeometry {
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new BufferAttribute(tuftPositions(), 3))
+  geometry.computeVertexNormals()
+  return geometry
 }
 
 function useInstances(mesh: RefObject<InstancedMesh | null>, layer: Layer): void {
@@ -108,6 +124,9 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   const flowers = useRef<InstancedMesh>(null)
   const stumps = useRef<InstancedMesh>(null)
   const bushes = useRef<InstancedMesh>(null)
+  const [tuft] = useState(createTuftGeometry)
+
+  useEffect(() => () => tuft.dispose(), [tuft])
 
   const grassLayer = useMemo<Layer>(
     () => ({
@@ -115,10 +134,10 @@ export function Undergrowth({ palette }: { palette: Palette }) {
         ...groundScatter(11, NEAR_GRASS, INNER_RADIUS, NEAR_RADIUS),
         ...groundScatter(12, FAR_GRASS, NEAR_RADIUS, OUTER_RADIUS),
       ],
-      lift: 0.15,
-      baseScale: [1, 1, 1],
-      tilt: 0.12,
-      colors: [palette.moss, palette['moss-deep']],
+      lift: 0,
+      baseScale: [1.3, 1.3, 1.3],
+      tilt: 0.08,
+      colors: [palette.moss, palette['moss-deep'], palette.moss],
     }),
     [palette],
   )
@@ -161,9 +180,8 @@ export function Undergrowth({ palette }: { palette: Palette }) {
 
   return (
     <group>
-      <instancedMesh ref={grass} args={[undefined, undefined, GRASS_COUNT]}>
-        <coneGeometry args={[0.2, 0.32, 5]} />
-        <meshStandardMaterial flatShading />
+      <instancedMesh ref={grass} args={[tuft, undefined, GRASS_COUNT]}>
+        <meshStandardMaterial side={DoubleSide} flatShading />
       </instancedMesh>
       <instancedMesh ref={flowers} args={[undefined, undefined, FLOWER_COUNT]}>
         <icosahedronGeometry args={[0.08, 0]} />
@@ -174,7 +192,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
         <meshStandardMaterial flatShading />
       </instancedMesh>
       <instancedMesh ref={bushes} args={[undefined, undefined, BUSH_COUNT]}>
-        <icosahedronGeometry args={[0.38, 0]} />
+        <icosahedronGeometry args={[0.38, 1]} />
         <meshStandardMaterial flatShading />
       </instancedMesh>
       <Fireflies palette={palette} />

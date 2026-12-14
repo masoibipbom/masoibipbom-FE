@@ -26,6 +26,7 @@ export function RoleReveal({ view }: { view: StateView }) {
   return (
     <div className={styles.stack}>
       <RoleCard3D
+        role={role}
         title={ROLE_NAMES[role]}
         revealed={revealed}
         onFlip={() => setRevealed((value) => !value)}

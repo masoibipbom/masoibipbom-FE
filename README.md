@@ -14,6 +14,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Cảnh làng 3D](docs/features/village-scene.md): model Kenney CC0, bố trí, hiệu năng
   - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, font Texturina
   - [Màn hình trong ván và cutscene](docs/features/in-game.md)
+  - [Khóa zoom màn hình](docs/features/no-zoom.md): viewport, `touch-action`, chặn cử chỉ chụm
   - [Triển khai lên Vercel](docs/features/deploy.md): `vercel.json`, biến môi trường, CORS của BE
 - [Hướng dẫn cho AI agent và quy ước dự án](AGENTS.md)
 - Luật chơi và giao thức với server nằm trong repo BE: `docs/game-rules.md`, `docs/features/rooms.md`, `docs/features/realtime-protocol.md`

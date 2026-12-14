@@ -1,4 +1,13 @@
+import type { RoleView } from '../protocol/generated/RoleView'
+
 export const FLIP_SECS = 0.7
+export const NAME_BAND = 0.26
+
+export type CardFace = RoleView | 'back'
+
+export function cardArtUrl(face: CardFace): string {
+  return `/cards/${face}.webp`
+}
 
 export function flipProgress(current: number, target: number, deltaSecs: number): number {
   const step = deltaSecs / FLIP_SECS

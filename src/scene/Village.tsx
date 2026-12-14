@@ -11,7 +11,7 @@ import {
 } from './village-models'
 
 const VILLAGE_SEED = 20261214
-const VILLAGE_COUNTS = { houses: 8, trees: 22, rocks: 6, lanterns: 4 }
+const VILLAGE_COUNTS = { houses: 8, trees: 22, rocks: 2, lanterns: 4 }
 
 function pick<T>(items: readonly [T, ...T[]], variant: number): T {
   return items[variant % items.length] ?? items[0]

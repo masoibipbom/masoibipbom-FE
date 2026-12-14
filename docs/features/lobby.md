@@ -37,7 +37,7 @@ Tên được kiểm tra sớm ở FE (`lobby/validation.ts`): trim, 1–10 ký 
 
 Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi bên trên (anh trai chốt ngày 2026-12-14):
 
-- **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút icon **chép** ngay cạnh mã phòng (SVG vẽ trong `RoomHeader.tsx`, vùng chạm 44px) chép 6 chữ số vào clipboard và đổi sang icon dấu tích màu nắng sớm trong 2 giây; chép lỗi (ví dụ trang mở qua `http://` bằng IP LAN, không phải secure context nên không có `navigator.clipboard`) thì báo để người chơi chạm giữ mã và chép tay, mã đặt `user-select: all` cho dễ chọn; nút **QR** mở mã QR lớn chứa `<origin>/join/{code}` (gói `uqr`, chạm để đóng; lớp này gắn vào `document.body` qua portal vì `backdrop-filter` của đầu trang sẽ nhốt phần tử `position: fixed` bên trong nó); nút **Mời** dùng Web Share API, máy không hỗ trợ thì chép link, chép cũng lỗi thì hiện link để tự chép.
+- **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút icon **chép** ngay cạnh mã phòng (SVG vẽ trong `RoomHeader.tsx`, vùng chạm 44px) chép 6 chữ số vào clipboard và đổi sang icon dấu tích màu nắng sớm trong 2 giây; chép lỗi (ví dụ trang mở qua `http://` bằng IP LAN, không phải secure context nên không có `navigator.clipboard`) thì báo để người chơi chạm giữ mã và chép tay, mã đặt `user-select: all` cho dễ chọn; nút **QR** mở mã QR lớn chứa `<origin>/join/{code}` (gói `uqr`, chạm để đóng; giao diện ở [QrInvite.tsx](../../src/screens/room/QrInvite.tsx); lớp này gắn vào `document.body` qua portal vì `backdrop-filter` của đầu trang sẽ nhốt phần tử `position: fixed` bên trong nó); nút **Mời** dùng Web Share API, máy không hỗ trợ thì chép link, chép cũng lỗi thì hiện link để tự chép.
 - **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay).
   - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false`, nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
@@ -97,6 +97,15 @@ Component React chưa có test vì môi trường test chưa có DOM; thêm thư
 - Chủ phòng tăng thời gian thảo luận, bật Phù thủy; người thường thấy ngay giá trị mới và bộ vai mới, không có nút chỉnh.
 - Mời ra (số người giảm, người đó biến khỏi danh sách), nhượng chủ phòng (người cũ chuyển sang "Chờ … bắt đầu ván"), rời phòng (về `/`, token bị xóa).
 - Tắt BE: các máy hiện "Mất kết nối, đang thử lại…". Bật lại BE: phòng trong RAM đã mất nên mọi máy chuyển sang "Phòng không còn tồn tại".
+
+**Lớp QR theo chủ đề (anh trai yêu cầu 2026-12-14, Claude chọn kiểu trang trí).** Thứ tự từ trên xuống:
+
+- nền đêm có vài chấm sao, quầng xanh đêm phía trên và ánh lửa hổ phách dưới đáy;
+- khung `panel` đá rêu bên trong có trăng lưỡi liềm và tiêu đề `Heading` có hoa văn: "Mời vào làng";
+- mã QR đặt trên tấm nền màu giấy cũ (trộn `moonlight` với `sunrise`, đổi qua biến `--qr-light` của `QrCode`), viền gỗ, bốn góc chạm màu hổ phách;
+- bảng đá ghi mã phòng bằng chữ nắng sớm, rồi dòng hướng dẫn.
+
+Khung hiện ra bằng hiệu ứng mờ và nhô lên trong 260ms; khi máy bật `prefers-reduced-motion` thì bỏ hiệu ứng. Ô QR vẫn tối trên nền sáng và không có gì đè lên mã. Đã xem trong trình duyệt của Claude ở khổ 375×812 và 800×600: khung nằm gọn từ 133px tới 679px, tiêu đề trên một dòng, chạm vào lớp phủ thì đóng. **Chưa quét thử bằng camera iPhone** sau khi đổi màu nền QR.
 
 Lỗi tìm thấy khi thử và đã sửa: lớp QR bị bảng dưới đè; nhà phía trước che đống lửa; nhân vật của phòng đã mất vẫn ngồi quanh lửa khi phiên kết thúc.
 

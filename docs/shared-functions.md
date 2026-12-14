@@ -27,7 +27,7 @@
 
 `--font-game` là font duy nhất của app (Texturina, dự phòng Georgia/serif). `global.css` gán nó cho `body` và cho `button`, `input`, `select`, `textarea` kế thừa. Font khai báo trong [src/styles/fonts.css](../src/styles/fonts.css).
 
-`palette.ts` của cảnh 3D đọc 10 màu đầu cùng `stone` và `stone-dark`.
+`palette.ts` của cảnh 3D đọc 10 màu đầu cùng `stone`, `stone-dark`, `moss`, `moss-deep`.
 
 ## Cấu hình — [src/config.ts](../src/config.ts)
 
@@ -85,11 +85,11 @@ Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: ch
 - **`CutsceneStage`**: bọc nội dung phòng, phát hàng đợi cutscene trên một thẻ `<video>` toàn màn hình, tải trước 12 video, cung cấp `CutsceneSoundContext`. Chi tiết: [features/in-game.md](features/in-game.md#cutscene).
 - **`useCutsceneSound()`** → `{soundOn, setSound(on)}`; ngoài `CutsceneStage` thì `setSound` không làm gì.
 - **`SoundToggle`**: nút đá `size="sm"` chỉ có icon loa, `aria-pressed`, `aria-label`; bật/tắt chung tiếng video, tiếng bấm và nhạc nền.
-- **`cutscenes.ts`**: `CUTSCENE_IDS` (đủ 12 id của giao thức), `cutsceneUrl(id)` → `/cutscenes/<id>.mp4`, `CUTSCENE_WATCHDOG_MS`.
+- **`cutscenes.ts`**: `CUTSCENE_IDS` (đủ 12 id của giao thức), `cutsceneUrl(id)` → `/cutscenes/<id>.mp4`, `CUTSCENE_WATCHDOG_MS`, `CUTSCENE_FADE_SECS`, `shouldFadeOut(currentTime, duration, fadeSecs)`.
 
 ## Âm thanh — [src/audio/](../src/audio/)
 
-- **`createAudioEngine()`**: `setEnabled(on)` (gọi trong thao tác chạm: tạo `AudioContext`, phát hai thẻ nhạc), `setMusic(track, ducked)`, `playSfx(kind)` (không làm gì khi tắt tiếng), `dispose()`. `CutsceneStage` giữ một engine.
+- **`createAudioEngine()`**: `setEnabled(on)` (gọi trong thao tác chạm: tạo `AudioContext`, phát hai thẻ nhạc), `setMusic(track, ducked)`, `playSfx(kind)` (không làm gì khi tắt tiếng), `attachVideo(element)` và `setVideoLevel(level, fadeSecs)` (đưa tiếng video qua `GainNode` để mờ dần), `dispose()`. `CutsceneStage` giữ một engine.
 - **`sounds.ts`**: `SFX_TONES`, `sfxKindFor(variant)`, `MUSIC_TRACKS`, `musicMix(track, enabled, ducked)`, các hằng `MUSIC_VOLUME`, `MUSIC_DUCK`, `MUSIC_FADE_SECS`. Chi tiết: [features/in-game.md](features/in-game.md#âm-thanh).
 
 ## Component — [src/components/](../src/components/)
@@ -101,7 +101,7 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`Field`**: nhãn + ô nhập kiểu rãnh khắc + dòng lỗi (`aria-invalid` làm viền đỏ, `aria-describedby`). Cỡ chữ 16px để Safari iOS không tự phóng to khi chạm. **`ErrorText`**: dòng lỗi `role="alert"`, không hiện gì khi `null`.
 - **`Screen`**: khung màn hình nổi trên cảnh 3D, có lề safe area; `align` `center` | `stretch`. **`Panel`**: phiến đá tối mờ có khung Kenney. Khối khác muốn cùng kiểu thì dùng `composes: panel from '…/components/Screen.module.css'` rồi chỉnh `padding`, `max-width` (như `Lobby`, `RoomHeader`). Nội dung cần cách mép ít nhất khoảng 1.2rem để không đè lên khung.
 - **`Title`** (`h1`) và **`Heading`** (`h2`), file [Title.tsx](../src/components/Title.tsx): tiêu đề có thanh phân cách hai bên, nhận `children` và `className`. `Title` giữ chữ trên một dòng, thanh phân cách tự co khi màn hẹp.
-- **`QrCode({value, label})`**: dùng `encode` của `uqr` (mức sửa lỗi M, viền 2 ô) rồi vẽ SVG, màu lấy từ biến CSS.
+- **`QrCode({value, label})`**: dùng `encode` của `uqr` (mức sửa lỗi M, viền 2 ô) rồi vẽ SVG, màu lấy từ biến CSS. Màu nền sáng đổi được qua biến `--qr-light` đặt ở phần tử cha (mặc định `--color-moonlight`).
 
 ## Lệnh trong phòng — [src/screens/room/room-commands.ts](../src/screens/room/room-commands.ts)
 
@@ -112,9 +112,9 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 ## Cảnh 3D — [src/scene/](../src/scene/)
 
 - **`VillageScene`**: canvas nền đặt một lần trong `App`. Chi tiết: [features/village-scene.md](features/village-scene.md).
-- **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `facingCenter(x, z)`.
+- **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `villageExtras(houses)` (hàng rào, ghế, xe kéo), `groundScatter(seed, count, minRadius, maxRadius)` (rải vật thấp khắp vòng tròn), `facingCenter(x, z)`.
 - **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
-- **`palette.ts`**: `documentPalette()` đọc 12 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
+- **`palette.ts`**: `documentPalette()` đọc 14 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
 - **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`. Dùng trong `Daylight.tsx`.
 - **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{title, revealed, onFlip}`; tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).
 - **`role-card.ts`**: `FLIP_SECS`, `flipProgress(current, target, delta)`, `easeInOut(t)`, `cardRotation(progress)`, `cardLift(progress)`, `fitFontSize(text, maxWidth, start, min, measure)`.

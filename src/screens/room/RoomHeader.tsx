@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../../components/Button'
-import { QrCode } from '../../components/QrCode'
 import { joinLink } from '../../lobby/validation'
+import { QrInvite } from './QrInvite'
 import styles from './RoomHeader.module.css'
 
 type ShareState = 'idle' | 'copied' | 'failed'
@@ -93,19 +93,7 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
 
       {showQr &&
         createPortal(
-          <div
-            className={styles.overlay}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Mã QR vào phòng"
-            onClick={() => setShowQr(false)}
-          >
-            <div className={styles.qrCard}>
-              <QrCode value={link} label={`Mã QR vào phòng ${code}`} />
-              <p className={styles.qrCode}>{code}</p>
-              <p className={styles.caption}>Quét bằng camera để vào phòng. Chạm để đóng.</p>
-            </div>
-          </div>,
+          <QrInvite code={code} link={link} onClose={() => setShowQr(false)} />,
           document.body,
         )}
     </header>

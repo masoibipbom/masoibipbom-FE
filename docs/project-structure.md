@@ -8,7 +8,7 @@
 .
 ├── package.json           # script, dependency ghim phiên bản chính xác, packageManager pnpm@12.15.0
 ├── pnpm-lock.yaml         # lockfile, được commit
-├── index.html             # trang gốc: viewport-fit=cover cho tai thỏ iPhone, theme-color màu đêm
+├── index.html             # trang gốc: viewport-fit=cover cho tai thỏ iPhone, khóa zoom (features/no-zoom.md), theme-color màu đêm
 ├── vite.config.ts         # plugin React, dev server cổng 5173 cố định, cấu hình Vitest
 ├── tsconfig.json          # gom 2 project bên dưới cho tsc -b
 ├── tsconfig.app.json      #   mã trong src/ (DOM, JSX, strict, noUncheckedIndexedAccess)
@@ -34,7 +34,7 @@
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 └── src/
-    ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục
+    ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục, gọi blockZoom()
     ├── App.tsx            # router + cảnh 3D nền; báo lỗi khi thiếu VITE_API_URL
     ├── vite-env.d.ts      # khai kiểu cho import.meta.env.VITE_API_URL
     ├── config.ts          # resolveEndpoints: URL HTTP và WebSocket của BE
@@ -52,7 +52,8 @@
     │   ├── room-store.ts  # store zustand của phòng + hook useRoom
     │   └── clock.ts       # độ lệch đồng hồ, thời gian còn lại của pha (có tính cutscene)
     ├── app/
-    │   └── services.ts    # roomsApi và credentialStore dùng chung cho các màn hình
+    │   ├── services.ts    # roomsApi và credentialStore dùng chung cho các màn hình
+    │   └── no-zoom.ts     # blockZoom: chặn cử chỉ chụm và Ctrl + cuộn, xem features/no-zoom.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, useNow
     ├── cutscene/          # CutsceneStage (phát video, tải trước, nối âm thanh), SoundToggle (icon loa), danh sách cutscene
@@ -61,14 +62,14 @@
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
-    │   └── room/          #   /room/:code: kết nối, phòng chờ, cài đặt, thông báo kết thúc phiên, useCommand
+    │   └── room/          #   /room/:code: kết nối, phòng chờ, cài đặt, lớp QR mời vào phòng, thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
     ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera, ngày/đêm, thẻ vai lật 3D
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)
         ├── fonts.css      # @font-face của Texturina, chia theo unicode-range
-        └── global.css     # reset tối thiểu, nền đêm, chữ màu trăng, font chung
+        └── global.css     # reset tối thiểu, nền đêm, chữ màu trăng, font chung, touch-action: manipulation
 ```
 
 ## Phân lớp

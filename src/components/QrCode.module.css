@@ -6,7 +6,7 @@
 }
 
 .light {
-  fill: var(--color-moonlight);
+  fill: var(--qr-light, var(--color-moonlight));
 }
 
 .dark {

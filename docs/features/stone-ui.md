@@ -53,7 +53,7 @@ Bảng màu: `--color-moss`, `--color-moss-deep`, `--color-stone` và `--color-s
 ## Kiểm thử
 
 - Thay đổi thuần giao diện nên không có unit test mới. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` đều qua.
-- Đã xem bằng Chrome trong Claude (khổ 375 và 390 px) các màn: màn chính, phòng chờ có sheet mở, bảng cài đặt (chip quản trò, nút +/−, công tắc), thanh mã phòng. Chưa xem `JoinScreen`, `EndNotice` và lớp QR sau khi đổi.
+- Đã xem bằng Chrome trong Claude (khổ 375 và 390 px) các màn: màn chính, phòng chờ có sheet mở, bảng cài đặt (chip quản trò, nút +/−, công tắc), thanh mã phòng. Chưa xem `JoinScreen` và `EndNotice` sau khi đổi. Lớp QR đã làm lại theo chủ đề ngày 2026-12-14, xem [lobby.md](lobby.md).
 - **Chưa thử trên iPhone thật:** mask 9-slice trên Safari iOS, độ nét khung trên Retina, tốc độ tải font qua 4G.
 
 ## Giới hạn

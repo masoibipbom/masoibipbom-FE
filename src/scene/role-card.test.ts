@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   FLIP_SECS,
+  cardArtUrl,
   cardLift,
   cardRotation,
   easeInOut,
@@ -41,5 +42,13 @@ describe('fitFontSize', () => {
       400,
     )
     expect(fitFontSize('Một cái tên rất rất dài', 100, 96, 40, measure)).toBe(40)
+  })
+})
+
+describe('cardArtUrl', () => {
+  it('trỏ tới ảnh thẻ trong public/cards theo id vai', () => {
+    expect(cardArtUrl('back')).toBe('/cards/back.webp')
+    expect(cardArtUrl('werewolf')).toBe('/cards/werewolf.webp')
+    expect(cardArtUrl('cupid')).toBe('/cards/cupid.webp')
   })
 })
