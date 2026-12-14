@@ -26,7 +26,7 @@ const noComments = {
 }
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage']),
+  globalIgnores(['dist', 'coverage', 'src/protocol/generated']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

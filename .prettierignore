@@ -2,3 +2,4 @@ dist
 coverage
 assets
 pnpm-lock.yaml
+src/protocol/generated
