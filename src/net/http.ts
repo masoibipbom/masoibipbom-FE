@@ -10,13 +10,17 @@ import {
 } from '../protocol/guards'
 
 export type HttpFailure =
-  | { readonly kind: 'server'; readonly status: number; readonly code: HttpErrorCode; readonly message: string }
+  | {
+      readonly kind: 'server'
+      readonly status: number
+      readonly code: HttpErrorCode
+      readonly message: string
+    }
   | { readonly kind: 'network' }
   | { readonly kind: 'unexpected'; readonly status: number }
 
 export type HttpResult<T> =
-  | { readonly ok: true; readonly data: T }
-  | { readonly ok: false; readonly failure: HttpFailure }
+  { readonly ok: true; readonly data: T } | { readonly ok: false; readonly failure: HttpFailure }
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
@@ -40,7 +44,7 @@ export function createRoomsApi(httpBase: string, fetchImpl: FetchLike = fetch): 
     } catch {
       return { ok: false, failure: { kind: 'network' } }
     }
-    let body: unknown = null
+    let body: unknown
     try {
       body = await response.json()
     } catch {
@@ -72,8 +76,7 @@ export function createRoomsApi(httpBase: string, fetchImpl: FetchLike = fetch): 
   }
 
   return {
-    createRoom: (nickname) =>
-      call(roomsUrl, postNickname(nickname), isCreateRoomResponse),
+    createRoom: (nickname) => call(roomsUrl, postNickname(nickname), isCreateRoomResponse),
     joinRoom: (code, nickname) => {
       const url = `${roomsUrl}/${encodeURIComponent(code)}/players`
       return call(url, postNickname(nickname), isJoinRoomResponse)

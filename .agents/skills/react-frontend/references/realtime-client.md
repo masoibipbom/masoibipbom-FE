@@ -1,5 +1,7 @@
 # Client realtime
 
+Mã hiện có và hành vi đã chốt: `docs/features/room-connection.md` (lớp `net/`, `store/`, `protocol/`). Dùng lại các module đó, không viết kết nối mới.
+
 Hợp đồng chi tiết nằm ở `../masoibipbom-BE/docs/features/rooms.md` và `../masoibipbom-BE/docs/features/realtime-protocol.md`. Tài liệu này chỉ nêu cách FE nên tuân theo; khi hai nơi lệch nhau thì tài liệu BE đúng, và phải báo anh trai.
 
 ## Vào phòng

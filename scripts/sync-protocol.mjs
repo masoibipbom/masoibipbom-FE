@@ -8,7 +8,9 @@ const target = join(root, 'src', 'protocol', 'generated')
 
 if (!existsSync(source)) {
   console.error(`Không tìm thấy thư mục bindings của BE: ${source}`)
-  console.error('Chạy `cargo test` trong repo BE trước, hoặc truyền đường dẫn: pnpm sync:protocol <thư-mục>')
+  console.error(
+    'Chạy `cargo test` trong repo BE trước, hoặc truyền đường dẫn: pnpm sync:protocol <thư-mục>',
+  )
   process.exit(1)
 }
 

@@ -1,6 +1,6 @@
 # Thành phần dùng chung
 
-> **Trạng thái:** chưa có hook, store hay component dùng chung. Mục này sẽ được bổ sung khi có.
+> **Trạng thái:** có lớp mạng và store của F1; chưa có component dùng chung. Hành vi chi tiết: [features/room-connection.md](features/room-connection.md).
 
 ## Bảng màu
 
@@ -20,3 +20,32 @@ Giá trị lấy từ bảng màu của cutscene trong tài liệu BE (`docs/cut
 | `--color-lovers`    | `#E57A9A` | Điểm nhấn Cặp đôi                    |
 | `--color-wood`      | `#5A4632` | Gỗ, đất                              |
 | `--color-mist`      | `#8C96A3` | Sương                                |
+
+## Cấu hình — [src/config.ts](../src/config.ts)
+
+- **`resolveEndpoints(raw)`** → `{ httpBase, wsBase } | null`: đổi `VITE_API_URL` thành địa chỉ HTTP và WebSocket. `null` khi thiếu hoặc sai.
+- **`endpoints`**: kết quả của hàm trên với biến môi trường lúc build. Màn hình phải xử lý trường hợp `null`.
+
+## Giao thức — [src/protocol/](../src/protocol/)
+
+- **`generated/`**: kiểu `ts-rs` từ BE (`ServerMessage`, `ClientMessage`, `StateView`, DTO HTTP…). Cập nhật bằng `pnpm sync:protocol`, không sửa tay.
+- **`constants.ts`**: `PROTOCOL_VERSION`, `CloseCode`, `endForCloseCode(code)` → `ConnectionEnd | null`, `reconnectDelayMs(attempt)` (1s, 2s, 4s, 8s, tối đa 15s), `HEARTBEAT_INTERVAL_MS`, `REQUEST_TIMEOUT_MS`.
+- **`guards.ts`**: `parseServerMessage(text)` → `ServerMessage | null`; `isCreateRoomResponse`, `isJoinRoomResponse`, `isRoomInfoResponse`, `isHttpErrorBody`. Chỉ kiểm tra nông.
+
+## Mạng — [src/net/](../src/net/)
+
+- **`createRoomsApi(httpBase, fetch?)`**: `createRoom`, `joinRoom`, `getRoom`, trả `HttpResult<T>`, không `throw`. **`roomSocketUrl(wsBase, code)`**: đường dẫn WebSocket của phòng.
+- **`createCredentialStore(storage)`**: `load`, `save`, `clear` token theo mã phòng; nuốt lỗi của storage.
+- **`createRoomConnection(options)`**: `start`, `stop`, `request(ClientMessage)` → `Promise<RequestResult>`. Nhận `socketFactory` để test; mặc định dùng `WebSocket` của trình duyệt.
+- **`connectRoom(options)`**: reset store, mở kết nối, đổ message vào store, xóa token khi phiên kết thúc (`forgetsCredentials(end)`). Trả `RoomConnection`; màn hình phải gọi `stop()` khi rời phòng.
+
+## Store — [src/store/](../src/store/)
+
+- **`roomStore`**, **`useRoom(selector)`**: trạng thái phòng dùng chung cho UI 2D và cảnh 3D. **`createRoomStore()`** tạo store riêng cho test.
+- **`applyServerMessage(snapshot, message, receivedAt)`**: hàm thuần cập nhật trạng thái theo một message.
+- **`remainingMs(view, clockOffsetMs, now)`**, **`clockOffsetMs(serverTime, receivedAt)`**: thời gian còn lại của pha, đứng yên khi tạm dừng.
+
+## Hỗ trợ test — [src/test/](../src/test/)
+
+- **`lobbyState(version)`**, **`discussionState(serverTime, deadlineAt, paused)`**: `StateView` mẫu đúng kiểu.
+- **`fakeSockets()`**, **`serverSends(socket, message)`**: socket giả cho `createRoomConnection`, ghi lại message đã gửi và cho test giả lập server.

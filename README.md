@@ -2,12 +2,14 @@
 
 Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện thoại, viết bằng TypeScript, React, Vite và React Three Fiber. Backend nằm ở repo riêng `masoibipbom-BE`.
 
-> **Trạng thái:** mới dựng khung dự án, chưa có màn hình hay tính năng nào. Ứng dụng hiện chỉ hiện tên game.
+> **Trạng thái:** xong F1: lớp kết nối với BE (HTTP, WebSocket) và store, chưa có màn hình. Ứng dụng hiện chỉ hiện tên game.
 
 ## Tài liệu
 
 - [Cấu trúc dự án](docs/project-structure.md)
 - [Thành phần dùng chung](docs/shared-functions.md)
+- Tính năng:
+  - [Kết nối phòng](docs/features/room-connection.md): HTTP, WebSocket, store
 - [Hướng dẫn cho AI agent và quy ước dự án](AGENTS.md)
 - Luật chơi và giao thức với server nằm trong repo BE: `docs/game-rules.md`, `docs/features/rooms.md`, `docs/features/realtime-protocol.md`
 
@@ -17,7 +19,10 @@ Cần Node 22.22 trở lên (máy dev dùng Node 24) và pnpm 12.
 
 ```bash
 pnpm install
+cp .env.example .env.local   # địa chỉ BE, mặc định http://localhost:8080
 ```
+
+Kiểu message dùng chung với BE nằm trong `src/protocol/generated/`. Khi BE đổi giao thức: chạy `cargo test` trong repo BE rồi `pnpm sync:protocol` ở đây.
 
 ## 2. Chạy
 

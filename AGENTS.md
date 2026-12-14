@@ -39,7 +39,7 @@ Các lựa chọn dưới đây **đã được anh trai chốt ngày 2026-12-14
 | CSS                    | CSS Modules; bảng màu là biến CSS trong [src/styles/tokens.css](src/styles/tokens.css)                                                                                          |
 | Lint, format, test     | ESLint + Prettier + Vitest                                                                                                                                                      |
 | Gói                    | pnpm 12                                                                                                                                                                         |
-| Kiểu message WebSocket | Sinh bằng crate `ts-rs` từ BE. **Chưa làm**: BE chưa thêm `ts-rs`                                                                                                               |
+| Kiểu message WebSocket | Sinh bằng crate `ts-rs` từ BE vào `src/protocol/generated/`, cập nhật bằng `pnpm sync:protocol`                                                                                 |
 
 Phiên bản từng gói được ghim chính xác trong [package.json](package.json). Không tự nâng cấp hàng loạt.
 
@@ -81,6 +81,7 @@ pnpm build            # typecheck rồi build ra dist/
 ### Quy ước riêng của dự án
 
 - **Server quyết định mọi thứ.** FE chỉ hiển thị `state` server gửi xuống và gửi lệnh lên. Không tự suy luận thông tin bí mật (vai người khác, cặp đôi, kết quả đêm) và không tự tính luật thay server.
+- **Kiểu sinh tự động:** không sửa tay `src/protocol/generated/`. Cần đổi hợp đồng thì sửa BE, chạy `cargo test` ở BE rồi `pnpm sync:protocol`. Dữ liệu từ mạng đi qua `protocol/guards.ts` trước khi dùng.
 - **Không comment trong code** (anh trai chốt ngày 2026-12-14): file `.ts` và `.tsx` không được chứa bất kỳ comment nào, kể cả `//`, `/* */`, JSDoc `/** */`. ESLint ép bằng rule `project/no-comments` viết trong [eslint.config.js](eslint.config.js). Lý do, bất biến và giới hạn ghi trong `docs/`. File cấu hình khác (`.gitattributes`, YAML…) giữ comment như thường.
 - **Ngôn ngữ:** chữ trên giao diện, thông điệp lỗi và tài liệu viết tiếng Việt. Tên định danh trong code, tên file và route viết tiếng Anh.
 - **CSS:** mỗi component một file `*.module.css`. Màu lấy từ biến trong `tokens.css`, không viết mã màu rời rạc.
