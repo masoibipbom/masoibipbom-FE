@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest'
+import { lobbyPlayer } from '../test/fixtures'
+import { NUMBER_LIMITS, countPlayers, formatSeconds, roleSetupText, stepNumber } from './settings'
+
+describe('stepNumber', () => {
+  it('moves by the step and stays inside the limit', () => {
+    expect(stepNumber(25, NUMBER_LIMITS.night_step_secs, 1)).toBe(30)
+    expect(stepNumber(120, NUMBER_LIMITS.night_step_secs, 1)).toBe(120)
+    expect(stepNumber(5, NUMBER_LIMITS.max_players, -1)).toBe(5)
+  })
+})
+
+describe('formatSeconds', () => {
+  it('reads naturally in Vietnamese', () => {
+    expect(formatSeconds(25)).toBe('25 giây')
+    expect(formatSeconds(180)).toBe('3 phút')
+    expect(formatSeconds(90)).toBe('1 phút 30 giây')
+  })
+})
+
+describe('countPlayers', () => {
+  it('leaves out the spectating moderator', () => {
+    const players = [
+      lobbyPlayer(0, { is_host: true, is_spectator: true }),
+      lobbyPlayer(1),
+      lobbyPlayer(2, { connected: false }),
+    ]
+    expect(countPlayers(players)).toBe(2)
+  })
+})
+
+describe('roleSetupText', () => {
+  const roles = { seer: true, guard: true, witch: false, hunter: false, cupid: false }
+
+  it('lists wolves, enabled specials and villagers', () => {
+    expect(roleSetupText({ wolves: 1, villagers: 2, valid: true }, roles)).toBe(
+      '1 Sói · Tiên tri · Bảo vệ · 2 Dân',
+    )
+  })
+
+  it('omits villagers when the setup is invalid', () => {
+    expect(roleSetupText({ wolves: 1, villagers: 0, valid: false }, roles)).toBe(
+      '1 Sói · Tiên tri · Bảo vệ',
+    )
+  })
+})

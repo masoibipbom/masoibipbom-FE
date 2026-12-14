@@ -1,3 +1,4 @@
+import type { PlayerView } from '../protocol/generated/PlayerView'
 import type { StateView } from '../protocol/generated/StateView'
 
 export const HOST_ID = '019b1a2e-7c4d-7f00-9a1b-3c2d4e5f6a7b'
@@ -66,5 +67,19 @@ export function discussionState(
       paused: paused ? { disconnected: [HOST_ID], resume_votes: [], by_moderator: false } : null,
     },
     phase: { ...base.phase, kind: 'discussion', deadline_at: deadlineAt },
+  }
+}
+
+export function lobbyPlayer(seat: number, overrides: Partial<PlayerView> = {}): PlayerView {
+  return {
+    id: `player-${seat}`,
+    nickname: `Người ${seat + 1}`,
+    seat,
+    connected: true,
+    alive: true,
+    is_host: false,
+    is_spectator: false,
+    role: null,
+    ...overrides,
   }
 }
