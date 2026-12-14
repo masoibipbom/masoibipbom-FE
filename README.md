@@ -13,6 +13,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Vào phòng và phòng chờ](docs/features/lobby.md)
   - [Cảnh làng 3D](docs/features/village-scene.md): model Kenney CC0, bố trí, hiệu năng
   - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, font Texturina
+  - [Màn hình tải asset khi vào phòng](docs/features/loading-screen.md): tiến độ, nút Vào luôn, tải video tới mốc phát được
   - [Màn hình trong ván và cutscene](docs/features/in-game.md)
   - [Khóa zoom màn hình](docs/features/no-zoom.md): viewport, `touch-action`, chặn cử chỉ chụm
   - [Triển khai lên Vercel](docs/features/deploy.md): `vercel.json`, biến môi trường, CORS của BE

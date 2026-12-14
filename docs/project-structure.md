@@ -25,7 +25,7 @@
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
 │   ├── cutscenes/         # 12 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
-│   ├── cards/             # (chưa có) ảnh thẻ vai anh trai tạo: back.webp + 7 vai, xem card-art-prompt.md
+│   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 8 vai, WebP 1024×1536, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh
@@ -57,13 +57,14 @@
     │   └── no-zoom.ts     # blockZoom: chặn cử chỉ chụm và Ctrl + cuộn, xem features/no-zoom.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, useNow
-    ├── cutscene/          # CutsceneStage (phát video, tải trước, nối âm thanh), SoundToggle (icon loa), danh sách cutscene
+    ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
+    ├── cutscene/          # CutsceneStage (phát video, nối âm thanh), SoundToggle (icon loa), danh sách cutscene
     ├── audio/             # Web Audio: tiếng bấm tự tạo, nhạc nền ngày/đêm
     ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
-    │   └── room/          #   /room/:code: kết nối, phòng chờ, cài đặt, lớp QR mời vào phòng, thông báo kết thúc phiên, useCommand
+    │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, lớp QR mời vào phòng, thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
     ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera, ngày/đêm, thẻ vai lật 3D
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test

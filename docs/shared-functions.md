@@ -73,7 +73,7 @@ Hàm thuần, không I/O:
 
 Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: chỉ đổi `state` thành chữ và lệnh.
 
-- **`labels.ts`**: `ROLE_NAMES`, `ROLE_DESCRIPTIONS`, `PHASE_TITLES`, `NIGHT_STEP_NAMES`, `ALIGNMENT_TEXT`, `WINNER_TEXT`, `NO_WINNER_TEXT`, `phaseTitle(kind, night, step)`. Khai báo bằng `Record` theo kiểu sinh từ BE, nên BE thêm vai hay pha mới thì `tsc` báo thiếu.
+- **`labels.ts`**: `ROLE_NAMES`, `ROLE_DESCRIPTIONS`, `TURNED_ROLE_NAME`, `roleName(role, turned)` (trả "Bán sói (đã hóa Sói)" khi `half_wolf` đã hóa, còn lại `ROLE_NAMES[role]`), `PHASE_TITLES`, `NIGHT_STEP_NAMES`, `ALIGNMENT_TEXT`, `WINNER_TEXT`, `NO_WINNER_TEXT`, `phaseTitle(kind, night, step)`. Khai báo bằng `Record` theo kiểu sinh từ BE, nên BE thêm vai hay pha mới thì `tsc` báo thiếu.
 - **`prompt.ts`**: `PROMPT_COPY` (câu hướng dẫn, nút xác nhận, câu sau khi gửi theo `prompt.action`), `isTargetAction(action)`, `selectionLimit(action)` (Cupid 2, còn lại 1), `toggleTarget(selected, id, limit)`, `promptCommand(action, {targets, save})` → `ClientMessage | null` (`null` khi chưa chọn đủ), `awaitsAction(prompt)` (có `prompt` chưa gửi).
 - **`votes.ts`**: `tallyVotes(votes, seatOf)` → `{byTarget, abstained}`: gom người vote theo mục tiêu, xếp theo ghế. Chỉ để hiển thị, không quyết định ai bị treo.
 - **`moderator.ts`**: `moderatorControls(view)` → `{skip, extend, pause, resume, end}` theo bảng quyền M3.2 của BE; `canVoteResume(view)`; `EXTEND_SECONDS = 30`.
@@ -82,10 +82,18 @@ Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: ch
 
 ## Cutscene — [src/cutscene/](../src/cutscene/)
 
-- **`CutsceneStage`**: bọc nội dung phòng, phát hàng đợi cutscene trên một thẻ `<video>` toàn màn hình, tải trước 12 video, cung cấp `CutsceneSoundContext`. Chi tiết: [features/in-game.md](features/in-game.md#cutscene).
+- **`CutsceneStage`**: bọc nội dung phòng, phát hàng đợi cutscene trên một thẻ `<video>` toàn màn hình (tải trước video do `src/loading/` lo), cung cấp `CutsceneSoundContext`. Chi tiết: [features/in-game.md](features/in-game.md#cutscene).
 - **`useCutsceneSound()`** → `{soundOn, setSound(on)}`; ngoài `CutsceneStage` thì `setSound` không làm gì.
 - **`SoundToggle`**: nút đá `size="sm"` chỉ có icon loa, `aria-pressed`, `aria-label`; bật/tắt chung tiếng video, tiếng bấm và nhạc nền.
 - **`cutscenes.ts`**: `CUTSCENE_IDS` (đủ 12 id của giao thức), `cutsceneUrl(id)` → `/cutscenes/<id>.mp4`, `CUTSCENE_WATCHDOG_MS`, `CUTSCENE_FADE_SECS`, `shouldFadeOut(currentTime, duration, fadeSecs)`.
+
+## Tải asset — [src/loading/](../src/loading/)
+
+- **`roomAssets()`** ([assets.ts](../src/loading/assets.ts)) → danh sách `Asset` (`fonts`, `file` có `url`, `video` có `url`) gồm font, model làng, model nhân vật, texture, ảnh thẻ, video. `CARD_FACES`: mặt sau + mọi vai.
+- **`preloadAssets(assets, loaders, onProgress, videoConcurrency?)`** ([preload.ts](../src/loading/preload.ts)): tải font và file song song, rồi video tối đa `VIDEO_CONCURRENCY` (2) cùng lúc; gọi `onProgress({done, total})` mỗi khi một mục xong. Mục lỗi vẫn tính là xong; không bao giờ reject. `progressRatio` → 0..1 (chưa có tổng thì 0). `SKIP_AFTER_MS` = 10 giây.
+- **`browserLoaders`** ([browser-loaders.ts](../src/loading/browser-loaders.ts)): `fonts` qua `document.fonts.load`, `file` qua `fetch`, `video` tạo thẻ `<video>` ẩn giữ trong `body` suốt trang và chờ `canplaythrough`/`error`. Tác dụng phụ: gắn một `div` ẩn vào `body`.
+- **`roomPreload`**, **`useRoomPreload(select)`** ([preload-store.ts](../src/loading/preload-store.ts)): store `{started, finished, done, total}`; `roomPreload.start(assets, loaders)` chỉ chạy lần đầu mỗi trang. `createPreloadStore()` tạo store riêng cho test.
+- Màn hình dùng chúng: `LoadingScreen` trong `src/screens/room/`. Chi tiết: [features/loading-screen.md](features/loading-screen.md).
 
 ## Âm thanh — [src/audio/](../src/audio/)
 
@@ -116,9 +124,9 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
 - **`palette.ts`**: `documentPalette()` đọc 14 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
 - **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`. Dùng trong `Daylight.tsx`.
-- **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{role, title, revealed, onFlip}` (`role` để chọn ảnh mặt trước); tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).
-- **`role-card.ts`**: `FLIP_SECS`, `flipProgress(current, target, delta)`, `easeInOut(t)`, `cardRotation(progress)`, `cardLift(progress)`, `fitFontSize(text, maxWidth, start, min, measure)`, `NAME_BAND` (tỉ lệ dải tên ở đáy mặt trước), `cardArtUrl(face)` → `/cards/<face>.webp` với `face` là id vai hoặc `back`.
-- **`role-card-texture.ts`**: `createCardTexture()`, `paintCardBack(texture, palette, art?)`, `paintCardFront(texture, palette, title, art?)`, `loadCardFont(title)`, `loadCardArt(url)` → `HTMLImageElement` hoặc `null` khi ảnh lỗi hay chưa có. Có `art` thì vẽ ảnh, không có thì vẽ kiểu cũ. Vẽ Canvas 2D rồi đặt `needsUpdate`; người gọi phải `dispose()` texture.
+- **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{role, title, revealed, onFlip}` (`role` để chọn ảnh mặt trước, `title` hiện bằng lớp chữ HTML không lật cùng thẻ); tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).
+- **`role-card.ts`**: `FLIP_SECS`, `flipProgress(current, target, delta)`, `easeInOut(t)`, `cardRotation(progress)`, `cardLift(progress)`, `NAME_BAND` (tỉ lệ dải tên ở đáy mặt trước), `CARD_HEIGHT`, `CAMERA_FOV`, `CAMERA_DISTANCE`, `TITLE_HEIGHT`, `TITLE_DELAY_SECS`, `titleLayout(cardHeight?, fov?, distance?)` → `{cardShare, bottomShare}` (tỉ lệ chiều cao thẻ trong khung và vị trí tâm dải tên tính từ đáy khung), `cardArtUrl(face)` → `/cards/<face>.webp` với `face` là id vai hoặc `back`.
+- **`role-card-texture.ts`**: `createCardTexture()`, `paintCardBack(texture, palette, art?)`, `paintCardFront(texture, palette, art?)` (không vẽ chữ), `loadCardArt(url)` → `HTMLImageElement` hoặc `null` khi ảnh lỗi hay chưa có. Có `art` thì vẽ ảnh, không có thì vẽ kiểu cũ. Vẽ Canvas 2D rồi đặt `needsUpdate`; người gọi phải `dispose()` texture.
 
 ## Hỗ trợ test — [src/test/](../src/test/)
 

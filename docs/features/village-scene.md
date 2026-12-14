@@ -19,7 +19,7 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 | [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit`, `idle` hoặc `die` (người chết), nhãn tên bằng `Html`                                                                                |
 | [layout.ts](../../src/scene/layout.ts)                 | Hàm thuần: bán kính vòng, vị trí ghế, khoảng cách camera theo tỉ lệ màn hình, vị trí nhà cây                                                                            |
 | [characters.ts](../../src/scene/characters.ts)         | Ghế → nhân vật                                                                                                                                                          |
-| [village-models.ts](../../src/scene/village-models.ts) | Danh sách model làng và nạp trước                                                                                                                                       |
+| [village-models.ts](../../src/scene/village-models.ts) | Danh sách model làng (`VILLAGE_MODELS`, màn tải asset cũng dùng) và nạp trước                                                                                           |
 | [RoleCard3D.tsx](../../src/scene/RoleCard3D.tsx)       | Thẻ vai lật 3D ở màn xem vai, canvas riêng, không thuộc cảnh làng                                                                                                       |
 | [palette.ts](../../src/scene/palette.ts)               | Đọc màu từ biến CSS trong `tokens.css`, để cảnh và giao diện dùng chung một bảng màu                                                                                    |
 

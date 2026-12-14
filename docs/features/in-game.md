@@ -16,7 +16,7 @@ FE chỉ hiển thị `state` và gửi lệnh; mọi kiểm tra luật (mục t
 | Cutscene                 | Làm trong F3. Chép 12 video từ `assets/` sang `public/cutscenes/`, giữ tên                                              |
 | Âm thanh                 | Mặc định phát tắt tiếng, có nút "Bật tiếng"                                                                             |
 | Cách chiếu               | Toàn màn hình, không có nút bỏ qua, phát lần lượt; video lỗi thì bỏ                                                     |
-| Tải trước                | `preload="auto"` cả 12 video khi ở trong phòng                                                                          |
+| Tải trước                | Màn tải khi mở trang phòng, xem [loading-screen.md](loading-screen.md)                                                  |
 | Thao tác giả (`decoy`)   | Cùng khung với hành động thật (danh sách + nút xác nhận), chỉ khác câu hướng dẫn. Phù thủy và Cupid có điều khiển riêng |
 | Bỏ phiếu                 | Cạnh mỗi tên: số phiếu và tên người vote. Không đoán ai sẽ bị treo                                                      |
 | Gia hạn                  | Một nút +30 giây                                                                                                        |
@@ -84,6 +84,8 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 
 Từ F4: khi `you.lover_id` có giá trị và ván đang chạy, đầu sheet hiện khung viền màu `lovers` "Bạn và _tên_ là cặp đôi. Một người chết thì người kia chết theo." (`LoverNotice` trong `PhasePanels.tsx`). Nút "Đã hiểu" ẩn khung; thông báo hiện lại nếu trang tải lại. Tên lấy từ `players`, FE không tự suy ra cặp đôi.
 
+Bán sói: khi `you.role = half_wolf` và `you.turned = true`, người còn sống và ván đang chạy, đầu sheet hiện "Đêm qua bạn bị Sói cắn và đã hóa Sói…" kèm tên đồng đội lấy từ `you.knowledge.wolf_team` (`TurnedNotice` trong `PhasePanels.tsx`), nút "Đã hiểu" để ẩn. Nơi hiện vai (bảng chi tiết, người vừa chết, kết quả hết ván) dùng `roleName(role, turned)`, nên Bán sói đã hóa hiện "Bán sói (đã hóa Sói)". FE không tự suy ra việc hóa Sói, chỉ đọc `turned` server gửi. Luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md).
+
 ### Đồng hồ
 
 `phaseClock(view, offset, now)` trong [store/clock.ts](../../src/store/clock.ts):
@@ -102,12 +104,12 @@ Từ F4: khi `you.lover_id` có giá trị và ván đang chạy, đầu sheet h
 - `play()` có tiếng bị trình duyệt chặn thì tự tắt tiếng rồi phát lại; vẫn lỗi thì bỏ qua video đó. Giao diện vẫn bám `state`, không chờ sự kiện của video.
 - Store có thêm `cutsceneSeq`, tăng mỗi lần `shiftCutscene`, để hai cutscene trùng tên liền nhau vẫn được phát hai lần.
 - **Nút loa** ([SoundToggle.tsx](../../src/cutscene/SoundToggle.tsx)) có ở thanh trên của phòng chờ, màn trong ván và góc lớp phủ khi đang chiếu. Từ 2026-12-14 nút chỉ có icon (anh trai yêu cầu): loa có sóng khi đang bật, loa gạch chéo khi đang tắt, vẽ bằng SVG trong mã như các icon khác của repo. Nút có `aria-pressed` và `aria-label`/`title` "Bật tiếng" hoặc "Tắt tiếng". Nút này điều khiển chung tiếng video, tiếng bấm và nhạc nền (xem _Âm thanh_). Khi bật lúc không có video, FE gọi `play()` rồi `pause()` ngay trong thao tác chạm để trình duyệt cho phép thẻ video đó phát có tiếng về sau. Trạng thái tiếng không lưu; tải lại trang thì trở về tắt tiếng.
-- **Tải trước:** 12 thẻ `<video preload="auto" muted>` ẩn, có mặt suốt khi ở trong phòng.
+- **Tải trước:** từ 2026-12-14 do màn tải lo ([loading-screen.md](loading-screen.md)): 12 thẻ `<video preload="auto" muted>` ẩn được giữ trong `body` suốt thời gian trang mở. `CutsceneStage` không còn tự gắn thẻ tải trước.
 - Video tĩnh nằm ở `public/cutscenes/<cutscene.id>.mp4`, chép từ `assets/` ngày 2026-12-14 (anh trai đồng ý). Cùng ngày, anh trai đồng ý bỏ thư mục `assets/` vì 12 video ở đó giống hệt từng byte bản trong `public/cutscenes/`; `public/cutscenes/` giờ là bản duy nhất. Đổi video thì thay file ở đó và cập nhật thời lượng ở BE (`Cutscene::secs`).
 
 ### Thời lượng video và BE
 
-Đo từ header MP4 ngày 2026-12-14: `cupid_pair` 15 s, `lynch` và `hunter_shot` 12 s, `dawn_deaths` 10 s, `night_falls`, `lover_died`, `win_*` 8 s, `no_winner` 6 s, `dawn_no_death` và `no_lynch` 4 s. Tất cả H.264 + AAC, có faststart. 8/12 file vượt 4 MB (lớn nhất 6,6 MB, tổng khoảng 60 MB), lệch quy cách của BE.
+Đo từ header MP4 ngày 2026-12-14, sau khi anh trai thay `dawn_no_death`, `lynch`, `night_falls`, `no_lynch`, `win_werewolves` cùng ngày: `cupid_pair` 15 s, `lynch`, `no_lynch` và `hunter_shot` 12 s, `dawn_deaths`, `dawn_no_death`, `night_falls`, `win_werewolves` 10 s, `lover_died`, `win_village`, `win_lovers` 8 s, `no_winner` 6 s. Tất cả H.264 + AAC, 720×1280, có faststart. 10/12 file vượt 4 MB (lớn nhất `dawn_no_death` 7,9 MB, tổng khoảng 69 MB), lệch quy cách của BE. Thời gian server chờ từng video nằm ở bảng M3.1 của tài liệu giao thức BE.
 
 Cùng ngày, `Cutscene::secs` ở BE (`src/realtime/game.rs`) được đổi từ 10 giây chung sang thời lượng từng video làm tròn lên. **BE đang chạy phải khởi động lại** mới dùng số mới.
 
@@ -123,8 +125,9 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
 ## Cảnh 3D
 
 - [Daylight.tsx](../../src/scene/Daylight.tsx): nền, sương, đèn bán cầu, đèn hướng chuyển dần giữa đêm và ngày trong 3 giây (`DAYLIGHT_TRANSITION_SECS`). Ban ngày ẩn sao. Màu lấy từ `tokens.css`: trời ngày trộn `dawn` và `sunrise`, đất `wood`, nắng `sunrise`. Pha nào là ngày: `isDaytime` trong [day-cycle.ts](../../src/scene/day-cycle.ts).
-- [RoleCard3D.tsx](../../src/scene/RoleCard3D.tsx) (F4): `<Canvas>` riêng cao 14rem chỉ có trong màn xem vai, `frameloop="demand"` nên chỉ vẽ lúc đang lật. Thẻ là một hộp mỏng; mặt sau và mặt trước là `CanvasTexture` vẽ bằng Canvas 2D ([role-card-texture.ts](../../src/scene/role-card-texture.ts)): mặt sau sọc đá với mặt trăng, mặt trước tên vai bằng font Texturina, tự thu nhỏ chữ khi tên dài. Chờ font tải xong thì vẽ lại mặt trước. Lật nửa vòng trong 0,7 giây, nhấc thẻ lên giữa chừng ([role-card.ts](../../src/scene/role-card.ts)). Texture được `dispose()` khi gỡ. Canvas để `aria-hidden`; tên vai được đọc qua một dòng ẩn trong vùng `role="status"`.
-- **Ảnh thẻ (anh trai chốt 2026-12-14):** thẻ nạp `/cards/back.webp` cho mặt sau và `/cards/<id vai>.webp` cho mặt trước (`cardArtUrl`, `loadCardArt`). Có ảnh thì vẽ ảnh kín mặt thẻ. Ở mặt trước, FE phủ tối 26% dưới cùng (`NAME_BAND`) rồi in tên vai giữa hai hoa văn, chữ nắng sớm có bóng gỗ. Ảnh lỗi hoặc chưa có (Vite và Vercel trả `index.html` cho file thiếu nên ảnh không giải mã được) thì vẽ kiểu cũ. Canvas của texture giờ là 1024×1536 (gấp đôi tọa độ vẽ 512×768) cho nét trên màn Retina. Anh trai tự tạo ảnh theo [../card-art-prompt.md](../card-art-prompt.md); **hiện chưa có ảnh nào trong repo**. Đã thử trong trình duyệt bằng ảnh mẫu tạm (đã xóa): mặt sau và mặt trước hiện ảnh, dải tên in đúng "Dân"; xóa ảnh thì thẻ vẽ lại kiểu cũ.
+- [RoleCard3D.tsx](../../src/scene/RoleCard3D.tsx) (F4): `<Canvas>` riêng cao 14rem chỉ có trong màn xem vai, `frameloop="demand"` nên chỉ vẽ lúc đang lật. Thẻ là một hộp mỏng; mặt sau và mặt trước là `CanvasTexture` vẽ bằng Canvas 2D ([role-card-texture.ts](../../src/scene/role-card-texture.ts)): mặt sau sọc đá với mặt trăng, mặt trước nền đêm với hoa văn và dải tên. Texture không có chữ. Lật nửa vòng trong 0,7 giây, nhấc thẻ lên giữa chừng ([role-card.ts](../../src/scene/role-card.ts)). Texture được `dispose()` khi gỡ. Canvas để `aria-hidden`; tên vai được đọc qua một dòng ẩn trong vùng `role="status"`.
+- **Ảnh thẻ (anh trai chốt 2026-12-14):** thẻ nạp `/cards/back.webp` cho mặt sau và `/cards/<id vai>.webp` cho mặt trước (`cardArtUrl`, `loadCardArt`). Có ảnh thì vẽ ảnh kín mặt thẻ. Ở mặt trước, FE phủ tối 26% dưới cùng (`NAME_BAND`) và vẽ hai hoa văn; tên vai nằm giữa hai hoa văn đó nhưng là lớp chữ riêng (xem dưới). Ảnh lỗi hoặc chưa có (Vite và Vercel trả `index.html` cho file thiếu nên ảnh không giải mã được) thì vẽ kiểu cũ. Canvas của texture giờ là 1024×1536 (gấp đôi tọa độ vẽ 512×768) cho nét trên màn Retina. Anh trai tự tạo ảnh theo [../card-art-prompt.md](../card-art-prompt.md); từ 2026-12-14 đã có đủ 9 ảnh trong `public/cards/`. Đã thử trong trình duyệt: cả 9 mặt nạp được ảnh; xóa ảnh thì thẻ vẽ lại kiểu cũ (thử bằng ảnh mẫu tạm trước khi có ảnh thật).
+- **Tên vai không lật cùng thẻ (anh trai yêu cầu 2026-12-14):** tên là thẻ `<span>` HTML đè lên `<Canvas>`, chữ nắng sớm có bóng gỗ, `pointer-events: none`. Vị trí tính bằng `titleLayout()` trong `role-card.ts` từ góc nhìn camera (32°, cách 6), chiều cao thẻ (3) và `NAME_BAND`, ra tâm dải tên cách đáy khung 17,7%; cỡ chữ bằng 11% chiều cao thẻ trên màn (`TITLE_HEIGHT`). Lật ngửa: chữ chờ `TITLE_DELAY_SECS` (0,49 giây, 70% thời gian lật) rồi hiện dần trong 0,35 giây và trượt lên 0,9rem về chỗ. Úp lại: chữ mờ ngay trong 0,25 giây và trượt xuống. Bật giảm chuyển động (`prefers-reduced-motion`) thì chỉ mờ, không trượt. Đo trong trình duyệt (khổ 717×870, phòng thử có 4 bot): úp thì độ mờ về 0 sau khoảng 0,3 giây; lật thì chữ bắt đầu hiện ở khoảng 0,55 giây và rõ hẳn ở khoảng 0,9 giây; ảnh chụp lúc đang lật không có chữ, lật xong thì "Dân" nằm đúng giữa hai hoa văn. Chưa thử trên iPhone thật.
 - [VillageScene.tsx](../../src/scene/VillageScene.tsx) (F4): khi hàng đợi cutscene khác rỗng, `frameloop="never"` để không vẽ cảnh làng phía sau video. `Daylight` giới hạn `delta` mỗi khung 0,1 giây để khung đầu sau video không nhảy thẳng sang ngày.
 - [Avatar.tsx](../../src/scene/Avatar.tsx): `alive = false` thì phát `die` một lần và giữ khung cuối; nhãn tên gạch ngang. Avatar được gắn khi người đó đã chết (vào lại giữa ván) thì nhảy thẳng tới khung cuối. Về phòng chờ (`alive` lại `true`) thì ngồi lại.
 
@@ -166,7 +169,7 @@ Unit test (Vitest, môi trường Node, không có DOM):
 
 ## Giới hạn
 
-- Tải trước 12 video (khoảng 60 MB) có thể tốn nhiều dữ liệu di động; chưa đo trình duyệt có tải hết hay không.
+- Tải trước 12 video (khoảng 69 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
 - Màn xem vai mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
 - Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.

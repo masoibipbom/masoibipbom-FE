@@ -2,6 +2,26 @@ import type { RoleView } from '../protocol/generated/RoleView'
 
 export const FLIP_SECS = 0.7
 export const NAME_BAND = 0.26
+export const CARD_HEIGHT = 3
+export const CAMERA_FOV = 32
+export const CAMERA_DISTANCE = 6
+export const TITLE_HEIGHT = 0.11
+export const TITLE_DELAY_SECS = FLIP_SECS * 0.7
+
+export type TitleLayout = {
+  readonly cardShare: number
+  readonly bottomShare: number
+}
+
+export function titleLayout(
+  cardHeight = CARD_HEIGHT,
+  fovDegrees = CAMERA_FOV,
+  distance = CAMERA_DISTANCE,
+): TitleLayout {
+  const visible = 2 * distance * Math.tan((fovDegrees * Math.PI) / 360)
+  const cardShare = Math.min(1, cardHeight / visible)
+  return { cardShare, bottomShare: (1 - cardShare) / 2 + (cardShare * NAME_BAND) / 2 }
+}
 
 export type CardFace = RoleView | 'back'
 
@@ -28,18 +48,4 @@ export function cardRotation(progress: number): number {
 
 export function cardLift(progress: number): number {
   return Math.sin(Math.PI * Math.min(1, Math.max(0, progress))) * 0.35
-}
-
-export function fitFontSize(
-  text: string,
-  maxWidth: number,
-  start: number,
-  min: number,
-  measure: (text: string, size: number) => number,
-): number {
-  let size = start
-  while (size > min && measure(text, size) > maxWidth) {
-    size -= 2
-  }
-  return Math.max(min, size)
 }

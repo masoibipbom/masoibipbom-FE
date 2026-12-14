@@ -4,13 +4,7 @@ import { createAudioEngine } from '../audio/audio-engine'
 import { sfxKindFor } from '../audio/sounds'
 import { isDaytime } from '../scene/day-cycle'
 import { roomStore, useRoom } from '../store/room-store'
-import {
-  CUTSCENE_FADE_SECS,
-  CUTSCENE_IDS,
-  CUTSCENE_WATCHDOG_MS,
-  cutsceneUrl,
-  shouldFadeOut,
-} from './cutscenes'
+import { CUTSCENE_FADE_SECS, CUTSCENE_WATCHDOG_MS, cutsceneUrl, shouldFadeOut } from './cutscenes'
 import { type CutsceneSound, CutsceneSoundContext } from './cutscene-sound'
 import { SoundToggle } from './SoundToggle'
 import styles from './CutsceneStage.module.css'
@@ -145,11 +139,6 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
               <SoundToggle />
             </div>
           )}
-          <div className={styles.preload} aria-hidden>
-            {CUTSCENE_IDS.map((id) => (
-              <video key={id} src={cutsceneUrl(id)} preload="auto" muted playsInline />
-            ))}
-          </div>
         </div>,
         document.body,
       )}

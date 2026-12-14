@@ -3,28 +3,37 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Group } from 'three'
 import type { RoleView } from '../protocol/generated/RoleView'
 import { documentPalette, type Palette } from './palette'
-import { cardArtUrl, cardLift, cardRotation, flipProgress } from './role-card'
+import {
+  CAMERA_DISTANCE,
+  CAMERA_FOV,
+  CARD_HEIGHT,
+  TITLE_DELAY_SECS,
+  TITLE_HEIGHT,
+  cardArtUrl,
+  cardLift,
+  cardRotation,
+  flipProgress,
+  titleLayout,
+} from './role-card'
 import {
   CARD_TEXTURE_HEIGHT,
   CARD_TEXTURE_WIDTH,
   createCardTexture,
   loadCardArt,
-  loadCardFont,
   paintCardBack,
   paintCardFront,
 } from './role-card-texture'
 import styles from './RoleCard3D.module.css'
 
-const CARD_HEIGHT = 3
 const CARD_WIDTH = (CARD_HEIGHT * CARD_TEXTURE_WIDTH) / CARD_TEXTURE_HEIGHT
 const CARD_DEPTH = 0.05
 const MAX_DELTA = 0.1
 const MAX_PIXEL_RATIO = 2
 const EDGES = [0, 1, 2, 3] as const
+const TITLE_LAYOUT = titleLayout()
 
 type CardProps = {
   readonly role: RoleView
-  readonly title: string
   readonly revealed: boolean
   readonly palette: Palette
   readonly onFlip: () => void
@@ -46,7 +55,7 @@ function useCardArt(url: string): HTMLImageElement | null {
   return art?.url === url ? art.image : null
 }
 
-function Card({ role, title, revealed, palette, onFlip }: CardProps) {
+function Card({ role, revealed, palette, onFlip }: CardProps) {
   const group = useRef<Group>(null)
   const progress = useRef(revealed ? 1 : 0)
   const invalidate = useThree((state) => state.invalidate)
@@ -61,19 +70,9 @@ function Card({ role, title, revealed, palette, onFlip }: CardProps) {
   }, [back, palette, backArt, invalidate])
 
   useEffect(() => {
-    let active = true
-    paintCardFront(front, palette, title, frontArt)
+    paintCardFront(front, palette, frontArt)
     invalidate()
-    void loadCardFont(title).then(() => {
-      if (active) {
-        paintCardFront(front, palette, title, frontArt)
-        invalidate()
-      }
-    })
-    return () => {
-      active = false
-    }
-  }, [front, palette, title, frontArt, invalidate])
+  }, [front, palette, frontArt, invalidate])
 
   useEffect(
     () => () => {
@@ -133,10 +132,21 @@ export function RoleCard3D({ role, title, revealed, onFlip }: RoleCard3DProps) {
       <Canvas
         frameloop="demand"
         dpr={[1, MAX_PIXEL_RATIO]}
-        camera={{ fov: 32, near: 0.1, far: 20, position: [0, 0, 6] }}
+        camera={{ fov: CAMERA_FOV, near: 0.1, far: 20, position: [0, 0, CAMERA_DISTANCE] }}
       >
-        <Card role={role} title={title} revealed={revealed} palette={palette} onFlip={onFlip} />
+        <Card role={role} revealed={revealed} palette={palette} onFlip={onFlip} />
       </Canvas>
+      <span
+        className={styles.title}
+        data-revealed={revealed}
+        style={{
+          bottom: `${TITLE_LAYOUT.bottomShare * 100}%`,
+          fontSize: `calc(var(--card-stage-height) * ${TITLE_LAYOUT.cardShare * TITLE_HEIGHT})`,
+          transitionDelay: revealed ? `${TITLE_DELAY_SECS}s` : '0s',
+        }}
+      >
+        {title}
+      </span>
     </div>
   )
 }

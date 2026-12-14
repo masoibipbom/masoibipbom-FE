@@ -14,7 +14,14 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
       settings: {
         max_players: 15,
         moderator_mode: 'auto',
-        roles: { seer: true, guard: true, witch: false, hunter: false, cupid: false, half_wolf: false },
+        roles: {
+          seer: true,
+          guard: true,
+          witch: false,
+          hunter: false,
+          cupid: false,
+          half_wolf: false,
+        },
         roles_customized: false,
         night_step_secs: 25,
         discussion_secs: 180,

@@ -30,7 +30,14 @@ describe('countPlayers', () => {
 })
 
 describe('roleSetupText', () => {
-  const roles = { seer: true, guard: true, witch: false, hunter: false, cupid: false }
+  const roles = {
+    seer: true,
+    guard: true,
+    witch: false,
+    hunter: false,
+    cupid: false,
+    half_wolf: false,
+  }
 
   it('lists wolves, enabled specials and villagers', () => {
     expect(roleSetupText({ wolves: 1, villagers: 2, valid: true }, roles)).toBe(
@@ -42,5 +49,11 @@ describe('roleSetupText', () => {
     expect(roleSetupText({ wolves: 1, villagers: 0, valid: false }, roles)).toBe(
       '1 Sói · Tiên tri · Bảo vệ',
     )
+  })
+
+  it('names Bán sói when it is enabled', () => {
+    expect(
+      roleSetupText({ wolves: 1, villagers: 1, valid: true }, { ...roles, half_wolf: true }),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Bán sói · 1 Dân')
   })
 })

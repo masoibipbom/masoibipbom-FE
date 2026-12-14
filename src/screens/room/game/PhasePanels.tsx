@@ -209,8 +209,8 @@ export function TurnedNotice({ view }: { view: StateView }) {
   return (
     <div className={styles.notice} role="status">
       <p className={styles.noticeText}>
-        Đêm qua bạn bị Sói cắn và đã <strong>hóa Sói</strong>. Từ đêm nay bạn thức dậy cùng bầy
-        Sói và thuộc phe Sói.
+        Đêm qua bạn bị Sói cắn và đã <strong>hóa Sói</strong>. Từ đêm nay bạn thức dậy cùng bầy Sói
+        và thuộc phe Sói.
         {team.length > 0 && <> Đồng đội: {directory.names(team)}.</>}
       </p>
       <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>

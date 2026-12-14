@@ -1,6 +1,40 @@
 .stage {
+  --card-stage-height: 14rem;
+  position: relative;
   width: 100%;
-  height: 14rem;
+  height: var(--card-stage-height);
   touch-action: manipulation;
   cursor: pointer;
+}
+
+.title {
+  position: absolute;
+  left: 50%;
+  font-family: var(--font-game);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-sunrise);
+  text-shadow: 0 0.12em 0 var(--color-wood);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 50%) translateY(0.9rem);
+  transition:
+    opacity 0.25s ease-in,
+    transform 0.3s ease-in;
+}
+
+.title[data-revealed='true'] {
+  opacity: 1;
+  transform: translate(-50%, 50%);
+  transition:
+    opacity 0.35s ease-out,
+    transform 0.45s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title,
+  .title[data-revealed='true'] {
+    transform: translate(-50%, 50%);
+  }
 }

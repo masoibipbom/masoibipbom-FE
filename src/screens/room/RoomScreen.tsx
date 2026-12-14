@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { credentialStore, roomsApi } from '../../app/services'
-import { Panel, Screen } from '../../components/Screen'
 import { endpoints } from '../../config'
 import { CutsceneStage } from '../../cutscene/CutsceneStage'
+import { roomAssets } from '../../loading/assets'
+import { browserLoaders } from '../../loading/browser-loaders'
+import { roomPreload, useRoomPreload } from '../../loading/preload-store'
 import { normalizeRoomCode } from '../../lobby/validation'
 import type { RoomConnection } from '../../net/connection'
 import { connectRoom } from '../../net/room-session'
@@ -11,6 +13,7 @@ import { watchWake } from '../../net/wake'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
 import { GameScreen } from './game/GameScreen'
+import { LoadingScreen } from './LoadingScreen'
 import { Lobby } from './Lobby'
 import { type RoomCommands, RoomCommandsContext } from './room-commands'
 import styles from './RoomScreen.module.css'
@@ -31,6 +34,9 @@ function Room({ code }: { code: string }) {
   const status = useRoom((state) => state.status)
   const end = useRoom((state) => state.end)
   const view = useRoom((state) => state.view)
+  const preloaded = useRoomPreload((state) => state.finished)
+  const [skipped, setSkipped] = useState(false)
+  const assetsReady = preloaded || skipped
 
   const commands = useMemo<RoomCommands>(
     () => ({
@@ -41,6 +47,10 @@ function Room({ code }: { code: string }) {
     }),
     [],
   )
+
+  useEffect(() => {
+    void roomPreload.start(roomAssets(), browserLoaders)
+  }, [])
 
   useEffect(() => {
     if (!credentials || !endpoints || !roomsApi) {
@@ -73,14 +83,8 @@ function Room({ code }: { code: string }) {
   if (end) {
     return <EndNotice end={end} code={code} onReconnect={() => setAttempt((n) => n + 1)} />
   }
-  if (!view) {
-    return (
-      <Screen>
-        <Panel>
-          <p className={styles.waiting}>Đang vào phòng {code}…</p>
-        </Panel>
-      </Screen>
-    )
+  if (!view || !assetsReady) {
+    return <LoadingScreen code={code} assetsReady={assetsReady} onSkip={() => setSkipped(true)} />
   }
 
   return (

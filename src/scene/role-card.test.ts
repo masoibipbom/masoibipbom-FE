@@ -5,8 +5,8 @@ import {
   cardLift,
   cardRotation,
   easeInOut,
-  fitFontSize,
   flipProgress,
+  titleLayout,
 } from './role-card'
 
 describe('flipProgress', () => {
@@ -33,15 +33,18 @@ describe('cardRotation', () => {
   })
 })
 
-describe('fitFontSize', () => {
-  const measure = (text: string, size: number) => text.length * size * 0.6
+describe('titleLayout', () => {
+  it('đặt chữ ở giữa dải tên của thẻ đang nằm giữa khung', () => {
+    const layout = titleLayout(3, 32, 6)
+    expect(layout.cardShare).toBeCloseTo(3 / (12 * Math.tan((16 * Math.PI) / 180)))
+    const cardBottom = (1 - layout.cardShare) / 2
+    expect(layout.bottomShare).toBeCloseTo(cardBottom + layout.cardShare * 0.13)
+  })
 
-  it('giữ cỡ chữ khi vừa, thu nhỏ khi tên dài, không nhỏ hơn mức tối thiểu', () => {
-    expect(fitFontSize('Sói', 400, 96, 40, measure)).toBe(96)
-    expect(measure('Phù thủy', fitFontSize('Phù thủy', 400, 96, 40, measure))).toBeLessThanOrEqual(
-      400,
-    )
-    expect(fitFontSize('Một cái tên rất rất dài', 100, 96, 40, measure)).toBe(40)
+  it('không vượt quá khung khi thẻ to hơn tầm nhìn', () => {
+    const layout = titleLayout(10, 32, 1)
+    expect(layout.cardShare).toBe(1)
+    expect(layout.bottomShare).toBeCloseTo(0.13)
   })
 })
 

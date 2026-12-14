@@ -44,7 +44,7 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
 - **Danh sách người chơi** ([PlayerList.tsx](../../src/screens/room/PlayerList.tsx)): theo `seat`, chấm sáng khi đang kết nối, nhãn _Bạn_, _Chủ phòng_, _Đứng ngoài_. Chủ phòng thấy nút **Nhượng** (tắt khi người kia mất kết nối, vì BE trả `invalid_target`) và **Mời ra**, cả hai có bước xác nhận.
 - **Cài đặt** ([SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx)): người thường chỉ xem. Chủ phòng chỉnh:
   - Chế độ quản trò (3 lựa chọn).
-  - 5 vai đặc biệt bật/tắt; khi `roles_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`).
+  - 6 vai đặc biệt bật/tắt (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid, Bán sói; Bán sói không có trong bộ gợi ý nên chủ phòng tự bật); khi `roles_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`).
   - `max_players` (bước 1), `night_step_secs` (bước 5 giây), `discussion_secs` (bước 30 giây), `vote_secs` (bước 5 giây). Nút +/− dừng ở giới hạn ghi trong tài liệu BE; server vẫn là nơi kiểm tra. Bước nhảy do Claude chọn.
   - `reveal_role_on_death`, `witch_sees_bite_after_save`.
 

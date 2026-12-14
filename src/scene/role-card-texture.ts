@@ -1,12 +1,9 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
 import type { Palette } from './palette'
-import { NAME_BAND, fitFontSize } from './role-card'
+import { NAME_BAND } from './role-card'
 
 export const CARD_TEXTURE_WIDTH = 512
 export const CARD_TEXTURE_HEIGHT = 768
-const FONT_FAMILY = "'Texturina', Georgia, serif"
-const TITLE_MAX = 112
-const TITLE_MIN = 48
 const MARGIN = 28
 const TEXTURE_SCALE = 2
 
@@ -47,14 +44,7 @@ function drawArt(ctx: CanvasRenderingContext2D, art: HTMLImageElement): void {
   ctx.drawImage(art, 0, 0, CARD_TEXTURE_WIDTH, CARD_TEXTURE_HEIGHT)
 }
 
-function fitTitle(ctx: CanvasRenderingContext2D, title: string, maxWidth: number): number {
-  return fitFontSize(title, maxWidth, TITLE_MAX, TITLE_MIN, (text, candidate) => {
-    ctx.font = `700 ${candidate}px ${FONT_FAMILY}`
-    return ctx.measureText(text).width
-  })
-}
-
-function nameBand(ctx: CanvasRenderingContext2D, palette: Palette, title: string): void {
+function nameBand(ctx: CanvasRenderingContext2D, palette: Palette): void {
   const top = CARD_TEXTURE_HEIGHT * (1 - NAME_BAND)
   const shade = ctx.createLinearGradient(0, top - 40, 0, CARD_TEXTURE_HEIGHT)
   shade.addColorStop(0, 'transparent')
@@ -67,14 +57,6 @@ function nameBand(ctx: CanvasRenderingContext2D, palette: Palette, title: string
   const y = top + (CARD_TEXTURE_HEIGHT - top) / 2
   ornament(ctx, y - 62, palette.amber)
   ornament(ctx, y + 62, palette.amber)
-  const size = Math.min(84, fitTitle(ctx, title, CARD_TEXTURE_WIDTH - (MARGIN + 60) * 2))
-  ctx.font = `700 ${size}px ${FONT_FAMILY}`
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillStyle = palette.wood
-  ctx.fillText(title, CARD_TEXTURE_WIDTH / 2, y + 3)
-  ctx.fillStyle = palette.sunrise
-  ctx.fillText(title, CARD_TEXTURE_WIDTH / 2, y)
 }
 
 function frame(ctx: CanvasRenderingContext2D, color: string): void {
@@ -149,7 +131,6 @@ export function paintCardBack(
 export function paintCardFront(
   texture: CanvasTexture,
   palette: Palette,
-  title: string,
   art: HTMLImageElement | null = null,
 ): void {
   const ctx = context(texture)
@@ -158,7 +139,7 @@ export function paintCardFront(
   }
   if (art) {
     drawArt(ctx, art)
-    nameBand(ctx, palette, title)
+    nameBand(ctx, palette)
     texture.needsUpdate = true
     return
   }
@@ -168,20 +149,8 @@ export function paintCardFront(
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, CARD_TEXTURE_WIDTH, CARD_TEXTURE_HEIGHT)
   frame(ctx, palette.sunrise)
-  ornament(ctx, CARD_TEXTURE_HEIGHT / 2 - 110, palette.amber)
-  ornament(ctx, CARD_TEXTURE_HEIGHT / 2 + 110, palette.amber)
-  const size = fitTitle(ctx, title, CARD_TEXTURE_WIDTH - (MARGIN + 40) * 2)
-  ctx.font = `700 ${size}px ${FONT_FAMILY}`
-  ctx.fillStyle = palette.sunrise
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.fillText(title, CARD_TEXTURE_WIDTH / 2, CARD_TEXTURE_HEIGHT / 2)
+  ornament(ctx, CARD_TEXTURE_HEIGHT * 0.3, palette.amber)
+  ornament(ctx, CARD_TEXTURE_HEIGHT * 0.5, palette.amber)
+  nameBand(ctx, palette)
   texture.needsUpdate = true
-}
-
-export function loadCardFont(title: string): Promise<unknown> {
-  if (typeof document === 'undefined' || !('fonts' in document)) {
-    return Promise.resolve()
-  }
-  return document.fonts.load(`700 ${TITLE_MAX}px ${FONT_FAMILY}`, title).catch(() => undefined)
 }
