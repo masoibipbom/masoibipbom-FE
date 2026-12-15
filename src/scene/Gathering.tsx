@@ -129,6 +129,7 @@ export function Gathering() {
     return (
       <Suspense key={player.id} fallback={null}>
         <Avatar
+          playerId={player.id}
           placement={placement}
           model={characterForSeat(player.seat)}
           pose={pose}

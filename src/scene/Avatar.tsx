@@ -2,11 +2,14 @@ import { Html, useAnimations, useGLTF } from '@react-three/drei'
 import { useEffect, useMemo, useRef } from 'react'
 import { type AnimationAction, LoopOnce, type Material, Mesh, type Object3D } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { ChatBubble } from './ChatBubble'
 import { type CharacterModel, characterUrl } from './characters'
 import type { Placement } from './layout'
+import { FIRE_SHADOW_LAYER } from './shadows'
 import styles from './Avatar.module.css'
 
 export type AvatarProps = {
+  readonly playerId: string
   readonly placement: Placement
   readonly model: CharacterModel
   readonly pose: 'sit' | 'idle'
@@ -24,13 +27,19 @@ const OFFLINE_OPACITY = 0.35
 type CharacterInstance = {
   readonly root: Object3D
   readonly materials: readonly Material[]
+  readonly meshes: readonly Mesh[]
 }
 
 function instantiate(scene: Object3D): CharacterInstance {
   const root = cloneSkinned(scene)
   const materials: Material[] = []
+  const meshes: Mesh[] = []
   root.traverse((object) => {
     if (object instanceof Mesh) {
+      object.castShadow = true
+      object.receiveShadow = true
+      object.layers.enable(FIRE_SHADOW_LAYER)
+      meshes.push(object)
       const source: Material | Material[] = object.material
       const own = Array.isArray(source)
         ? source.map((material) => material.clone())
@@ -39,7 +48,7 @@ function instantiate(scene: Object3D): CharacterInstance {
       materials.push(...(Array.isArray(own) ? own : [own]))
     }
   })
-  return { root, materials }
+  return { root, materials, meshes }
 }
 
 function holdLastFrame(action: AnimationAction, skipToEnd: boolean): void {
@@ -50,8 +59,11 @@ function holdLastFrame(action: AnimationAction, skipToEnd: boolean): void {
   }
 }
 
-function applyPresence(materials: readonly Material[], connected: boolean): void {
-  for (const material of materials) {
+function applyPresence(instance: CharacterInstance, connected: boolean): void {
+  for (const mesh of instance.meshes) {
+    mesh.castShadow = connected
+  }
+  for (const material of instance.materials) {
     material.transparent = !connected
     material.opacity = connected ? 1 : OFFLINE_OPACITY
     material.needsUpdate = true
@@ -59,6 +71,7 @@ function applyPresence(materials: readonly Material[], connected: boolean): void
 }
 
 export function Avatar({
+  playerId,
   placement,
   model,
   pose,
@@ -91,7 +104,7 @@ export function Avatar({
   }, [actions, pose, alive])
 
   useEffect(() => {
-    applyPresence(instance.materials, connected)
+    applyPresence(instance, connected)
   }, [instance, connected])
 
   useEffect(
@@ -124,6 +137,7 @@ export function Avatar({
       >
         <span className={labelClass}>{nickname}</span>
       </Html>
+      <ChatBubble playerId={playerId} height={LABEL_HEIGHT[alive ? pose : 'die']} />
     </group>
   )
 }

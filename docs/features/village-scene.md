@@ -11,11 +11,11 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 | File                                                   | Việc                                                                                                                                                                    |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [VillageScene.tsx](../../src/scene/VillageScene.tsx)   | `<Canvas>` cố định phủ màn hình, `pointer-events: none`; mặt đất                                                                                                        |
-| [Daylight.tsx](../../src/scene/Daylight.tsx)           | Nền, sương, đèn trời, sao; chuyển dần giữa đêm và ngày theo `phase.kind`                                                                                                |
+| [Daylight.tsx](../../src/scene/Daylight.tsx)           | Nền, sương, đèn trời, sao; chuyển dần giữa đêm và ngày theo `phase.kind`; chu kỳ sáng, chiều, tối, khuya ở phòng chờ và màn tải                                         |
 | [Undergrowth.tsx](../../src/scene/Undergrowth.tsx)     | Bụi cỏ (mỗi bụi 7 lá tam giác, hình học từ `grass-tuft.ts`), hoa, bụi cây, gốc cây dựng bằng khối hình học (mỗi loại một `InstancedMesh`) và đom đóm ban đêm (`Points`) |
 | [Campfire.tsx](../../src/scene/Campfire.tsx)           | Đống lửa dựng bằng khối: khúc gỗ, vòng đá, ngọn lửa và đèn điểm nhấp nháy                                                                                               |
 | [Village.tsx](../../src/scene/Village.tsx)             | Nhà, cây, đá, đèn lồng từ model GLB, vị trí cố định theo seed                                                                                                           |
-| [Gathering.tsx](../../src/scene/Gathering.tsx)         | Đọc `players` từ store, xếp chỗ ngồi, điều khiển camera                                                                                                                 |
+| [Gathering.tsx](../../src/scene/Gathering.tsx)         | Đọc `players` từ store, xếp chỗ ngồi, điều khiển camera (toàn cảnh lúc tải, lướt vào bằng GSAP)                                                                         |
 | [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit`, `idle` hoặc `die` (người chết), nhãn tên bằng `Html`                                                                                |
 | [layout.ts](../../src/scene/layout.ts)                 | Hàm thuần: bán kính vòng, vị trí ghế, khoảng cách camera theo tỉ lệ màn hình, vị trí nhà cây                                                                            |
 | [characters.ts](../../src/scene/characters.ts)         | Ghế → nhân vật                                                                                                                                                          |
@@ -32,7 +32,40 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 - **Nhãn tên:** chấm vàng là chủ phòng, nền vàng là chính mình.
 - **Khoảng trống phía camera:** nhà, cây, đá, đèn lồng chỉ đặt ngoài cung ±1 rad quanh hướng camera, để không che đống lửa.
 - **Phiên kết thúc** (`end` khác `null`): không hiện nhân vật nào.
-- **Camera:** góc nhìn từ trên xuống khoảng 35°. Khoảng cách tính theo tỉ lệ khung hình để cả vòng vừa bề ngang màn hình dọc; điểm nhìn hạ thấp để đống lửa nằm ở nửa trên, chừa chỗ cho bảng phía dưới. Đổi số người thì camera trượt mượt tới vị trí mới.
+- **Camera:** góc nhìn từ trên xuống khoảng 35°. Khoảng cách tính theo tỉ lệ khung hình để cả vòng vừa bề ngang màn hình dọc; điểm nhìn hạ thấp để đống lửa nằm ở nửa trên, chừa chỗ cho bảng phía dưới. Đổi số người thì camera trượt mượt tới vị trí mới. Lúc màn tải đang hiện thì camera ở góc toàn cảnh, xem [Camera](#camera).
+
+## Camera
+
+Anh trai yêu cầu ngày 2026-12-15 và chốt: lúc màn tải đang hiện thì camera ở **xa, cao, xoay chậm quanh làng**; tải xong hoặc bấm **Vào luôn** thì camera **lướt trong 2,5 giây** về góc thường.
+
+- [RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx) gọi `setOverview(true)` khi màn tải đang hiện (có token, phiên chưa kết thúc, chưa có `state` hoặc asset chưa xong) và `setOverview(false)` khi màn tải tắt hoặc rời trang. Cờ nằm ở store [camera-mode.ts](../../src/scene/camera-mode.ts).
+- Góc thường: hướng 0, góc ngẩng 0,62 rad (khoảng 35°), khoảng cách theo vòng ngồi như trước.
+- Góc toàn cảnh: góc ngẩng 0,9 rad (khoảng 52°), khoảng cách đủ để khung hình chứa vùng rộng 24 đơn vị (`OVERVIEW_HALF_WIDTH` 12) quanh lửa, nhìn thẳng vào tâm làng, xoay một vòng trong 80 giây (`ORBIT_SECS`).
+- Chuyển giữa hai góc: GSAP tween một hệ số trộn từ 0 tới 1 (hoặc ngược lại) trong `FLY_SECS` (2,5 giây), ease `power2.inOut`. Mỗi khung, `blendPose` trộn hướng, góc ngẩng, khoảng cách và độ cao điểm nhìn của hai góc theo hệ số đó. Hướng xoay được đưa về khoảng (−π, π] trước khi lướt về, để camera không quay thêm nhiều vòng.
+- Nếu cờ đổi trước khung đầu tiên thì camera đặt thẳng vào góc đích, không lướt.
+- Sương lùi xa thêm đúng bằng phần camera lùi ra (`fogRange`), để làng không chìm trong sương khi nhìn toàn cảnh.
+
+Hàm thuần nằm ở [camera-path.ts](../../src/scene/camera-path.ts), có test ở `camera-path.test.ts`.
+
+## Chu kỳ ngày ở phòng chờ
+
+Anh trai yêu cầu ngày 2026-12-15 và chốt: một ngày trong game bằng 45 giây ngoài đời, lặp liên tục tới khi vào ván; bốn buổi dài bằng nhau, màu theo buổi, bắt đầu từ buổi sáng; chạy ở cả phòng chờ và màn tải.
+
+- Chu kỳ bật khi `room.status` là `lobby` hoặc màn tải đang hiện. Khi bật hay tắt, cảnh chuyển dần trong 3 giây giữa chu kỳ và ánh sáng theo pha (`DAYLIGHT_TRANSITION_SECS`). Đồng hồ chu kỳ chỉ đặt lại về buổi sáng khi chu kỳ đã tắt hẳn.
+- Mỗi buổi dài 11,25 giây. 60% đầu giữ nguyên màu buổi đó, 40% sau chuyển mượt (smoothstep) sang buổi kế (`cycleBlend` trong [day-cycle.ts](../../src/scene/day-cycle.ts)).
+- Màu lấy từ `tokens.css`:
+
+| Buổi                 | Trời                        | Ánh sáng trên / nắng      | Đất                    | Sao, đom đóm |
+| -------------------- | --------------------------- | ------------------------- | ---------------------- | ------------ |
+| Sáng (`morning`)     | `dawn` pha 25% `night-mid`  | `dawn`                    | `wood` pha 30% `night` | Không        |
+| Chiều (`afternoon`)  | như ban ngày trong ván      | `sunrise`                 | `wood`                 | Không        |
+| Tối (`evening`)      | `night-mid` pha 35% `amber` | `amber`                   | `night` pha 40% `wood` | Có           |
+| Khuya (`late_night`) | như ban đêm trong ván       | `night-mid` / `moonlight` | `night`                | Có           |
+
+- Mức tối của mỗi buổi (`nightness`: sáng 0, chiều 0, tối 0,6, khuya 1) được ghi vào `skyState` để sao và đom đóm hiện khi từ 0,5 trở lên.
+- Không thêm đèn: chỉ đổi màu và cường độ đèn bán cầu, đèn hướng, nền và sương.
+
+Đã xem ảnh chụp Chrome headless ngày 2026-12-15: buổi chiều sáng, buổi tối ngả đỏ cam, buổi khuya tối; màn tải thấy toàn cảnh làng và cảnh lướt vào giữa chừng, lúc tới nơi đúng góc thường. Không có lỗi console. **Chưa thử trên iPhone thật.**
 
 ## Model và giấy phép
 
@@ -57,7 +90,7 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 - Khi hàng đợi cutscene khác rỗng, `<Canvas frameloop="never">`: video phủ toàn màn nên không cần vẽ cảnh.
 - Ước tính draw call: làng khoảng 80, mỗi nhân vật 2. Từ 2026-12-14 thêm khoảng 15 (hàng rào, ghế, xe kéo) và 5 cho lớp cỏ cây (4 `InstancedMesh`: 180 bụi cỏ, 110 bông hoa, 60 bụi cây, 10 gốc cây; 1 `Points` 36 đom đóm). Chưa đo trên iPhone.
 - Cũng ngày 2026-12-14, anh trai thấy cảnh nhiều đá quá nên Claude đổi như sau. Cỏ trước đây là 440 khối chóp xanh đậm, nhìn như hòn đá; nay là 180 bụi, mỗi bụi 7 lá mảnh, cao 0,32–0,55 (trước khi nhân `baseScale` 1,3), nghiêng ra ngoài, vẽ hai mặt (`DoubleSide`). Đá Kenney giảm từ 6 còn 2. Đá được sinh sau cùng trong `villageProps` nên vị trí nhà, cây, đèn lồng không đổi. Bụi cây đổi sang `icosahedronGeometry` chi tiết 1 cho tròn mềm hơn.
-- Cỏ cây là vật thấp nên `groundScatter` rải khắp vòng tròn, kể cả phía camera; cỏ dày hơn ở vành gần lửa (bán kính 3,5–7,5) vì đó là phần camera thấy rõ nhất. Màu lấy từ `moss`, `moss-deep`, `sunrise`, `dawn`, `moonlight`, `amber`, `wood` trong `tokens.css`. Đom đóm dùng màu `sunrise`, chỉ hiện ban đêm (`isDaytime`). Không dùng màu `wolf` hay `lovers` để cảnh không gợi ý vai.
+- Cỏ cây là vật thấp nên `groundScatter` rải khắp vòng tròn, kể cả phía camera; cỏ dày hơn ở vành gần lửa (bán kính 3,5–7,5) vì đó là phần camera thấy rõ nhất. Màu lấy từ `moss`, `moss-deep`, `sunrise`, `dawn`, `moonlight`, `amber`, `wood` trong `tokens.css`. Đom đóm dùng màu `sunrise`, chỉ hiện khi trời đủ tối (`skyState.nightness` từ 0,5 trở lên), nên ở phòng chờ đom đóm hiện vào buổi tối và khuya. Không dùng màu `wolf` hay `lovers` để cảnh không gợi ý vai.
 
 ## Kiểm thử
 
@@ -68,5 +101,6 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 ## Giới hạn
 
 - Mới xem qua ảnh chụp headless; màu và độ sáng trên màn iPhone có thể khác.
+- Ở góc toàn cảnh camera thấy nhiều nhà, cây hơn cùng lúc; chưa đo FPS của màn tải trên iPhone.
 - Chưa đo FPS, nhiệt độ máy trên iPhone. Từ F4 cảnh ngừng vẽ trong lúc phát cutscene.
 - Nhà chưa gộp mesh hay instancing; làm khi đo thấy chậm.

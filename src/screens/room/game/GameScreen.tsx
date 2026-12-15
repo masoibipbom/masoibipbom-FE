@@ -11,6 +11,7 @@ import { useNow } from '../../../game/use-now'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { phaseClock } from '../../../store/clock'
 import { useRoom } from '../../../store/room-store'
+import { QuickChat } from '../QuickChat'
 import { RoomHeader } from '../RoomHeader'
 import { HostControls, PausePanel } from './ControlPanels'
 import { GamePlayerList, ModeratorBoard, YouPanel } from './GameDetails'
@@ -85,6 +86,7 @@ export function GameScreen({ view }: { view: StateView }) {
         className={open ? styles.sheet : `${styles.sheet} ${styles.collapsed}`}
         aria-label="Trong ván"
       >
+        <QuickChat view={view} />
         <button
           type="button"
           className={styles.handle}

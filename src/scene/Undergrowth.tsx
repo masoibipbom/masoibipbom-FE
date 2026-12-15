@@ -183,18 +183,28 @@ export function Undergrowth({ palette }: { palette: Palette }) {
 
   return (
     <group>
-      <instancedMesh ref={grass} args={[tuft, undefined, GRASS_COUNT]}>
+      <instancedMesh ref={grass} args={[tuft, undefined, GRASS_COUNT]} receiveShadow>
         <meshStandardMaterial side={DoubleSide} flatShading />
       </instancedMesh>
-      <instancedMesh ref={flowers} args={[undefined, undefined, FLOWER_COUNT]}>
+      <instancedMesh ref={flowers} args={[undefined, undefined, FLOWER_COUNT]} receiveShadow>
         <icosahedronGeometry args={[0.08, 0]} />
         <meshStandardMaterial flatShading />
       </instancedMesh>
-      <instancedMesh ref={stumps} args={[undefined, undefined, STUMP_COUNT]}>
+      <instancedMesh
+        ref={stumps}
+        args={[undefined, undefined, STUMP_COUNT]}
+        castShadow
+        receiveShadow
+      >
         <cylinderGeometry args={[0.22, 0.28, 0.3, 7]} />
         <meshStandardMaterial flatShading />
       </instancedMesh>
-      <instancedMesh ref={bushes} args={[undefined, undefined, BUSH_COUNT]}>
+      <instancedMesh
+        ref={bushes}
+        args={[undefined, undefined, BUSH_COUNT]}
+        castShadow
+        receiveShadow
+      >
         <icosahedronGeometry args={[0.38, 1]} />
         <meshStandardMaterial flatShading />
       </instancedMesh>

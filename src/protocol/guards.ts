@@ -1,3 +1,4 @@
+import { isChatPhrase } from '../chat/phrases'
 import type { CreateRoomResponse } from './generated/CreateRoomResponse'
 import type { HttpErrorBody } from './generated/HttpErrorBody'
 import type { JoinRoomResponse } from './generated/JoinRoomResponse'
@@ -32,6 +33,8 @@ export function isServerMessage(value: unknown): value is ServerMessage {
       return isObject(data) && hasNumber(data, 'version') && hasString(data, 'server_time')
     case 'cutscene':
       return isObject(data) && hasString(data, 'id')
+    case 'chat':
+      return isObject(data) && hasString(data, 'player_id') && isChatPhrase(data.phrase)
     case 'ack':
       return isObject(data)
     case 'error':

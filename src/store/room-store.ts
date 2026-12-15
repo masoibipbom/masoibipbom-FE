@@ -2,6 +2,7 @@ import { useStore } from 'zustand'
 import { createStore } from 'zustand/vanilla'
 import type { ConnectionStatus } from '../net/connection'
 import type { ConnectionEnd } from '../protocol/constants'
+import type { ChatPhrase } from '../protocol/generated/ChatPhrase'
 import type { Cutscene } from '../protocol/generated/Cutscene'
 import type { ErrorCode } from '../protocol/generated/ErrorCode'
 import type { ServerMessage } from '../protocol/generated/ServerMessage'
@@ -13,6 +14,11 @@ export type RoomError = {
   readonly message: string
 }
 
+export type ChatMessage = {
+  readonly phrase: ChatPhrase
+  readonly seq: number
+}
+
 export type RoomSnapshot = {
   readonly status: ConnectionStatus | 'idle'
   readonly end: ConnectionEnd | null
@@ -21,6 +27,8 @@ export type RoomSnapshot = {
   readonly clockOffsetMs: number
   readonly cutscenes: readonly Cutscene[]
   readonly cutsceneSeq: number
+  readonly chats: Readonly<Record<string, ChatMessage | undefined>>
+  readonly chatSeq: number
   readonly lastError: RoomError | null
 }
 
@@ -29,6 +37,7 @@ export type RoomActions = {
   setStatus(status: ConnectionStatus): void
   setEnd(end: ConnectionEnd): void
   shiftCutscene(): void
+  expireChat(playerId: string, seq: number): void
   clearError(): void
   reset(): void
 }
@@ -43,6 +52,8 @@ const initialSnapshot: RoomSnapshot = {
   clockOffsetMs: 0,
   cutscenes: [],
   cutsceneSeq: 0,
+  chats: {},
+  chatSeq: 0,
   lastError: null,
 }
 
@@ -64,6 +75,11 @@ export function applyServerMessage(
       }
     case 'cutscene':
       return { cutscenes: [...current.cutscenes, message.data.id] }
+    case 'chat': {
+      const seq = current.chatSeq + 1
+      const { player_id: playerId, phrase } = message.data
+      return { chats: { ...current.chats, [playerId]: { phrase, seq } }, chatSeq: seq }
+    }
     case 'error':
       return { lastError: { code: message.data.code, message: message.data.message } }
     case 'ack':
@@ -84,6 +100,12 @@ export function createRoomStore() {
         current.cutscenes.length === 0
           ? {}
           : { cutscenes: current.cutscenes.slice(1), cutsceneSeq: current.cutsceneSeq + 1 },
+      ),
+    expireChat: (playerId, seq) =>
+      set((current) =>
+        current.chats[playerId]?.seq === seq
+          ? { chats: { ...current.chats, [playerId]: undefined } }
+          : {},
       ),
     clearError: () => set({ lastError: null }),
     reset: () => set(initialSnapshot),

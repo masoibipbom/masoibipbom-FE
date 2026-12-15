@@ -26,7 +26,16 @@ type ModelProps = {
 
 function Model({ name, position = [0, 0, 0], rotation = 0, scale = 1 }: ModelProps) {
   const gltf = useGLTF(villageModelUrl(name), false, false)
-  return <Clone object={gltf.scene} position={position} rotation={[0, rotation, 0]} scale={scale} />
+  return (
+    <Clone
+      object={gltf.scene}
+      position={position}
+      rotation={[0, rotation, 0]}
+      scale={scale}
+      castShadow
+      receiveShadow
+    />
+  )
 }
 
 function House({ prop }: { prop: Prop }) {

@@ -8,6 +8,7 @@ import { cameraMode } from './camera-mode'
 import { FOG_FAR, FOG_NEAR } from './camera-path'
 import { type DayPeriod, cycleBlend, isDaytime, stepDaylight } from './day-cycle'
 import type { Palette } from './palette'
+import { SUN_SHADOW_EXTENT, SUN_SHADOW_MAP } from './shadows'
 import { skyState } from './sky-state'
 
 const MAX_DELTA = 0.1
@@ -148,6 +149,16 @@ export function Daylight({ palette }: { palette: Palette }) {
         position={[-6, 12, -4]}
         intensity={looks.late_night.sunIntensity}
         color={palette.moonlight}
+        castShadow
+        shadow-mapSize={[SUN_SHADOW_MAP, SUN_SHADOW_MAP]}
+        shadow-camera-left={-SUN_SHADOW_EXTENT}
+        shadow-camera-right={SUN_SHADOW_EXTENT}
+        shadow-camera-top={SUN_SHADOW_EXTENT}
+        shadow-camera-bottom={-SUN_SHADOW_EXTENT}
+        shadow-camera-near={1}
+        shadow-camera-far={40}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.03}
       />
       <group ref={stars}>
         <Stars radius={70} depth={25} count={1200} factor={3} fade speed={0.4} />

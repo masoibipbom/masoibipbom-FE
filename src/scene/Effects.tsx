@@ -1,0 +1,25 @@
+import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
+
+export const BLOOM_THRESHOLD = 1
+const BLOOM_SMOOTHING = 0.25
+const BLOOM_INTENSITY = 1.1
+const BLOOM_RADIUS = 0.65
+const VIGNETTE_OFFSET = 0.32
+const VIGNETTE_DARKNESS = 0.55
+
+export function Effects() {
+  return (
+    <EffectComposer multisampling={0}>
+      <Bloom
+        mipmapBlur
+        luminanceThreshold={BLOOM_THRESHOLD}
+        luminanceSmoothing={BLOOM_SMOOTHING}
+        intensity={BLOOM_INTENSITY}
+        radius={BLOOM_RADIUS}
+      />
+      <ToneMapping />
+      <Vignette offset={VIGNETTE_OFFSET} darkness={VIGNETTE_DARKNESS} />
+      <SMAA />
+    </EffectComposer>
+  )
+}

@@ -3,6 +3,7 @@ import { Suspense, useState } from 'react'
 import { useRoom } from '../store/room-store'
 import { Campfire } from './Campfire'
 import { Daylight } from './Daylight'
+import { Effects } from './Effects'
 import { Gathering } from './Gathering'
 import { Undergrowth } from './Undergrowth'
 import { documentPalette } from './palette'
@@ -22,10 +23,11 @@ export function VillageScene() {
       <Canvas
         frameloop={playingCutscene ? 'never' : 'always'}
         dpr={[1, MAX_PIXEL_RATIO]}
+        shadows="percentage"
         camera={{ fov: 50, near: 0.1, far: 120, position: [0, 9, 14] }}
       >
         <Daylight palette={palette} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
           <circleGeometry args={[60, 48]} />
           <meshStandardMaterial color={palette.wood} />
         </mesh>
@@ -35,6 +37,7 @@ export function VillageScene() {
           <Village />
         </Suspense>
         <Gathering />
+        <Effects />
       </Canvas>
     </div>
   )

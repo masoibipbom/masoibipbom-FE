@@ -37,8 +37,8 @@ Tên được kiểm tra sớm ở FE (`lobby/validation.ts`): trim, 1–10 ký 
 
 Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi bên trên (anh trai chốt ngày 2026-12-14):
 
-- **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút icon **chép** ngay cạnh mã phòng (SVG vẽ trong `RoomHeader.tsx`, vùng chạm 44px) chép 6 chữ số vào clipboard và đổi sang icon dấu tích màu nắng sớm trong 2 giây; chép lỗi (ví dụ trang mở qua `http://` bằng IP LAN, không phải secure context nên không có `navigator.clipboard`) thì báo để người chơi chạm giữ mã và chép tay, mã đặt `user-select: all` cho dễ chọn; nút **QR** mở mã QR lớn chứa `<origin>/join/{code}` (gói `uqr`, chạm để đóng; giao diện ở [QrInvite.tsx](../../src/screens/room/QrInvite.tsx); lớp này gắn vào `document.body` qua portal vì `backdrop-filter` của đầu trang sẽ nhốt phần tử `position: fixed` bên trong nó); nút **Mời** dùng Web Share API, máy không hỗ trợ thì chép link, chép cũng lỗi thì hiện link để tự chép.
-- **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay).
+- **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút icon **chép** ngay cạnh mã phòng (SVG vẽ trong `RoomHeader.tsx`, vùng chạm 44px) chép 6 chữ số vào clipboard và đổi sang icon dấu tích màu nắng sớm trong 2 giây; chép lỗi (ví dụ trang mở qua `http://` bằng IP LAN, không phải secure context nên không có `navigator.clipboard`) thì báo để người chơi chạm giữ mã và chép tay, mã đặt `user-select: all` cho dễ chọn; **mã QR** chứa `<origin>/join/{code}` luôn hiện ở ô bên phải đầu trang, cạnh mã phòng (xem _Ô QR trên đầu trang_ bên dưới); nút **Mời** dùng Web Share API, máy không hỗ trợ thì chép link, chép cũng lỗi thì hiện link để tự chép.
+- **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay). Phần mở thêm trượt chiều cao và mờ dần trong 280ms bằng `Collapse`: [motion.md](motion.md).
   - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false`, nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
 - **Danh sách người chơi** ([PlayerList.tsx](../../src/screens/room/PlayerList.tsx)): theo `seat`, chấm sáng khi đang kết nối, nhãn _Bạn_, _Chủ phòng_, _Đứng ngoài_. Chủ phòng thấy nút **Nhượng** (tắt khi người kia mất kết nối, vì BE trả `invalid_target`) và **Mời ra**, cả hai có bước xác nhận.
@@ -98,14 +98,14 @@ Component React chưa có test vì môi trường test chưa có DOM; thêm thư
 - Mời ra (số người giảm, người đó biến khỏi danh sách), nhượng chủ phòng (người cũ chuyển sang "Chờ … bắt đầu ván"), rời phòng (về `/`, token bị xóa).
 - Tắt BE: các máy hiện "Mất kết nối, đang thử lại…". Bật lại BE: phòng trong RAM đã mất nên mọi máy chuyển sang "Phòng không còn tồn tại".
 
-**Lớp QR theo chủ đề (anh trai yêu cầu 2026-12-14, Claude chọn kiểu trang trí).** Thứ tự từ trên xuống:
+**Ô QR trên đầu trang (anh trai chốt 2026-12-15).** Trước đây nút **QR** mở một lớp phủ có mã QR lớn. Anh trai thấy ô bên phải mã phòng còn trống nên chọn cho QR luôn hiện sẵn ở đó, bỏ nút QR và bỏ lớp phủ (`QrInvite`).
 
-- nền đêm có vài chấm sao, quầng xanh đêm phía trên và ánh lửa hổ phách dưới đáy;
-- khung `panel` đá rêu bên trong có trăng lưỡi liềm và tiêu đề `Heading` có hoa văn: "Mời vào làng";
-- mã QR đặt trên tấm nền màu giấy cũ (trộn `moonlight` với `sunrise`, đổi qua biến `--qr-light` của `QrCode`), viền gỗ, bốn góc chạm màu hổ phách;
-- bảng đá ghi mã phòng bằng chữ nắng sớm, rồi dòng hướng dẫn.
+- Đầu trang chia hai cột: bên trái là mã phòng, nút chép, rồi hàng nút (loa, Mời); bên phải là mã QR, cao gần bằng cả khối bên trái.
+- Mã QR rộng 7,5rem (khoảng 106px trong Chrome thử), nằm trên tấm nền màu giấy cũ (trộn `moonlight` với `sunrise`, đổi qua biến `--qr-light` của `QrCode`), viền gỗ, quầng hổ phách nhẹ. Ô QR vẫn tối trên nền sáng và không có gì đè lên mã.
+- Chỉ hiện ở phòng chờ (`invite` mặc định `true`). Trong ván `GameScreen` đặt `invite={false}` nên không có QR và nút Mời; đầu trang giữ bố cục một hàng như cũ.
+- Dòng báo lỗi chép mã hay hiện link nằm dưới, trải hết bề ngang đầu trang.
 
-Khung hiện ra bằng hiệu ứng mờ và nhô lên trong 260ms; khi máy bật `prefers-reduced-motion` thì bỏ hiệu ứng. Ô QR vẫn tối trên nền sáng và không có gì đè lên mã. Đã xem trong trình duyệt của Claude ở khổ 375×812 và 800×600: khung nằm gọn từ 133px tới 679px, tiêu đề trên một dòng, chạm vào lớp phủ thì đóng. **Chưa quét thử bằng camera iPhone** sau khi đổi màu nền QR.
+Đã chụp trong Chrome headless ngày 2026-12-15 ở khổ 375, 390 và 430px: QR nằm gọn bên phải, không đè lên mã phòng hay nút, không có lỗi console. **Chưa quét thử bằng camera iPhone** ở kích thước nhỏ này.
 
 Lỗi tìm thấy khi thử và đã sửa: lớp QR bị bảng dưới đè; nhà phía trước che đống lửa; nhân vật của phòng đã mất vẫn ngồi quanh lửa khi phiên kết thúc.
 

@@ -7,6 +7,7 @@ import { SoundToggle } from '../../audio/SoundToggle'
 import { countPlayers, roleSetupText } from '../../lobby/settings'
 import type { StateView } from '../../protocol/generated/StateView'
 import { PlayerList } from './PlayerList'
+import { QuickChat } from './QuickChat'
 import { RoomHeader } from './RoomHeader'
 import { SettingsPanel } from './SettingsPanel'
 import { useCommand } from './room-commands'
@@ -29,6 +30,7 @@ export function Lobby({ view }: { view: StateView }) {
       </RoomHeader>
 
       <section className={styles.sheet} aria-label="Phòng chờ">
+        <QuickChat view={view} />
         <button
           type="button"
           className={styles.handle}

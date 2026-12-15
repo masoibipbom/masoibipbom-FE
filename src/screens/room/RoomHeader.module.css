@@ -9,9 +9,33 @@
   padding: 1.1rem 1.3rem;
 }
 
+.withQr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'code qr'
+    'actions qr';
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
 .codeBlock {
+  grid-area: code;
   display: flex;
   flex-direction: column;
+}
+
+.qr {
+  --qr-light: color-mix(in srgb, var(--color-moonlight) 72%, var(--color-sunrise));
+  grid-area: qr;
+  width: 7.5rem;
+  padding: 0.3rem;
+  border: 2px solid var(--color-wood);
+  border-radius: 0.55rem;
+  background: var(--qr-light);
+  box-shadow:
+    0 0 0 1px var(--color-stone-dark),
+    0 0 18px color-mix(in srgb, var(--color-amber) 25%, transparent);
 }
 
 .codeRow {
@@ -75,11 +99,13 @@
 }
 
 .actions {
+  grid-area: actions;
   display: flex;
   gap: 0.5rem;
 }
 
 .fallback {
+  grid-column: 1 / -1;
   width: 100%;
   margin: 0;
   font-size: 0.8rem;

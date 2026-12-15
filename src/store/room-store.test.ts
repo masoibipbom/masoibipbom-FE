@@ -41,6 +41,24 @@ describe('room store', () => {
     expect(store.getState().cutsceneSeq).toBe(1)
   })
 
+  it('giữ câu chat mới nhất của từng người và chỉ xóa đúng câu đã hết giờ', () => {
+    const store = createRoomStore()
+    store.getState().receive({ type: 'chat', data: { player_id: 'p1', phrase: 'crying' } }, 0)
+    store.getState().receive({ type: 'chat', data: { player_id: 'p2', phrase: 'liar' } }, 0)
+    store.getState().receive({ type: 'chat', data: { player_id: 'p1', phrase: 'crying' } }, 0)
+    expect(store.getState().chats).toEqual({
+      p1: { phrase: 'crying', seq: 3 },
+      p2: { phrase: 'liar', seq: 2 },
+    })
+    store.getState().expireChat('p1', 1)
+    expect(store.getState().chats.p1).toEqual({ phrase: 'crying', seq: 3 })
+    store.getState().expireChat('p1', 3)
+    expect(store.getState().chats.p1).toBeUndefined()
+    expect(store.getState().chats.p2).toEqual({ phrase: 'liar', seq: 2 })
+    store.getState().reset()
+    expect(store.getState().chats).toEqual({})
+  })
+
   it('ghi lại người chơi, lỗi không gắn lệnh và trạng thái kết nối; reset về ban đầu', () => {
     const store = createRoomStore()
     store.getState().receive({ type: 'welcome', data: { protocol_version: 1, player_id: 'p1' } }, 0)

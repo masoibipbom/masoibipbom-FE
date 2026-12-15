@@ -1,9 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Button } from '../../components/Button'
-import { usePresence } from '../../components/motion'
+import { QrCode } from '../../components/QrCode'
 import { joinLink } from '../../lobby/validation'
-import { QrInvite } from './QrInvite'
 import styles from './RoomHeader.module.css'
 
 type ShareState = 'idle' | 'copied' | 'failed'
@@ -15,8 +13,6 @@ type RoomHeaderProps = {
 }
 
 export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
-  const [showQr, setShowQr] = useState(false)
-  const qr = usePresence(showQr)
   const [share, setShare] = useState<ShareState>('idle')
   const [codeCopy, setCodeCopy] = useState<ShareState>('idle')
   const link = joinLink(window.location.origin, code)
@@ -58,7 +54,7 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
   }
 
   return (
-    <header className={styles.header}>
+    <header className={invite ? `${styles.header} ${styles.withQr}` : styles.header}>
       <div className={styles.codeBlock}>
         <span className={styles.caption}>Mã phòng</span>
         <span className={styles.codeRow}>
@@ -76,34 +72,22 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
       <div className={styles.actions}>
         {children}
         {invite && (
-          <>
-            <Button variant="secondary" size="sm" onClick={() => setShowQr(true)}>
-              QR
-            </Button>
-            <Button variant="secondary" size="sm" onClick={shareLink}>
-              {share === 'copied' ? 'Đã chép' : 'Mời'}
-            </Button>
-          </>
+          <Button variant="secondary" size="sm" onClick={shareLink}>
+            {share === 'copied' ? 'Đã chép' : 'Mời'}
+          </Button>
         )}
       </div>
+      {invite && (
+        <div className={styles.qr}>
+          <QrCode value={link} label={`Mã QR vào phòng ${code}`} />
+        </div>
+      )}
       {codeCopy === 'failed' && (
         <p className={styles.fallback}>
           Máy không cho chép tự động. Chạm giữ mã phòng để chép tay.
         </p>
       )}
       {share === 'failed' && <p className={styles.fallback}>{link}</p>}
-
-      {qr.mounted &&
-        createPortal(
-          <QrInvite
-            code={code}
-            link={link}
-            closing={qr.closing}
-            onClose={() => setShowQr(false)}
-            onExited={qr.exited}
-          />,
-          document.body,
-        )}
     </header>
   )
 }
