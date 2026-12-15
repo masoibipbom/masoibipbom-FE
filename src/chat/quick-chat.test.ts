@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { lobbyPlayer, lobbyState } from '../test/fixtures'
 import type { PlayerView } from '../protocol/generated/PlayerView'
 import type { RoomStatusView } from '../protocol/generated/RoomStatusView'
-import { canChat, clampBubbleX, panelTop } from './quick-chat'
+import { canChat, clampBubbleX, latestChats, panelTop } from './quick-chat'
 
 function viewAs(status: RoomStatusView, overrides: Partial<PlayerView>) {
   const base = lobbyState(1)
@@ -21,6 +21,22 @@ describe('canChat', () => {
     expect(canChat(viewAs('lobby', { is_spectator: true }))).toBe(true)
     expect(canChat(viewAs('game_over', { alive: false }))).toBe(true)
     expect(canChat(viewAs('game_over', { is_spectator: true }))).toBe(true)
+  })
+})
+
+describe('latestChats', () => {
+  it('lấy các câu mới nhất theo thứ tự gửi, bỏ câu đã hết giờ', () => {
+    const chats = {
+      c: { phrase: 'liar', seq: 4 },
+      a: { phrase: 'crying', seq: 2 },
+      b: undefined,
+      d: { phrase: 'agree', seq: 3 },
+    } as const
+    expect(latestChats(chats, 2)).toEqual([
+      { playerId: 'd', phrase: 'agree', seq: 3 },
+      { playerId: 'c', phrase: 'liar', seq: 4 },
+    ])
+    expect(latestChats({}, 2)).toEqual([])
   })
 })
 

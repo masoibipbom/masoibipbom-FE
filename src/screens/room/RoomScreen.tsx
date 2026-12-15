@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { credentialStore, roomsApi } from '../../app/services'
+import { watchChatExpiry } from '../../chat/chat-expiry'
 import { endpoints } from '../../config'
 import { CutsceneStage } from '../../cutscene/CutsceneStage'
 import { roomAssets } from '../../loading/assets'
@@ -73,8 +74,10 @@ function Room({ code }: { code: string }) {
     })
     connection.current = opened
     const stopWatching = watchWake(() => opened.resume())
+    const stopExpiring = watchChatExpiry(roomStore)
     return () => {
       stopWatching()
+      stopExpiring()
       opened.stop()
       connection.current = null
       roomStore.getState().reset()

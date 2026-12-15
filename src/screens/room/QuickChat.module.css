@@ -48,5 +48,7 @@
 }
 
 .phrase {
-  padding-inline: 0.4rem;
+  padding-inline: 0.2rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
 }

@@ -1,12 +1,13 @@
 import { Html } from '@react-three/drei'
-import { useEffect } from 'react'
 import { type Camera, type Object3D, Vector3 } from 'three'
 import { CHAT_TEXT } from '../chat/phrases'
 import { BUBBLE_MS, clampBubbleX } from '../chat/quick-chat'
-import { type ChatMessage, roomStore, useRoom } from '../store/room-store'
+import type { ChatPhrase } from '../protocol/generated/ChatPhrase'
+import { useRoom } from '../store/room-store'
+import { useAvatarsCovered } from './avatar-cover'
 import styles from './ChatBubble.module.css'
 
-const HALF_BUBBLE_PX = 72
+const HALF_BUBBLE_PX = 84
 const projected = new Vector3()
 
 function bubblePosition(
@@ -28,20 +29,14 @@ type ChatBubbleProps = {
 
 export function ChatBubble({ playerId, height }: ChatBubbleProps) {
   const chat = useRoom((state) => state.chats[playerId])
-  if (!chat) {
+  const covered = useAvatarsCovered()
+  if (!chat || covered) {
     return null
   }
-  return <Bubble key={chat.seq} playerId={playerId} chat={chat} height={height} />
+  return <Bubble key={chat.seq} phrase={chat.phrase} height={height} />
 }
 
-function Bubble({ playerId, chat, height }: ChatBubbleProps & { readonly chat: ChatMessage }) {
-  const { phrase, seq } = chat
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => roomStore.getState().expireChat(playerId, seq), BUBBLE_MS)
-    return () => window.clearTimeout(timer)
-  }, [playerId, seq])
-
+function Bubble({ phrase, height }: { phrase: ChatPhrase; height: number }) {
   return (
     <Html
       position={[0, height, 0]}

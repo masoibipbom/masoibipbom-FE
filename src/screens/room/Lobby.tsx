@@ -30,7 +30,7 @@ export function Lobby({ view }: { view: StateView }) {
       </RoomHeader>
 
       <section className={styles.sheet} aria-label="Phòng chờ">
-        <QuickChat view={view} />
+        <QuickChat view={view} avatarsCovered={expanded} />
         <button
           type="button"
           className={styles.handle}

@@ -1,4 +1,5 @@
 import type { StateView } from '../protocol/generated/StateView'
+import type { ChatMessage, RoomSnapshot } from '../store/room-store'
 
 export const CHAT_COOLDOWN_MS = 2000
 export const BUBBLE_MS = 4000
@@ -9,6 +10,15 @@ export function canChat(view: StateView): boolean {
   }
   const you = view.players.find((player) => player.id === view.you.player_id)
   return you !== undefined && you.alive && !you.is_spectator
+}
+
+export type ChatLine = ChatMessage & { readonly playerId: string }
+
+export function latestChats(chats: RoomSnapshot['chats'], limit: number): readonly ChatLine[] {
+  return Object.entries(chats)
+    .flatMap(([playerId, chat]) => (chat ? [{ ...chat, playerId }] : []))
+    .sort((a, b) => a.seq - b.seq)
+    .slice(-limit)
 }
 
 export type PanelRoom = {

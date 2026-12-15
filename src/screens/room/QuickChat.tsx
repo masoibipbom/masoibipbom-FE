@@ -8,13 +8,24 @@ import { Panel } from '../../components/Screen'
 import { useOverlayMotion, usePresence } from '../../components/motion'
 import type { ChatPhrase } from '../../protocol/generated/ChatPhrase'
 import type { StateView } from '../../protocol/generated/StateView'
+import { ChatFeed } from './ChatFeed'
 import { useCommand } from './room-commands'
 import styles from './QuickChat.module.css'
 
 const PANEL_GAP_PX = 10
 
-export function QuickChat({ view }: { view: StateView }) {
-  return canChat(view) ? <ChatLauncher /> : null
+type QuickChatProps = {
+  readonly view: StateView
+  readonly avatarsCovered: boolean
+}
+
+export function QuickChat({ view, avatarsCovered }: QuickChatProps) {
+  return (
+    <>
+      {avatarsCovered && <ChatFeed players={view.players} />}
+      {canChat(view) && <ChatLauncher />}
+    </>
+  )
 }
 
 function ChatLauncher() {
