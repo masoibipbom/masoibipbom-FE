@@ -98,6 +98,16 @@
   opacity: 0.35;
 }
 
+.button:disabled:has([data-known-name]) {
+  --color-moonlight: var(--color-mist);
+  --stone-face: color-mix(in srgb, var(--color-stone) 75%, black);
+  filter: none;
+}
+
+.button:disabled:has([data-known-name])::before {
+  filter: grayscale(0.7) brightness(0.75);
+}
+
 .primary {
   color: var(--color-sunrise);
   text-shadow:

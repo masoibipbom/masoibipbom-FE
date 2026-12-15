@@ -4,7 +4,7 @@ import { Collapse } from '../../components/Collapse'
 import { ErrorText } from '../../components/Field'
 import { Screen } from '../../components/Screen'
 import { SoundToggle } from '../../audio/SoundToggle'
-import { countPlayers, roleSetupText } from '../../lobby/settings'
+import { countPlayers, roleSetupText, roleSetupWarning } from '../../lobby/settings'
 import type { StateView } from '../../protocol/generated/StateView'
 import { RoleLibraryButton } from '../roles/RoleLibraryButton'
 import { PlayerList } from './PlayerList'
@@ -24,6 +24,7 @@ export function Lobby({ view }: { view: StateView }) {
   const host = view.players.find((player) => player.is_host)
   const playerCount = countPlayers(view.players)
   const { settings, role_setup: roleSetup } = view.room
+  const setupWarning = roleSetupWarning(roleSetup)
 
   return (
     <Screen align="stretch">
@@ -51,14 +52,12 @@ export function Lobby({ view }: { view: StateView }) {
           <span className={styles.toggle}>{expanded ? 'Thu gọn' : 'Chi tiết'}</span>
         </button>
 
-        {!roleSetup.valid && (
-          <p className={styles.warning}>Bộ vai không chừa được Dân nào: bớt vai đặc biệt.</p>
-        )}
+        {setupWarning !== null && <p className={styles.warning}>{setupWarning}</p>}
 
         <Collapse open={expanded} shrink>
           <div className={styles.details}>
             <PlayerList players={view.players} youId={view.you.player_id} youAreHost={youAreHost} />
-            <SettingsPanel settings={settings} editable={youAreHost} />
+            <SettingsPanel settings={settings} roleSetup={roleSetup} editable={youAreHost} />
             {confirmLeave ? (
               <div className={styles.leave}>
                 <span>Rời phòng này?</span>

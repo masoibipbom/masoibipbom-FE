@@ -62,8 +62,9 @@
 }
 
 .dead {
+  font-weight: 700;
   text-decoration: line-through;
-  text-decoration-color: var(--color-wolf);
+  opacity: 0.25;
 }
 
 .mark {

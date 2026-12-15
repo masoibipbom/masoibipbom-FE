@@ -41,7 +41,7 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
 
 - **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút icon **chép** ngay cạnh mã phòng (SVG vẽ trong `RoomHeader.tsx`, vùng chạm 44px) chép 6 chữ số vào clipboard và đổi sang icon dấu tích màu nắng sớm trong 2 giây; chép lỗi (ví dụ trang mở qua `http://` bằng IP LAN, không phải secure context nên không có `navigator.clipboard`) thì báo để người chơi chạm giữ mã và chép tay, mã đặt `user-select: all` cho dễ chọn; **mã QR** chứa `<origin>/join/{code}` luôn hiện ở ô bên phải đầu trang, cạnh mã phòng (xem _Ô QR trên đầu trang_ bên dưới); nút **Mời** chỉ có icon người kèm dấu cộng (anh trai yêu cầu 2026-12-15, `aria-label` "Mời bạn vào phòng") dùng Web Share API, máy không hỗ trợ thì chép link và icon đổi sang dấu tích trong 2 giây, chép cũng lỗi thì hiện link để tự chép.
 - **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay). Phần mở thêm trượt chiều cao và mờ dần trong 280ms bằng `Collapse`: [motion.md](motion.md).
-  - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false`, nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
+  - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false` (quá nhiều Sói hoặc không còn Dân), nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
 - **Nút thư viện vai trò** (icon quyển sách) trên đầu trang, cạnh nút loa, có cả trong ván: [role-library.md](role-library.md).
 - **Nút chat mẫu** nổi trên mép bảng dưới: [quick-chat.md](quick-chat.md).
@@ -49,7 +49,8 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
 - **Danh sách người chơi** ([PlayerList.tsx](../../src/screens/room/PlayerList.tsx)): theo `seat`, tên của mình màu vàng, chấm sáng khi đang kết nối, nhãn _Bạn_, _Chủ phòng_, _Đứng ngoài_. Chủ phòng thấy nút **Nhượng** (tắt khi người kia mất kết nối, vì BE trả `invalid_target`) và **Mời ra**, cả hai có bước xác nhận.
 - **Cài đặt** ([SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx)): người thường chỉ xem. Chủ phòng chỉnh:
   - Chế độ quản trò (3 lựa chọn).
-  - 7 vai đặc biệt bật/tắt (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid, Bán sói, Gã hề; Bán sói và Gã hề không có trong bộ gợi ý nên chủ phòng tự bật); khi `roles_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`).
+  - **Số Sói** (từ 2026-12-15): nút −/+ từ 1 tới `role_setup.max_wolves` (ít hơn một nửa số người). Chưa chỉnh thì ghi "tự động" và đi theo số người; bấm là gửi `wolves` và giữ nguyên số đó. Nếu sau đó có người rời làm số Sói vượt mức thì hiện cảnh báo và server không cho bắt đầu.
+  - 7 vai đặc biệt bật/tắt (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid, Bán sói, Gã hề; Bán sói và Gã hề không có trong bộ gợi ý nên chủ phòng tự bật); khi `roles_customized` hoặc `wolves_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`, số Sói cũng về tự động).
   - `max_players` (bước 1), `night_step_secs` (bước 5 giây), `discussion_secs` (bước 30 giây), `vote_secs` (bước 5 giây). Nút +/− dừng ở giới hạn ghi trong tài liệu BE; server vẫn là nơi kiểm tra. Bước nhảy do Claude chọn.
   - `reveal_role_on_death`, `witch_sees_bite_after_save`, `announce_suspects` (nhãn "Linh cảm của làng").
 

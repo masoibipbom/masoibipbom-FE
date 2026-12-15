@@ -15,6 +15,7 @@ import {
 import type { PromptView } from '../../../protocol/generated/PromptView'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { useCommand } from '../room-commands'
+import { KnownName } from './KnownName'
 import styles from './TargetPrompt.module.css'
 
 type TargetPromptProps = {
@@ -109,7 +110,7 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                 }
               >
                 <span className={styles.name}>
-                  {directory.name(id)}
+                  <KnownName you={view.you} playerId={id} name={directory.name(id)} />
                   {id === youId && <span className={styles.you}> (bạn)</span>}
                 </span>
                 {wolves.length > 0 && (

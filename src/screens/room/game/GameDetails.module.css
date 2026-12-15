@@ -75,9 +75,10 @@
 }
 
 .dead {
-  color: color-mix(in srgb, var(--color-wolf) 55%, var(--color-dawn));
+  color: var(--color-dawn);
+  font-weight: 700;
   text-decoration: line-through;
-  text-decoration-color: var(--color-wolf);
+  opacity: 0.25;
 }
 
 .tag,

@@ -34,13 +34,14 @@ const NO_NIGHT_ACTION =
 export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
   werewolf: {
     camp: 'werewolves',
-    win: 'Số Sói còn sống không ít hơn số người không phải Sói còn sống.',
-    night: 'Cùng bầy chọn một người để cắn. Cả bầy phải chọn trùng một người.',
+    win: 'Số Sói còn sống bằng hoặc nhiều hơn số người còn lại.',
+    night: 'Cả bầy cùng chọn một người để cắn, và phải chọn giống nhau.',
     notes: [
-      'Các Sói biết nhau và thấy lựa chọn của nhau.',
-      'Hết giờ mà chưa thống nhất thì đêm đó không ai bị cắn.',
-      'Được cắn Sói trong bầy, kể cả chính mình.',
-      'Ván 5–6 người có 1 Sói, 7–10 người có 2 Sói, 11–15 người có 3 Sói.',
+      'Các Sói biết nhau: tên đồng bọn hiện màu đỏ, và thấy được lựa chọn của nhau.',
+      'Hết giờ mà chưa chọn giống nhau thì đêm đó không ai bị cắn.',
+      'Được cắn cả đồng bọn, kể cả chính mình.',
+      'Mặc định 5–6 người có 1 Sói, 7–10 người có 2, 11–15 người có 3.',
+      'Chủ phòng có thể đổi số Sói, nhưng luôn phải ít hơn một nửa số người chơi.',
     ],
   },
   half_wolf: {

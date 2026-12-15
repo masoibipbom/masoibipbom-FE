@@ -14,6 +14,7 @@ export type AvatarProps = {
   readonly model: CharacterModel
   readonly pose: 'sit' | 'idle'
   readonly nickname: string
+  readonly nameColor?: string | undefined
   readonly isYou: boolean
   readonly isHost: boolean
   readonly connected: boolean
@@ -78,6 +79,7 @@ export function Avatar({
   model,
   pose,
   nickname,
+  nameColor,
   isYou,
   isHost,
   connected,
@@ -123,6 +125,7 @@ export function Avatar({
   const labelClass = [
     styles.label,
     isYou && styles.you,
+    isYou && nameColor && styles.marked,
     isHost && styles.host,
     !connected && styles.offline,
     !alive && styles.dead,
@@ -140,7 +143,9 @@ export function Avatar({
         pointerEvents="none"
         zIndexRange={[10, 0]}
       >
-        <span className={labelClass}>{nickname}</span>
+        <span className={labelClass} style={nameColor ? { color: nameColor } : undefined}>
+          {nickname}
+        </span>
         {role !== null && <span className={styles.role}>{role}</span>}
       </Html>
       <ChatBubble playerId={playerId} height={LABEL_HEIGHT[alive ? pose : 'die']} />

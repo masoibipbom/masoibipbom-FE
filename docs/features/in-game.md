@@ -69,7 +69,7 @@ Sau khi gửi (`prompt.submitted`) thì danh sách khóa và hiện câu chờ, 
 ### Chi tiết
 
 - **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói, kết quả soi, bình thuốc, người đã bảo vệ đêm trước.
-- **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì đỏ mờ, gạch ngang, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, Sói (đồng đội), Chủ phòng, Đứng ngoài.
+- **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì in đậm, gạch ngang, opacity 25%, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, Sói (đồng đội), Chủ phòng, Đứng ngoài.
 
 ### Quản trò
 
@@ -86,6 +86,17 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 Từ F4: khi `you.lover_id` có giá trị và ván đang chạy, đầu sheet hiện khung viền màu `lovers` "Bạn và _tên_ là cặp đôi. Một người chết thì người kia chết theo." (`LoverNotice` trong `PhasePanels.tsx`). Nút "Đã hiểu" ẩn khung; thông báo hiện lại nếu trang tải lại. Tên lấy từ `players`, FE không tự suy ra cặp đôi.
 
 Bán sói: khi `you.role = half_wolf` và `you.turned = true`, người còn sống và ván đang chạy, đầu sheet hiện "Đêm qua bạn bị Sói cắn và đã hóa Sói…" kèm tên đồng đội lấy từ `you.knowledge.wolf_team` (`TurnedNotice` trong `PhasePanels.tsx`), nút "Đã hiểu" để ẩn. Nơi hiện vai (bảng chi tiết, người vừa chết, kết quả hết ván) dùng `roleName(role, turned)`, nên Bán sói đã hóa hiện "Bán sói (đã hóa Sói)". FE không tự suy ra việc hóa Sói, chỉ đọc `turned` server gửi. Luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md).
+
+### Màu tên theo vai
+
+Anh trai yêu cầu ngày 2026-12-15. Màu chỉ hiện trên máy của người được biết, lấy từ `you.knowledge` qua `nameColor` ([name-color.ts](../../src/game/name-color.ts)):
+
+- **Cupid** thấy tên cả hai người trong cặp đôi **màu hồng** (`cupid_pair`, `--color-lovers`), từ khi bước Cupid kết thúc, kể cả khi máy ghép ngẫu nhiên.
+- **Sói** (kể cả Bán sói đã hóa) thấy tên đồng bọn **màu đỏ** (`wolf_team`, `--color-pack`). Tên của chính mình không đổi màu.
+- Áp dụng cho tên nổi trên đầu nhân vật, danh sách chọn mục tiêu, bỏ phiếu và danh sách người chơi ở phần Chi tiết. Không áp dụng trong lúc chiếu phim cuối ván.
+- Trên nút đá chỉ đổi **màu chữ**, nền nút giữ như các nút khác (anh trai chốt ngày 2026-12-15). Khi nút đã khóa, [KnownName.tsx](../../src/screens/room/game/KnownName.tsx) đánh dấu tên để `Button` làm tối phần đá mà không làm xám chữ.
+- **Hai người yêu** thấy tên của nhau **màu hồng** (`lover_id`), tên của chính mình không đổi màu. Người yêu cũng là đồng bọn Sói thì hiện màu hồng (Claude chọn); nhãn "Sói" ở phần Chi tiết vẫn còn.
+- Giới hạn: người ngồi cạnh liếc vào máy có thể thấy tên màu đỏ hoặc hồng.
 
 ### Thư viện vai trò
 
@@ -165,7 +176,7 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
 - **Ảnh thẻ (anh trai chốt 2026-12-14):** thẻ nạp `/cards/back.webp` cho mặt sau và `/cards/<id vai>.webp` cho mặt trước (`cardArtUrl`, `loadCardArt`). Có ảnh thì vẽ ảnh kín mặt thẻ. Ở mặt trước, FE phủ tối 26% dưới cùng (`NAME_BAND`) và vẽ hai hoa văn; tên vai nằm giữa hai hoa văn đó nhưng là lớp chữ riêng (xem dưới). Ảnh lỗi hoặc chưa có (Vite và Vercel trả `index.html` cho file thiếu nên ảnh không giải mã được) thì vẽ kiểu cũ. Canvas của texture giờ là 1024×1536 (gấp đôi tọa độ vẽ 512×768) cho nét trên màn Retina. Anh trai tự tạo ảnh theo [../card-art-prompt.md](../card-art-prompt.md); từ 2026-12-14 đã có đủ 9 ảnh trong `public/cards/`, ngày 2026-12-15 thêm `jester.webp`. Đã thử trong trình duyệt: cả 9 mặt nạp được ảnh; xóa ảnh thì thẻ vẽ lại kiểu cũ (thử bằng ảnh mẫu tạm trước khi có ảnh thật).
 - **Tên vai không lật cùng thẻ (anh trai yêu cầu 2026-12-14):** tên là thẻ `<span>` HTML đè lên `<Canvas>`, chữ nắng sớm có bóng gỗ, `pointer-events: none`. Vị trí tính bằng `titleLayout()` trong `role-card.ts` từ góc nhìn camera (32°, cách 6), chiều cao thẻ (3) và `NAME_BAND`, ra tâm dải tên cách đáy khung 17,7%, rồi nâng thêm 1,5% chiều cao thẻ (`TITLE_RAISE`, anh trai yêu cầu ngày 2026-12-15 vì dấu dưới chữ làm tên trông thấp), thành 19%; cỡ chữ bằng 11% chiều cao thẻ trên màn (`TITLE_HEIGHT`). Lật ngửa: chữ chờ `TITLE_DELAY_SECS` (0,49 giây, 70% thời gian lật) rồi hiện dần trong 0,35 giây và trượt lên 0,9rem về chỗ. Úp lại: chữ mờ ngay trong 0,25 giây và trượt xuống. Bật giảm chuyển động (`prefers-reduced-motion`) thì chỉ mờ, không trượt. Đo trong trình duyệt (khổ 717×870, phòng thử có 4 bot): úp thì độ mờ về 0 sau khoảng 0,3 giây; lật thì chữ bắt đầu hiện ở khoảng 0,55 giây và rõ hẳn ở khoảng 0,9 giây; ảnh chụp lúc đang lật không có chữ, lật xong thì "Dân" nằm đúng giữa hai hoa văn. Chưa thử trên iPhone thật.
 - [VillageScene.tsx](../../src/scene/VillageScene.tsx) (F4): khi hàng đợi cutscene khác rỗng, `frameloop="never"` để không vẽ cảnh làng phía sau video. `Daylight` giới hạn `delta` mỗi khung 0,1 giây để khung đầu sau video không nhảy thẳng sang ngày.
-- [Avatar.tsx](../../src/scene/Avatar.tsx): `alive = false` thì phát `die` một lần và giữ khung cuối; nhãn tên gạch ngang. Avatar được gắn khi người đó đã chết (vào lại giữa ván) thì nhảy thẳng tới khung cuối. Về phòng chờ (`alive` lại `true`) thì ngồi lại.
+- [Avatar.tsx](../../src/scene/Avatar.tsx): `alive = false` thì phát `die` một lần và giữ khung cuối; nhãn tên in đậm, gạch ngang, opacity 25% (anh trai chốt ngày 2026-12-15). Avatar được gắn khi người đó đã chết (vào lại giữa ván) thì nhảy thẳng tới khung cuối. Về phòng chờ (`alive` lại `true`) thì ngồi lại.
 
 ## Message WebSocket dùng tới
 

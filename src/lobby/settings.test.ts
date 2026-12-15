@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { lobbyPlayer } from '../test/fixtures'
-import { NUMBER_LIMITS, countPlayers, formatSeconds, roleSetupText, stepNumber } from './settings'
+import {
+  NUMBER_LIMITS,
+  countPlayers,
+  formatSeconds,
+  roleSetupText,
+  roleSetupWarning,
+  stepNumber,
+  wolfLimit,
+} from './settings'
 
 describe('stepNumber', () => {
   it('moves by the step and stays inside the limit', () => {
@@ -41,26 +49,49 @@ describe('roleSetupText', () => {
   }
 
   it('lists wolves, enabled specials and villagers', () => {
-    expect(roleSetupText({ wolves: 1, villagers: 2, valid: true }, roles)).toBe(
+    expect(roleSetupText({ wolves: 1, max_wolves: 2, villagers: 2, valid: true }, roles)).toBe(
       '1 Sói · Tiên tri · Bảo vệ · 2 Dân',
     )
   })
 
   it('omits villagers when the setup is invalid', () => {
-    expect(roleSetupText({ wolves: 1, villagers: 0, valid: false }, roles)).toBe(
+    expect(roleSetupText({ wolves: 1, max_wolves: 2, villagers: 0, valid: false }, roles)).toBe(
       '1 Sói · Tiên tri · Bảo vệ',
     )
   })
 
   it('names Bán sói when it is enabled', () => {
     expect(
-      roleSetupText({ wolves: 1, villagers: 1, valid: true }, { ...roles, half_wolf: true }),
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, half_wolf: true },
+      ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Bán sói · 1 Dân')
   })
 
   it('names Gã hề when it is enabled', () => {
     expect(
-      roleSetupText({ wolves: 1, villagers: 1, valid: true }, { ...roles, jester: true }),
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, jester: true },
+      ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Gã hề · 1 Dân')
+  })
+})
+
+describe('số Sói', () => {
+  const setup = { wolves: 2, max_wolves: 2, villagers: 1, valid: true }
+
+  it('chỉnh trong khoảng 1 tới mức tối đa server gửi', () => {
+    expect(stepNumber(1, wolfLimit(setup), 1)).toBe(2)
+    expect(stepNumber(2, wolfLimit(setup), 1)).toBe(2)
+    expect(stepNumber(1, wolfLimit(setup), -1)).toBe(1)
+    expect(stepNumber(4, wolfLimit(setup), -1)).toBe(2)
+  })
+
+  it('cảnh báo đúng lý do bộ vai không hợp lệ', () => {
+    expect(roleSetupWarning(setup)).toBeNull()
+    expect(roleSetupWarning({ ...setup, wolves: 3, valid: false })).toContain('tối đa 2 Sói')
+    expect(roleSetupWarning({ ...setup, villagers: 0, valid: false })).toContain('Dân')
   })
 })

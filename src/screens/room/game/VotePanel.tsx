@@ -4,6 +4,7 @@ import { bySeat, playerDirectory } from '../../../game/players'
 import { tallyVotes } from '../../../game/votes'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { useCommand } from '../room-commands'
+import { KnownName } from './KnownName'
 import styles from './VotePanel.module.css'
 
 export function VotePanel({ view }: { view: StateView }) {
@@ -37,7 +38,7 @@ export function VotePanel({ view }: { view: StateView }) {
                 disabled={!prompt || !targets.has(player.id) || pending}
                 onClick={() => void send({ type: 'vote', data: { target: player.id } })}
               >
-                {player.nickname}
+                <KnownName you={view.you} playerId={player.id} name={player.nickname} />
                 {player.id === youId && <span className={styles.you}> (bạn)</span>}
               </Button>
               <span className={styles.count} aria-label={`${voters.length} phiếu`}>

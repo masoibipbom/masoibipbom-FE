@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { SkullIcon } from '../../../components/SkullIcon'
 import { ALIGNMENT_TEXT, roleName } from '../../../game/labels'
+import { COUPLE_COLOR, PACK_COLOR, nameColor } from '../../../game/name-color'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
 import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
 import type { SeerResultView } from '../../../protocol/generated/SeerResultView'
@@ -56,9 +57,20 @@ export function YouPanel({ view }: { view: StateView }) {
           </>
         )}
       </Fact>
-      {loverId !== null && <Fact label="Người yêu của bạn">{directory.name(loverId)}</Fact>}
+      {loverId !== null && (
+        <Fact label="Người yêu của bạn">
+          <span style={{ color: COUPLE_COLOR }}>{directory.name(loverId)}</span>
+        </Fact>
+      )}
       {knowledge !== null && knowledge.wolf_team.length > 0 && (
-        <Fact label="Đồng đội Sói">{directory.names(knowledge.wolf_team)}</Fact>
+        <Fact label="Đồng đội Sói">
+          <span style={{ color: PACK_COLOR }}>{directory.names(knowledge.wolf_team)}</span>
+        </Fact>
+      )}
+      {knowledge?.cupid_pair && (
+        <Fact label="Cặp đôi">
+          <span style={{ color: COUPLE_COLOR }}>{directory.names(knowledge.cupid_pair)}</span>
+        </Fact>
       )}
       {knowledge !== null && knowledge.seer_results.length > 0 && (
         <Fact label="Kết quả soi">
@@ -84,6 +96,7 @@ export function GamePlayerList({ view }: { view: StateView }) {
   const youId = view.you.player_id
   const loverId = view.you.lover_id
   const team = new Set(view.you.knowledge?.wolf_team ?? [])
+  const couple = new Set(view.you.knowledge?.cupid_pair ?? [])
   const players = [...view.players].sort(bySeat)
   return (
     <ul className={styles.players}>
@@ -94,13 +107,19 @@ export function GamePlayerList({ view }: { view: StateView }) {
             aria-label={player.connected ? 'Đang kết nối' : 'Mất kết nối'}
           />
           <span className={styles.seat}>{player.seat + 1}</span>
-          <span className={nameStyle(player.alive, player.id === youId)}>{player.nickname}</span>
+          <span
+            className={nameStyle(player.alive, player.id === youId)}
+            style={{ color: nameColor(view.you, player.id) }}
+          >
+            {player.nickname}
+          </span>
           {!player.alive && <SkullIcon />}
           {player.role !== null && player.id !== youId && (
             <span className={styles.tag}>{roleName(player.role, player.turned)}</span>
           )}
           {player.id === youId && <span className={styles.tag}>Bạn</span>}
           {player.id === loverId && <span className={styles.lover}>Người yêu</span>}
+          {couple.has(player.id) && <span className={styles.lover}>Cặp đôi</span>}
           {team.has(player.id) && <span className={styles.wolf}>Sói</span>}
           {player.is_host && <span className={styles.host}>Chủ phòng</span>}
           {player.is_spectator && <span className={styles.tag}>Đứng ngoài</span>}

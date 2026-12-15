@@ -71,6 +71,20 @@ export function countPlayers(players: readonly PlayerView[]): number {
   return players.filter((player) => !player.is_spectator).length
 }
 
+export function wolfLimit(setup: RoleSetupView): NumberLimit {
+  return { min: 1, max: setup.max_wolves, step: 1 }
+}
+
+export function roleSetupWarning(setup: RoleSetupView): string | null {
+  if (setup.valid) {
+    return null
+  }
+  if (setup.wolves > setup.max_wolves) {
+    return `Quá nhiều Sói: số người này tối đa ${setup.max_wolves} Sói.`
+  }
+  return 'Bộ vai không chừa được Dân nào: bớt Sói hoặc vai đặc biệt.'
+}
+
 export function roleSetupText(setup: RoleSetupView, roles: SettingsView['roles']): string {
   const specials = ROLE_ORDER.filter((key) => roles[key]).map((key) => ROLE_LABELS[key])
   const parts = [`${setup.wolves} Sói`, ...specials]

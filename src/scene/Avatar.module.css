@@ -29,6 +29,15 @@
   background: var(--color-night);
 }
 
+.you.marked {
+  background: color-mix(in srgb, var(--color-night) 70%, transparent);
+  box-shadow: inset 0 0 0 1px var(--color-amber);
+}
+
+.you.marked.host::before {
+  background: var(--color-amber);
+}
+
 .focused {
   outline: 2px solid var(--color-sunrise);
 }
@@ -54,7 +63,7 @@
 }
 
 .dead {
-  color: var(--color-mist);
+  font-weight: 700;
   text-decoration: line-through;
-  text-decoration-color: var(--color-wolf);
+  opacity: 0.25;
 }

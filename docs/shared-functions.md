@@ -18,6 +18,7 @@
 | `--color-dawn`       | `#F2B48C` | Bình minh u ám                                        |
 | `--color-wolf`       | `#8B1E2D` | Điểm nhấn Sói                                         |
 | `--color-lovers`     | `#E57A9A` | Điểm nhấn Cặp đôi                                     |
+| `--color-pack`       | `#FF6B5E` | Tên đồng bọn Sói                                      |
 | `--color-wood`       | `#5A4632` | Gỗ, đất                                               |
 | `--color-mist`       | `#8C96A3` | Sương                                                 |
 | `--color-moss`       | `#5C7A35` | Rêu sáng trên mép nút                                 |
@@ -86,7 +87,8 @@ Hàm thuần, không I/O:
 
 - **`validation.ts`**: `checkNickname(raw)` → `{ok, nickname}` hoặc `{ok: false, reason: 'empty' | 'too_long'}` (trim, 1–10 code point); `nicknameProblemText(reason)`; `normalizeRoomCode(raw)` → 6 chữ số hoặc `null`; `joinLink(origin, code)` → link trong QR.
 - **`messages.ts`**: `httpFailureText(HttpFailure)`, `commandErrorText(RequestFailureCode)`, `endNoticeText(ConnectionEnd)` → `{title, body, action, mascot}`, `lookupMascot(HttpFailure)` → `MascotPose` (`lost` khi `not_found`, còn lại `error`). Bảng câu chữ khai báo bằng `Record` theo kiểu sinh từ BE, nên BE thêm mã lỗi mới thì `tsc` báo thiếu.
-- **`settings.ts`**: `NUMBER_LIMITS`, `ROLE_ORDER`, `ROLE_LABELS`, `MODERATOR_MODES`, `MODERATOR_MODE_LABELS`, `stepNumber(value, limit, ±1)`, `formatSeconds(s)`, `countPlayers(players)` (bỏ quản trò đứng ngoài), `roleSetupText(role_setup, roles)`. Giới hạn số chép từ tài liệu BE chỉ để chặn nút +/−; server vẫn kiểm tra.
+- **[`game/name-color.ts`](../src/game/name-color.ts)**: `nameColor(you, playerId)` → màu tên hoặc `undefined`: hồng cho cặp đôi khi người xem là Cupid hoặc là người yêu của người đó, đỏ cho đồng bọn khi người xem là Sói. Dùng cho mọi nơi hiện tên trong ván.
+- **`settings.ts`**: `NUMBER_LIMITS`, `ROLE_ORDER`, `ROLE_LABELS`, `MODERATOR_MODES`, `MODERATOR_MODE_LABELS`, `stepNumber(value, limit, ±1)`, `formatSeconds(s)`, `countPlayers(players)` (bỏ quản trò đứng ngoài), `roleSetupText(role_setup, roles)`, `roleSetupWarning(role_setup)` (câu cảnh báo hoặc `null`), `wolfLimit(role_setup)` (giới hạn nút −/+ của số Sói, lấy từ server). Giới hạn số chép từ tài liệu BE chỉ để chặn nút +/−; server vẫn kiểm tra.
 
 ## Trong ván — [src/game/](../src/game/)
 

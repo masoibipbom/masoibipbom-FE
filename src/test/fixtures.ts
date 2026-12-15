@@ -24,6 +24,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
           jester: false,
         },
         roles_customized: false,
+        wolves_customized: false,
         night_step_secs: 25,
         discussion_secs: 180,
         vote_secs: 30,
@@ -31,7 +32,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
         witch_sees_bite_after_save: true,
         announce_suspects: true,
       },
-      role_setup: { wolves: 1, villagers: 2, valid: true },
+      role_setup: { wolves: 1, max_wolves: 2, villagers: 2, valid: true },
       paused: null,
     },
     players: [

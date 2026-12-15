@@ -5,13 +5,16 @@ import {
   MODERATOR_MODES,
   MODERATOR_MODE_LABELS,
   NUMBER_LIMITS,
+  type NumberLimit,
   type NumberSettingKey,
   ROLE_LABELS,
   ROLE_ORDER,
   type RoleKey,
   formatSeconds,
   stepNumber,
+  wolfLimit,
 } from '../../lobby/settings'
+import type { RoleSetupView } from '../../protocol/generated/RoleSetupView'
 import type { SettingsData } from '../../protocol/generated/SettingsData'
 import type { SettingsView } from '../../protocol/generated/SettingsView'
 import { useCommand } from './room-commands'
@@ -19,6 +22,7 @@ import styles from './SettingsPanel.module.css'
 
 type SettingsPanelProps = {
   readonly settings: SettingsView
+  readonly roleSetup: RoleSetupView
   readonly editable: boolean
 }
 
@@ -29,7 +33,7 @@ const NUMBER_ROWS: readonly { key: NumberSettingKey; label: string }[] = [
   { key: 'vote_secs', label: 'Bỏ phiếu' },
 ]
 
-export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
+export function SettingsPanel({ settings, roleSetup, editable }: SettingsPanelProps) {
   const { send, pending, error } = useCommand()
   const locked = !editable || pending
 
@@ -61,7 +65,15 @@ export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
       </fieldset>
 
       <fieldset className={styles.group} disabled={locked}>
-        <legend className={styles.legend}>Vai đặc biệt</legend>
+        <legend className={styles.legend}>Sói và vai đặc biệt</legend>
+        <Stepper
+          label={settings.wolves_customized ? 'Số Sói' : 'Số Sói (tự động)'}
+          value={roleSetup.wolves}
+          text={`${roleSetup.wolves} Sói`}
+          limit={wolfLimit(roleSetup)}
+          editable={editable}
+          onChange={(wolves) => update({ wolves })}
+        />
         {ROLE_ORDER.map((key) => (
           <Switch
             key={key}
@@ -70,7 +82,7 @@ export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
             onChange={() => toggleRole(key)}
           />
         ))}
-        {settings.roles_customized && editable && (
+        {(settings.roles_customized || settings.wolves_customized) && editable && (
           <Button variant="ghost" onClick={() => update({ roles: 'suggested' })}>
             Dùng bộ vai gợi ý
           </Button>
@@ -83,38 +95,15 @@ export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
           const value = settings[key]
           const limit = NUMBER_LIMITS[key]
           return (
-            <div key={key} className={styles.row}>
-              <span className={styles.rowLabel}>{label}</span>
-              <span className={styles.stepper}>
-                {editable && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className={styles.step}
-                    aria-label={`Giảm ${label.toLowerCase()}`}
-                    disabled={value <= limit.min}
-                    onClick={() => update({ [key]: stepNumber(value, limit, -1) })}
-                  >
-                    −
-                  </Button>
-                )}
-                <span className={styles.value}>
-                  {key === 'max_players' ? `${value} người` : formatSeconds(value)}
-                </span>
-                {editable && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    className={styles.step}
-                    aria-label={`Tăng ${label.toLowerCase()}`}
-                    disabled={value >= limit.max}
-                    onClick={() => update({ [key]: stepNumber(value, limit, 1) })}
-                  >
-                    +
-                  </Button>
-                )}
-              </span>
-            </div>
+            <Stepper
+              key={key}
+              label={label}
+              value={value}
+              text={key === 'max_players' ? `${value} người` : formatSeconds(value)}
+              limit={limit}
+              editable={editable}
+              onChange={(next) => update({ [key]: next })}
+            />
           )
         })}
       </fieldset>
@@ -141,6 +130,50 @@ export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
       </fieldset>
 
       <ErrorText>{error}</ErrorText>
+    </div>
+  )
+}
+
+type StepperProps = {
+  readonly label: string
+  readonly value: number
+  readonly text: string
+  readonly limit: NumberLimit
+  readonly editable: boolean
+  readonly onChange: (next: number) => void
+}
+
+function Stepper({ label, value, text, limit, editable, onChange }: StepperProps) {
+  return (
+    <div className={styles.row}>
+      <span className={styles.rowLabel}>{label}</span>
+      <span className={styles.stepper}>
+        {editable && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className={styles.step}
+            aria-label={`Giảm ${label.toLowerCase()}`}
+            disabled={value <= limit.min}
+            onClick={() => onChange(stepNumber(value, limit, -1))}
+          >
+            −
+          </Button>
+        )}
+        <span className={styles.value}>{text}</span>
+        {editable && (
+          <Button
+            variant="secondary"
+            size="sm"
+            className={styles.step}
+            aria-label={`Tăng ${label.toLowerCase()}`}
+            disabled={value >= limit.max}
+            onClick={() => onChange(stepNumber(value, limit, 1))}
+          >
+            +
+          </Button>
+        )}
+      </span>
     </div>
   )
 }

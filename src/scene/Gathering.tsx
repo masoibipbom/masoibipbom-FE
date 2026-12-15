@@ -6,6 +6,7 @@ import type { PlayerView } from '../protocol/generated/PlayerView'
 import type { FilmBeat } from '../film/build-film'
 import { useFilm, useFilmBeat } from '../film/film-store'
 import { roleName } from '../game/labels'
+import { nameColor } from '../game/name-color'
 import { bySeat } from '../game/players'
 import type { FilmPlayer } from '../protocol/generated/FilmPlayer'
 import { useRoom } from '../store/room-store'
@@ -170,7 +171,8 @@ function filmSeats(
 
 export function Gathering() {
   const players = useRoom((state) => (state.end === null ? state.view?.players : undefined))
-  const youId = useRoom((state) => state.view?.you.player_id)
+  const you = useRoom((state) => state.view?.you)
+  const youId = you?.player_id
   const hostId = useRoom((state) => state.view?.room.host_id)
   const beat = useFilmBeat()
   const beatIndex = useFilm((state) => state.index)
@@ -210,6 +212,7 @@ export function Gathering() {
           model={characterForSeat(player.seat)}
           pose={pose}
           nickname={player.nickname}
+          nameColor={beat === null ? nameColor(you, player.id) : undefined}
           isYou={player.id === youId}
           isHost={player.is_host}
           connected={player.connected}
