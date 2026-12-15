@@ -20,7 +20,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 ## Danh sách asset
 
-[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 70 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest và texture của bộ đó, rồi ảnh thẻ và video của Gã hề):
+[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 73 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest và texture của bộ đó, rồi ảnh thẻ và video của Gã hề, rồi ảnh thẻ của Kẻ phản bội, Người nuôi gấu và Già làng):
 
 | Loại                                                                            | Số lượng | Cách tải                                            |
 | ------------------------------------------------------------------------------- | -------- | --------------------------------------------------- |
@@ -29,7 +29,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 | Model rừng `public/models/forest/*.glb` (`FOREST_MODELS`)                       | 13       | như trên                                            |
 | Model nhân vật `public/models/characters/*.glb` (`CHARACTER_MODELS`)            | 13       | như trên                                            |
 | Texture `colormap.png` của ba bộ model, `ui/panel-border.png`, `ui/divider.png` | 5        | như trên                                            |
-| Ảnh thẻ `public/cards/*.webp` (`CARD_FACES`: mặt sau + 9 vai)                   | 10       | như trên                                            |
+| Ảnh thẻ `public/cards/*.webp` (`CARD_FACES`: mặt sau + 12 vai)                  | 13       | như trên                                            |
 | Video `public/cutscenes/*.mp4` (`CUTSCENE_IDS`)                                 | 13       | thẻ `<video>` ẩn, chờ `canplaythrough` hoặc `error` |
 
 - `fetch` chỉ làm nóng bộ nhớ đệm HTTP. Lúc cảnh 3D hay thẻ cần thì file được lấy lại từ bộ nhớ đệm, hoặc chỉ hỏi lại server và nhận 304.

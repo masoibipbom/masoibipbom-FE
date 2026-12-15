@@ -4,7 +4,7 @@
 
 ## Mục đích
 
-Người chơi tra được cả 9 vai: thuộc phe nào, khi nào thắng, ban đêm làm gì và các điều cần nhớ. Anh trai yêu cầu ngày 2026-12-15 và chốt:
+Người chơi tra được cả 12 vai (thêm Kẻ phản bội, Người nuôi gấu, Già làng ngày 2026-12-15): thuộc phe nào, khi nào thắng, ban đêm làm gì và các điều cần nhớ. Anh trai yêu cầu ngày 2026-12-15 và chốt:
 
 - **Bố cục:** lưới thẻ 3 cột, chạm một lá thì mở thẻ 3D lật ra kèm luật của vai.
 - **Lối vào:** nút icon quyển sách ở cuối màn hình chính (từ 2026-12-15 thay nút chữ, anh trai yêu cầu) mở trang `/roles`; trong phòng chờ và trong ván thì mở dạng lớp phủ để không rời `/room/:code` (rời trang là đóng kết nối).
@@ -35,5 +35,5 @@ Không dùng message WebSocket nào và không gọi BE.
 
 ## Kiểm thử
 
-- `src/game/role-guide.test.ts`: đủ mọi vai và mỗi vai một lần, phe của Sói và Gã hề, lưu ý không trùng nhau.
+- `src/game/role-guide.test.ts`: đủ mọi vai và mỗi vai một lần, phe Sói chỉ có Sói và Kẻ phản bội, chỉ Gã hề chơi một mình, lưu ý không trùng nhau, `ROLES_LOSING_POWER` chỉ gồm vai phe Dân.
 - Đã xem ngày 2026-12-15 với 1 người thật và 4 bot: nút ở màn hình chính, trang `/roles`, chi tiết vài vai, nút và lớp phủ ở phòng chờ và trong ván, câu nhắc khi đang tới lượt, đóng chi tiết rồi đóng lưới. Thanh mã phòng có đủ ba nút vẫn nằm một hàng ở bề ngang 360, 375 và 390px (dưới 390px thì thu khoảng cách giữa các nút và giữa các chữ số).

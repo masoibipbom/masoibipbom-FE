@@ -1,6 +1,6 @@
 # Prompt tạo ảnh thẻ vai
 
-Hướng dẫn tạo bằng AI 10 ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và 9 mặt trước, mỗi vai một ảnh. Anh trai chốt ngày 2026-12-14:
+Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 12 vai, tổng 13 ảnh). Anh trai chốt ngày 2026-12-14:
 
 - Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
 - **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Texturina của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
@@ -10,7 +10,7 @@ Hướng dẫn tạo bằng AI 10 ảnh cho thẻ vai 3D ở màn xem vai: 1 m�
 
 **Cập nhật ngày 2026-12-15:** thêm `jester.webp` (Gã hề), làm cùng cách: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 277 KB. PNG gốc ở `card-art-goc/`.
 
-**Đang chờ ảnh (2026-12-15):** Claude đã soạn prompt cho 3 vai sắp thêm là `traitor`, `bear_tamer`, `elder` ở [cuối mục 5](#ba-vai-sắp-thêm). Game chưa có 3 vai này; kế hoạch: [traitor-bear-tamer-elder.md](../../masoibipbom-BE/docs/plans/traitor-bear-tamer-elder.md).
+**Cập nhật ngày 2026-12-15 (lần 2):** thêm `traitor.webp` (Kẻ phản bội), `bear_tamer.webp` (Người nuôi gấu), `elder.webp` (Già làng) theo prompt ở [cuối mục 5](#ba-vai-thêm-ngày-2026-12-15). Anh trai tạo PNG 1664×2496. Máy dev không có công cụ chuyển ảnh, nên Claude chạy Chrome headless (`--allow-file-access-from-files`, `--dump-dom`) với một trang HTML tạm: vẽ ảnh lên canvas 1024×1536 (`imageSmoothingQuality: "high"`) rồi `toDataURL("image/webp")`, bắt đầu ở 0,85 và giảm 0,05 tới khi dưới 300 KB. Cả 3 lá ra chất lượng 0,8: `elder` 250 KB, `traitor` 253 KB, `bear_tamer` 248 KB. PNG gốc ở `card-art-goc/`. Ba lá vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
 
 Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
 
@@ -18,15 +18,15 @@ Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng An
 
 Quy cách do Claude đề xuất. Anh trai muốn đổi mục nào thì báo để Claude sửa code theo.
 
-| Mục          | Giá trị                                                                                                                                                                           |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thư mục      | `public/cards/`                                                                                                                                                                   |
-| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `jester.webp` (trùng id vai của giao thức) |
-| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                       |
-| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                        |
-| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                              |
-| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                      |
-| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                          |
+| Mục          | Giá trị                                                                                                                                                                                                                            |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thư mục      | `public/cards/`                                                                                                                                                                                                                    |
+| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `jester.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp` (trùng id vai của giao thức) |
+| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                        |
+| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                         |
+| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                               |
+| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                       |
+| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                           |
 
 Thiếu file nào thì thẻ vẽ kiểu cũ cho mặt đó, nên có thể thả từng file vào dần.
 
@@ -60,12 +60,12 @@ Công cụ có ô negative prompt thì dán vào đó; không có thì thêm và
 text, letters, words, numbers, title, caption, banner with writing, scroll with writing, watermark, logo, signature, modern objects, photograph, photorealistic, 3D render, anime, cartoon, neon colors, oversaturated, identifiable faces, close-up face, distorted hands, extra limbs, horizontal framing, cropped border, blood, gore
 ```
 
-## 4. Quy trình để 10 ảnh đồng bộ
+## 4. Quy trình để các ảnh đồng bộ
 
 1. **Làm mặt sau trước.** Chọn ảnh ưng nhất và giữ làm ảnh tham chiếu phong cách.
 2. **Dựng mặt trước từ ảnh tham chiếu** nếu công cụ hỗ trợ (image reference/style reference), để khung viền và chất giấy giống nhau giữa các lá.
 3. **Cố định thiết lập:** cùng công cụ, cùng model, cùng tỉ lệ 2:3; có `seed` thì dùng một seed.
-4. **Mỗi lá tạo 3–4 bản rồi chọn.** Xếp 10 lá cạnh nhau để so tông màu và khung.
+4. **Mỗi lá tạo 3–4 bản rồi chọn.** Xếp các lá cạnh nhau để so tông màu và khung.
 5. **Xuất và nén** theo bảng ở mục 1, thả vào `public/cards/`, rồi báo Claude kiểm tra trên thẻ 3D.
 
 ## 5. Prompt từng lá
@@ -136,7 +136,7 @@ SCENE: A medieval jester in a worn patchwork costume of faded amber and midnight
 
 Negative prompt thêm: `modern circus clown, red nose, playing cards`. Ảnh anh trai chọn mặc đồ đỏ tím thay vì hổ phách và xanh đêm.
 
-### Ba vai sắp thêm
+### Ba vai thêm ngày 2026-12-15
 
 Dùng lá `villager` làm ảnh tham chiếu phong cách để khung viền và chất giấy khớp bộ cũ. Anh trai gửi PNG cũng được, Claude thu nhỏ và nén sang WebP.
 
@@ -172,9 +172,9 @@ Negative prompt thêm: `crystal orb, magic glow, wizard hat, wounds`.
 
 ## 6. Checklist trước khi thả vào repo
 
-- [ ] Đủ 10 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
+- [ ] Đủ 13 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
 - [ ] Không có chữ hay ký tự giả chữ nào trên ảnh.
 - [ ] 26% dưới cùng của mặt trước trống, không có chi tiết quan trọng.
 - [ ] Mặt sau không gợi ý vai nào.
 - [ ] Không thấy rõ mặt người.
-- [ ] Đặt 10 lá cạnh nhau: cùng khung, cùng chất giấy, cùng tông màu.
+- [ ] Đặt các lá cạnh nhau: cùng khung, cùng chất giấy, cùng tông màu.

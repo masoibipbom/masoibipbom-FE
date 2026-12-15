@@ -68,7 +68,7 @@ Sau khi gửi (`prompt.submitted`) thì danh sách khóa và hiện câu chờ, 
 
 ### Chi tiết
 
-- **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói, kết quả soi, bình thuốc, người đã bảo vệ đêm trước.
+- **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói (Kẻ phản bội thấy nhãn "Sói trong làng"), kết quả soi, bình thuốc, người đã bảo vệ đêm trước. Già làng có dòng "Bị Sói cắn trúng" (`you.knowledge.elder_bitten`). Khi `phase.powers_lost` là `true` và vai nằm trong `ROLES_LOSING_POWER` (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu) thì có dòng "Năng lực: Đã mất tới hết ván…". Danh sách vai này lặp lại `Role::loses_power_when_elder_lynched` của BE chỉ để hiển thị; ván vẫn do server quyết, người mất năng lực nhận `decoy` như mọi người.
 - **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì in đậm, gạch ngang, opacity 25%, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, Sói (đồng đội), Chủ phòng, Đứng ngoài.
 
 ### Quản trò
@@ -87,12 +87,21 @@ Từ F4: khi `you.lover_id` có giá trị và ván đang chạy, đầu sheet h
 
 Bán sói: khi `you.role = half_wolf` và `you.turned = true`, người còn sống và ván đang chạy, đầu sheet hiện "Đêm qua bạn bị Sói cắn và đã hóa Sói…" kèm tên đồng đội lấy từ `you.knowledge.wolf_team` (`TurnedNotice` trong `PhasePanels.tsx`), nút "Đã hiểu" để ẩn. Nơi hiện vai (bảng chi tiết, người vừa chết, kết quả hết ván) dùng `roleName(role, turned)`, nên Bán sói đã hóa hiện "Bán sói (đã hóa Sói)". FE không tự suy ra việc hóa Sói, chỉ đọc `turned` server gửi. Luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md).
 
+### Già làng, gấu gầm và mất năng lực
+
+Thêm ngày 2026-12-15 cùng ba vai mới (luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md)). FE chỉ đọc cờ server gửi, không tự tính luật:
+
+- **Gấu gầm** (`phase.bear_growl`): màn trời sáng và thảo luận hiện dòng "Gấu gầm! Có Sói đang ngồi sát bên Người nuôi gấu." (`BEAR_GROWL_TEXT` trong `PhasePanels.tsx`), không kèm tên ai. Không gầm thì không hiện gì. Chưa có tiếng gấu gầm.
+- **Già làng sống sót** (`you.knowledge.elder_bitten = true`): khi Già làng còn sống và ván đang chạy, đầu sheet hiện "Bạn đã bị Sói cắn trúng nhưng vẫn sống sót…" (`ElderNotice`), nút "Đã hiểu" để ẩn, tải lại trang thì hiện lại. Chỉ máy của Già làng nhận cờ này.
+- **Mất năng lực** (`phase.powers_lost`): từ khi làng treo cổ Già làng, mọi máy thấy khung "Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn và Người nuôi gấu mất năng lực tới hết ván." (`PowersLostNotice`, `POWERS_LOST_TEXT`), nút "Đã hiểu" để ẩn. Không có cutscene riêng.
+- **Kẻ phản bội**: thẻ xem vai và "Xem lại vai" có thêm dòng "Sói trong làng: …" lấy từ `you.knowledge.wolf_team` (gồm cả Sói đã chết). Tên Sói hiện màu đỏ như với Sói (mục dưới).
+
 ### Màu tên theo vai
 
 Anh trai yêu cầu ngày 2026-12-15. Màu chỉ hiện trên máy của người được biết, lấy từ `you.knowledge` qua `nameColor` ([name-color.ts](../../src/game/name-color.ts)):
 
 - **Cupid** thấy tên cả hai người trong cặp đôi **màu hồng** (`cupid_pair`, `--color-lovers`), từ khi bước Cupid kết thúc, kể cả khi máy ghép ngẫu nhiên.
-- **Sói** (kể cả Bán sói đã hóa) thấy tên đồng bọn **màu đỏ** (`wolf_team`, `--color-pack`). Tên của chính mình không đổi màu.
+- **Sói** (kể cả Bán sói đã hóa) thấy tên đồng bọn **màu đỏ** (`wolf_team`, `--color-pack`). Tên của chính mình không đổi màu. **Kẻ phản bội** cũng thấy tên mọi Sói màu đỏ; Sói không thấy Kẻ phản bội (server không gửi).
 - Áp dụng cho tên nổi trên đầu nhân vật, danh sách chọn mục tiêu, bỏ phiếu và danh sách người chơi ở phần Chi tiết. Không áp dụng trong lúc chiếu phim cuối ván.
 - Trên nút đá chỉ đổi **màu chữ**, nền nút giữ như các nút khác (anh trai chốt ngày 2026-12-15). Khi nút đã khóa, [KnownName.tsx](../../src/screens/room/game/KnownName.tsx) đánh dấu tên để `Button` làm tối phần đá mà không làm xám chữ.
 - **Hai người yêu** thấy tên của nhau **màu hồng** (`lover_id`), tên của chính mình không đổi màu. Người yêu cũng là đồng bọn Sói thì hiện màu hồng (Claude chọn); nhãn "Sói" ở phần Chi tiết vẫn còn.
@@ -110,7 +119,7 @@ Anh trai yêu cầu ngày 2026-12-15: người chơi xem lại được vai củ
 - **Nút:** icon thẻ bài trên thanh trên, cạnh nút loa, `aria-label`/`title` "Xem lại vai" ([RoleReview.tsx](../../src/screens/room/game/RoleReview.tsx)). Chạm thì mở lớp phủ (`createPortal` vào `body`, `z-index` 20, nằm dưới lớp cutscene).
 - **Lớp phủ:** nền tối gần kín, khung đá rộng tối đa 21rem đặt gần đầu màn để thẻ không xê dịch khi chữ bên dưới đổi. Thẻ vai 3D (`RoleCard3D`, cao 14rem như màn xem vai) **luôn úp**, chỉ lật khi **nhấn giữ** thẻ; buông tay là thẻ úp lại. Trong lúc giữ, dưới thẻ hiện mô tả vai và đồng đội Sói (`RoleFacts`, dùng chung với màn xem vai); khi không giữ thì hiện câu nhắc "Che màn hình rồi nhấn giữ thẻ để xem vai…". Nút "Đóng" hoặc chạm ra ngoài khung để đóng. Lớp phủ tự gỡ khi sang pha không còn nút (ví dụ hết ván).
 - **Nhả thẻ:** thẻ úp lại khi `pointerup`, `pointercancel`, mất pointer capture, nút mất focus, cửa sổ mất focus (`blur`) hoặc trang bị ẩn (`visibilitychange`). Bàn phím: giữ phím cách hoặc Enter. Vùng thẻ đặt `touch-action: none`, `user-select: none`, `-webkit-touch-callout: none` và chặn `contextmenu` để nhấn giữ trên iPhone không bật menu hay bôi chọn chữ (chưa thử trên iPhone thật).
-- **Bán sói đã hóa** (`turned = true`, anh trai chốt): mặt thẻ vẫn là ảnh và tên "Bán sói"; bên dưới thêm dòng "Bạn đã hóa Sói và thuộc phe Sói." và đồng đội Sói từ `you.knowledge.wolf_team`. `knowsWolfTeam(role, turned)` quyết định có hiện dòng đồng đội: Sói, hoặc Bán sói đã hóa. Tên dài "Bán sói (đã hóa Sói)" không đặt lên mặt thẻ vì dải tên trên thẻ hẹp; trình đọc màn hình vẫn nghe "Vai của bạn: Bán sói (đã hóa Sói)".
+- **Bán sói đã hóa** (`turned = true`, anh trai chốt): mặt thẻ vẫn là ảnh và tên "Bán sói"; bên dưới thêm dòng "Bạn đã hóa Sói và thuộc phe Sói." và đồng đội Sói từ `you.knowledge.wolf_team`. `knowsWolfTeam(role, turned)` quyết định có hiện dòng đồng đội: Sói, hoặc Bán sói đã hóa. Kẻ phản bội có dòng riêng "Sói trong làng". Tên dài "Bán sói (đã hóa Sói)" không đặt lên mặt thẻ vì dải tên trên thẻ hẹp; trình đọc màn hình vẫn nghe "Vai của bạn: Bán sói (đã hóa Sói)".
 - Thả tay sinh sự kiện `click` nên có tiếng bấm `tap` khi bật tiếng (như mọi nút không phải `Button`).
 
 ### Đồng hồ
