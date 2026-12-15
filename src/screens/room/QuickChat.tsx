@@ -37,18 +37,18 @@ function useSheetCovers(edge: RefObject<HTMLDivElement | null>): boolean {
   return covers
 }
 
-export function QuickChat({ view }: { view: StateView }) {
+export function QuickChat({ view, hidden }: { view: StateView; hidden: boolean }) {
   const edge = useRef<HTMLDivElement>(null)
   const covers = useSheetCovers(edge)
   return (
     <div ref={edge} className={styles.edge}>
       {covers && <ChatFeed players={view.players} />}
-      {canChat(view) && <ChatLauncher />}
+      {canChat(view) && <ChatLauncher hidden={hidden} />}
     </div>
   )
 }
 
-function ChatLauncher() {
+function ChatLauncher({ hidden }: { hidden: boolean }) {
   const launcher = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
   const [coolingDown, setCoolingDown] = useState(false)
@@ -68,7 +68,7 @@ function ChatLauncher() {
   }
 
   return (
-    <div ref={launcher} className={styles.launcher}>
+    <div ref={launcher} className={styles.launcher} data-hidden={hidden} inert={hidden}>
       <Button
         variant="secondary"
         size="sm"

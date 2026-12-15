@@ -8,7 +8,7 @@ Người chơi bấm một trong 12 câu có sẵn để cả phòng cùng thấ
 
 ## Giao diện
 
-- **Nút chat** ([QuickChat.tsx](../../src/screens/room/QuickChat.tsx)): icon bong bóng ở góc phải, nằm ngay trên mép bảng dưới của phòng chờ và của màn trong ván, di chuyển theo bảng khi mở hoặc thu (anh trai chốt ngày 2026-12-15).
+- **Nút chat** ([QuickChat.tsx](../../src/screens/room/QuickChat.tsx)): icon bong bóng ở góc phải, nằm ngay trên mép bảng dưới của phòng chờ và của màn trong ván, di chuyển theo bảng khi mở hoặc thu. Bảng đang mở rộng thì nút mờ đi và không bấm được, thu bảng xuống thì hiện lại (anh trai chốt ngày 2026-12-15). Trong ván bảng mở sẵn, nên phải thu xuống mới chat được.
   - `canChat(view)` quyết định có nút hay không: ở `lobby` và `game_over` thì ai cũng có; `in_game` thì chỉ người chơi còn sống. Server vẫn kiểm tra lại.
   - Gửi xong, nút bị khóa 2 giây (`CHAT_COOLDOWN_MS`, khớp thời gian chờ của BE).
 - **Bảng 12 câu**: mở phía trên nút. Không đủ chỗ phía trên thì bảng tụt xuống, đè tạm lên bảng dưới (`panelTop`). Gửi được thì tự đóng (anh trai chốt); bị từ chối thì giữ mở và hiện lỗi. Chạm ra ngoài hoặc nhấn Escape để đóng. Mở và đóng dùng hiệu ứng lớp phủ trong [motion.md](motion.md). `z-index` 15: dưới lớp "Xem lại vai" (20) và cutscene (50).

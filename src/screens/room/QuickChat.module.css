@@ -10,6 +10,14 @@
   position: absolute;
   right: 0.75rem;
   bottom: 0.9rem;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s;
+}
+
+.launcher[data-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .toggle {

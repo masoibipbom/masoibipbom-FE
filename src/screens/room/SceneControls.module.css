@@ -15,6 +15,14 @@
   flex-direction: column;
   gap: 0.5rem;
   pointer-events: auto;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s;
+}
+
+.column[data-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
 }
 
 .button {

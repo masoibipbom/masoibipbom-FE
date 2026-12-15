@@ -14,12 +14,18 @@ function resetView(): void {
   gsap.to(cameraSpin, { angle: 0, duration: RESET_SECS, ease: 'power2.inOut' })
 }
 
-export function SceneControls() {
+export function SceneControls({ hidden }: { hidden: boolean }) {
   const level = useStore(cameraZoom, (state) => state.level)
   useSceneSpin()
   return (
     <div className={styles.edge}>
-      <div className={styles.column} role="group" aria-label="Góc nhìn cảnh làng">
+      <div
+        className={styles.column}
+        role="group"
+        aria-label="Góc nhìn cảnh làng"
+        data-hidden={hidden}
+        inert={hidden}
+      >
         <Button
           variant="secondary"
           size="sm"
