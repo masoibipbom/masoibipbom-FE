@@ -102,6 +102,18 @@
   gap: 0.5rem;
 }
 
+.invite {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  padding-inline: 0.6rem;
+}
+
+.invite .icon {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
 .fallback {
   grid-column: 1 / -1;
   width: 100%;

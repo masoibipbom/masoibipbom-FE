@@ -31,6 +31,7 @@
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
 │       ├── forest/        #   Mini Forest: thông, lều, chòi, cầu, cờ, đá bờ sông, thảm cỏ
+│       ├── platformer/    #   Platformer Kit: khối mặt cỏ để chồng thành núi phía xa
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh
 ├── scripts/
 │   ├── logo/              # logo gốc anh trai tạo; make-icons.ps1 chỉ dùng logo3.png, hai logo cũ giữ lại
@@ -73,7 +74,7 @@
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, đầu trang có mã QR mời vào phòng, thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
-    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera (toàn cảnh lúc tải rồi lướt vào), bóng đổ và hậu kỳ, rừng và sông, ngày/đêm và chu kỳ ngày ở phòng chờ, thẻ vai lật 3D
+    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera (toàn cảnh lúc tải rồi lướt vào), bóng đổ và hậu kỳ, rừng, sông và núi, ngày/đêm và chu kỳ ngày ở phòng chờ, thẻ vai lật 3D
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)
@@ -134,5 +135,5 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 
 ## Video và logo của anh trai
 
-- Logo trong `scripts/logo/`: từ ngày 2026-12-15 dùng `logo3.png` (huy hiệu tròn, Sói trùm áo choàng hạ mặt nạ người, cùng phong cách thẻ bài). Màn chính hiện cả huy hiệu; icon tab cắt sát đầu Sói và mặt nạ vì cả huy hiệu ở cỡ 32px bị rối; icon iPhone đặt huy hiệu trên nền xanh đêm vì iOS tô nền trong suốt thành màu đen. `logo.png`, `logo2.png` là bản hoạt hình cũ, không còn dùng. Các file trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì sửa tên file và vùng cắt trong script rồi chạy lại.
+- Logo trong `scripts/logo/`: từ ngày 2026-12-15 dùng `logo3.png` (huy hiệu tròn, Sói trùm áo choàng hạ mặt nạ người, cùng phong cách thẻ bài). Màn chính hiện cả huy hiệu; icon tab cắt sát đầu Sói và mặt nạ vì cả huy hiệu ở cỡ 32px bị rối; icon iPhone đặt huy hiệu trên nền xanh đêm vì iOS tô nền trong suốt thành màu đen. `logo.png`, `logo2.png` là bản hoạt hình cũ, không còn dùng. Các file trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì sửa tên file và vùng cắt trong script, chạy lại, rồi tăng số `?v=` của ba icon trong `index.html` để trình duyệt không dùng icon cũ trong cache.
 - 12 video cutscene trong `public/cutscenes/` (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Thư mục `assets/` cũ (chứa bản trùng của video và logo) đã bỏ ngày 2026-12-14 theo ý anh trai; lấy lại được từ lịch sử git.

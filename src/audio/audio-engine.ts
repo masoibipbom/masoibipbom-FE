@@ -139,6 +139,7 @@ export function createAudioEngine(): AudioEngine {
   let enabled = false
   let track: MusicTrack = 'menu'
   let ducked = false
+  let trackChanged = false
   let video: HTMLVideoElement | null = null
   let videoRoute: Route | null = null
   let silent: string | null = null
@@ -183,11 +184,12 @@ export function createAudioEngine(): AudioEngine {
       }
       clearPause(deck)
       if (deck.element.paused) {
-        if (startsFromBeginning(track)) {
+        if (trackChanged && startsFromBeginning(track)) {
           deck.element.currentTime = 0
         }
         deck.element.play().catch(() => undefined)
       }
+      trackChanged = false
       fadeTo(context, deck, level)
     }
   }
@@ -218,6 +220,7 @@ export function createAudioEngine(): AudioEngine {
       }
     },
     setMusic(nextTrack, nextDucked) {
+      trackChanged ||= nextTrack !== track
       track = nextTrack
       ducked = nextDucked
       applyMix()

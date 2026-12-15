@@ -25,6 +25,14 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
     return () => window.clearTimeout(timer)
   }, [codeCopy])
 
+  useEffect(() => {
+    if (share !== 'copied') {
+      return
+    }
+    const timer = window.setTimeout(() => setShare('idle'), 2000)
+    return () => window.clearTimeout(timer)
+  }, [share])
+
   async function copyCode() {
     try {
       await navigator.clipboard.writeText(code)
@@ -72,8 +80,15 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
       <div className={styles.actions}>
         {children}
         {invite && (
-          <Button variant="secondary" size="sm" onClick={shareLink}>
-            {share === 'copied' ? 'Đã chép' : 'Mời'}
+          <Button
+            variant="secondary"
+            size="sm"
+            className={share === 'copied' ? `${styles.invite} ${styles.copied}` : styles.invite}
+            aria-label={share === 'copied' ? 'Đã chép link mời' : 'Mời bạn vào phòng'}
+            title="Mời bạn vào phòng"
+            onClick={shareLink}
+          >
+            {share === 'copied' ? <CheckIcon /> : <InviteIcon />}
           </Button>
         )}
       </div>
@@ -97,6 +112,17 @@ function CopyIcon() {
     <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
       <rect x="8" y="8" width="12" height="12" rx="2" />
       <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+    </svg>
+  )
+}
+
+function InviteIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
+      <circle cx="9.5" cy="8" r="3.5" />
+      <path d="M3 19.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+      <path d="M19 7.5v6" />
+      <path d="M16 10.5h6" />
     </svg>
   )
 }

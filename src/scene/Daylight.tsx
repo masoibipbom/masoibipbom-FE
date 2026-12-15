@@ -134,6 +134,7 @@ export function Daylight({ palette }: { palette: Palette }) {
       stars.current.visible = final.nightness > 0.5
     }
     skyState.nightness = final.nightness
+    skyState.sky.copy(final.sky)
   })
 
   return (

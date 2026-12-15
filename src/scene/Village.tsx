@@ -2,6 +2,7 @@ import { Clone, useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
 import { type ForestProp, forestProps, nearRiver } from './forest-layout'
 import { type Prop, villageExtras, villageProps } from './layout'
+import { Mountains } from './Mountains'
 import type { Palette } from './palette'
 import { River } from './River'
 import {
@@ -128,6 +129,7 @@ export function Village({ palette }: { palette: Palette }) {
         <ForestPiece key={index} prop={prop} />
       ))}
       <River palette={palette} />
+      <Mountains />
     </group>
   )
 }

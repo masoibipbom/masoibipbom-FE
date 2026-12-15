@@ -144,7 +144,7 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
   | `win_werewolves` | `win_werewolves.m4a`       | Hết ván, phe Sói thắng                                                                                                                                                          |
   | `win_lovers`     | `win_cupid.mp3`            | Hết ván, Cặp đôi thắng                                                                                                                                                          |
   - Nhạc chiến thắng chờ video `win_*` chiếu xong mới vang lên, rồi lặp cho tới khi chủ phòng về phòng chờ (anh trai chốt 2026-12-15). Trong lúc chiếu video, `musicLevel` cho bản này mức 0; các bản khác chỉ nhỏ còn 15% (`MUSIC_DUCK`).
-  - `menu` và nhạc thắng phát lại từ đầu mỗi lần được chọn (ví dụ về phòng chờ sau khi hết ván) (`startsFromBeginning`); `day` và `night` phát tiếp từ chỗ dừng lần trước.
+  - `menu` và nhạc thắng phát lại từ đầu mỗi lần được chọn (ví dụ về phòng chờ sau khi hết ván) (`startsFromBeginning`); `day` và `night` phát tiếp từ chỗ dừng lần trước. Tắt tiếng rồi bật lại mà bài không đổi thì **mọi bản đều phát tiếp từ chỗ đã tắt** (anh trai chốt 2026-12-15): engine chỉ phát từ đầu khi `setMusic` vừa đổi sang bài khác (`trackChanged`).
   - Engine có **hai** thẻ `<audio>` dùng luân phiên: bản mới phát trên thẻ đang rảnh, to dần trong khoảng 1 giây, còn bản cũ nhỏ dần rồi dừng. Chỉ bản đang dùng được tải, không tải cả 7 file cùng lúc. Cả hai thẻ được "mở khóa" ngay trong lần chạm bật tiếng: thẻ thứ hai phát một đoạn WAV im lặng 2 mẫu (tạo trong mã, dạng `data:`) rồi dừng, để sau này đổi bài mà không cần chạm lại. Cách mở khóa này chưa kiểm chứng trên Safari iOS.
   - Độ lớn đi qua `GainNode`, vì `volume` của thẻ media không đặt được trên Safari iOS (chưa kiểm chứng trên máy thật). Thiếu file thì thẻ audio báo lỗi rồi dừng, app im lặng, không báo gì cho người chơi. Tắt tiếng thì dừng cả hai thẻ.
   - **Nguồn và quyền dùng:** theo tag ID3, `menu.mp3`, `night.mp3`, `day.mp3`, `win_villager.mp3`, `win_cupid.mp3` lấy từ soundtrack game _Clair Obscur: Expedition 33_ (Sandfall Interactive; hai bài thắng ghi ℗ Sandfall Interactive under license to Laced Music Ltd t/a Laced Records). `win_werewolves.m4a` không có tag nên không rõ nguồn. Ngày 2026-12-15 Claude báo rằng đây là nhạc có bản quyền và deploy công khai là phát tán; anh trai xác nhận **có quyền dùng**. Claude chưa xem giấy phép.
@@ -178,6 +178,7 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
 Unit test (Vitest, môi trường Node, không có DOM):
 
 - `components/hold.test.ts`: tiến độ giữ, số giây còn lại, phím giữ.
+- `audio/audio-engine.test.ts`: tắt rồi bật tiếng thì nhạc phát tiếp, đổi bài thì phát từ đầu (dùng `Audio` và `AudioContext` giả).
 - `audio/sounds.test.ts`: chọn tiếng theo kiểu nút, tiếng ngắn và nhỏ, độ lớn nhạc theo ngày/đêm, tắt tiếng và lúc chiếu cutscene.
 - `game/prompt.test.ts`: chọn 1 hay 2 người, bỏ chọn, lệnh gửi lên cho từng `prompt.action`, Phù thủy gửi khi không dùng bình, `awaitsAction`.
 - `game/votes.test.ts`: gom phiếu theo mục tiêu, xếp theo ghế, phiếu trắng.

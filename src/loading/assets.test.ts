@@ -15,6 +15,8 @@ describe('roomAssets', () => {
     expect(urls).toContain('/models/town/tree.glb')
     expect(urls).toContain('/models/forest/tree.glb')
     expect(urls).toContain('/models/forest/Textures/colormap.png')
+    expect(urls).toContain('/models/platformer/block-grass-large-tall.glb')
+    expect(urls).toContain('/models/platformer/Textures/colormap.png')
     expect(urls).toContain('/models/characters/character-male-g.glb')
   })
 

@@ -20,20 +20,21 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 ## Danh sách asset
 
-[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 68 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest và texture của bộ đó):
+[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 71 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest, 2 khối núi Platformer Kit và texture của hai bộ đó):
 
-| Loại                                                                            | Số lượng | Cách tải                                            |
-| ------------------------------------------------------------------------------- | -------- | --------------------------------------------------- |
-| Font Texturina 400 và 700, có chữ tiếng Việt                                    | 1        | `document.fonts.load`                               |
-| Model làng `public/models/town/*.glb` (`VILLAGE_MODELS`)                        | 15       | `fetch` rồi đọc hết thân                            |
-| Model rừng `public/models/forest/*.glb` (`FOREST_MODELS`)                       | 13       | như trên                                            |
-| Model nhân vật `public/models/characters/*.glb` (`CHARACTER_MODELS`)            | 13       | như trên                                            |
-| Texture `colormap.png` của ba bộ model, `ui/panel-border.png`, `ui/divider.png` | 5        | như trên                                            |
-| Ảnh thẻ `public/cards/*.webp` (`CARD_FACES`: mặt sau + 8 vai)                   | 9        | như trên                                            |
-| Video `public/cutscenes/*.mp4` (`CUTSCENE_IDS`)                                 | 12       | thẻ `<video>` ẩn, chờ `canplaythrough` hoặc `error` |
+| Loại                                                                             | Số lượng | Cách tải                                            |
+| -------------------------------------------------------------------------------- | -------- | --------------------------------------------------- |
+| Font Texturina 400 và 700, có chữ tiếng Việt                                     | 1        | `document.fonts.load`                               |
+| Model làng `public/models/town/*.glb` (`VILLAGE_MODELS`)                         | 15       | `fetch` rồi đọc hết thân                            |
+| Model rừng `public/models/forest/*.glb` (`FOREST_MODELS`)                        | 13       | như trên                                            |
+| Khối núi `public/models/platformer/*.glb` (`MOUNTAIN_MODELS`)                    | 2        | như trên                                            |
+| Model nhân vật `public/models/characters/*.glb` (`CHARACTER_MODELS`)             | 13       | như trên                                            |
+| Texture `colormap.png` của bốn bộ model, `ui/panel-border.png`, `ui/divider.png` | 6        | như trên                                            |
+| Ảnh thẻ `public/cards/*.webp` (`CARD_FACES`: mặt sau + 8 vai)                    | 9        | như trên                                            |
+| Video `public/cutscenes/*.mp4` (`CUTSCENE_IDS`)                                  | 12       | thẻ `<video>` ẩn, chờ `canplaythrough` hoặc `error` |
 
 - `fetch` chỉ làm nóng bộ nhớ đệm HTTP. Lúc cảnh 3D hay thẻ cần thì file được lấy lại từ bộ nhớ đệm, hoặc chỉ hỏi lại server và nhận 304.
-- Thêm model, ảnh hay video mới thì thêm vào danh sách gốc tương ứng (`VILLAGE_MODELS`, `FOREST_MODELS`, `CHARACTER_MODELS`, `ROLE_NAMES`, `CUTSCENE_IDS`); `roomAssets()` tự lấy theo.
+- Thêm model, ảnh hay video mới thì thêm vào danh sách gốc tương ứng (`VILLAGE_MODELS`, `FOREST_MODELS`, `MOUNTAIN_MODELS`, `CHARACTER_MODELS`, `ROLE_NAMES`, `CUTSCENE_IDS`); `roomAssets()` tự lấy theo.
 
 ## Thứ tự tải
 
