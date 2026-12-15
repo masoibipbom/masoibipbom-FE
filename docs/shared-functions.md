@@ -8,26 +8,27 @@
 
 10 màu đầu lấy từ bảng màu của cutscene trong tài liệu BE (`docs/cutscene-prompt.md`, mục _Bảng màu_), để giao diện cùng tông với video. 4 màu đá rêu thêm ngày 2026-12-14 cho [giao diện đá rêu](features/stone-ui.md); phần mô tả làng trong tài liệu cutscene có mái phủ rêu nên vẫn cùng tông.
 
-| Biến                 | Mã        | Vai trò                              |
-| -------------------- | --------- | ------------------------------------ |
-| `--color-night`      | `#0B1426` | Nền đêm, nền ứng dụng, `theme-color` |
-| `--color-night-mid`  | `#1C3A5E` | Đêm, mảng giữa                       |
-| `--color-moonlight`  | `#C9D6E3` | Ánh trăng, màu chữ mặc định          |
-| `--color-amber`      | `#E8A33D` | Ánh sáng ngày, đuốc, đèn lồng        |
-| `--color-sunrise`    | `#F4C97A` | Nắng sớm                             |
-| `--color-dawn`       | `#F2B48C` | Bình minh u ám                       |
-| `--color-wolf`       | `#8B1E2D` | Điểm nhấn Sói                        |
-| `--color-lovers`     | `#E57A9A` | Điểm nhấn Cặp đôi                    |
-| `--color-wood`       | `#5A4632` | Gỗ, đất                              |
-| `--color-mist`       | `#8C96A3` | Sương                                |
-| `--color-moss`       | `#5C7A35` | Rêu sáng trên mép nút                |
-| `--color-moss-deep`  | `#3F5A24` | Rêu tối                              |
-| `--color-stone`      | `#585C54` | Mặt đá của nút, nhãn                 |
-| `--color-stone-dark` | `#262923` | Viền, cạnh dày và rãnh của đá        |
+| Biến                 | Mã        | Vai trò                                               |
+| -------------------- | --------- | ----------------------------------------------------- |
+| `--color-night`      | `#0B1426` | Nền đêm, nền ứng dụng, `theme-color`                  |
+| `--color-night-mid`  | `#1C3A5E` | Đêm, mảng giữa                                        |
+| `--color-moonlight`  | `#C9D6E3` | Ánh trăng, màu chữ mặc định                           |
+| `--color-amber`      | `#E8A33D` | Ánh sáng ngày, đuốc, đèn lồng                         |
+| `--color-sunrise`    | `#F4C97A` | Nắng sớm                                              |
+| `--color-dawn`       | `#F2B48C` | Bình minh u ám                                        |
+| `--color-wolf`       | `#8B1E2D` | Điểm nhấn Sói                                         |
+| `--color-lovers`     | `#E57A9A` | Điểm nhấn Cặp đôi                                     |
+| `--color-wood`       | `#5A4632` | Gỗ, đất                                               |
+| `--color-mist`       | `#8C96A3` | Sương                                                 |
+| `--color-moss`       | `#5C7A35` | Rêu sáng trên mép nút                                 |
+| `--color-moss-deep`  | `#3F5A24` | Rêu tối                                               |
+| `--color-stone`      | `#585C54` | Mặt đá của nút, nhãn                                  |
+| `--color-stone-dark` | `#262923` | Viền, cạnh dày và rãnh của đá                         |
+| `--color-daylight`   | `#FFE27A` | Trời và nắng ban ngày trong cảnh 3D (thêm 2026-12-15) |
 
 `--font-game` là font duy nhất của app (Texturina, dự phòng Georgia/serif). `global.css` gán nó cho `body` và cho `button`, `input`, `select`, `textarea` kế thừa. Font khai báo trong [src/styles/fonts.css](../src/styles/fonts.css).
 
-`palette.ts` của cảnh 3D đọc 10 màu đầu cùng `stone`, `stone-dark`, `moss`, `moss-deep`.
+`palette.ts` của cảnh 3D đọc 10 màu đầu cùng `stone`, `stone-dark`, `moss`, `moss-deep`, `daylight`.
 
 ## Cấu hình — [src/config.ts](../src/config.ts)
 
@@ -135,13 +136,14 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`VillageScene`**: canvas nền đặt một lần trong `App`. Chi tiết: [features/village-scene.md](features/village-scene.md).
 - **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `villageExtras(houses)` (hàng rào, ghế, xe kéo), `groundScatter(seed, count, minRadius, maxRadius)` (rải vật thấp khắp vòng tròn), `facingCenter(x, z)`.
 - **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
-- **`palette.ts`**: `documentPalette()` đọc 14 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
+- **`palette.ts`**: `documentPalette()` đọc 15 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
 - **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`; chu kỳ ngày ở phòng chờ: `DAY_CYCLE_SECS` (45), `DAY_PERIODS` (`morning`, `afternoon`, `evening`, `late_night`), `PERIOD_HOLD_SHARE` (0,6), `cycleBlend(elapsedSecs)` → `{from, to, t}`. Dùng trong `Daylight.tsx`.
 - **`sky-state.ts`**: `skyState.nightness` (0 là ngày, 1 là khuya), `Daylight` ghi mỗi khung, `Undergrowth` đọc để bật đom đóm. Biến thường, không phải store React, để đọc trong `useFrame` không gây render lại.
 - **`forest-layout.ts`**: `forestProps(seed, occupied)` → danh sách `ForestProp` `{model, x, y, z, rotation, scale, castShadow}` (sông, cầu, chòi, lều, thông, vật thấp); `riverCenterZ(x)`, `nearRiver(x, z, margin)`, hằng `RIVER_Z`, `RIVER_HALF_WIDTH`, `RIVER_BANK`, `BRIDGE_X`. `village-models.ts` có thêm `FOREST_MODELS` và `forestModelUrl(name)`. `layout.ts` export thêm `seededRandom` và `arcAngle`. Chi tiết: [features/village-scene.md](features/village-scene.md#rừng-sông-lều-và-chòi-mini-forest).
 - **`shadows.ts`**: `FIRE_SHADOW_LAYER` (layer duy nhất mà bóng đèn lửa thấy; mesh muốn đổ bóng từ lửa phải `layers.enable` layer này), kích thước bản đồ bóng và tầm bóng. **`Effects`**: `EffectComposer` hậu kỳ của cảnh làng, `BLOOM_THRESHOLD`. Chi tiết: [features/village-scene.md](features/village-scene.md#bóng-đổ-và-hậu-kỳ).
 - **`camera-mode.ts`**: store zustand vanilla `cameraMode` `{overview}` và `setOverview(bool)`. `RoomScreen` bật `overview` khi màn tải đang hiện; `Gathering` và `Daylight` đọc.
-- **`camera-path.ts`**: hằng `GATHERING_ELEVATION`, `OVERVIEW_ELEVATION`, `OVERVIEW_HALF_WIDTH`, `ORBIT_SECS`, `FLY_SECS`, `FOG_NEAR`, `FOG_FAR`; kiểu `CameraPose`; hàm `clamp01`, `wrapAngle` (về khoảng (−π, π]), `blendPose(gathering, overview, t)`, `posePosition(pose)`, `orbitStep(angle, delta)`, `fogRange(distance, gatheringDistance)`. Chi tiết: [features/village-scene.md](features/village-scene.md#camera).
+- **`camera-zoom.ts`**: store zustand vanilla `cameraZoom` `{level}`, `changeZoom(change)` (dừng ở hai đầu), `resetZoom()`. **`camera-spin.ts`**: đối tượng thường `cameraSpin` `{angle, velocity, dragging}`, `spinPerPixel(width)`, `isHorizontalSwipe(dx, dy)`, `coast(angle, velocity, delta)`, `stopSpin()`, hằng `SPIN_DAMPING`, `SPIN_START_PX`, `RESET_SECS`. **`SceneControls`** (`screens/room/`): 3 nút phóng to, thu nhỏ, về góc gốc và gọi **`useSceneSpin()`** để vuốt ngang trên vùng cảnh trống xoay camera. Chi tiết: [features/village-scene.md](features/village-scene.md#thu-phóng-và-xoay).
+- **`camera-path.ts`**: hằng `GATHERING_ELEVATION`, `GATHERING_LOOK_LIFT`, `ZOOM_STEPS`, `DEFAULT_ZOOM`, `ZOOM_SECS`, `OVERVIEW_ELEVATION`, `OVERVIEW_HALF_WIDTH`, `ORBIT_SECS`, `FLY_SECS`, `FOG_NEAR`, `FOG_FAR`; kiểu `CameraPose`; hàm `clamp01`, `wrapAngle` (về khoảng (−π, π]), `blendPose(gathering, overview, t)`, `posePosition(pose)`, `orbitStep(angle, delta)`, `fogRange(distance, gatheringDistance)`, `zoomStep(level, change)`, `zoomFactor(level)`. Chi tiết: [features/village-scene.md](features/village-scene.md#camera).
 - **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{role, title, revealed, onFlip?}` (`role` để chọn ảnh mặt trước, `title` hiện bằng lớp chữ HTML không lật cùng thẻ). Có `onFlip` thì chạm vào thẻ gọi nó và con trỏ là bàn tay; không có thì thẻ chỉ lật theo `revealed` (lớp "Xem lại vai" dùng cách này để nhấn giữ). Tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).
 - **`role-card.ts`**: `FLIP_SECS`, `flipProgress(current, target, delta)`, `easeInOut(t)`, `cardRotation(progress)`, `cardLift(progress)`, `NAME_BAND` (tỉ lệ dải tên ở đáy mặt trước), `CARD_HEIGHT`, `CAMERA_FOV`, `CAMERA_DISTANCE`, `TITLE_HEIGHT`, `TITLE_DELAY_SECS`, `titleLayout(cardHeight?, fov?, distance?)` → `{cardShare, bottomShare}` (tỉ lệ chiều cao thẻ trong khung và vị trí tâm dải tên tính từ đáy khung), `cardArtUrl(face)` → `/cards/<face>.webp` với `face` là id vai hoặc `back`.
 - **`role-card-texture.ts`**: `createCardTexture()`, `paintCardBack(texture, palette, art?)`, `paintCardFront(texture, palette, art?)` (không vẽ chữ), `loadCardArt(url)` → `HTMLImageElement` hoặc `null` khi ảnh lỗi hay chưa có. Có `art` thì vẽ ảnh, không có thì vẽ kiểu cũ. Vẽ Canvas 2D rồi đặt `needsUpdate`; người gọi phải `dispose()` texture.

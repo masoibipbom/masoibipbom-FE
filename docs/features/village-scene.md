@@ -39,13 +39,26 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 Anh trai yêu cầu ngày 2026-12-15 và chốt: lúc màn tải đang hiện thì camera ở **xa, cao, xoay chậm quanh làng**; tải xong hoặc bấm **Vào luôn** thì camera **lướt trong 2,5 giây** về góc thường.
 
 - [RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx) gọi `setOverview(true)` khi màn tải đang hiện (có token, phiên chưa kết thúc, chưa có `state` hoặc asset chưa xong) và `setOverview(false)` khi màn tải tắt hoặc rời trang. Cờ nằm ở store [camera-mode.ts](../../src/scene/camera-mode.ts).
-- Góc thường: hướng 0, góc ngẩng 0,62 rad (khoảng 35°), khoảng cách theo vòng ngồi như trước.
+- Góc thường: hướng 0 (cộng góc xoay do vuốt, xem _Thu phóng và xoay_), góc ngẩng 0,62 rad (khoảng 35°), khoảng cách theo vòng ngồi nhân hệ số zoom. Điểm nhìn nâng thêm `GATHERING_LOOK_LIFT` (1,5) so với trước để camera hơi nghiêng lên (anh trai yêu cầu 2026-12-15): thấy được dãy nhà phía sau ngay dưới khung mã phòng, đống lửa thấp xuống một chút.
 - Góc toàn cảnh: góc ngẩng 0,9 rad (khoảng 52°), khoảng cách đủ để khung hình chứa vùng rộng 24 đơn vị (`OVERVIEW_HALF_WIDTH` 12) quanh lửa, nhìn thẳng vào tâm làng, xoay một vòng trong 80 giây (`ORBIT_SECS`).
 - Chuyển giữa hai góc: GSAP tween một hệ số trộn từ 0 tới 1 (hoặc ngược lại) trong `FLY_SECS` (2,5 giây), ease `power2.inOut`. Mỗi khung, `blendPose` trộn hướng, góc ngẩng, khoảng cách và độ cao điểm nhìn của hai góc theo hệ số đó. Hướng xoay được đưa về khoảng (−π, π] trước khi lướt về, để camera không quay thêm nhiều vòng.
 - Nếu cờ đổi trước khung đầu tiên thì camera đặt thẳng vào góc đích, không lướt.
 - Sương lùi xa thêm đúng bằng phần camera lùi ra (`fogRange`), để làng không chìm trong sương khi nhìn toàn cảnh.
 
 Hàm thuần nằm ở [camera-path.ts](../../src/scene/camera-path.ts), có test ở `camera-path.test.ts`.
+
+### Thu phóng và xoay
+
+Anh trai yêu cầu ngày 2026-12-15 để ngắm cảnh làng, và chốt: có ở phòng chờ và trong ván; nút xếp dọc bên phải ngay trên nút chat; 4 nấc zoom, mỗi lần bấm camera lướt 0,6 giây, không lưu khi tải lại trang; vuốt trái/phải xoay trọn 360°, thả tay thì trôi nhẹ theo đà rồi dừng; có nút về góc gốc.
+
+- [SceneControls.tsx](../../src/screens/room/SceneControls.tsx): 3 nút đá `size="sm"` chỉ có icon: **Phóng to**, **Thu nhỏ** (tự tắt ở nấc cuối), **Về góc nhìn gốc** (GSAP đưa góc xoay về 0 trong 0,8 giây, `RESET_SECS`; góc xoay được đưa về khoảng (−π, π] trước để không quay nhiều vòng). Khi chiếu cutscene thì video phủ lên trên nên không bấm được.
+- **Zoom:** store [camera-zoom.ts](../../src/scene/camera-zoom.ts) giữ nấc `level`; `ZOOM_STEPS` = 0,7 / 1 / 1,5 / 2,2 lần khoảng cách, mặc định nấc 1 (bằng khoảng cách cũ). `CameraRig` tween hệ số bằng GSAP trong `ZOOM_SECS` (0,6 giây, `power2.inOut`). Sương lùi theo phần camera lùi ra nên làng không chìm.
+- **Xoay:** [use-scene-spin.ts](../../src/screens/room/use-scene-spin.ts) nghe `pointerdown/move/up/cancel` trên `window`, chỉ bắt đầu khi chạm trúng chính phần tử `<main>` của màn hình (vùng cảnh trống, không phải bảng, khung mã phòng hay nút). Cần kéo ngang ít nhất 8px và nhiều hơn kéo dọc (`isHorizontalSwipe`). Vuốt hết bề ngang màn hình thì xoay nửa vòng (`spinPerPixel`). Thả tay thì góc trôi tiếp với vận tốc giảm theo hàm mũ (`coast`, hệ số hãm 3,5/giây). Nếu dừng tay quá 100ms rồi mới thả thì không trôi. Trạng thái nằm trong đối tượng thường `cameraSpin` ([camera-spin.ts](../../src/scene/camera-spin.ts)) để đọc trong `useFrame` không gây render lại.
+- Trong lúc hook chạy, `<html>` có `data-scene-spin` và [global.css](../../src/styles/global.css) đặt `touch-action: pan-y` cho `main`, để trình duyệt không giành cử chỉ ngang (sẽ gây `pointercancel`). Trong `main` không có vùng cuộn ngang nào nên không ảnh hưởng chỗ khác.
+- Rời trang phòng thì `RoomScreen` đặt lại zoom (`resetZoom`) và góc xoay (`stopSpin`).
+- Ở một số góc xoay, nhà có thể che một phần đống lửa và người ngồi, vì làng chỉ chừa trống phía camera gốc (anh trai đã biết khi chọn xoay 360°).
+
+Đã thử ngày 2026-12-15 bằng Chrome headless khổ 390×844 có giả lập cảm ứng (sự kiện chạm qua CDP): vùng trống trúng `MAIN`; vuốt trái làm camera quay rồi trôi nhẹ và dừng; vuốt dọc không xoay; nút về góc gốc đưa camera về chỗ cũ; zoom tắt đúng nút ở hai đầu; trang vẫn ở `/room/…`, không có lỗi console. **Chưa thử trên iPhone thật**, nhất là cử chỉ vuốt cạnh tranh với vuốt mép của Safari.
 
 ## Chu kỳ ngày ở phòng chờ
 
@@ -55,15 +68,18 @@ Anh trai yêu cầu ngày 2026-12-15 và chốt: một ngày trong game bằng 4
 - Mỗi buổi dài 11,25 giây. 60% đầu giữ nguyên màu buổi đó, 40% sau chuyển mượt (smoothstep) sang buổi kế (`cycleBlend` trong [day-cycle.ts](../../src/scene/day-cycle.ts)).
 - Màu lấy từ `tokens.css`:
 
-| Buổi                 | Trời                        | Ánh sáng trên / nắng      | Đất                    | Sao, đom đóm |
-| -------------------- | --------------------------- | ------------------------- | ---------------------- | ------------ |
-| Sáng (`morning`)     | `dawn` pha 25% `night-mid`  | `dawn`                    | `wood` pha 30% `night` | Không        |
-| Chiều (`afternoon`)  | như ban ngày trong ván      | `sunrise`                 | `wood`                 | Không        |
-| Tối (`evening`)      | `night-mid` pha 35% `amber` | `amber`                   | `night` pha 40% `wood` | Có           |
-| Khuya (`late_night`) | như ban đêm trong ván       | `night-mid` / `moonlight` | `night`                | Có           |
+| Buổi                 | Trời                                | Ánh sáng trên / nắng                 | Đất                    | Sao, đom đóm |
+| -------------------- | ----------------------------------- | ------------------------------------ | ---------------------- | ------------ |
+| Sáng (`morning`)     | `daylight` pha 25% `moonlight`      | `daylight` pha 35% `moonlight`       | `wood` pha 30% `moss`  | Không        |
+| Chiều (`afternoon`)  | `daylight` (như ban ngày trong ván) | `daylight` pha 15% / 20% `moonlight` | `wood` pha 30% `moss`  | Không        |
+| Tối (`evening`)      | `night-mid` pha 35% `amber`         | `amber`                              | `night` pha 40% `wood` | Có           |
+| Khuya (`late_night`) | như ban đêm trong ván               | `night-mid` / `moonlight`            | `night`                | Có           |
 
 - Mức tối của mỗi buổi (`nightness`: sáng 0, chiều 0, tối 0,6, khuya 1) được ghi vào `skyState` để sao và đom đóm hiện khi từ 0,5 trở lên.
 - Không thêm đèn: chỉ đổi màu và cường độ đèn bán cầu, đèn hướng, nền và sương.
+- **Trời ban ngày vàng tươi (anh trai yêu cầu 2026-12-15):** trước đây trời ngày là `dawn` pha `sunrise` (cam đào) nên cả cảnh ngả cam. Nay thêm token `--color-daylight` (`#FFE27A`) cho trời và nắng buổi sáng, buổi chiều và ban ngày trong ván; nắng là `daylight` pha `moonlight` cho ra trắng vàng; cường độ ban ngày tăng lên 2,3 (bán cầu) và 2,1 (nắng) buổi chiều, 2 và 1,8 buổi sáng. Buổi tối và khuya giữ nguyên.
+- **Màu sương theo mức tối:** ban ngày sương trùng màu trời, nên phía xa nhạt dần về vàng; càng về đêm sương càng chuyển sang màu đã `convertSRGBToLinear()` (tối hơn, xem _Bóng đổ và hậu kỳ_), trộn theo `nightness`.
+- **Đèn lửa ban ngày còn 30%** (`DAY_FIRE_SHARE` trong [Campfire.tsx](../../src/scene/Campfire.tsx), anh trai chốt): cường độ đèn lửa nhân `0,3 + 0,7 × nightness`, nên ban ngày lửa vẫn sáng và có quầng nhưng không hắt cam lên mặt đất; ban đêm giữ nguyên.
 
 Đã xem ảnh chụp Chrome headless ngày 2026-12-15: buổi chiều sáng, buổi tối ngả đỏ cam, buổi khuya tối; màn tải thấy toàn cảnh làng và cảnh lướt vào giữa chừng, lúc tới nơi đúng góc thường. Không có lỗi console. **Chưa thử trên iPhone thật.**
 

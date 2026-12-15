@@ -35,6 +35,10 @@ Có ba lớp (anh trai chốt dùng cả ba):
 
 Không dùng message WebSocket nào.
 
+## Vuốt ngang để xoay camera
+
+Từ 2026-12-15, trong phòng chờ và trong ván, vuốt ngang trên vùng cảnh trống (phần tử `<main>`) dùng để xoay camera ([village-scene.md](village-scene.md#thu-phóng-và-xoay)). Lúc đó `main` có `touch-action: pan-y`. Khóa vuốt mép 16px vẫn chạy như trên. **Chưa kiểm chứng** một lần vuốt bắt đầu trong 16px sát mép (bị `preventDefault()` ở `touchstart`) có còn xoay camera hay không; lần thử bằng Chrome headless chỉ vuốt ở giữa màn hình.
+
 ## Kiểm thử
 
 - `src/app/no-swipe.test.ts`: chặn chạm sát mép trái/phải, để yên chạm ở giữa; chặn kéo xuống khi ở đầu, để yên khi vùng cuộn chưa ở đầu, kéo lên và vuốt ngang; bỏ qua hai ngón và lượt kéo sau khi nhấc tay; gỡ listener.

@@ -42,6 +42,7 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
   - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false`, nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
 - **Nút chat mẫu** nổi trên mép bảng dưới: [quick-chat.md](quick-chat.md).
+- **Nút thu phóng, về góc gốc và vuốt xoay camera** (cũng có trong ván), xếp dọc ngay trên nút chat: [village-scene.md](village-scene.md#thu-phóng-và-xoay).
 - **Danh sách người chơi** ([PlayerList.tsx](../../src/screens/room/PlayerList.tsx)): theo `seat`, chấm sáng khi đang kết nối, nhãn _Bạn_, _Chủ phòng_, _Đứng ngoài_. Chủ phòng thấy nút **Nhượng** (tắt khi người kia mất kết nối, vì BE trả `invalid_target`) và **Mời ra**, cả hai có bước xác nhận.
 - **Cài đặt** ([SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx)): người thường chỉ xem. Chủ phòng chỉnh:
   - Chế độ quản trò (3 lựa chọn).
