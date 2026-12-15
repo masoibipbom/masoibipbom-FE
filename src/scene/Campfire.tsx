@@ -3,10 +3,12 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import { Color, type Group, type PointLight } from 'three'
 import type { Palette } from './palette'
 import { FIRE_SHADOW_FAR, FIRE_SHADOW_LAYER, FIRE_SHADOW_MAP } from './shadows'
+import { skyState } from './sky-state'
 
 const LOG_ANGLES = [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]
 const STONE_COUNT = 9
 const LIGHT_INTENSITY = 18
+export const DAY_FIRE_SHARE = 0.3
 const FLAME_GLOW = 4
 const CORE_GLOW = 6
 
@@ -35,7 +37,8 @@ export function Campfire({ palette }: { palette: Palette }) {
       flames.current.scale.set(1, flicker, 1)
     }
     if (light.current) {
-      light.current.intensity = LIGHT_INTENSITY * flicker
+      const share = DAY_FIRE_SHARE + (1 - DAY_FIRE_SHARE) * skyState.nightness
+      light.current.intensity = LIGHT_INTENSITY * flicker * share
     }
   })
 
