@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { Button } from '../../components/Button'
+import { Mascot } from '../../components/Mascot'
 import { Panel, Screen } from '../../components/Screen'
 import { Heading } from '../../components/Title'
 import { endNoticeText } from '../../lobby/messages'
@@ -32,6 +33,7 @@ export function EndNotice({ end, code, onReconnect }: EndNoticeProps) {
   return (
     <Screen>
       <Panel className={styles.panel}>
+        {text.mascot && <Mascot pose={text.mascot} />}
         <Heading className={styles.title}>{text.title}</Heading>
         {text.body && <p className={styles.body}>{text.body}</p>}
         <div className={styles.actions}>

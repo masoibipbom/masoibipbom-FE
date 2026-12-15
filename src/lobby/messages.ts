@@ -33,10 +33,13 @@ const COMMAND_ERROR_TEXT: Record<RequestFailureCode, string> = {
 
 export type EndNoticeAction = 'home' | 'rejoin' | 'reconnect' | 'reload'
 
+export type MascotPose = 'lost' | 'error' | 'rotate'
+
 export type EndNoticeText = {
   readonly title: string
   readonly body: string
   readonly action: EndNoticeAction
+  readonly mascot: MascotPose | null
 }
 
 const END_TEXT: Record<ConnectionEnd, EndNoticeText> = {
@@ -44,36 +47,43 @@ const END_TEXT: Record<ConnectionEnd, EndNoticeText> = {
     title: 'Phiên vào phòng đã hết hiệu lực',
     body: 'Hãy vào lại phòng bằng tên của bạn.',
     action: 'rejoin',
+    mascot: 'error',
   },
   kicked: {
     title: 'Bạn đã bị mời ra khỏi phòng',
     body: 'Chủ phòng đã mời bạn ra.',
     action: 'home',
+    mascot: null,
   },
   session_replaced: {
     title: 'Phòng đang mở ở nơi khác',
     body: 'Bạn vừa mở phòng này trên thiết bị hoặc thẻ khác.',
     action: 'reconnect',
+    mascot: null,
   },
   room_closed: {
     title: 'Phòng đã đóng',
     body: 'Phòng không còn hoạt động.',
     action: 'home',
+    mascot: 'lost',
   },
   reload_required: {
     title: 'Cần tải lại trang',
     body: 'Phiên bản trò chơi đã thay đổi.',
     action: 'reload',
+    mascot: 'error',
   },
   left: {
     title: 'Bạn đã rời phòng',
     body: '',
     action: 'home',
+    mascot: null,
   },
   room_gone: {
     title: 'Phòng không còn tồn tại',
     body: 'Có thể server vừa khởi động lại hoặc phòng đã bị xóa.',
     action: 'home',
+    mascot: 'lost',
   },
 }
 
@@ -86,6 +96,10 @@ export function httpFailureText(failure: HttpFailure): string {
     case 'unexpected':
       return `Server trả về dữ liệu không đọc được (mã ${failure.status}).`
   }
+}
+
+export function lookupMascot(failure: HttpFailure): MascotPose {
+  return failure.kind === 'server' && failure.code === 'not_found' ? 'lost' : 'error'
 }
 
 export function commandErrorText(code: RequestFailureCode): string {

@@ -1,0 +1,28 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 22rem);
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: calc(env(safe-area-inset-top) + 1rem) calc(env(safe-area-inset-right) + 1rem)
+    calc(env(safe-area-inset-bottom) + 1rem) calc(env(safe-area-inset-left) + 1rem);
+  background: var(--color-night);
+}
+
+.overlay > img {
+  width: auto;
+  max-width: 100%;
+  height: min(14rem, 70dvh);
+  margin: 0 0 0 auto;
+}
+
+.text {
+  text-align: center;
+}
+
+.body {
+  margin: 0.6rem 0 0;
+}

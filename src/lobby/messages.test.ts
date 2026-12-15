@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { commandErrorText, endNoticeText, httpFailureText } from './messages'
+import { commandErrorText, endNoticeText, httpFailureText, lookupMascot } from './messages'
 
 describe('httpFailureText', () => {
   it('maps server codes, not the raw server message', () => {
@@ -32,5 +32,24 @@ describe('endNoticeText', () => {
     expect(endNoticeText('reload_required').action).toBe('reload')
     expect(endNoticeText('kicked').action).toBe('home')
     expect(endNoticeText('room_gone').action).toBe('home')
+  })
+})
+
+describe('mascot', () => {
+  it('phòng không còn thì sói đi lạc, lỗi phiên thì sói vấp dây', () => {
+    expect(endNoticeText('room_gone').mascot).toBe('lost')
+    expect(endNoticeText('room_closed').mascot).toBe('lost')
+    expect(endNoticeText('auth_failed').mascot).toBe('error')
+    expect(endNoticeText('kicked').mascot).toBeNull()
+  })
+
+  it('tra phòng: chỉ not_found mới là đi lạc', () => {
+    expect(
+      lookupMascot({ kind: 'server', status: 404, code: 'not_found', message: 'không thấy' }),
+    ).toBe('lost')
+    expect(
+      lookupMascot({ kind: 'server', status: 500, code: 'internal_error', message: 'lỗi' }),
+    ).toBe('error')
+    expect(lookupMascot({ kind: 'network' })).toBe('error')
   })
 })

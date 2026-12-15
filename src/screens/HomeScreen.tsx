@@ -8,6 +8,7 @@ import { Panel, Screen } from '../components/Screen'
 import { Heading, Title } from '../components/Title'
 import { httpFailureText } from '../lobby/messages'
 import { checkNickname, nicknameProblemText, normalizeRoomCode } from '../lobby/validation'
+import { BookIcon } from './roles/BookIcon'
 import styles from './HomeScreen.module.css'
 
 export function HomeScreen() {
@@ -98,8 +99,14 @@ export function HomeScreen() {
         </form>
       </Panel>
 
-      <Button variant="secondary" onClick={() => navigate('/roles')}>
-        Thư viện vai trò
+      <Button
+        variant="secondary"
+        className={styles.library}
+        aria-label="Thư viện vai trò"
+        title="Thư viện vai trò"
+        onClick={() => navigate('/roles')}
+      >
+        <BookIcon />
       </Button>
     </Screen>
   )

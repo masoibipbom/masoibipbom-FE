@@ -4,16 +4,18 @@ import { credentialStore, roomsApi } from '../app/services'
 import { CornerSoundToggle } from '../audio/SoundToggle'
 import { Button } from '../components/Button'
 import { ErrorText, Field } from '../components/Field'
+import { Mascot } from '../components/Mascot'
 import { Panel, Screen } from '../components/Screen'
-import { httpFailureText } from '../lobby/messages'
+import { httpFailureText, lookupMascot } from '../lobby/messages'
 import { checkNickname, nicknameProblemText, normalizeRoomCode } from '../lobby/validation'
+import type { HttpFailure } from '../net/http'
 import type { RoomInfoResponse } from '../protocol/generated/RoomInfoResponse'
 import styles from './JoinScreen.module.css'
 
 type RoomLookup =
   | { readonly kind: 'loading' }
   | { readonly kind: 'found'; readonly info: RoomInfoResponse }
-  | { readonly kind: 'failed'; readonly message: string }
+  | { readonly kind: 'failed'; readonly failure: HttpFailure }
 
 export function JoinScreen() {
   const { code: rawCode = '' } = useParams()
@@ -22,8 +24,13 @@ export function JoinScreen() {
     return (
       <Screen>
         <Panel>
-          <p>Mã phòng không hợp lệ.</p>
-          <Link to="/">Về màn hình chính</Link>
+          <div className={styles.failed}>
+            <Mascot pose="lost" />
+            <ErrorText>Mã phòng không hợp lệ.</ErrorText>
+          </div>
+          <Link className={styles.back} to="/">
+            Về màn hình chính
+          </Link>
         </Panel>
       </Screen>
     )
@@ -51,7 +58,7 @@ function JoinRoom({ code }: { code: string }) {
       setLookup(
         result.ok
           ? { kind: 'found', info: result.data }
-          : { kind: 'failed', message: httpFailureText(result.failure) },
+          : { kind: 'failed', failure: result.failure },
       )
     })
     return () => {
@@ -110,7 +117,12 @@ function JoinRoom({ code }: { code: string }) {
         </div>
 
         {lookup.kind === 'loading' && <p className={styles.note}>Đang tìm phòng…</p>}
-        {lookup.kind === 'failed' && <ErrorText>{lookup.message}</ErrorText>}
+        {lookup.kind === 'failed' && (
+          <div className={styles.failed}>
+            <Mascot pose={lookupMascot(lookup.failure)} />
+            <ErrorText>{httpFailureText(lookup.failure)}</ErrorText>
+          </div>
+        )}
         {blocked && <ErrorText>{blocked}</ErrorText>}
 
         {info && !blocked && (

@@ -3,7 +3,9 @@
 }
 
 .title {
+  gap: 0.35rem;
   margin-bottom: 0.75rem;
+  font-size: clamp(0.8rem, 4.4vw, 1.2rem);
 }
 
 .body {

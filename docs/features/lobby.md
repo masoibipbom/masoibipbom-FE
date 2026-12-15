@@ -19,6 +19,7 @@ Hợp đồng gốc nằm ở BE: `docs/features/rooms.md` (HTTP) và `docs/feat
 | Khác          | Chuyển về `/`                                          | [App.tsx](../../src/App.tsx)                                     |
 
 - Đường dẫn `/join/{CODE}` theo tài liệu BE. `/room/:code` do Claude chọn.
+- Lần đầu mở `/`, `/join/:code` hoặc `/roles` thì [ảnh bìa](cover.md) hiện trước, chạm mới vào màn hình.
 - `VITE_API_URL` thiếu hoặc sai thì mọi đường dẫn chỉ hiện thông báo lỗi cấu hình.
 - Mở thẳng `/join/...` hay `/room/...` cần server trả `index.html` cho mọi đường dẫn. `pnpm dev` đã làm vậy; trên Vercel dùng rewrite trong [vercel.json](../../vercel.json), xem [deploy.md](deploy.md).
 
@@ -83,6 +84,14 @@ Lệnh đi qua `useCommand()` ([room-commands.ts](../../src/screens/room/room-co
 | `reload_required`  | Cần tải lại trang                   | Tải lại trang                                |
 | `room_gone`        | Phòng không còn tồn tại             | Về màn hình chính                            |
 | `left`             | Không hiện, về thẳng màn hình chính | —                                            |
+
+**Mascot sói** ([Mascot.tsx](../../src/components/Mascot.tsx), anh trai yêu cầu ngày 2026-12-15), ảnh trang trí nên `alt` rỗng:
+
+- Sói đi lạc (`lost`): `room_gone`, `room_closed`; ở `/join/:code` khi BE trả `not_found` hoặc mã sai định dạng.
+- Sói vấp dây (`error`): `auth_failed`, `reload_required`; ở `/join/:code` khi tra phòng gặp lỗi khác (mất mạng, server lỗi).
+- `kicked`, `session_replaced` và phòng đầy hoặc đang chơi thì không có ảnh, vì không phải lỗi (Claude chọn).
+
+Ảnh không nằm trong danh sách tải trước; khi mất mạng có thể chưa tải được, lúc đó chỉ còn chữ. Nguồn ảnh: [mascot-prompt.md](../mascot-prompt.md).
 
 "Dùng ở máy này" chỉ chạy khi người dùng bấm, nên hai thiết bị không tự giành phiên của nhau (Claude chọn).
 

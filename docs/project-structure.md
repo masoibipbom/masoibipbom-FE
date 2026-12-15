@@ -27,6 +27,8 @@
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
 │   ├── cutscenes/         # 13 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
+│   ├── mascot/            # ảnh sói: lost.webp, error.webp (màn báo lỗi), rotate.webp (nhắc cầm dọc máy), xem mascot-prompt.md
+│   ├── cover.webp         # ảnh bìa động khi mở game, xem features/cover.md và cover-prompt.md
 │   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 9 vai, WebP 1024×1536, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
@@ -39,7 +41,7 @@
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 └── src/
     ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục, gọi blockZoom() và blockSwipeNavigation()
-    ├── App.tsx            # router + HistoryGuard + cảnh 3D nền; báo lỗi khi thiếu VITE_API_URL
+    ├── App.tsx            # router + HistoryGuard + cảnh 3D nền + ảnh bìa + RotateNotice; báo lỗi khi thiếu VITE_API_URL
     ├── vite-env.d.ts      # khai kiểu cho import.meta.env.VITE_API_URL
     ├── config.ts          # resolveEndpoints: URL HTTP và WebSocket của BE
     ├── protocol/
@@ -60,7 +62,10 @@
     │   ├── no-zoom.ts     # blockZoom: chặn cử chỉ chụm và Ctrl + cuộn, xem features/no-zoom.md
     │   ├── no-swipe.ts    # blockSwipeNavigation: chặn chạm sát mép và kéo xuống tải lại, xem features/swipe-lock.md
     │   ├── history-guard.ts # đẩy mục lịch sử trùng URL để Back không rời trang, xem features/swipe-lock.md
+    │   ├── orientation.ts # nhận biết điện thoại nằm ngang, thử khóa hướng dọc, xem features/cover.md
+    │   ├── RotateNotice.tsx # lớp phủ nhắc cầm dọc máy
     │   └── HistoryGuard.tsx # gắn history-guard theo location của react-router
+    ├── cover/             # ảnh bìa khi mở game: khi nào hiện, màn bìa chạm để vào, xem features/cover.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
@@ -68,7 +73,7 @@
     ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
     ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha
-    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode, SkullIcon, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
+    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode, SkullIcon, Mascot, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên

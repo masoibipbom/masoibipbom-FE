@@ -34,17 +34,17 @@ describe('cardRotation', () => {
 })
 
 describe('titleLayout', () => {
-  it('đặt chữ ở giữa dải tên của thẻ đang nằm giữa khung', () => {
+  it('đặt chữ nhích lên trên tâm dải tên của thẻ đang nằm giữa khung', () => {
     const layout = titleLayout(3, 32, 6)
     expect(layout.cardShare).toBeCloseTo(3 / (12 * Math.tan((16 * Math.PI) / 180)))
     const cardBottom = (1 - layout.cardShare) / 2
-    expect(layout.bottomShare).toBeCloseTo(cardBottom + layout.cardShare * 0.13)
+    expect(layout.bottomShare).toBeCloseTo(cardBottom + layout.cardShare * 0.145)
   })
 
   it('không vượt quá khung khi thẻ to hơn tầm nhìn', () => {
     const layout = titleLayout(10, 32, 1)
     expect(layout.cardShare).toBe(1)
-    expect(layout.bottomShare).toBeCloseTo(0.13)
+    expect(layout.bottomShare).toBeCloseTo(0.145)
   })
 })
 

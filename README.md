@@ -13,6 +13,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Vào phòng và phòng chờ](docs/features/lobby.md)
   - [Cảnh làng 3D](docs/features/village-scene.md): model Kenney CC0, bố trí, hiệu năng
   - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, font Texturina
+  - [Ảnh bìa và chặn màn hình ngang](docs/features/cover.md): chạm để vào, bật tiếng, nhắc cầm dọc máy
   - [Màn hình tải asset khi vào phòng](docs/features/loading-screen.md): tiến độ, nút Vào luôn, tải video tới mốc phát được
   - [Màn hình trong ván và cutscene](docs/features/in-game.md)
   - [Thư viện vai trò](docs/features/role-library.md): trang `/roles` và lớp phủ trong phòng, luật của 9 vai
@@ -24,6 +25,8 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Triển khai lên Vercel](docs/features/deploy.md): `vercel.json`, biến môi trường, CORS của BE
 - [Hướng dẫn cho AI agent và quy ước dự án](AGENTS.md)
 - [Prompt tạo ảnh thẻ vai](docs/card-art-prompt.md): quy cách file và prompt cho 10 lá thẻ
+- [Prompt tạo ảnh bìa](docs/cover-prompt.md): ảnh dọc hiện khi mở game
+- [Prompt tạo ảnh mascot](docs/mascot-prompt.md): con sói cho trang lỗi và phòng không tồn tại
 - Luật chơi và giao thức với server nằm trong repo BE: `docs/game-rules.md`, `docs/features/rooms.md`, `docs/features/realtime-protocol.md`
 
 ## 1. Cài đặt
