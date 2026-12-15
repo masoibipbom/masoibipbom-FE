@@ -3,7 +3,11 @@ import gsap from 'gsap'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Fog, PerspectiveCamera } from 'three'
 import type { PlayerView } from '../protocol/generated/PlayerView'
+import type { FilmBeat } from '../film/build-film'
+import { useFilm, useFilmBeat } from '../film/film-store'
+import { roleName } from '../game/labels'
 import { bySeat } from '../game/players'
+import type { FilmPlayer } from '../protocol/generated/FilmPlayer'
 import { useRoom } from '../store/room-store'
 import { Avatar } from './Avatar'
 import { characterForSeat } from './characters'
@@ -24,6 +28,7 @@ import {
   ZOOM_SECS,
   zoomFactor,
 } from './camera-path'
+import { FilmLinks } from './FilmLinks'
 import { cameraDistance, circleRadius, seatPlacements, standingPlacements } from './layout'
 
 const CAMERA_EASE = 4
@@ -133,22 +138,55 @@ function CameraRig({ radius }: { radius: number }) {
   return null
 }
 
+type Seated = Pick<
+  PlayerView,
+  'id' | 'nickname' | 'seat' | 'connected' | 'alive' | 'is_host' | 'role' | 'turned'
+>
+
+function filmSeats(
+  cast: readonly FilmPlayer[],
+  beat: FilmBeat,
+  hostId: string | undefined,
+): readonly Seated[] {
+  return cast.map((player) => ({
+    ...player,
+    connected: true,
+    alive: !beat.dead.has(player.id),
+    turned: beat.turned.has(player.id),
+    is_host: player.id === hostId,
+  }))
+}
+
 export function Gathering() {
   const players = useRoom((state) => (state.end === null ? state.view?.players : undefined))
   const youId = useRoom((state) => state.view?.you.player_id)
-  const seated = useMemo(
-    () => (players ?? []).filter((player) => !player.is_spectator).sort(bySeat),
-    [players],
+  const hostId = useRoom((state) => state.view?.room.host_id)
+  const beat = useFilmBeat()
+  const beatIndex = useFilm((state) => state.index)
+  const cast = useFilm((state) => state.cast)
+  const seated = useMemo<readonly Seated[]>(
+    () =>
+      beat === null
+        ? (players ?? []).filter((player) => !player.is_spectator).sort(bySeat)
+        : filmSeats(cast, beat, hostId),
+    [players, beat, cast, hostId],
   )
   const standing = useMemo(
     () => (players ?? []).filter((player) => player.is_spectator).sort(bySeat),
     [players],
   )
   const radius = circleRadius(seated.length)
-  const seats = seatPlacements(seated.length, radius)
+  const seats = useMemo(() => seatPlacements(seated.length, radius), [seated.length, radius])
   const spots = standingPlacements(standing.length, radius)
 
-  const avatar = (player: PlayerView, index: number, pose: 'sit' | 'idle') => {
+  const places = new Map(
+    seated.flatMap((player, index) => {
+      const seat = seats[index]
+      return seat ? [[player.id, seat] as const] : []
+    }),
+  )
+
+  const avatar = (player: Seated, index: number, pose: 'sit' | 'idle') => {
     const placement = (pose === 'sit' ? seats : spots)[index]
     if (!placement) {
       return null
@@ -165,6 +203,8 @@ export function Gathering() {
           isHost={player.is_host}
           connected={player.connected}
           alive={player.alive}
+          role={beat !== null && player.role !== null ? roleName(player.role, player.turned) : null}
+          focused={beat?.focus.includes(player.id) ?? false}
         />
       </Suspense>
     )
@@ -174,6 +214,7 @@ export function Gathering() {
     <>
       {seated.map((player, index) => avatar(player, index, 'sit'))}
       {standing.map((player, index) => avatar(player, index, 'idle'))}
+      {beat !== null && <FilmLinks key={beatIndex} links={beat.links} places={places} />}
       <CameraRig radius={radius} />
     </>
   )

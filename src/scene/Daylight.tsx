@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import { Color, type DirectionalLight, Fog, type Group, type HemisphereLight } from 'three'
 import { useStore } from 'zustand'
+import { useFilmBeat } from '../film/film-store'
 import { useRoom } from '../store/room-store'
 import { cameraMode } from './camera-mode'
 import { FOG_FAR, FOG_NEAR } from './camera-path'
@@ -85,7 +86,9 @@ function buildLooks(palette: Palette): Record<DayPeriod, Look> {
 }
 
 export function Daylight({ palette }: { palette: Palette }) {
-  const day = useRoom((state) => isDaytime(state.view?.phase.kind))
+  const phaseDay = useRoom((state) => isDaytime(state.view?.phase.kind))
+  const filmNight = useFilmBeat()?.night
+  const day = filmNight === undefined ? phaseDay : !filmNight
   const inLobby = useRoom((state) => state.view?.room.status === 'lobby')
   const loading = useStore(cameraMode, (state) => state.overview)
   const cycling = inLobby || loading

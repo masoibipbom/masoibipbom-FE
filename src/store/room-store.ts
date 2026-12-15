@@ -5,6 +5,7 @@ import type { ConnectionEnd } from '../protocol/constants'
 import type { ChatPhrase } from '../protocol/generated/ChatPhrase'
 import type { Cutscene } from '../protocol/generated/Cutscene'
 import type { ErrorCode } from '../protocol/generated/ErrorCode'
+import type { FilmView } from '../protocol/generated/FilmView'
 import type { ServerMessage } from '../protocol/generated/ServerMessage'
 import type { StateView } from '../protocol/generated/StateView'
 import { clockOffsetMs } from './clock'
@@ -19,6 +20,11 @@ export type ChatMessage = {
   readonly seq: number
 }
 
+export type RoomFilm = {
+  readonly view: FilmView
+  readonly autoplay: boolean
+}
+
 export type RoomSnapshot = {
   readonly status: ConnectionStatus | 'idle'
   readonly end: ConnectionEnd | null
@@ -29,6 +35,7 @@ export type RoomSnapshot = {
   readonly cutsceneSeq: number
   readonly chats: Readonly<Record<string, ChatMessage | undefined>>
   readonly chatSeq: number
+  readonly film: RoomFilm | null
   readonly lastError: RoomError | null
 }
 
@@ -54,6 +61,7 @@ const initialSnapshot: RoomSnapshot = {
   cutsceneSeq: 0,
   chats: {},
   chatSeq: 0,
+  film: null,
   lastError: null,
 }
 
@@ -72,6 +80,7 @@ export function applyServerMessage(
       return {
         view: message.data,
         clockOffsetMs: clockOffsetMs(message.data.server_time, receivedAt),
+        film: message.data.room.status === 'game_over' ? current.film : null,
       }
     case 'cutscene':
       return { cutscenes: [...current.cutscenes, message.data.id] }
@@ -80,6 +89,8 @@ export function applyServerMessage(
       const { player_id: playerId, phrase } = message.data
       return { chats: { ...current.chats, [playerId]: { phrase, seq } }, chatSeq: seq }
     }
+    case 'film':
+      return { film: { view: message.data, autoplay: current.cutscenes.length > 0 } }
     case 'error':
       return { lastError: { code: message.data.code, message: message.data.message } }
     case 'ack':

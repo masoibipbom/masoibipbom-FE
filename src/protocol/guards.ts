@@ -35,6 +35,8 @@ export function isServerMessage(value: unknown): value is ServerMessage {
       return isObject(data) && hasString(data, 'id')
     case 'chat':
       return isObject(data) && hasString(data, 'player_id') && isChatPhrase(data.phrase)
+    case 'film':
+      return isObject(data) && Array.isArray(data.players) && Array.isArray(data.entries)
     case 'ack':
       return isObject(data)
     case 'error':

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
 import { Heading } from '../../../components/Title'
+import { hasFilm } from '../../../film/build-film'
+import { playFilm } from '../../../film/film-store'
 import {
   NO_WINNER_TEXT,
   ROLE_DESCRIPTIONS,
@@ -14,6 +16,7 @@ import { isTargetAction } from '../../../game/prompt'
 import { knowsWolfTeam } from '../../../game/role-review'
 import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
+import { useRoom } from '../../../store/room-store'
 import { useCommand } from '../room-commands'
 import { RoleCard3D } from '../../../scene/RoleCard3D'
 import { TargetPrompt } from './TargetPrompt'
@@ -137,10 +140,23 @@ export function Deaths({ view, empty }: { view: StateView; empty: string | null 
   )
 }
 
+function VillageHunch({ view }: { view: StateView }) {
+  const suspects = view.phase.suspects
+  if (suspects.length === 0) {
+    return null
+  }
+  return (
+    <p className={styles.highlight}>
+      Đêm qua làng nghi {playerDirectory(view.players).names(suspects)} nhất.
+    </p>
+  )
+}
+
 export function DawnPanel({ view }: { view: StateView }) {
   return (
     <div className={styles.stack}>
       <Deaths view={view} empty="Đêm qua không ai chết." />
+      <VillageHunch view={view} />
       <IdleText view={view} />
     </div>
   )
@@ -153,6 +169,7 @@ export function DiscussionPanel({ view }: { view: StateView }) {
         Mọi người thảo luận trực tiếp, tìm ra Sói rồi chuẩn bị bỏ phiếu.
       </p>
       <Deaths view={view} empty={null} />
+      <VillageHunch view={view} />
       <IdleText view={view} />
     </div>
   )
@@ -173,6 +190,7 @@ export function HunterPanel({ view }: { view: StateView }) {
 
 export function GameOverPanel({ view }: { view: StateView }) {
   const back = useCommand()
+  const film = useRoom((state) => state.film?.view ?? null)
   const result = view.phase.result
   const winners = new Set(result?.winners ?? [])
   const youAreHost = view.room.host_id === view.you.player_id
@@ -196,6 +214,11 @@ export function GameOverPanel({ view }: { view: StateView }) {
           </li>
         ))}
       </ul>
+      {film !== null && hasFilm(film) && (
+        <Button variant="secondary" onClick={() => playFilm(film, result)}>
+          Xem lại cuốn phim sự thật
+        </Button>
+      )}
       {youAreHost ? (
         <Button busy={back.pending} onClick={() => void back.send({ type: 'return_to_lobby' })}>
           Về phòng chờ

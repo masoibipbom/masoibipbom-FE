@@ -4,6 +4,9 @@ import { credentialStore, roomsApi } from '../../app/services'
 import { watchChatExpiry } from '../../chat/chat-expiry'
 import { endpoints } from '../../config'
 import { CutsceneStage } from '../../cutscene/CutsceneStage'
+import { FilmScreen } from '../../film/FilmScreen'
+import { useFilmBeat } from '../../film/film-store'
+import { useFilmDirector } from '../../film/use-film-director'
 import { roomAssets } from '../../loading/assets'
 import { browserLoaders } from '../../loading/browser-loaders'
 import { roomPreload, useRoomPreload } from '../../loading/preload-store'
@@ -41,6 +44,8 @@ function Room({ code }: { code: string }) {
   const preloaded = useRoomPreload((state) => state.finished)
   const [skipped, setSkipped] = useState(false)
   const assetsReady = preloaded || skipped
+  const filmBeat = useFilmBeat()
+  useFilmDirector()
 
   const commands = useMemo<RoomCommands>(
     () => ({
@@ -114,7 +119,13 @@ function Room({ code }: { code: string }) {
         </div>
       )}
       <CutsceneStage>
-        {view.room.status === 'lobby' ? <Lobby view={view} /> : <GameScreen view={view} />}
+        {view.room.status === 'lobby' ? (
+          <Lobby view={view} />
+        ) : filmBeat === null ? (
+          <GameScreen view={view} />
+        ) : (
+          <FilmScreen beat={filmBeat} />
+        )}
       </CutsceneStage>
     </RoomCommandsContext>
   )

@@ -41,6 +41,27 @@ describe('room store', () => {
     expect(store.getState().cutsceneSeq).toBe(1)
   })
 
+  it('phim tới cùng video kết thì tự chiếu; tới lúc kết nối lại thì không; về phòng chờ thì bỏ', () => {
+    const film = { players: [], entries: [] }
+    const gameOver = (version: number) => {
+      const state = lobbyState(version)
+      return { ...state, room: { ...state.room, status: 'game_over' as const } }
+    }
+    const store = createRoomStore()
+    store.getState().receive({ type: 'cutscene', data: { id: 'win_village' } }, 0)
+    store.getState().receive({ type: 'film', data: film }, 0)
+    store.getState().receive({ type: 'state', data: gameOver(2) }, 0)
+    expect(store.getState().film).toEqual({ view: film, autoplay: true })
+
+    store.getState().receive({ type: 'state', data: lobbyState(3) }, 0)
+    expect(store.getState().film).toBeNull()
+
+    store.getState().reset()
+    store.getState().receive({ type: 'state', data: gameOver(4) }, 0)
+    store.getState().receive({ type: 'film', data: film }, 0)
+    expect(store.getState().film?.autoplay).toBe(false)
+  })
+
   it('giữ câu chat mới nhất của từng người và chỉ xóa đúng câu đã hết giờ', () => {
     const store = createRoomStore()
     store.getState().receive({ type: 'chat', data: { player_id: 'p1', phrase: 'crying' } }, 0)

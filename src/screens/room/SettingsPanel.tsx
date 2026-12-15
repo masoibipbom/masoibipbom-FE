@@ -133,6 +133,11 @@ export function SettingsPanel({ settings, editable }: SettingsPanelProps) {
             update({ witch_sees_bite_after_save: !settings.witch_sees_bite_after_save })
           }
         />
+        <Switch
+          label="Linh cảm của làng: sáng ra báo ai bị nghi nhất"
+          checked={settings.announce_suspects}
+          onChange={() => update({ announce_suspects: !settings.announce_suspects })}
+        />
       </fieldset>
 
       <ErrorText>{error}</ErrorText>

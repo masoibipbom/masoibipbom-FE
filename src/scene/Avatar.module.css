@@ -29,6 +29,26 @@
   background: var(--color-night);
 }
 
+.focused {
+  outline: 2px solid var(--color-sunrise);
+}
+
+.role {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  padding-top: 0.15rem;
+  color: var(--color-sunrise);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-shadow:
+    0 0 0.3em var(--color-night),
+    0 0 0.3em var(--color-night);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
 .offline {
   opacity: 0.55;
 }

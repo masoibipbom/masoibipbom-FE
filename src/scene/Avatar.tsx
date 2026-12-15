@@ -18,6 +18,8 @@ export type AvatarProps = {
   readonly isHost: boolean
   readonly connected: boolean
   readonly alive: boolean
+  readonly role?: string | null
+  readonly focused?: boolean
 }
 
 const CHARACTER_SCALE = 1.6
@@ -80,6 +82,8 @@ export function Avatar({
   isHost,
   connected,
   alive,
+  role = null,
+  focused = false,
 }: AvatarProps) {
   const gltf = useGLTF(characterUrl(model), false, false)
   const instance = useMemo(() => instantiate(gltf.scene), [gltf.scene])
@@ -122,6 +126,7 @@ export function Avatar({
     isHost && styles.host,
     !connected && styles.offline,
     !alive && styles.dead,
+    focused && styles.focused,
   ]
     .filter(Boolean)
     .join(' ')
@@ -136,6 +141,7 @@ export function Avatar({
         zIndexRange={[10, 0]}
       >
         <span className={labelClass}>{nickname}</span>
+        {role !== null && <span className={styles.role}>{role}</span>}
       </Html>
       <ChatBubble playerId={playerId} height={LABEL_HEIGHT[alive ? pose : 'die']} />
     </group>
