@@ -14,6 +14,9 @@ export const ROLE_NAMES: Record<RoleView, string> = {
   cupid: 'Cupid',
   half_wolf: 'Bán sói',
   jester: 'Gã hề',
+  traitor: 'Kẻ phản bội',
+  bear_tamer: 'Người nuôi gấu',
+  elder: 'Già làng',
 }
 
 export const TURNED_ROLE_NAME = 'Bán sói (đã hóa Sói)'
@@ -37,6 +40,12 @@ export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
     'Bạn thuộc phe Dân, ban đêm không có hành động. Nếu bị Sói cắn mà không được cứu, bạn không chết mà hóa Sói và từ đêm sau thức dậy cùng bầy Sói.',
   jester:
     'Bạn chơi một mình, ban đêm không có hành động. Làm sao để cả làng treo cổ bạn: bị treo là bạn thắng ngay. Chết kiểu khác thì không thắng.',
+  traitor:
+    'Bạn thắng cùng phe Sói, kể cả khi đã chết. Bạn biết ai là Sói nhưng Sói không biết bạn, nên có thể cắn nhầm bạn. Ban đêm không có hành động, Tiên tri soi bạn ra Tốt.',
+  bear_tamer:
+    'Bạn thuộc phe Dân, ban đêm không có hành động. Mỗi sáng, nếu một trong hai người ngồi sát bên bạn là Sói còn sống thì cả làng nghe gấu gầm, không kèm tên ai.',
+  elder:
+    'Bạn thuộc phe Dân, ban đêm không có hành động. Bạn sống sót qua lần đầu bị Sói cắn trúng. Nếu làng treo cổ bạn, các vai đặc biệt của phe Dân mất năng lực tới hết ván.',
 }
 
 export const PHASE_TITLES: Record<PhaseKindView, string> = {
