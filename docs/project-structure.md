@@ -57,7 +57,7 @@
     │   ├── services.ts    # roomsApi và credentialStore dùng chung cho các màn hình
     │   └── no-zoom.ts     # blockZoom: chặn cử chỉ chụm và Ctrl + cuộn, xem features/no-zoom.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
-    ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, useNow
+    ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
     ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha

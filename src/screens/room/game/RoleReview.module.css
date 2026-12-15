@@ -1,0 +1,71 @@
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  padding-inline: 0.6rem;
+}
+
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: calc(env(safe-area-inset-top) + 4rem) calc(env(safe-area-inset-right) + 1.25rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem) calc(env(safe-area-inset-left) + 1.25rem);
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--color-night) 94%, transparent);
+}
+
+.panel {
+  composes: panel from '../../../components/Screen.module.css';
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: min(21rem, 100%);
+  padding: 1rem 1.2rem 1.1rem;
+}
+
+.hold {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.6rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hold:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+.facts {
+  min-height: 6.5rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-mist);
+  font-size: 0.9rem;
+  text-align: center;
+}

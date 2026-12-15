@@ -1,9 +1,16 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { type Sound, SoundContext, useAudioEngine, useSound } from '../audio/sound-context'
 import { SoundToggle } from '../audio/SoundToggle'
 import { roomStore, useRoom } from '../store/room-store'
-import { CUTSCENE_FADE_SECS, CUTSCENE_WATCHDOG_MS, cutsceneUrl, shouldFadeOut } from './cutscenes'
+import {
+  CAPTION_SECS,
+  CUTSCENE_FADE_SECS,
+  CUTSCENE_WATCHDOG_MS,
+  cutsceneCaption,
+  cutsceneUrl,
+  shouldFadeOut,
+} from './cutscenes'
 import styles from './CutsceneStage.module.css'
 
 function unlockVideo(element: HTMLVideoElement): void {
@@ -26,6 +33,11 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
   const soundRef = useRef(soundOn)
   const current = useRoom((state) => state.cutscenes[0] ?? null)
   const seq = useRoom((state) => state.cutsceneSeq)
+  const caption = useRoom((state) => {
+    const id = state.cutscenes[0]
+    return id === undefined ? null : cutsceneCaption(id, state.view?.phase ?? null)
+  })
+  const [startedSeq, setStartedSeq] = useState<number | null>(null)
 
   useEffect(() => {
     soundRef.current = soundOn
@@ -65,6 +77,7 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
     let fading = false
     const fadeIn = () => {
       element.toggleAttribute('data-faded', false)
+      setStartedSeq(seq)
     }
     const fadeNearEnd = () => {
       if (fading || !shouldFadeOut(element.currentTime, element.duration, CUTSCENE_FADE_SECS)) {
@@ -135,6 +148,15 @@ export function CutsceneStage({ children }: { children: ReactNode }) {
           aria-hidden={current === null}
         >
           <video ref={video} className={styles.video} playsInline preload="auto" />
+          {caption !== null && startedSeq === seq && (
+            <p
+              key={seq}
+              className={styles.caption}
+              style={{ animationDuration: `${CAPTION_SECS}s` }}
+            >
+              {caption}
+            </p>
+          )}
           {current !== null && (
             <div className={styles.sound}>
               <SoundToggle />

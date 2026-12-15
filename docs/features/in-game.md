@@ -35,7 +35,7 @@ Sau đó anh trai cho phép Claude tự quyết theo phương án đề xuất. 
 
 [GameScreen.tsx](../../src/screens/room/game/GameScreen.tsx) thay cho câu chờ cũ trong `RoomScreen` khi `room.status` khác `lobby`.
 
-- **Thanh trên:** mã phòng và nút loa (bật/tắt tiếng). Ẩn nút QR và Mời vì người mới không vào được khi đang chơi.
+- **Thanh trên:** mã phòng, nút "Xem lại vai" (icon thẻ bài, xem _Xem lại vai_ bên dưới) và nút loa (bật/tắt tiếng). Ẩn nút QR và Mời vì người mới không vào được khi đang chơi.
 - **Đầu sheet:** tên pha (`Đêm 2 · lượt Bảo vệ`…) và đồng hồ. Chạm để **thu xuống** hoặc **mở lên** (anh trai yêu cầu, vì có máy bị sheet che mất cảnh 3D). Thu xuống thì chỉ còn thanh này ở đáy màn (khoảng 112px ở khổ 375×812, so với khoảng 585px khi mở), nhãn "Thu xuống"/"Mở lên", `aria-expanded`. Khi đang thu mà có `prompt` chưa gửi thì hiện nhãn "Cần thao tác" (`awaitsAction`). Ban đêm mọi người đều có `prompt` (kể cả thao tác giả) nên nhãn này không làm lộ vai. Sheet mặc định mở; không tự mở lại khi sang pha (Claude chọn). Thân sheet chỉ bị ẩn bằng `hidden`, không gỡ khỏi cây, nên lựa chọn đang dở không mất.
 - **Thân sheet**, theo thứ tự: bảng tạm dừng (nếu có), thông báo cặp đôi (nếu có), nội dung pha, bảng quản trò đứng ngoài (nếu có), nút quản trò (nếu có), nút "Xem chi tiết"/"Ẩn chi tiết" và phần chi tiết khi mở.
 
@@ -86,6 +86,17 @@ Từ F4: khi `you.lover_id` có giá trị và ván đang chạy, đầu sheet h
 
 Bán sói: khi `you.role = half_wolf` và `you.turned = true`, người còn sống và ván đang chạy, đầu sheet hiện "Đêm qua bạn bị Sói cắn và đã hóa Sói…" kèm tên đồng đội lấy từ `you.knowledge.wolf_team` (`TurnedNotice` trong `PhasePanels.tsx`), nút "Đã hiểu" để ẩn. Nơi hiện vai (bảng chi tiết, người vừa chết, kết quả hết ván) dùng `roleName(role, turned)`, nên Bán sói đã hóa hiện "Bán sói (đã hóa Sói)". FE không tự suy ra việc hóa Sói, chỉ đọc `turned` server gửi. Luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md).
 
+### Xem lại vai
+
+Anh trai yêu cầu ngày 2026-12-15: người chơi xem lại được vai của mình sau màn xem vai, nhưng không để người ngồi cạnh nhìn thấy.
+
+- **Khi nào có nút:** `reviewableRole(view)` trong [game/role-review.ts](../../src/game/role-review.ts) trả về vai khi `room.status = in_game`, pha là `night`, `dawn`, `hunter_shot`, `discussion` hoặc `vote`, và `you.role` có giá trị. Không có nút ở phòng chờ, màn xem vai (đã có thẻ ở đó) và lúc hết ván (vai đã công khai). Người đã chết vẫn có nút. Quản trò đứng ngoài không có vai nên không có nút.
+- **Nút:** icon thẻ bài trên thanh trên, cạnh nút loa, `aria-label`/`title` "Xem lại vai" ([RoleReview.tsx](../../src/screens/room/game/RoleReview.tsx)). Chạm thì mở lớp phủ (`createPortal` vào `body`, `z-index` 20 như lớp QR, nằm dưới lớp cutscene).
+- **Lớp phủ:** nền tối gần kín, khung đá rộng tối đa 21rem đặt gần đầu màn để thẻ không xê dịch khi chữ bên dưới đổi. Thẻ vai 3D (`RoleCard3D`, cao 14rem như màn xem vai) **luôn úp**, chỉ lật khi **nhấn giữ** thẻ; buông tay là thẻ úp lại. Trong lúc giữ, dưới thẻ hiện mô tả vai và đồng đội Sói (`RoleFacts`, dùng chung với màn xem vai); khi không giữ thì hiện câu nhắc "Che màn hình rồi nhấn giữ thẻ để xem vai…". Nút "Đóng" hoặc chạm ra ngoài khung để đóng. Lớp phủ tự gỡ khi sang pha không còn nút (ví dụ hết ván).
+- **Nhả thẻ:** thẻ úp lại khi `pointerup`, `pointercancel`, mất pointer capture, nút mất focus, cửa sổ mất focus (`blur`) hoặc trang bị ẩn (`visibilitychange`). Bàn phím: giữ phím cách hoặc Enter. Vùng thẻ đặt `touch-action: none`, `user-select: none`, `-webkit-touch-callout: none` và chặn `contextmenu` để nhấn giữ trên iPhone không bật menu hay bôi chọn chữ (chưa thử trên iPhone thật).
+- **Bán sói đã hóa** (`turned = true`, anh trai chốt): mặt thẻ vẫn là ảnh và tên "Bán sói"; bên dưới thêm dòng "Bạn đã hóa Sói và thuộc phe Sói." và đồng đội Sói từ `you.knowledge.wolf_team`. `knowsWolfTeam(role, turned)` quyết định có hiện dòng đồng đội: Sói, hoặc Bán sói đã hóa. Tên dài "Bán sói (đã hóa Sói)" không đặt lên mặt thẻ vì dải tên trên thẻ hẹp; trình đọc màn hình vẫn nghe "Vai của bạn: Bán sói (đã hóa Sói)".
+- Thả tay sinh sự kiện `click` nên có tiếng bấm `tap` khi bật tiếng (như mọi nút không phải `Button`).
+
 ### Đồng hồ
 
 `phaseClock(view, offset, now)` trong [store/clock.ts](../../src/store/clock.ts):
@@ -101,6 +112,7 @@ Bán sói: khi `you.role = half_wolf` và `you.turned = true`, người còn s�
 - Một thẻ `<video playsInline>` duy nhất, luôn được gắn, đặt trong lớp phủ toàn màn hình (`createPortal` vào `body`). Lớp phủ ẩn bằng `visibility: hidden` khi hàng đợi rỗng.
 - Phát cái đầu hàng đợi `cutscenes` của store. Hết video (`ended`), video lỗi (`error`) hoặc quá **20 giây** (`CUTSCENE_WATCHDOG_MS`, Claude chọn, dài hơn video dài nhất 15 giây) thì gọi `shiftCutscene()` sang cái tiếp theo.
 - **Chuyển cảnh mượt (anh trai yêu cầu 2026-12-14):** lớp phủ hiện dần trong 400ms khi bắt đầu và mờ dần trong 500ms khi hết hàng đợi để lộ lại cảnh 3D. Video bắt đầu ở trạng thái tối, hiện dần khi có sự kiện `playing`; khi còn 0,9 giây (`CUTSCENE_FADE_SECS`, `shouldFadeOut`) thì tối dần trong 700ms. Mốc này kiểm bằng `timeupdate`, sự kiện chỉ bắn khoảng 4 lần mỗi giây, nên thực tế bắt đầu mờ khi còn khoảng 0,65–0,9 giây. Cùng lúc tiếng video nhỏ dần qua `GainNode` (`engine.setVideoLevel`); khi bật tiếng, video được nối vào `AudioContext` bằng `createMediaElementSource`. Nhạc nền đang nhỏ lại cũng to dần lên trong khoảng 1 giây sau video. Thử trong trình duyệt: `night_falls` bắt đầu mờ ở 7,71/8,04 giây khi khoảng chờ còn 0,6 giây, nên đã nới ra 0,9; `no_winner` bắt đầu mờ ở 5,28/6,04 giây.
+- **Chữ "Đêm thứ N" trên video đêm xuống (anh trai yêu cầu 2026-12-15):** khi đang chiếu `night_falls`, lớp phủ hiện "Đêm thứ N" ở khoảng 22% chiều cao tính từ trên xuống (cộng safe area). Chữ dùng font game, màu nắng sớm, có bóng gỗ và quầng đêm. Số đêm lấy từ `phase.night` của `state`: BE gửi `cutscene` rồi gửi `state` ngay sau, lúc đó đã sang pha `night` của đêm mới (`after_game_change` rồi `broadcast_state` trong `room.rs` của BE). `cutsceneCaption(id, phase)` trong [cutscenes.ts](../../src/cutscene/cutscenes.ts) trả về chữ khi video là `night_falls`, pha là `night` và `night` có giá trị; ngoài ra trả về `null` và không hiện gì. Chữ chỉ bắt đầu khi video bắn sự kiện `playing`, và chỉ hiện trong **3 giây đầu** (`CAPTION_SECS`): hiện dần và trượt xuống trong khoảng 0,45 giây, giữ nguyên, rồi mờ đi từ giây 2,25 đến giây 3. Bật giảm chuyển động thì chỉ mờ, không trượt. Nếu `night_falls` phát sau `lynch` thì vẫn đúng số đêm, vì lúc đó `state` đã là đêm mới.
 - `play()` có tiếng bị trình duyệt chặn thì tự tắt tiếng rồi phát lại; vẫn lỗi thì bỏ qua video đó. Giao diện vẫn bám `state`, không chờ sự kiện của video.
 - Store có thêm `cutsceneSeq`, tăng mỗi lần `shiftCutscene`, để hai cutscene trùng tên liền nhau vẫn được phát hai lần.
 - **Nút loa** ([SoundToggle.tsx](../../src/audio/SoundToggle.tsx)) có ở thanh trên của phòng chờ, màn trong ván, góc lớp phủ khi đang chiếu, và từ 2026-12-15 ở góc trên bên phải màn hình chính và màn nhập tên (`CornerSoundToggle`). Từ 2026-12-14 nút chỉ có icon (anh trai yêu cầu): loa có sóng khi đang bật, loa gạch chéo khi đang tắt, vẽ bằng SVG trong mã như các icon khác của repo. Nút có `aria-pressed` và `aria-label`/`title` "Bật tiếng" hoặc "Tắt tiếng". Nút này điều khiển chung tiếng video, tiếng bấm và nhạc nền (xem _Âm thanh_). Khi bật lúc không có video, FE gọi `play()` rồi `pause()` ngay trong thao tác chạm để trình duyệt cho phép thẻ video đó phát có tiếng về sau. Nếu tiếng được bật từ màn hình chính (lúc đó chưa có thẻ video), lần chạm đầu tiên trong phòng sẽ làm việc mở khóa này. Video không phát có tiếng được thì FE tắt tiếng chung (cả nhạc) và phát video không tiếng. Trạng thái tiếng giữ nguyên khi đi từ màn hình chính vào phòng nhưng không lưu: tải lại trang thì trở về tắt tiếng.
@@ -170,11 +182,12 @@ Unit test (Vitest, môi trường Node, không có DOM):
 - `game/votes.test.ts`: gom phiếu theo mục tiêu, xếp theo ghế, phiếu trắng.
 - `game/moderator.test.ts`: nút quản trò theo chế độ, pha, tạm dừng; `canVoteResume`.
 - `game/players.test.ts`: tra tên, ghế; định dạng đồng hồ.
+- `game/role-review.test.ts`: pha nào có nút "Xem lại vai" (có cả người đã chết, không có người đứng ngoài), ai thấy đồng đội Sói (`knowsWolfTeam`).
 - `store/clock.test.ts`: `phaseClock` lúc chiếu cutscene, sau khi chiếu, tạm dừng giữa lúc chiếu.
 - `store/room-store.test.ts`: `cutsceneSeq`.
 - `scene/day-cycle.test.ts`: pha ngày/đêm, bước chuyển ánh sáng.
 - `scene/role-card.test.ts`: tiến độ lật, góc xoay và độ nhấc, thu nhỏ cỡ chữ theo độ rộng.
-- `cutscene/cutscenes.test.ts`: đủ 12 cutscene và mỗi cái có file trong `public/cutscenes/`.
+- `cutscene/cutscenes.test.ts`: đủ 12 cutscene và mỗi cái có file trong `public/cutscenes/`; chữ "Đêm thứ N" chỉ có ở `night_falls` khi `state` đã sang đêm.
 
 Đã thử bằng tay trong trình duyệt của Claude (Chromium, khổ 375×812) với BE local, 1 người thật làm chủ phòng ở `host_plays` + 4 bot bằng script Node:
 
@@ -182,6 +195,8 @@ Unit test (Vitest, môi trường Node, không có DOM):
 - Nút giữ 5 giây, tiếng bấm, nút loa (khổ 800×600, BE local, 1 người thật + 5 bot): bấm nhanh không kết thúc ván; giữ 2 giây rồi thả thì chữ hiện "Giữ thêm 4 giây…" rồi trở lại, ván vẫn chạy; giữ đủ 5 giây (bằng phím Enter) thì ván kết thúc và phát `no_winner`. Bật tiếng thì `AudioContext` chạy và mỗi lần bấm nút tạo `OscillatorNode` (đếm bằng script). Không nghe được tiếng thật trong trình duyệt của Claude. Nhạc nền chưa thử vì chưa có file.
 - Thu xuống/mở lên sheet (khổ 800×600 có ảnh chụp, khổ 375×812 đo bằng script): thanh thu gọn hiện tên pha, đồng hồ, "Mở lên" và "Cần thao tác" ở màn xem vai; mở lại thì thẻ vai và nút vẫn còn; "Xem chi tiết" mở danh sách người chơi.
 - F4, khổ 375×812 và 800×600, 1 người thật + 5 bot, có Cupid: chạm vào thẻ để lật (vai Phù thủy), nút Lật thẻ (vai Bảo vệ) với ảnh chụp giữa lúc lật và khi lật xong (chữ đúng chiều), texture mặt sau và mặt trước có dấu tiếng Việt, thông báo cặp đôi sau lượt Cupid và nút Đã hiểu, không có lỗi console mới. Chưa kiểm chứng bằng số liệu rằng cảnh làng ngừng vẽ trong lúc chiếu video (chỉ dựa vào prop `frameloop`).
+- **Chữ "Đêm thứ N" (2026-12-15) chưa thử trong trình duyệt**, mới qua lint, typecheck, test hàm thuần và build.
+- **"Xem lại vai" (2026-12-15) chưa thử trong trình duyệt**, mới qua lint, typecheck, test hàm thuần và build. Chưa thử trên iPhone thật: nhấn giữ có bật menu/kính lúp không, `pointercancel` khi cuộn hay chuyển app, hai WebGL context cùng lúc (cảnh làng + thẻ).
 - **Chưa thử trên màn của người thật:** hành động của Sói, Tiên tri, Bảo vệ, Phù thủy, Cupid, Thợ săn (bot đã gửi các lệnh này và server nhận, nhưng giao diện của các vai đó chưa được xem); quản trò đứng ngoài; `vote_resume` khi chủ phòng rớt mạng; tạm dừng do rớt mạng; chế độ `auto`.
 - **Chưa thử trên iPhone thật:** phát video có tiếng sau khi chạm "Bật tiếng" (cách mở khóa bằng `play()` + `pause()` chưa được kiểm chứng trên Safari iOS), `playsinline`, `preload="auto"` (Safari iOS có thể bỏ qua), hiệu năng cảnh 3D khi đổi ánh sáng, hai WebGL context cùng lúc ở màn xem vai (cảnh làng + thẻ), safe area của nút loa trên lớp phủ, tiếng bấm và nhạc nền trên Safari iOS (công tắc im lặng của iPhone có thể tắt tiếng Web Audio; nhạc nền có bị video cutscene ngắt không), nhấn giữ 5 giây bằng ngón tay thật.
 
@@ -189,6 +204,6 @@ Unit test (Vitest, môi trường Node, không có DOM):
 
 - Tải trước 12 video (khoảng 69 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
-- Màn xem vai mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
+- Màn xem vai và lớp "Xem lại vai" mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
 - Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.
 - Nút trong danh sách mục tiêu không có `aria-label` riêng; tên đọc ra là chữ trong nút.

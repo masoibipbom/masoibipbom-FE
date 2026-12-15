@@ -11,19 +11,39 @@ import {
 } from '../../../game/labels'
 import { bySeat, playerDirectory } from '../../../game/players'
 import { isTargetAction } from '../../../game/prompt'
+import { knowsWolfTeam } from '../../../game/role-review'
+import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { useCommand } from '../room-commands'
 import { RoleCard3D } from '../../../scene/RoleCard3D'
 import { TargetPrompt } from './TargetPrompt'
 import styles from './PhasePanels.module.css'
 
+export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
+  const { turned, knowledge } = view.you
+  const team = knowledge?.wolf_team ?? []
+  const directory = playerDirectory(view.players)
+  return (
+    <div className={styles.stack} role="status">
+      <p className={styles.srOnly}>Vai của bạn: {roleName(role, turned)}</p>
+      <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
+      {role === 'half_wolf' && turned && (
+        <p className={styles.highlight}>Bạn đã hóa Sói và thuộc phe Sói.</p>
+      )}
+      {knowsWolfTeam(role, turned) && (
+        <p className={styles.highlight}>
+          {team.length === 0 ? 'Bạn là Sói duy nhất.' : `Đồng đội Sói: ${directory.names(team)}.`}
+        </p>
+      )}
+    </div>
+  )
+}
+
 export function RoleReveal({ view }: { view: StateView }) {
   const [revealed, setRevealed] = useState(false)
   const ready = useCommand()
   const role = view.you.role
   const prompt = view.prompt?.action === 'ready' ? view.prompt : null
-  const team = view.you.knowledge?.wolf_team ?? []
-  const directory = playerDirectory(view.players)
 
   if (role === null) {
     return <p className={styles.text}>Mọi người đang xem vai của mình.</p>
@@ -38,17 +58,7 @@ export function RoleReveal({ view }: { view: StateView }) {
         onFlip={() => setRevealed((value) => !value)}
       />
       {revealed ? (
-        <div className={styles.stack} role="status">
-          <p className={styles.srOnly}>Vai của bạn: {ROLE_NAMES[role]}</p>
-          <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
-          {role === 'werewolf' && (
-            <p className={styles.highlight}>
-              {team.length === 0
-                ? 'Bạn là Sói duy nhất.'
-                : `Đồng đội Sói: ${directory.names(team)}.`}
-            </p>
-          )}
-        </div>
+        <RoleFacts view={view} role={role} />
       ) : (
         <p className={styles.text}>Che màn hình rồi chạm vào thẻ để xem vai của bạn.</p>
       )}

@@ -28,6 +28,59 @@
   opacity: 0;
 }
 
+.caption {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 22%);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding-inline: 1.5rem;
+  font-family: var(--font-game);
+  font-size: clamp(2rem, 10vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--color-sunrise);
+  text-shadow:
+    0 0.08em 0 var(--color-wood),
+    0 0 0.5em var(--color-night);
+  pointer-events: none;
+  opacity: 0;
+  animation-name: caption;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+@keyframes caption {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.6rem);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes caption {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    75% {
+      opacity: 1;
+    }
+  }
+}
+
 .sound {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 0.75rem);

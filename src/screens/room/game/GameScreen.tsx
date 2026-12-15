@@ -5,6 +5,7 @@ import { SoundToggle } from '../../../audio/SoundToggle'
 import { phaseTitle } from '../../../game/labels'
 import { formatClock } from '../../../game/players'
 import { awaitsAction } from '../../../game/prompt'
+import { reviewableRole } from '../../../game/role-review'
 import { useNow } from '../../../game/use-now'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { phaseClock } from '../../../store/clock'
@@ -22,6 +23,7 @@ import {
   NightPanel,
   RoleReveal,
 } from './PhasePanels'
+import { RoleReview } from './RoleReview'
 import { VotePanel } from './VotePanel'
 import styles from './GameScreen.module.css'
 
@@ -69,10 +71,12 @@ export function GameScreen({ view }: { view: StateView }) {
   const [open, setOpen] = useState(true)
   const [expanded, setExpanded] = useState(false)
   const { kind, night, step } = view.phase
+  const reviewRole = reviewableRole(view)
 
   return (
     <Screen align="stretch">
       <RoomHeader code={view.room.code} invite={false}>
+        {reviewRole !== null && <RoleReview view={view} role={reviewRole} />}
         <SoundToggle />
       </RoomHeader>
 

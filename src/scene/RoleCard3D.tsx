@@ -36,7 +36,7 @@ type CardProps = {
   readonly role: RoleView
   readonly revealed: boolean
   readonly palette: Palette
-  readonly onFlip: () => void
+  readonly onFlip: (() => void) | undefined
 }
 
 function useCardArt(url: string): HTMLImageElement | null {
@@ -122,13 +122,16 @@ type RoleCard3DProps = {
   readonly role: RoleView
   readonly title: string
   readonly revealed: boolean
-  readonly onFlip: () => void
+  readonly onFlip?: () => void
 }
 
 export function RoleCard3D({ role, title, revealed, onFlip }: RoleCard3DProps) {
   const [palette] = useState(documentPalette)
   return (
-    <div className={styles.stage} aria-hidden="true">
+    <div
+      className={onFlip ? `${styles.stage} ${styles.interactive}` : styles.stage}
+      aria-hidden="true"
+    >
       <Canvas
         frameloop="demand"
         dpr={[1, MAX_PIXEL_RATIO]}

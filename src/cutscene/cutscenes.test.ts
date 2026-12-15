@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { CUTSCENE_IDS, cutsceneUrl, shouldFadeOut } from './cutscenes'
+import type { PhaseView } from '../protocol/generated/PhaseView'
+import { lobbyState } from '../test/fixtures'
+import { CUTSCENE_IDS, cutsceneCaption, cutsceneUrl, shouldFadeOut } from './cutscenes'
+
+function phase(overrides: Partial<PhaseView>): PhaseView {
+  return { ...lobbyState(40).phase, ...overrides }
+}
 
 const PUBLIC_FILES = Object.keys(import.meta.glob('../../public/cutscenes/*.mp4')).map((path) =>
   path.replace('../../public', ''),
@@ -23,5 +29,19 @@ describe('shouldFadeOut', () => {
     expect(shouldFadeOut(10, 10, 0.6)).toBe(true)
     expect(shouldFadeOut(0, Number.NaN, 0.6)).toBe(false)
     expect(shouldFadeOut(0, Number.POSITIVE_INFINITY, 0.6)).toBe(false)
+  })
+})
+
+describe('cutsceneCaption', () => {
+  it('video đêm xuống ghi số đêm lấy từ state', () => {
+    expect(cutsceneCaption('night_falls', phase({ kind: 'night', night: 1 }))).toBe('Đêm thứ 1')
+    expect(cutsceneCaption('night_falls', phase({ kind: 'night', night: 3 }))).toBe('Đêm thứ 3')
+  })
+
+  it('không có chữ khi state chưa sang đêm, thiếu số đêm hoặc là video khác', () => {
+    expect(cutsceneCaption('night_falls', null)).toBeNull()
+    expect(cutsceneCaption('night_falls', phase({ kind: 'vote', night: null }))).toBeNull()
+    expect(cutsceneCaption('night_falls', phase({ kind: 'night', night: null }))).toBeNull()
+    expect(cutsceneCaption('lynch', phase({ kind: 'night', night: 2 }))).toBeNull()
   })
 })

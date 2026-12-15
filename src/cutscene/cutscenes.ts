@@ -1,4 +1,5 @@
 import type { Cutscene } from '../protocol/generated/Cutscene'
+import type { PhaseView } from '../protocol/generated/PhaseView'
 
 const CUTSCENE_SET: Record<Cutscene, true> = {
   night_falls: true,
@@ -31,4 +32,13 @@ export function shouldFadeOut(currentTime: number, duration: number, fadeSecs: n
 
 export function cutsceneUrl(id: Cutscene): string {
   return `/cutscenes/${id}.mp4`
+}
+
+export const CAPTION_SECS = 3
+
+export function cutsceneCaption(id: Cutscene, phase: PhaseView | null): string | null {
+  if (id !== 'night_falls' || phase?.kind !== 'night' || phase.night === null) {
+    return null
+  }
+  return `Đêm thứ ${phase.night}`
 }

@@ -4,6 +4,9 @@
   width: 100%;
   height: var(--card-stage-height);
   touch-action: manipulation;
+}
+
+.interactive {
   cursor: pointer;
 }
 
