@@ -12,6 +12,7 @@ import type { RoomConnection } from '../../net/connection'
 import { connectRoom } from '../../net/room-session'
 import { watchWake } from '../../net/wake'
 import { setOverview } from '../../scene/camera-mode'
+import { stopSpin } from '../../scene/camera-spin'
 import { resetZoom } from '../../scene/camera-zoom'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
@@ -63,6 +64,7 @@ function Room({ code }: { code: string }) {
     () => () => {
       setOverview(false)
       resetZoom()
+      stopSpin()
     },
     [],
   )

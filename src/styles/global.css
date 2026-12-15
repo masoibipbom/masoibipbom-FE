@@ -26,3 +26,7 @@ select,
 textarea {
   font-family: inherit;
 }
+
+html[data-scene-spin] main {
+  touch-action: pan-y;
+}

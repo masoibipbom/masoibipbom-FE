@@ -8,7 +8,7 @@ import { countPlayers, roleSetupText } from '../../lobby/settings'
 import type { StateView } from '../../protocol/generated/StateView'
 import { PlayerList } from './PlayerList'
 import { QuickChat } from './QuickChat'
-import { SceneZoom } from './SceneZoom'
+import { SceneControls } from './SceneControls'
 import { RoomHeader } from './RoomHeader'
 import { SettingsPanel } from './SettingsPanel'
 import { useCommand } from './room-commands'
@@ -32,7 +32,7 @@ export function Lobby({ view }: { view: StateView }) {
 
       <section className={styles.sheet} aria-label="Phòng chờ">
         <QuickChat view={view} />
-        <SceneZoom />
+        <SceneControls />
         <button
           type="button"
           className={styles.handle}

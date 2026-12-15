@@ -8,6 +8,7 @@ import { useRoom } from '../store/room-store'
 import { Avatar } from './Avatar'
 import { characterForSeat } from './characters'
 import { cameraMode } from './camera-mode'
+import { cameraSpin, coast } from './camera-spin'
 import { cameraZoom } from './camera-zoom'
 import {
   FLY_SECS,
@@ -91,6 +92,11 @@ function CameraRig({ radius }: { radius: number }) {
       return
     }
     frames.current += 1
+    if (!cameraSpin.dragging && cameraSpin.velocity !== 0) {
+      const next = coast(cameraSpin.angle, cameraSpin.velocity, delta)
+      cameraSpin.angle = next.angle
+      cameraSpin.velocity = next.velocity
+    }
     if (cameraMode.getState().overview) {
       orbit.current = orbitStep(orbit.current, delta)
     }
@@ -102,7 +108,7 @@ function CameraRig({ radius }: { radius: number }) {
     gatherDistance.current = gathered
     const pose = blendPose(
       {
-        angle: 0,
+        angle: cameraSpin.angle,
         elevation: GATHERING_ELEVATION,
         distance: gathered * zoom.current.value,
         lookY: GATHERING_LOOK_LIFT - radius * SHEET_SHIFT,

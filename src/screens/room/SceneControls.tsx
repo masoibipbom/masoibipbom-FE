@@ -1,14 +1,25 @@
+import gsap from 'gsap'
 import { useStore } from 'zustand'
 import { Button } from '../../components/Button'
-import { ZOOM_STEPS } from '../../scene/camera-path'
+import { wrapAngle, ZOOM_STEPS } from '../../scene/camera-path'
+import { cameraSpin, RESET_SECS } from '../../scene/camera-spin'
 import { cameraZoom, changeZoom } from '../../scene/camera-zoom'
-import styles from './SceneZoom.module.css'
+import styles from './SceneControls.module.css'
+import { useSceneSpin } from './use-scene-spin'
 
-export function SceneZoom() {
+function resetView(): void {
+  gsap.killTweensOf(cameraSpin)
+  cameraSpin.velocity = 0
+  cameraSpin.angle = wrapAngle(cameraSpin.angle)
+  gsap.to(cameraSpin, { angle: 0, duration: RESET_SECS, ease: 'power2.inOut' })
+}
+
+export function SceneControls() {
   const level = useStore(cameraZoom, (state) => state.level)
+  useSceneSpin()
   return (
     <div className={styles.edge}>
-      <div className={styles.column} role="group" aria-label="Thu phóng cảnh làng">
+      <div className={styles.column} role="group" aria-label="Góc nhìn cảnh làng">
         <Button
           variant="secondary"
           size="sm"
@@ -31,6 +42,16 @@ export function SceneZoom() {
         >
           <ZoomIcon plus={false} />
         </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          className={styles.button}
+          aria-label="Về góc nhìn gốc"
+          title="Về góc nhìn gốc"
+          onClick={resetView}
+        >
+          <ResetIcon />
+        </Button>
       </div>
     </div>
   )
@@ -41,6 +62,15 @@ function ZoomIcon({ plus }: { plus: boolean }) {
     <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
       <path d="M5 12h14" />
       {plus && <path d="M12 5v14" />}
+    </svg>
+  )
+}
+
+function ResetIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
+      <path d="M4 12a8 8 0 1 0 2.5-5.8" />
+      <path d="M4 4v4h4" />
     </svg>
   )
 }

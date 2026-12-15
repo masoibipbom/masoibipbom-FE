@@ -12,7 +12,7 @@ import type { StateView } from '../../../protocol/generated/StateView'
 import { phaseClock } from '../../../store/clock'
 import { useRoom } from '../../../store/room-store'
 import { QuickChat } from '../QuickChat'
-import { SceneZoom } from '../SceneZoom'
+import { SceneControls } from '../SceneControls'
 import { RoomHeader } from '../RoomHeader'
 import { HostControls, PausePanel } from './ControlPanels'
 import { GamePlayerList, ModeratorBoard, YouPanel } from './GameDetails'
@@ -88,7 +88,7 @@ export function GameScreen({ view }: { view: StateView }) {
         aria-label="Trong ván"
       >
         <QuickChat view={view} />
-        <SceneZoom />
+        <SceneControls />
         <button
           type="button"
           className={styles.handle}
