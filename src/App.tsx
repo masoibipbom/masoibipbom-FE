@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Panel, Screen } from './components/Screen'
+import { HistoryGuard } from './app/HistoryGuard'
 import { AudioProvider } from './audio/AudioProvider'
 import { endpoints } from './config'
 import { VillageScene } from './scene/VillageScene'
@@ -10,6 +11,7 @@ import { RoomScreen } from './screens/room/RoomScreen'
 export function App() {
   return (
     <BrowserRouter>
+      <HistoryGuard />
       <VillageScene />
       {endpoints ? (
         <AudioProvider>

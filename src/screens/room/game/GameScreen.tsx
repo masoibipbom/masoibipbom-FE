@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
+import { Collapse } from '../../../components/Collapse'
 import { Screen } from '../../../components/Screen'
 import { SoundToggle } from '../../../audio/SoundToggle'
 import { phaseTitle } from '../../../game/labels'
@@ -104,28 +105,30 @@ export function GameScreen({ view }: { view: StateView }) {
           </span>
         </button>
 
-        <div id="game-sheet-content" className={styles.content} hidden={!open}>
-          <PausePanel view={view} />
-          <LoverNotice view={view} />
-          <TurnedNotice view={view} />
-          <PhaseBody view={view} />
-          <ModeratorBoard view={view} />
-          <HostControls view={view} />
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-expanded={expanded}
-            onClick={() => setExpanded((value) => !value)}
-          >
-            {expanded ? 'Ẩn chi tiết' : 'Xem chi tiết'}
-          </Button>
-          {expanded && (
-            <div className={styles.details}>
-              <YouPanel view={view} />
-              <GamePlayerList view={view} />
-            </div>
-          )}
-        </div>
+        <Collapse open={open} id="game-sheet-content" shrink>
+          <div className={styles.content}>
+            <PausePanel view={view} />
+            <LoverNotice view={view} />
+            <TurnedNotice view={view} />
+            <PhaseBody view={view} />
+            <ModeratorBoard view={view} />
+            <HostControls view={view} />
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-expanded={expanded}
+              onClick={() => setExpanded((value) => !value)}
+            >
+              {expanded ? 'Ẩn chi tiết' : 'Xem chi tiết'}
+            </Button>
+            <Collapse open={expanded}>
+              <div className={styles.details}>
+                <YouPanel view={view} />
+                <GamePlayerList view={view} />
+              </div>
+            </Collapse>
+          </div>
+        </Collapse>
       </section>
     </Screen>
   )

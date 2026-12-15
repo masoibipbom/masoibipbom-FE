@@ -1,0 +1,56 @@
+export const GATHERING_ELEVATION = 0.62
+export const OVERVIEW_ELEVATION = 0.9
+export const OVERVIEW_HALF_WIDTH = 12
+export const ORBIT_SECS = 80
+export const FLY_SECS = 2.5
+export const FOG_NEAR = 16
+export const FOG_FAR = 40
+
+export type CameraPose = {
+  readonly angle: number
+  readonly elevation: number
+  readonly distance: number
+  readonly lookY: number
+}
+
+export type Vec3 = readonly [number, number, number]
+
+const lerp = (from: number, to: number, t: number) => from + (to - from) * t
+
+export function clamp01(t: number): number {
+  return Math.min(1, Math.max(0, t))
+}
+
+export function wrapAngle(angle: number): number {
+  const turn = 2 * Math.PI
+  const wrapped = ((angle % turn) + turn) % turn
+  return wrapped > Math.PI ? wrapped - turn : wrapped
+}
+
+export function blendPose(gathering: CameraPose, overview: CameraPose, t: number): CameraPose {
+  const k = clamp01(t)
+  return {
+    angle: lerp(gathering.angle, overview.angle, k),
+    elevation: lerp(gathering.elevation, overview.elevation, k),
+    distance: lerp(gathering.distance, overview.distance, k),
+    lookY: lerp(gathering.lookY, overview.lookY, k),
+  }
+}
+
+export function posePosition(pose: CameraPose): Vec3 {
+  const ground = Math.cos(pose.elevation) * pose.distance
+  return [
+    Math.sin(pose.angle) * ground,
+    Math.sin(pose.elevation) * pose.distance,
+    Math.cos(pose.angle) * ground,
+  ]
+}
+
+export function orbitStep(angle: number, deltaSecs: number): number {
+  return angle + (2 * Math.PI * deltaSecs) / ORBIT_SECS
+}
+
+export function fogRange(distance: number, gatheringDistance: number): [number, number] {
+  const extra = Math.max(0, distance - gatheringDistance)
+  return [FOG_NEAR + extra, FOG_FAR + extra]
+}

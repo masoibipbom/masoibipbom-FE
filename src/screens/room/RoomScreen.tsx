@@ -10,6 +10,7 @@ import { normalizeRoomCode } from '../../lobby/validation'
 import type { RoomConnection } from '../../net/connection'
 import { connectRoom } from '../../net/room-session'
 import { watchWake } from '../../net/wake'
+import { setOverview } from '../../scene/camera-mode'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
 import { GameScreen } from './game/GameScreen'
@@ -51,6 +52,12 @@ function Room({ code }: { code: string }) {
   useEffect(() => {
     void roomPreload.start(roomAssets(), browserLoaders)
   }, [])
+
+  const loadingShown = credentials !== null && end === null && (!view || !assetsReady)
+  useEffect(() => {
+    setOverview(loadingShown)
+  }, [loadingShown])
+  useEffect(() => () => setOverview(false), [])
 
   useEffect(() => {
     if (!credentials || !endpoints || !roomsApi) {

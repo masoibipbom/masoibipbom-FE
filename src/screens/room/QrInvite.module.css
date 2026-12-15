@@ -34,7 +34,6 @@
   width: min(21rem, 100%);
   padding: 1.25rem 1.4rem 1.3rem;
   text-align: center;
-  animation: rise 260ms ease-out;
 }
 
 .moon {
@@ -148,15 +147,6 @@
   font-size: 0.8rem;
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.97);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    animation: none;
-  }
+.overlay[data-closing='true'] {
+  pointer-events: none;
 }

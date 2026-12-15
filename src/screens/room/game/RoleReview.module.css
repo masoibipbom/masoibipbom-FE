@@ -28,6 +28,10 @@
   background: color-mix(in srgb, var(--color-night) 94%, transparent);
 }
 
+.overlay[data-closing='true'] {
+  pointer-events: none;
+}
+
 .panel {
   composes: panel from '../../../components/Screen.module.css';
   display: flex;

@@ -1,34 +1,107 @@
 import { useFrame } from '@react-three/fiber'
-import { Suspense, useMemo } from 'react'
-import { PerspectiveCamera } from 'three'
+import gsap from 'gsap'
+import { Suspense, useEffect, useMemo, useRef } from 'react'
+import { Fog, PerspectiveCamera } from 'three'
 import type { PlayerView } from '../protocol/generated/PlayerView'
 import { bySeat } from '../game/players'
 import { useRoom } from '../store/room-store'
 import { Avatar } from './Avatar'
 import { characterForSeat } from './characters'
+import { cameraMode } from './camera-mode'
+import {
+  FLY_SECS,
+  GATHERING_ELEVATION,
+  OVERVIEW_ELEVATION,
+  OVERVIEW_HALF_WIDTH,
+  blendPose,
+  fogRange,
+  orbitStep,
+  posePosition,
+  wrapAngle,
+} from './camera-path'
 import { cameraDistance, circleRadius, seatPlacements, standingPlacements } from './layout'
 
-const CAMERA_ELEVATION = 0.62
 const CAMERA_EASE = 4
 const SHEET_SHIFT = 0.55
 
 function CameraRig({ radius }: { radius: number }) {
+  const blend = useRef({ value: cameraMode.getState().overview ? 1 : 0 })
+  const orbit = useRef(0)
+  const gatherDistance = useRef<number | null>(null)
+  const frames = useRef(0)
+
+  useEffect(() => {
+    if (frames.current === 0) {
+      blend.current.value = cameraMode.getState().overview ? 1 : 0
+    }
+    let last = cameraMode.getState().overview
+    let tween: ReturnType<typeof gsap.to> | null = null
+    const unsubscribe = cameraMode.subscribe(({ overview }) => {
+      if (overview === last) {
+        return
+      }
+      last = overview
+      tween?.kill()
+      if (overview && blend.current.value === 0) {
+        orbit.current = 0
+      }
+      if (!overview && blend.current.value >= 1) {
+        orbit.current = wrapAngle(orbit.current)
+      }
+      if (frames.current === 0) {
+        blend.current.value = overview ? 1 : 0
+        return
+      }
+      tween = gsap.to(blend.current, {
+        value: overview ? 1 : 0,
+        duration: FLY_SECS,
+        ease: 'power2.inOut',
+      })
+    })
+    return () => {
+      unsubscribe()
+      tween?.kill()
+    }
+  }, [])
+
   useFrame((state, delta) => {
     const camera = state.camera
     if (!(camera instanceof PerspectiveCamera)) {
       return
     }
+    frames.current += 1
+    if (cameraMode.getState().overview) {
+      orbit.current = orbitStep(orbit.current, delta)
+    }
     const aspect = state.size.width / Math.max(1, state.size.height)
-    const distance = cameraDistance(aspect, camera.fov, radius + 1.6, radius + 1)
-    const targetY = Math.sin(CAMERA_ELEVATION) * distance
-    const targetZ = Math.cos(CAMERA_ELEVATION) * distance
+    const target = cameraDistance(aspect, camera.fov, radius + 1.6, radius + 1)
     const ease = Math.min(1, delta * CAMERA_EASE)
-    camera.position.set(
-      camera.position.x * (1 - ease),
-      camera.position.y + (targetY - camera.position.y) * ease,
-      camera.position.z + (targetZ - camera.position.z) * ease,
+    const previous = gatherDistance.current
+    const gathered = previous === null ? target : previous + (target - previous) * ease
+    gatherDistance.current = gathered
+    const pose = blendPose(
+      {
+        angle: 0,
+        elevation: GATHERING_ELEVATION,
+        distance: gathered,
+        lookY: -radius * SHEET_SHIFT,
+      },
+      {
+        angle: orbit.current,
+        elevation: OVERVIEW_ELEVATION,
+        distance: cameraDistance(aspect, camera.fov, OVERVIEW_HALF_WIDTH, OVERVIEW_HALF_WIDTH),
+        lookY: 0,
+      },
+      blend.current.value,
     )
-    camera.lookAt(0, -radius * SHEET_SHIFT, 0)
+    camera.position.set(...posePosition(pose))
+    camera.lookAt(0, pose.lookY, 0)
+    const fog = state.scene.fog
+    if (fog instanceof Fog) {
+      const [near, far] = fogRange(pose.distance, gathered)
+      fog.near = near
+      fog.far = far
+    }
   })
   return null
 }

@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../../components/Button'
+import { usePresence } from '../../components/motion'
 import { joinLink } from '../../lobby/validation'
 import { QrInvite } from './QrInvite'
 import styles from './RoomHeader.module.css'
@@ -15,6 +16,7 @@ type RoomHeaderProps = {
 
 export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
   const [showQr, setShowQr] = useState(false)
+  const qr = usePresence(showQr)
   const [share, setShare] = useState<ShareState>('idle')
   const [codeCopy, setCodeCopy] = useState<ShareState>('idle')
   const link = joinLink(window.location.origin, code)
@@ -91,9 +93,15 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
       )}
       {share === 'failed' && <p className={styles.fallback}>{link}</p>}
 
-      {showQr &&
+      {qr.mounted &&
         createPortal(
-          <QrInvite code={code} link={link} onClose={() => setShowQr(false)} />,
+          <QrInvite
+            code={code}
+            link={link}
+            closing={qr.closing}
+            onClose={() => setShowQr(false)}
+            onExited={qr.exited}
+          />,
           document.body,
         )}
     </header>

@@ -16,6 +16,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Màn hình tải asset khi vào phòng](docs/features/loading-screen.md): tiến độ, nút Vào luôn, tải video tới mốc phát được
   - [Màn hình trong ván và cutscene](docs/features/in-game.md)
   - [Khóa zoom màn hình](docs/features/no-zoom.md): viewport, `touch-action`, chặn cử chỉ chụm
+  - [Khóa vuốt tải lại và vuốt quay lại](docs/features/swipe-lock.md): `overscroll-behavior`, chặn chạm sát mép và kéo xuống, giữ lịch sử
   - [Triển khai lên Vercel](docs/features/deploy.md): `vercel.json`, biến môi trường, CORS của BE
 - [Hướng dẫn cho AI agent và quy ước dự án](AGENTS.md)
 - [Prompt tạo ảnh thẻ vai](docs/card-art-prompt.md): quy cách file và prompt cho 8 lá thẻ

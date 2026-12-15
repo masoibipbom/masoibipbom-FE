@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../../../components/Button'
+import { useOverlayMotion, usePresence } from '../../../components/motion'
 import { ROLE_NAMES } from '../../../game/labels'
 import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -17,6 +18,7 @@ type RoleReviewProps = {
 
 export function RoleReview({ view, role }: RoleReviewProps) {
   const [open, setOpen] = useState(false)
+  const presence = usePresence(open)
   return (
     <>
       <Button
@@ -30,9 +32,15 @@ export function RoleReview({ view, role }: RoleReviewProps) {
       >
         <CardIcon />
       </Button>
-      {open &&
+      {presence.mounted &&
         createPortal(
-          <RoleReviewOverlay view={view} role={role} onClose={() => setOpen(false)} />,
+          <RoleReviewOverlay
+            view={view}
+            role={role}
+            closing={presence.closing}
+            onClose={() => setOpen(false)}
+            onExited={presence.exited}
+          />,
           document.body,
         )}
     </>
@@ -40,11 +48,14 @@ export function RoleReview({ view, role }: RoleReviewProps) {
 }
 
 type OverlayProps = RoleReviewProps & {
+  readonly closing: boolean
   readonly onClose: () => void
+  readonly onExited: () => void
 }
 
-function RoleReviewOverlay({ view, role, onClose }: OverlayProps) {
+function RoleReviewOverlay({ view, role, closing, onClose, onExited }: OverlayProps) {
   const [held, setHeld] = useState(false)
+  const { overlay, panel } = useOverlayMotion(closing, onExited)
 
   useEffect(() => {
     const cover = () => setHeld(false)
@@ -78,13 +89,15 @@ function RoleReviewOverlay({ view, role, onClose }: OverlayProps) {
 
   return (
     <div
+      ref={overlay}
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
       aria-label="Xem lại vai"
+      data-closing={closing}
       onClick={onClose}
     >
-      <div className={styles.panel} onClick={(event) => event.stopPropagation()}>
+      <div ref={panel} className={styles.panel} onClick={(event) => event.stopPropagation()}>
         <button
           type="button"
           className={styles.hold}

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../components/Button'
+import { Collapse } from '../../components/Collapse'
 import { ErrorText } from '../../components/Field'
 import { Screen } from '../../components/Screen'
 import { SoundToggle } from '../../audio/SoundToggle'
@@ -48,7 +49,7 @@ export function Lobby({ view }: { view: StateView }) {
           <p className={styles.warning}>Bộ vai không chừa được Dân nào: bớt vai đặc biệt.</p>
         )}
 
-        {expanded && (
+        <Collapse open={expanded} shrink>
           <div className={styles.details}>
             <PlayerList players={view.players} youId={view.you.player_id} youAreHost={youAreHost} />
             <SettingsPanel settings={settings} editable={youAreHost} />
@@ -73,7 +74,7 @@ export function Lobby({ view }: { view: StateView }) {
             )}
             <ErrorText>{leave.error}</ErrorText>
           </div>
-        )}
+        </Collapse>
 
         <div className={styles.footer}>
           {youAreHost ? (

@@ -1,3 +1,4 @@
+import { useOverlayMotion } from '../../components/motion'
 import { QrCode } from '../../components/QrCode'
 import { Heading } from '../../components/Title'
 import styles from './QrInvite.module.css'
@@ -5,21 +6,26 @@ import styles from './QrInvite.module.css'
 type QrInviteProps = {
   readonly code: string
   readonly link: string
+  readonly closing: boolean
   readonly onClose: () => void
+  readonly onExited: () => void
 }
 
 const CORNERS = ['topLeft', 'topRight', 'bottomRight', 'bottomLeft'] as const
 
-export function QrInvite({ code, link, onClose }: QrInviteProps) {
+export function QrInvite({ code, link, closing, onClose, onExited }: QrInviteProps) {
+  const { overlay, panel } = useOverlayMotion(closing, onExited)
   return (
     <div
+      ref={overlay}
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
       aria-label="Mã QR vào phòng"
+      data-closing={closing}
       onClick={onClose}
     >
-      <div className={styles.card}>
+      <div ref={panel} className={styles.card}>
         <MoonIcon />
         <Heading className={styles.heading}>Mời vào làng</Heading>
         <div className={styles.plate}>

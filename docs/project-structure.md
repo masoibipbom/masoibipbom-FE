@@ -36,8 +36,8 @@
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 └── src/
-    ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục, gọi blockZoom()
-    ├── App.tsx            # router + cảnh 3D nền; báo lỗi khi thiếu VITE_API_URL
+    ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục, gọi blockZoom() và blockSwipeNavigation()
+    ├── App.tsx            # router + HistoryGuard + cảnh 3D nền; báo lỗi khi thiếu VITE_API_URL
     ├── vite-env.d.ts      # khai kiểu cho import.meta.env.VITE_API_URL
     ├── config.ts          # resolveEndpoints: URL HTTP và WebSocket của BE
     ├── protocol/
@@ -55,7 +55,10 @@
     │   └── clock.ts       # độ lệch đồng hồ, thời gian còn lại của pha (có tính cutscene)
     ├── app/
     │   ├── services.ts    # roomsApi và credentialStore dùng chung cho các màn hình
-    │   └── no-zoom.ts     # blockZoom: chặn cử chỉ chụm và Ctrl + cuộn, xem features/no-zoom.md
+    │   ├── no-zoom.ts     # blockZoom: chặn cử chỉ chụm và Ctrl + cuộn, xem features/no-zoom.md
+    │   ├── no-swipe.ts    # blockSwipeNavigation: chặn chạm sát mép và kéo xuống tải lại, xem features/swipe-lock.md
+    │   ├── history-guard.ts # đẩy mục lịch sử trùng URL để Back không rời trang, xem features/swipe-lock.md
+    │   └── HistoryGuard.tsx # gắn history-guard theo location của react-router
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md

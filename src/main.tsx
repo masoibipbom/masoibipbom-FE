@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'
+import { blockSwipeNavigation } from './app/no-swipe'
 import { blockZoom } from './app/no-zoom'
 import './styles/global.css'
 
@@ -10,6 +11,7 @@ if (!root) {
 }
 
 blockZoom()
+blockSwipeNavigation()
 
 createRoot(root).render(
   <StrictMode>

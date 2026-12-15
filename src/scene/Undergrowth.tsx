@@ -9,11 +9,10 @@ import {
   Object3D,
   type Points,
 } from 'three'
-import { isDaytime } from './day-cycle'
 import { tuftPositions } from './grass-tuft'
 import { type Scatter, groundScatter } from './layout'
 import type { Palette } from './palette'
-import { useRoom } from '../store/room-store'
+import { skyState } from './sky-state'
 
 const NEAR_GRASS = 90
 const FAR_GRASS = 90
@@ -23,6 +22,7 @@ const FLOWER_COUNT = 110
 const STUMP_COUNT = 10
 const BUSH_COUNT = 60
 const FIREFLY_COUNT = 36
+const FIREFLY_NIGHTNESS = 0.5
 const INNER_RADIUS = 3.5
 const OUTER_RADIUS = 22
 
@@ -75,13 +75,16 @@ function fillInstances(target: InstancedMesh, layer: Layer): void {
 
 function Fireflies({ palette }: { palette: Palette }) {
   const points = useRef<Points>(null)
-  const daytime = useRoom((state) => isDaytime(state.view?.phase.kind))
   const seeds = useMemo(() => groundScatter(41, FIREFLY_COUNT, INNER_RADIUS, 16), [])
   const positions = useMemo(() => new Float32Array(FIREFLY_COUNT * 3), [])
 
   useFrame(({ clock }) => {
     const cloud = points.current
-    if (!cloud || !cloud.visible) {
+    if (!cloud) {
+      return
+    }
+    cloud.visible = skyState.nightness >= FIREFLY_NIGHTNESS
+    if (!cloud.visible) {
       return
     }
     const attribute = cloud.geometry.getAttribute('position')
@@ -102,7 +105,7 @@ function Fireflies({ palette }: { palette: Palette }) {
   })
 
   return (
-    <points ref={points} visible={!daytime}>
+    <points ref={points}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
