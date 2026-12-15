@@ -44,11 +44,11 @@ Sau đó anh trai cho phép Claude tự quyết theo phương án đề xuất. 
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `role_reveal` | Thẻ vai 3D úp (từ F4, xem _Cảnh 3D_). Chạm vào thẻ hoặc nút "Lật thẻ"/"Úp thẻ" để lật. Mặt thẻ ghi tên vai; mô tả và đồng đội Sói hiện dưới thẻ khi đã lật. Nút "Sẵn sàng" gửi `ready`                                                        |
 | `night`       | Theo `prompt.action`: danh sách `prompt.targets` (chung cho mọi người) và nút xác nhận. Không có `prompt` thì báo đã chết, đang làm quản trò, hoặc chờ lượt                                                                                   |
-| `dawn`        | Người vừa chết (`last_deaths`, kèm vai nếu `players[].role` có giá trị) hoặc "Đêm qua không ai chết"                                                                                                                                          |
+| `dawn`        | Người vừa chết (`last_deaths`, kèm vai nếu `players[].role` có giá trị) hoặc "Đêm qua không ai chết"; thêm câu "Đêm qua làng nghi … nhất." khi `suspects` có tên (_linh cảm của làng_, `docs/features/village-hunch.md` ở repo BE)            |
 | `hunter_shot` | Thợ săn thấy danh sách để bắn (`hunter_shoot`); người khác thấy "Thợ săn đang chọn người để bắn"                                                                                                                                              |
-| `discussion`  | Câu nhắc thảo luận và người vừa chết                                                                                                                                                                                                          |
+| `discussion`  | Câu nhắc thảo luận và người vừa chết, kèm câu linh cảm của làng như ở `dawn`                                                                                                                                                                  |
 | `vote`        | Người còn sống theo ghế, số phiếu, tên người vote. Chạm tên là gửi `vote` ngay (Claude chọn, vì được đổi phiếu tới hết giờ). Nút "Bỏ phiếu trắng" gửi `target: null`. Nút của chính mình và của người không có trong `prompt.targets` bị khóa |
-| `game_over`   | Phe thắng hoặc "Không ai thắng", mọi người kèm vai, đánh dấu người thắng. Chủ phòng có "Về phòng chờ" (`return_to_lobby`)                                                                                                                     |
+| `game_over`   | Phe thắng hoặc "Không ai thắng", mọi người kèm vai, đánh dấu người thắng. Chủ phòng có "Về phòng chờ" (`return_to_lobby`). Sau video kết thúc ván, máy tự chiếu [cuốn phim sự thật](truth-film.md); nút "Xem lại cuốn phim sự thật" chiếu lại |
 
 ### Hành động ban đêm
 
@@ -164,7 +164,7 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
 
 ## Message WebSocket dùng tới
 
-- Nhận: `state`, `cutscene`. Không có message mới.
+- Nhận: `state`, `cutscene`, `film` (khi hết ván, xem [truth-film.md](truth-film.md)).
 - Gửi: `ready`, `cupid_pair`, `guard_protect`, `wolf_choose`, `witch_act`, `seer_check`, `decoy`, `hunter_shoot`, `vote`, `vote_resume`, `mod_skip`, `mod_extend`, `mod_pause`, `mod_resume`, `end_game`, `return_to_lobby`. Định nghĩa: mục _Lệnh client gửi lên_ của tài liệu giao thức BE.
 
 ## Lỗi và rớt mạng

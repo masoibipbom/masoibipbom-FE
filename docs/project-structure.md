@@ -65,6 +65,7 @@
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
     ├── chat/              # chat mẫu: chữ của 12 câu, quyền gửi, vị trí bảng và bong bóng, hẹn giờ xóa, xem features/quick-chat.md
+    ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
     ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha
     ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)

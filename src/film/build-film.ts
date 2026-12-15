@@ -1,3 +1,4 @@
+import { CHAT_TEXT } from '../chat/phrases'
 import { ALIGNMENT_TEXT, NO_WINNER_TEXT, WINNER_TEXT, roleName } from '../game/labels'
 import { UNKNOWN_PLAYER } from '../game/players'
 import type { ChatPhrase } from '../protocol/generated/ChatPhrase'
@@ -141,7 +142,7 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       fallNight()
     }
     shoot({
-      caption: `${name(entry.player)} nói với cả làng.`,
+      caption: `${name(entry.player)}: “${CHAT_TEXT[entry.phrase]}”`,
       focus: [entry.player],
       chat: { playerId: entry.player, phrase: entry.phrase },
       ms: CHAT_MS,

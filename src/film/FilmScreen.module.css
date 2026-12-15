@@ -21,6 +21,13 @@
   font-size: 0.85rem;
 }
 
+.chapter {
+  margin: 0;
+  color: var(--color-sunrise);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
 .sheet {
   composes: panel from '../components/Screen.module.css';
   display: flex;
@@ -47,7 +54,6 @@
 
 @keyframes caption {
   from {
-    opacity: 0;
     transform: translateY(0.4rem);
   }
 }

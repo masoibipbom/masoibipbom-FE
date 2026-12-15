@@ -59,6 +59,14 @@
 
 - **`chats`**, **`chatSeq`**, **`expireChat(playerId, seq)`**: câu chat mẫu mới nhất của từng người. `expireChat` chỉ xóa khi `seq` còn khớp, nên hẹn giờ của câu cũ không xóa nhầm câu mới.
 
+- **`film`**: phim cuối ván `{view, autoplay}`, tự xóa khi phòng rời `game_over`.
+
+## Cuốn phim sự thật — [src/film/](../src/film/)
+
+- **`build-film.ts`**: hàm thuần `buildFilm(film, result)` → `FilmBeat[]` (rỗng khi không có gì để chiếu), `hasFilm(film)`, `mostSuspected(suspicions)`, `trimChats(entries, limit)`.
+- **`film-store.ts`**: `playFilm(film, result)`, `nextBeat()` (hết cảnh thì tự đóng), `stopFilm()`; hook `useFilmBeat()` trả cảnh đang chiếu hoặc `null`, `useFilm(selector)`.
+- Hành vi chi tiết: [features/truth-film.md](features/truth-film.md).
+
 ## Chat mẫu — [src/chat/](../src/chat/)
 
 - **`phrases.ts`**: `CHAT_TEXT` (mã câu → chữ), `CHAT_PHRASES` (thứ tự trong bảng), `isChatPhrase(value)`.

@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { SoundToggle } from '../audio/SoundToggle'
 import { Button } from '../components/Button'
 import { Screen } from '../components/Screen'
-import { Heading } from '../components/Title'
 import { useSceneSpin } from '../screens/room/use-scene-spin'
 import type { FilmBeat } from './build-film'
 import { nextBeat, stopFilm, useFilm } from './film-store'
@@ -23,7 +22,7 @@ export function FilmScreen({ beat }: { beat: FilmBeat }) {
       <header className={styles.header}>
         <div className={styles.titles}>
           <span className={styles.kicker}>Cuốn phim sự thật</span>
-          <Heading>{beat.chapter}</Heading>
+          <h2 className={styles.chapter}>{beat.chapter}</h2>
         </div>
         <SoundToggle />
       </header>
