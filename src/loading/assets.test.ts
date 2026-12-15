@@ -12,6 +12,8 @@ describe('roomAssets', () => {
     expect(urls).toContain('/cutscenes/night_falls.mp4')
     expect(urls).toContain('/cards/back.webp')
     expect(urls).toContain('/cards/half_wolf.webp')
+    expect(urls).toContain('/cards/jester.webp')
+    expect(urls).toContain('/cutscenes/win_jester.mp4')
     expect(urls).toContain('/models/town/tree.glb')
     expect(urls).toContain('/models/forest/tree.glb')
     expect(urls).toContain('/models/forest/Textures/colormap.png')
@@ -20,6 +22,6 @@ describe('roomAssets', () => {
 
   it('không tải trùng file nào', () => {
     expect(new Set(urls).size).toBe(urls.length)
-    expect(CARD_FACES).toHaveLength(9)
+    expect(CARD_FACES).toHaveLength(10)
   })
 })

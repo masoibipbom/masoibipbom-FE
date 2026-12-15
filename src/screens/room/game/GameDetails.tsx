@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SkullIcon } from '../../../components/SkullIcon'
 import { ALIGNMENT_TEXT, roleName } from '../../../game/labels'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
 import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
@@ -48,7 +49,12 @@ export function YouPanel({ view }: { view: StateView }) {
     <dl className={styles.facts}>
       <Fact label="Vai của bạn">
         {roleName(role, turned)}
-        {!alive && ' (đã chết)'}
+        {!alive && (
+          <>
+            {' '}
+            <SkullIcon />
+          </>
+        )}
       </Fact>
       {loverId !== null && <Fact label="Người yêu của bạn">{directory.name(loverId)}</Fact>}
       {knowledge !== null && knowledge.wolf_team.length > 0 && (
@@ -67,6 +73,13 @@ export function YouPanel({ view }: { view: StateView }) {
   )
 }
 
+function nameStyle(alive: boolean, isYou: boolean): string {
+  if (!alive) {
+    return `${styles.name} ${styles.dead}`
+  }
+  return isYou ? `${styles.name} ${styles.you}` : `${styles.name}`
+}
+
 export function GamePlayerList({ view }: { view: StateView }) {
   const youId = view.you.player_id
   const loverId = view.you.lover_id
@@ -81,10 +94,8 @@ export function GamePlayerList({ view }: { view: StateView }) {
             aria-label={player.connected ? 'Đang kết nối' : 'Mất kết nối'}
           />
           <span className={styles.seat}>{player.seat + 1}</span>
-          <span className={player.alive ? styles.name : `${styles.name} ${styles.dead}`}>
-            {player.nickname}
-          </span>
-          {!player.alive && <span className={styles.tag}>Đã chết</span>}
+          <span className={nameStyle(player.alive, player.id === youId)}>{player.nickname}</span>
+          {!player.alive && <SkullIcon />}
           {player.role !== null && player.id !== youId && (
             <span className={styles.tag}>{roleName(player.role, player.turned)}</span>
           )}

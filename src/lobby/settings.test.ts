@@ -37,6 +37,7 @@ describe('roleSetupText', () => {
     hunter: false,
     cupid: false,
     half_wolf: false,
+    jester: false,
   }
 
   it('lists wolves, enabled specials and villagers', () => {
@@ -55,5 +56,11 @@ describe('roleSetupText', () => {
     expect(
       roleSetupText({ wolves: 1, villagers: 1, valid: true }, { ...roles, half_wolf: true }),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Bán sói · 1 Dân')
+  })
+
+  it('names Gã hề when it is enabled', () => {
+    expect(
+      roleSetupText({ wolves: 1, villagers: 1, valid: true }, { ...roles, jester: true }),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Gã hề · 1 Dân')
   })
 })

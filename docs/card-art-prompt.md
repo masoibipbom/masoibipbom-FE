@@ -1,6 +1,6 @@
 # Prompt tạo ảnh thẻ vai
 
-Hướng dẫn tạo bằng AI 9 ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và 8 mặt trước, mỗi vai một ảnh. Anh trai chốt ngày 2026-12-14:
+Hướng dẫn tạo bằng AI 10 ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và 9 mặt trước, mỗi vai một ảnh. Anh trai chốt ngày 2026-12-14:
 
 - Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
 - **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Texturina của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
@@ -8,21 +8,23 @@ Hướng dẫn tạo bằng AI 9 ảnh cho thẻ vai 3D ở màn xem vai: 1 mặ
 
 **Trạng thái (2026-12-14):** đủ 9 ảnh trong `public/cards/`. Anh trai tạo ảnh PNG 1664×2496. Claude thu nhỏ về 1024×1536 và nén WebP bằng bộ mã hóa canvas của trình duyệt trong app Claude (`createImageBitmap` với `resizeQuality: "high"`, rồi `toBlob("image/webp")`), bắt đầu ở chất lượng 0,85 và giảm 0,05 mỗi lần cho tới khi file dưới 300 KB. Kết quả: 0,85 cho 6 lá; 0,8 cho `werewolf`, `seer`; 0,75 cho `back`. Mỗi file 241–298 KB, tổng khoảng 2,5 MB. Bản PNG gốc được chuyển ra ngoài repo, sang thư mục `card-art-goc/` cạnh hai repo, để không bị đưa lên Vercel. Góc dưới bên phải mỗi ảnh có dấu ngôi sao 4 cánh nhỏ, có vẻ là watermark của công cụ tạo ảnh, trái với checklist ở mục 6. Ở mặt trước dấu này nằm trong dải tên nên bị phủ tối một phần; ở mặt sau dấu mờ nằm sát khung viền. Anh trai chốt ngày 2026-12-14: giữ nguyên dấu này.
 
+**Cập nhật ngày 2026-12-15:** thêm `jester.webp` (Gã hề), làm cùng cách: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 277 KB. PNG gốc ở `card-art-goc/`.
+
 Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
 
 ## 1. Quy cách file
 
 Quy cách do Claude đề xuất. Anh trai muốn đổi mục nào thì báo để Claude sửa code theo.
 
-| Mục          | Giá trị                                                                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Thư mục      | `public/cards/`                                                                                                                                                    |
-| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp` (trùng id vai của giao thức) |
-| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                        |
-| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                         |
-| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                               |
-| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                       |
-| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                           |
+| Mục          | Giá trị                                                                                                                                                                           |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thư mục      | `public/cards/`                                                                                                                                                                   |
+| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `jester.webp` (trùng id vai của giao thức) |
+| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                       |
+| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                        |
+| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                              |
+| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                      |
+| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                          |
 
 Thiếu file nào thì thẻ vẽ kiểu cũ cho mặt đó, nên có thể thả từng file vào dần.
 
@@ -42,7 +44,7 @@ WORLD: A remote medieval mountain village of dark timber houses with moss-covere
 PEOPLE: Figures wear coarse hooded cloaks; faces are always hidden in shadow or turned away.
 ```
 
-Với **mặt trước** (8 vai), thêm dòng này ngay sau khối style:
+Với **mặt trước** (9 vai), thêm dòng này ngay sau khối style:
 
 ```text
 LAYOUT: The lower quarter of the card is a plain, dark, empty area inside the border with no objects and no details, reserved for a title added later.
@@ -56,12 +58,12 @@ Công cụ có ô negative prompt thì dán vào đó; không có thì thêm và
 text, letters, words, numbers, title, caption, banner with writing, scroll with writing, watermark, logo, signature, modern objects, photograph, photorealistic, 3D render, anime, cartoon, neon colors, oversaturated, identifiable faces, close-up face, distorted hands, extra limbs, horizontal framing, cropped border, blood, gore
 ```
 
-## 4. Quy trình để 9 ảnh đồng bộ
+## 4. Quy trình để 10 ảnh đồng bộ
 
 1. **Làm mặt sau trước.** Chọn ảnh ưng nhất và giữ làm ảnh tham chiếu phong cách.
 2. **Dựng mặt trước từ ảnh tham chiếu** nếu công cụ hỗ trợ (image reference/style reference), để khung viền và chất giấy giống nhau giữa các lá.
 3. **Cố định thiết lập:** cùng công cụ, cùng model, cùng tỉ lệ 2:3; có `seed` thì dùng một seed.
-4. **Mỗi lá tạo 3–4 bản rồi chọn.** Xếp 9 lá cạnh nhau để so tông màu và khung.
+4. **Mỗi lá tạo 3–4 bản rồi chọn.** Xếp 10 lá cạnh nhau để so tông màu và khung.
 5. **Xuất và nén** theo bảng ở mục 1, thả vào `public/cards/`, rồi báo Claude kiểm tra trên thẻ 3D.
 
 ## 5. Prompt từng lá
@@ -124,11 +126,19 @@ Người chơi xem lá này lúc vai còn thuộc phe Dân, nên tranh vẽ mộ
 SCENE: A hooded villager in a coarse brown wool cloak, face hidden in shadow, standing under the full moon at the edge of the pine forest. The moonlight casts the villager's long shadow on the misty ground, and the shadow has the shape of a wolf with a faint deep crimson (#8B1E2D) glint where its eye would be. One hand grips the cloak, the fingers just starting to turn clawed. Unsettling but quiet, not gory.
 ```
 
+### `jester`: Gã hề
+
+```text
+SCENE: A medieval jester in a worn patchwork costume of faded amber and midnight blue diamonds, wearing a drooping two-pointed fool's cap with small tarnished gold bells, face completely lost in the shadow of the cap. The jester balances on one foot on the edge of an old stone well in the empty village square, bending in a mocking theatrical bow, one arm swept wide, the other hand holding a pale smiling wooden theatre mask. Scraps of coloured cloth drift in the night wind, dark timber houses with dim lanterns and the full moon behind. Playful but sinister, quiet, not gory.
+```
+
+Negative prompt thêm: `modern circus clown, red nose, playing cards`. Ảnh anh trai chọn mặc đồ đỏ tím thay vì hổ phách và xanh đêm.
+
 ## 6. Checklist trước khi thả vào repo
 
-- [ ] Đủ 9 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
+- [ ] Đủ 10 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
 - [ ] Không có chữ hay ký tự giả chữ nào trên ảnh.
 - [ ] 26% dưới cùng của mặt trước trống, không có chi tiết quan trọng.
 - [ ] Mặt sau không gợi ý vai nào.
 - [ ] Không thấy rõ mặt người.
-- [ ] Đặt 9 lá cạnh nhau: cùng khung, cùng chất giấy, cùng tông màu.
+- [ ] Đặt 10 lá cạnh nhau: cùng khung, cùng chất giấy, cùng tông màu.

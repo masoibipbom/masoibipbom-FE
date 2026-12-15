@@ -32,7 +32,8 @@ export function sfxKindFor(variant: string | undefined): SfxKind {
   }
 }
 
-export type MusicTrack = 'menu' | 'night' | 'day' | 'win_village' | 'win_werewolves' | 'win_lovers'
+export type MusicTrack =
+  'menu' | 'night' | 'day' | 'win_village' | 'win_werewolves' | 'win_lovers' | 'win_jester'
 
 export const MUSIC_TRACKS: Readonly<Record<MusicTrack, string>> = {
   menu: '/music/menu.mp3',
@@ -41,12 +42,14 @@ export const MUSIC_TRACKS: Readonly<Record<MusicTrack, string>> = {
   win_village: '/music/win_villager.mp3',
   win_werewolves: '/music/win_werewolves.m4a',
   win_lovers: '/music/win_cupid.mp3',
+  win_jester: '/music/win_jester.mp3',
 }
 
 const WIN_TRACKS: Readonly<Record<WinnerView, MusicTrack>> = {
   village: 'win_village',
   werewolves: 'win_werewolves',
   lovers: 'win_lovers',
+  jester: 'win_jester',
 }
 
 const AFTER_CUTSCENE: ReadonlySet<MusicTrack> = new Set(Object.values(WIN_TRACKS))

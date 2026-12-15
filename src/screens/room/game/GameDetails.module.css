@@ -69,8 +69,13 @@
   white-space: nowrap;
 }
 
+.you {
+  color: var(--color-sunrise);
+  font-weight: 700;
+}
+
 .dead {
-  color: var(--color-mist);
+  color: color-mix(in srgb, var(--color-wolf) 55%, var(--color-dawn));
   text-decoration: line-through;
   text-decoration-color: var(--color-wolf);
 }

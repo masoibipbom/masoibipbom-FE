@@ -12,9 +12,9 @@ const PUBLIC_FILES = Object.keys(import.meta.glob('../../public/cutscenes/*.mp4'
 )
 
 describe('cutscenes', () => {
-  it('đủ 12 cutscene của giao thức, không trùng', () => {
-    expect(CUTSCENE_IDS).toHaveLength(12)
-    expect(new Set(CUTSCENE_IDS).size).toBe(12)
+  it('đủ 13 cutscene của giao thức, không trùng', () => {
+    expect(CUTSCENE_IDS).toHaveLength(13)
+    expect(new Set(CUTSCENE_IDS).size).toBe(13)
   })
 
   it('mỗi cutscene có file video trong public/', () => {

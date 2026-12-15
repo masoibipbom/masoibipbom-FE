@@ -49,6 +49,11 @@
   white-space: nowrap;
 }
 
+.you {
+  color: var(--color-sunrise);
+  font-weight: 700;
+}
+
 .tag,
 .hostTag {
   flex: none;

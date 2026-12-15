@@ -60,7 +60,9 @@ function PlayerRow({
           aria-label={player.connected ? 'Đang kết nối' : 'Mất kết nối'}
         />
         <span className={styles.seat}>{player.seat + 1}</span>
-        <span className={styles.name}>{player.nickname}</span>
+        <span className={isYou ? `${styles.name} ${styles.you}` : styles.name}>
+          {player.nickname}
+        </span>
         {isYou && <span className={styles.tag}>Bạn</span>}
         {player.is_host && <span className={styles.hostTag}>Chủ phòng</span>}
         {player.is_spectator && <span className={styles.tag}>Đứng ngoài</span>}

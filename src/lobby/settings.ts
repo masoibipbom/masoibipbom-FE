@@ -28,6 +28,7 @@ export const ROLE_ORDER: readonly RoleKey[] = [
   'hunter',
   'cupid',
   'half_wolf',
+  'jester',
 ]
 
 export const ROLE_LABELS: Record<RoleKey, string> = {
@@ -37,6 +38,7 @@ export const ROLE_LABELS: Record<RoleKey, string> = {
   hunter: 'Thợ săn',
   cupid: 'Cupid',
   half_wolf: 'Bán sói',
+  jester: 'Gã hề',
 }
 
 export const MODERATOR_MODES: readonly ModeratorModeView[] = [

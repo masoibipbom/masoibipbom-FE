@@ -25,9 +25,9 @@
 │   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, huy hiệu trên nền xanh đêm
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
-│   ├── cutscenes/         # 12 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
+│   ├── cutscenes/         # 13 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
-│   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 8 vai, WebP 1024×1536, xem card-art-prompt.md
+│   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 9 vai, WebP 1024×1536, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
 │       ├── forest/        #   Mini Forest: thông, lều, chòi, cầu, cờ, đá bờ sông, thảm cỏ
@@ -68,7 +68,7 @@
     ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
     ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha
-    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
+    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode, SkullIcon, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
@@ -136,4 +136,4 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 ## Video và logo của anh trai
 
 - Logo trong `scripts/logo/`: từ ngày 2026-12-15 dùng `logo3.png` (huy hiệu tròn, Sói trùm áo choàng hạ mặt nạ người, cùng phong cách thẻ bài). Màn chính hiện cả huy hiệu; icon tab cắt sát đầu Sói và mặt nạ vì cả huy hiệu ở cỡ 32px bị rối; icon iPhone đặt huy hiệu trên nền xanh đêm vì iOS tô nền trong suốt thành màu đen. Hai bản hoạt hình cũ `logo.png`, `logo2.png` đã xóa ngày 2026-12-15 theo ý anh trai; lấy lại được từ lịch sử git. Các file trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì sửa tên file và vùng cắt trong script, chạy lại, rồi tăng số `?v=` của ba icon trong `index.html` để trình duyệt không dùng icon cũ trong cache.
-- 12 video cutscene trong `public/cutscenes/` (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Thư mục `assets/` cũ (chứa bản trùng của video và logo) đã bỏ ngày 2026-12-14 theo ý anh trai; lấy lại được từ lịch sử git.
+- 13 video cutscene trong `public/cutscenes/` (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Thư mục `assets/` cũ (chứa bản trùng của video và logo) đã bỏ ngày 2026-12-14 theo ý anh trai; lấy lại được từ lịch sử git.

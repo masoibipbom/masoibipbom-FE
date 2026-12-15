@@ -1,0 +1,7 @@
+.skull {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: color-mix(in srgb, var(--color-wolf) 55%, var(--color-dawn));
+  vertical-align: -0.2em;
+}

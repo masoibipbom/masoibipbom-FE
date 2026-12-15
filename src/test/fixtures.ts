@@ -21,6 +21,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
           hunter: false,
           cupid: false,
           half_wolf: false,
+          jester: false,
         },
         roles_customized: false,
         night_step_secs: 25,
