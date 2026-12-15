@@ -1,4 +1,5 @@
 export const GATHERING_ELEVATION = 0.62
+export const GATHERING_LOOK_LIFT = 1.5
 export const OVERVIEW_ELEVATION = 0.9
 export const OVERVIEW_HALF_WIDTH = 12
 export const ORBIT_SECS = 80
@@ -53,4 +54,16 @@ export function orbitStep(angle: number, deltaSecs: number): number {
 export function fogRange(distance: number, gatheringDistance: number): [number, number] {
   const extra = Math.max(0, distance - gatheringDistance)
   return [FOG_NEAR + extra, FOG_FAR + extra]
+}
+
+export const ZOOM_STEPS = [0.7, 1, 1.5, 2.2] as const
+export const DEFAULT_ZOOM = 1
+export const ZOOM_SECS = 0.6
+
+export function zoomStep(level: number, change: number): number {
+  return Math.min(ZOOM_STEPS.length - 1, Math.max(0, level + change))
+}
+
+export function zoomFactor(level: number): number {
+  return ZOOM_STEPS[zoomStep(level, 0)] ?? 1
 }

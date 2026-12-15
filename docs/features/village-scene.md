@@ -105,25 +105,14 @@ Vị trí do hàm thuần `forestProps(seed, occupied)` trong [forest-layout.ts]
 
 Đã xem ảnh chụp Chrome headless ngày 2026-12-15 ở góc toàn cảnh lúc tải và ở phòng chờ; không có lỗi console. Ở góc thường của phòng chờ, sông và phần lớn rừng nằm ngoài khung hình hoặc chìm trong sương; nhìn rõ nhất ở màn tải.
 
-## Núi phía xa (Platformer Kit)
-
-Anh trai tải gói Kenney Platformer Kit 4.1 ngày 2026-12-15 và nhờ thêm núi ở phía xa. Gói này không có model núi, nên anh trai chọn **chồng khối mặt cỏ**. Claude dùng 2 khối: `block-grass-large-tall` (khối cao 2 đơn vị) và `block-grass-large-slope-steep` (sườn dốc, cao ở phía `-z`, thấp dần về `+z`).
-
-- [mountain-layout.ts](../../src/scene/mountain-layout.ts) `mountainRange(seed)` dựng 9 ngọn quanh làng ở bán kính 48–54 (mặt đất rộng 60), cố định theo seed `20261215`. Mỗi ngọn có 3 khối cao chồng lên nhau, nhỏ dần (100%, 62%, 36%), hai tầng trên lệch nhẹ. Ba sườn dốc ở chân (phía làng và hai bên) thấp dần ra ngoài. Ngọn núi cao khoảng 6,4–9,2 lần hệ số phóng (3,2–4,6), tức khoảng 20–42 đơn vị.
-- **Sương** (anh trai chọn): sương của cảnh che hết mọi thứ cách camera quá 40, nên [Mountains.tsx](../../src/scene/Mountains.tsx) tắt sương trên material của núi (`fog = false`). Để núi trông xa, màu gốc được nhân 0,6, rồi mỗi khung cộng phát sáng (`emissive`) bằng 40% màu trời (`HAZE_SHARE`). Màu trời lấy từ `skyState.sky`, do `Daylight` ghi mỗi khung, nên núi nhạt dần theo buổi và tối hẳn ban đêm.
-- Material được clone một lần cho mỗi material gốc, dùng chung cho mọi khối và `dispose()` khi gỡ. Núi không đổ và không nhận bóng. Khoảng 54 draw call, mỗi khối khoảng 100 tam giác.
-
-**Giới hạn đã thấy khi chụp (Chrome headless, 2026-12-15):** ở góc thường của phòng chờ, phần xa hơn khoảng 8 đơn vị phía sau lửa bị khung mã phòng che. Ở góc toàn cảnh lúc tải (góc ngẩng 0,9 rad), camera nhìn dốc xuống nên chỉ một ngọn ló ở mép trên. Khi thử tạm hạ góc toàn cảnh xuống 0,42 rad thì thấy rõ dãy núi trên đường chân trời, nhưng góc camera này **chưa đổi**, chờ anh trai quyết.
-
 ## Model và giấy phép
 
-Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `License.txt` đi kèm trong từng thư mục). Anh trai tải tay ngày 2026-12-14 (Mini Forest và Platformer Kit ngày 2026-12-15) và duyệt danh sách file.
+Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `License.txt` đi kèm trong từng thư mục). Anh trai tải tay ngày 2026-12-14 (Mini Forest ngày 2026-12-15) và duyệt danh sách file.
 
 | Thư mục                     | Pack                 | File                                                                                                                                                                                                                  | Dung lượng |
 | --------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
 | `public/models/town/`       | Fantasy Town Kit 2.0 | `wall-wood`, `wall-wood-door`, `wall-wood-window-shutters`, `roof-point`, `roof-high-point`, 4 loại cây, 2 loại đá, `lantern`, `fence`, `cart`, `stall-bench`                                                         | ~0,3 MB    |
 | `public/models/forest/`     | Mini Forest 1.0      | `tree`, `tree-high`, `patch-grass`, `plant`, `tent`, `fence`, `rocks-high`, `rocks-low`, `stones`, `bridge`, `flag`, `building-structure`, `building-roof`, kèm `Textures/colormap.png` gốc của pack và `License.txt` | ~0,4 MB    |
-| `public/models/platformer/` | Platformer Kit 4.1   | `block-grass-large-tall`, `block-grass-large-slope-steep`, kèm `Textures/colormap.png` gốc của pack và `License.txt`                                                                                                  | ~0,05 MB   |
 | `public/models/characters/` | Mini Characters 2.0  | `character-female-a`…`f`, `character-male-a`…`g` (13 người thường)                                                                                                                                                    | ~3,2 MB    |
 
 - `public/models/town/Textures/colormap.png` thật ra là file **`variation-a.png`** của pack (mái xanh dương/tím), đổi tên vì GLB trỏ cứng tới `Textures/colormap.png` (anh trai chọn màu này ngày 2026-12-14).

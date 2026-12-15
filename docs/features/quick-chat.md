@@ -33,9 +33,10 @@ Người chơi bấm một trong 12 câu có sẵn để cả phòng cùng thấ
 
 - Vitest: `src/chat/*.test.ts`, `src/store/room-store.test.ts`, `src/protocol/guards.test.ts`.
 - Đã thử trong trình duyệt với 5 người chơi giả: cả 6 người chat cùng lúc ở phòng chờ và lúc thảo luận; chat ban đêm khi bảng che nhân vật; mở "Xem chi tiết" giữa chừng; tin tự mất; người đã chết có lại nút khi hết ván; quản trò đứng ngoài không có nút trong ván nhưng vẫn thấy tin.
+- Thử lại cùng ngày với cảnh 3D đã có rừng, sông và hiệu ứng ánh sáng, phòng 15 người (1 người thật, 14 người chơi giả): bong bóng rõ ở phòng chờ và ban đêm, dòng "Tên: câu" đúng khi mở bảng.
 
 ## Giới hạn
 
 - Câu gửi lúc đang chiếu cutscene bị video che và có thể hết 4 giây trước khi video xong.
-- Phòng đông (tới 15 người) mà nhiều người ngồi gần nhau cùng chat thì bong bóng có thể đè lên nhau. Chưa thử với 15 người.
+- Phòng 15 người: bong bóng che mất tên của người ngồi cạnh nên có lúc khó biết ai nói; cả phòng cùng chat thì các bong bóng đè lên nhau. Phòng 6 người không bị.
 - Chưa có âm thanh riêng khi nhận tin.

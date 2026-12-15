@@ -54,21 +54,21 @@ function buildLooks(palette: Palette): Record<DayPeriod, Look> {
   const c = (key: keyof Palette) => new Color(palette[key])
   return {
     morning: look(
-      c('dawn').lerp(c('night-mid'), 0.25),
-      c('dawn'),
-      c('wood').lerp(c('night'), 0.3),
-      c('dawn'),
-      1.5,
-      1.2,
+      c('daylight').lerp(c('moonlight'), 0.25),
+      c('daylight').lerp(c('moonlight'), 0.35),
+      c('wood').lerp(c('moss'), 0.3),
+      c('daylight').lerp(c('moonlight'), 0.35),
+      2,
+      1.8,
       0,
     ),
     afternoon: look(
-      c('dawn').lerp(c('sunrise'), 0.35),
-      c('sunrise'),
-      c('wood'),
-      c('sunrise'),
-      1.7,
-      1.6,
+      c('daylight'),
+      c('daylight').lerp(c('moonlight'), 0.15),
+      c('wood').lerp(c('moss'), 0.3),
+      c('daylight').lerp(c('moonlight'), 0.2),
+      2.3,
+      2.1,
       0,
     ),
     evening: look(
@@ -102,6 +102,7 @@ export function Daylight({ palette }: { palette: Palette }) {
     [],
   )
   const background = useMemo(() => new Color(palette.night), [palette])
+  const nightFog = useMemo(() => new Color(), [])
   const fog = useMemo(() => new Fog(palette.night, FOG_NEAR, FOG_FAR), [palette])
 
   useFrame((_, rawDelta) => {
@@ -120,7 +121,8 @@ export function Daylight({ palette }: { palette: Palette }) {
     const final = mixLook(scratch.final, scratch.phase, scratch.cycle, cycleWeight.current)
 
     background.copy(final.sky)
-    fog.color.copy(background).convertSRGBToLinear()
+    nightFog.copy(background).convertSRGBToLinear()
+    fog.color.copy(background).lerp(nightFog, final.nightness)
     if (hemisphere.current) {
       hemisphere.current.color.copy(final.upper)
       hemisphere.current.groundColor.copy(final.ground)
@@ -134,7 +136,6 @@ export function Daylight({ palette }: { palette: Palette }) {
       stars.current.visible = final.nightness > 0.5
     }
     skyState.nightness = final.nightness
-    skyState.sky.copy(final.sky)
   })
 
   return (

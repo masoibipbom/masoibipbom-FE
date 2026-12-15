@@ -8,9 +8,11 @@ import { useRoom } from '../store/room-store'
 import { Avatar } from './Avatar'
 import { characterForSeat } from './characters'
 import { cameraMode } from './camera-mode'
+import { cameraZoom } from './camera-zoom'
 import {
   FLY_SECS,
   GATHERING_ELEVATION,
+  GATHERING_LOOK_LIFT,
   OVERVIEW_ELEVATION,
   OVERVIEW_HALF_WIDTH,
   blendPose,
@@ -18,6 +20,8 @@ import {
   orbitStep,
   posePosition,
   wrapAngle,
+  ZOOM_SECS,
+  zoomFactor,
 } from './camera-path'
 import { cameraDistance, circleRadius, seatPlacements, standingPlacements } from './layout'
 
@@ -29,6 +33,23 @@ function CameraRig({ radius }: { radius: number }) {
   const orbit = useRef(0)
   const gatherDistance = useRef<number | null>(null)
   const frames = useRef(0)
+  const zoom = useRef({ value: zoomFactor(cameraZoom.getState().level) })
+
+  useEffect(() => {
+    let tween: ReturnType<typeof gsap.to> | null = null
+    const unsubscribe = cameraZoom.subscribe(({ level }) => {
+      tween?.kill()
+      tween = gsap.to(zoom.current, {
+        value: zoomFactor(level),
+        duration: ZOOM_SECS,
+        ease: 'power2.inOut',
+      })
+    })
+    return () => {
+      unsubscribe()
+      tween?.kill()
+    }
+  }, [])
 
   useEffect(() => {
     if (frames.current === 0) {
@@ -83,8 +104,8 @@ function CameraRig({ radius }: { radius: number }) {
       {
         angle: 0,
         elevation: GATHERING_ELEVATION,
-        distance: gathered,
-        lookY: -radius * SHEET_SHIFT,
+        distance: gathered * zoom.current.value,
+        lookY: GATHERING_LOOK_LIFT - radius * SHEET_SHIFT,
       },
       {
         angle: orbit.current,

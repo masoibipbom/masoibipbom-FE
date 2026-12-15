@@ -12,6 +12,7 @@ import type { RoomConnection } from '../../net/connection'
 import { connectRoom } from '../../net/room-session'
 import { watchWake } from '../../net/wake'
 import { setOverview } from '../../scene/camera-mode'
+import { resetZoom } from '../../scene/camera-zoom'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
 import { GameScreen } from './game/GameScreen'
@@ -58,7 +59,13 @@ function Room({ code }: { code: string }) {
   useEffect(() => {
     setOverview(loadingShown)
   }, [loadingShown])
-  useEffect(() => () => setOverview(false), [])
+  useEffect(
+    () => () => {
+      setOverview(false)
+      resetZoom()
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!credentials || !endpoints || !roomsApi) {

@@ -45,18 +45,7 @@ export function forestModelUrl(name: ForestModel): string {
   return `/models/forest/${name}.glb`
 }
 
-export const MOUNTAIN_MODELS = ['block-grass-large-tall', 'block-grass-large-slope-steep'] as const
-
-export type MountainModel = (typeof MOUNTAIN_MODELS)[number]
-
-export function mountainModelUrl(name: MountainModel): string {
-  return `/models/platformer/${name}.glb`
-}
-
 export function preloadVillageModels(): void {
-  for (const name of MOUNTAIN_MODELS) {
-    useGLTF.preload(mountainModelUrl(name), false, false)
-  }
   for (const name of VILLAGE_MODELS) {
     useGLTF.preload(villageModelUrl(name), false, false)
   }
