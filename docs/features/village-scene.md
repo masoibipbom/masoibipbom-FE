@@ -14,7 +14,7 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 | [Daylight.tsx](../../src/scene/Daylight.tsx)           | Nền, sương, đèn trời, sao; chuyển dần giữa đêm và ngày theo `phase.kind`; chu kỳ sáng, chiều, tối, khuya ở phòng chờ và màn tải                                         |
 | [Undergrowth.tsx](../../src/scene/Undergrowth.tsx)     | Bụi cỏ (mỗi bụi 7 lá tam giác, hình học từ `grass-tuft.ts`), hoa, bụi cây, gốc cây dựng bằng khối hình học (mỗi loại một `InstancedMesh`) và đom đóm ban đêm (`Points`) |
 | [Campfire.tsx](../../src/scene/Campfire.tsx)           | Đống lửa dựng bằng khối: khúc gỗ, vòng đá, ngọn lửa và đèn điểm nhấp nháy                                                                                               |
-| [Village.tsx](../../src/scene/Village.tsx)             | Nhà, cây, đá, đèn lồng từ model GLB, vị trí cố định theo seed                                                                                                           |
+| [Village.tsx](../../src/scene/Village.tsx)             | Nhà, cây, đá, đèn lồng từ model GLB, vị trí cố định theo seed; từ 2026-12-15 thêm model Mini Forest và dòng sông                                                        |
 | [Gathering.tsx](../../src/scene/Gathering.tsx)         | Đọc `players` từ store, xếp chỗ ngồi, điều khiển camera (toàn cảnh lúc tải, lướt vào bằng GSAP)                                                                         |
 | [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit`, `idle` hoặc `die` (người chết), nhãn tên bằng `Html`                                                                                |
 | [layout.ts](../../src/scene/layout.ts)                 | Hàm thuần: bán kính vòng, vị trí ghế, khoảng cách camera theo tỉ lệ màn hình, vị trí nhà cây                                                                            |
@@ -90,14 +90,30 @@ Anh trai yêu cầu ngày 2026-12-15 ("kỹ xảo đổ bóng… mượt và đ�
 
 Đã thử bằng Chrome headless ngày 2026-12-15 (khổ 390×844, phòng 6 người): so màu điểm ảnh với ảnh chụp không hậu kỳ để tìm ra hai lỗi trên; sau khi sửa, 4 buổi sáng, chiều, tối, khuya đúng màu, lửa có quầng sáng, ban đêm thấy rõ bóng người hắt ra từ lửa; không có lỗi console. **Chưa thử trên iPhone thật**, chưa đo FPS.
 
+## Rừng, sông, lều và chòi (Mini Forest)
+
+Anh trai tải gói Kenney Mini Forest 1.0 ngày 2026-12-15, yêu cầu "cảnh quan đa dạng hơn" và duyệt 14 model: `tree`, `tree-high` (thông), `patch-grass`, `patch-dirt`, `plant`, `tent`, `fence` (hàng rào dây), `rocks-high`, `rocks-low`, `stones`, `bridge`, `flag`, `building-structure`, `building-roof`. Không lấy `character-archer`, `weapon-bow`, `weapon-arrow`, `target` vì dễ bị hiểu là gợi ý vai Thợ săn; không lấy `ladder`, `platform`, `building-platform`. Sau khi xem ảnh chụp, anh trai bỏ `patch-dirt` (miếng đất cam sáng, nhìn như bánh vuông trên nền đất đỏ), nên hiện còn 13 model.
+
+Vị trí do hàm thuần `forestProps(seed, occupied)` trong [forest-layout.ts](../../src/scene/forest-layout.ts) tính, cố định theo seed `20261215`. Camera nhìn từ phía `+z`.
+
+- **Sông** (anh trai chọn tự dựng vì gói không có model nước): [River.tsx](../../src/scene/River.tsx) dựng một dải nước low-poly chạy ngang phía sau làng, tâm ở `z = -15,5` uốn theo hình sin (`riverCenterZ`), rộng 2,6, dài 100. Màu nước là `night-mid` trộn 12% `moonlight`; dưới nước có dải bờ rộng thêm 0,6 mỗi bên, màu `moss-deep` trộn `wood`. Mặt nước gợn nhẹ: mỗi khung đổi độ cao của 260 đỉnh, không thêm draw call. Geometry được `dispose()` khi gỡ.
+- **Cầu** bắc ngang sông ở `x = 3`, phóng 3,4 lần. Hai đoạn hàng rào dây ở bờ gần hai bên đầu cầu. Đá dọc hai bờ: 2 `rocks-low`, 2 `stones`, 1 `rocks-high` ở bờ xa. Cây cũ của làng nằm sát sông thì bị bỏ (`nearRiver`).
+- **Chòi** (anh trai chọn khung + mái): `building-structure` và `building-roof` chồng lên nhau, phóng 2,2 lần, ở vành ngoài bán kính 12 phía bên trái camera; cạnh chòi có cờ. **Lều:** 2 cái ở bán kính 12,6, đặt sau khe giữa các nhà.
+- **Thông:** tối đa 14 cây ở bán kính 13–22 trong cung mở; cây nào rơi vào sông hoặc cách vật đã có dưới 2,2 thì bỏ.
+- **Vật thấp:** tối đa 9 thảm cỏ và 10 cây non rải ở bán kính 5–14, kể cả phía camera vì không che lửa. Vật thấp không đổ bóng, chỉ nhận bóng.
+- Mỗi model là một mesh, nên số draw call tăng khoảng 50 (cùng các lượt vẽ bóng của vật đổ bóng). Chưa đo trên iPhone.
+
+Đã xem ảnh chụp Chrome headless ngày 2026-12-15 ở góc toàn cảnh lúc tải và ở phòng chờ; không có lỗi console. Ở góc thường của phòng chờ, sông và phần lớn rừng nằm ngoài khung hình hoặc chìm trong sương; nhìn rõ nhất ở màn tải.
+
 ## Model và giấy phép
 
-Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `License.txt` đi kèm trong từng thư mục). Anh trai tải tay ngày 2026-12-14 và duyệt danh sách file.
+Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `License.txt` đi kèm trong từng thư mục). Anh trai tải tay ngày 2026-12-14 (Mini Forest ngày 2026-12-15) và duyệt danh sách file.
 
-| Thư mục                     | Pack                 | File                                                                                                                                                          | Dung lượng |
-| --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `public/models/town/`       | Fantasy Town Kit 2.0 | `wall-wood`, `wall-wood-door`, `wall-wood-window-shutters`, `roof-point`, `roof-high-point`, 4 loại cây, 2 loại đá, `lantern`, `fence`, `cart`, `stall-bench` | ~0,3 MB    |
-| `public/models/characters/` | Mini Characters 2.0  | `character-female-a`…`f`, `character-male-a`…`g` (13 người thường)                                                                                            | ~3,2 MB    |
+| Thư mục                     | Pack                 | File                                                                                                                                                                                                                  | Dung lượng |
+| --------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `public/models/town/`       | Fantasy Town Kit 2.0 | `wall-wood`, `wall-wood-door`, `wall-wood-window-shutters`, `roof-point`, `roof-high-point`, 4 loại cây, 2 loại đá, `lantern`, `fence`, `cart`, `stall-bench`                                                         | ~0,3 MB    |
+| `public/models/forest/`     | Mini Forest 1.0      | `tree`, `tree-high`, `patch-grass`, `plant`, `tent`, `fence`, `rocks-high`, `rocks-low`, `stones`, `bridge`, `flag`, `building-structure`, `building-roof`, kèm `Textures/colormap.png` gốc của pack và `License.txt` | ~0,4 MB    |
+| `public/models/characters/` | Mini Characters 2.0  | `character-female-a`…`f`, `character-male-a`…`g` (13 người thường)                                                                                                                                                    | ~3,2 MB    |
 
 - `public/models/town/Textures/colormap.png` thật ra là file **`variation-a.png`** của pack (mái xanh dương/tím), đổi tên vì GLB trỏ cứng tới `Textures/colormap.png` (anh trai chọn màu này ngày 2026-12-14).
 - `fence`, `cart`, `stall-bench`: từ 2026-12-14 đã dùng (anh trai yêu cầu cảnh bớt trống). `villageExtras` đặt 3 đoạn hàng rào (mỗi đoạn 2 tấm) ở khe giữa các nhà, bán kính 10,5; 2 ghế dài ở bán kính 6,8 và 1 xe kéo ở bán kính 8, đều nằm trong cung mở, không lấn vòng ngồi.

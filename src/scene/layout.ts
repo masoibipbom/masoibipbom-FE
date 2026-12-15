@@ -62,7 +62,7 @@ export type VillageCounts = {
   readonly lanterns: number
 }
 
-function seededRandom(seed: number): () => number {
+export function seededRandom(seed: number): () => number {
   let state = seed >>> 0
   return () => {
     state = (state + 0x6d2b79f5) >>> 0
@@ -78,7 +78,7 @@ export const CAMERA_GAP_HALF_ANGLE = 1
 const CAMERA_SIDE_ANGLE = Math.PI / 2
 const OPEN_ARC = 2 * Math.PI - 2 * CAMERA_GAP_HALF_ANGLE
 
-function arcAngle(fraction: number): number {
+export function arcAngle(fraction: number): number {
   return CAMERA_SIDE_ANGLE + CAMERA_GAP_HALF_ANGLE + fraction * OPEN_ARC
 }
 

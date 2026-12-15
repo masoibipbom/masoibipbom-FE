@@ -34,7 +34,7 @@ export function VillageScene() {
         <Campfire palette={palette} />
         <Undergrowth palette={palette} />
         <Suspense fallback={null}>
-          <Village />
+          <Village palette={palette} />
         </Suspense>
         <Gathering />
         <Effects />

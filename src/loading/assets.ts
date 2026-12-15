@@ -3,7 +3,12 @@ import { ROLE_NAMES } from '../game/labels'
 import type { RoleView } from '../protocol/generated/RoleView'
 import { CHARACTER_MODELS, characterUrl } from '../scene/characters'
 import { type CardFace, cardArtUrl } from '../scene/role-card'
-import { VILLAGE_MODELS, villageModelUrl } from '../scene/village-models'
+import {
+  FOREST_MODELS,
+  forestModelUrl,
+  VILLAGE_MODELS,
+  villageModelUrl,
+} from '../scene/village-models'
 
 export type Asset =
   | { readonly kind: 'fonts' }
@@ -18,6 +23,7 @@ export const CARD_FACES: readonly CardFace[] = ['back', ...ROLES]
 
 const TEXTURES = [
   '/models/town/Textures/colormap.png',
+  '/models/forest/Textures/colormap.png',
   '/models/characters/Textures/colormap.png',
   '/ui/panel-border.png',
   '/ui/divider.png',
@@ -26,6 +32,7 @@ const TEXTURES = [
 export function roomAssets(): readonly Asset[] {
   const files = [
     ...VILLAGE_MODELS.map(villageModelUrl),
+    ...FOREST_MODELS.map(forestModelUrl),
     ...CHARACTER_MODELS.map(characterUrl),
     ...TEXTURES,
     ...CARD_FACES.map(cardArtUrl),

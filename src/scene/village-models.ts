@@ -23,8 +23,33 @@ export function villageModelUrl(name: VillageModel): string {
   return `/models/town/${name}.glb`
 }
 
+export const FOREST_MODELS = [
+  'tree',
+  'tree-high',
+  'patch-grass',
+  'plant',
+  'tent',
+  'fence',
+  'rocks-high',
+  'rocks-low',
+  'stones',
+  'bridge',
+  'flag',
+  'building-structure',
+  'building-roof',
+] as const
+
+export type ForestModel = (typeof FOREST_MODELS)[number]
+
+export function forestModelUrl(name: ForestModel): string {
+  return `/models/forest/${name}.glb`
+}
+
 export function preloadVillageModels(): void {
   for (const name of VILLAGE_MODELS) {
     useGLTF.preload(villageModelUrl(name), false, false)
+  }
+  for (const name of FOREST_MODELS) {
+    useGLTF.preload(forestModelUrl(name), false, false)
   }
 }

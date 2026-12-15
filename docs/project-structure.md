@@ -19,9 +19,10 @@
 ├── .env.example           # mẫu biến VITE_API_URL; bản thật là .env.local (git ignore)
 ├── vercel.json            # rewrite mọi đường dẫn về index.html cho SPA, xem features/deploy.md
 ├── public/                # file tĩnh Vite chép nguyên vào gốc bản build
-│   ├── favicon-32.png     # icon tab, từ scripts/logo/logo.png
-│   ├── favicon-192.png    # icon tab độ phân giải cao, từ scripts/logo/logo.png
-│   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, từ scripts/logo/logo2.png
+│   ├── logo.png           # logo màn chính 288×288, cả huy hiệu, từ scripts/logo/logo3.png
+│   ├── favicon-32.png     # icon tab, cắt sát đầu Sói và mặt nạ của logo3.png
+│   ├── favicon-192.png    # icon tab độ phân giải cao, cùng vùng cắt
+│   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, huy hiệu trên nền xanh đêm
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
 │   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
 │   ├── cutscenes/         # 12 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
@@ -29,10 +30,11 @@
 │   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 8 vai, WebP 1024×1536, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
+│       ├── forest/        #   Mini Forest: thông, lều, chòi, cầu, cờ, đá bờ sông, thảm cỏ
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh
 ├── scripts/
-│   ├── logo/              # logo gốc anh trai tạo (logo.png, logo2.png), chỉ make-icons.ps1 dùng
-│   ├── make-icons.ps1     # tạo lại các icon trong public/ từ scripts/logo/ (Windows PowerShell)
+│   ├── logo/              # logo gốc anh trai tạo; make-icons.ps1 chỉ dùng logo3.png, hai logo cũ giữ lại
+│   ├── make-icons.ps1     # tạo lại logo và các icon trong public/ từ logo3.png (Windows PowerShell)
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 └── src/
@@ -71,7 +73,7 @@
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, đầu trang có mã QR mời vào phòng, thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
-    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera (toàn cảnh lúc tải rồi lướt vào), bóng đổ và hậu kỳ, ngày/đêm và chu kỳ ngày ở phòng chờ, thẻ vai lật 3D
+    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera (toàn cảnh lúc tải rồi lướt vào), bóng đổ và hậu kỳ, rừng và sông, ngày/đêm và chu kỳ ngày ở phòng chờ, thẻ vai lật 3D
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)
@@ -132,5 +134,5 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 
 ## Video và logo của anh trai
 
-- Logo trong `scripts/logo/`: `logo.png` (đầu sói, nền trong suốt) làm icon tab; `logo2.png` (nền tím, có chữ) làm icon màn hình chính iPhone, vì iOS tô nền trong suốt thành màu đen (anh trai chốt ngày 2026-12-14). Icon trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì chạy lại lệnh này.
+- Logo trong `scripts/logo/`: từ ngày 2026-12-15 dùng `logo3.png` (huy hiệu tròn, Sói trùm áo choàng hạ mặt nạ người, cùng phong cách thẻ bài). Màn chính hiện cả huy hiệu; icon tab cắt sát đầu Sói và mặt nạ vì cả huy hiệu ở cỡ 32px bị rối; icon iPhone đặt huy hiệu trên nền xanh đêm vì iOS tô nền trong suốt thành màu đen. `logo.png`, `logo2.png` là bản hoạt hình cũ, không còn dùng. Các file trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì sửa tên file và vùng cắt trong script rồi chạy lại.
 - 12 video cutscene trong `public/cutscenes/` (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Thư mục `assets/` cũ (chứa bản trùng của video và logo) đã bỏ ngày 2026-12-14 theo ý anh trai; lấy lại được từ lịch sử git.

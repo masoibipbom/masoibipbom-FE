@@ -13,6 +13,8 @@ describe('roomAssets', () => {
     expect(urls).toContain('/cards/back.webp')
     expect(urls).toContain('/cards/half_wolf.webp')
     expect(urls).toContain('/models/town/tree.glb')
+    expect(urls).toContain('/models/forest/tree.glb')
+    expect(urls).toContain('/models/forest/Textures/colormap.png')
     expect(urls).toContain('/models/characters/character-male-g.glb')
   })
 

@@ -58,7 +58,7 @@ export function HomeScreen() {
     <Screen>
       <CornerSoundToggle />
       <header className={styles.brand}>
-        <img className={styles.logo} src="/favicon-192.png" alt="" width={96} height={96} />
+        <img className={styles.logo} src="/logo.png" alt="" width={96} height={96} />
         <Title>Ma Sói Bịp Bợm</Title>
       </header>
 

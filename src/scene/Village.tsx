@@ -1,7 +1,11 @@
 import { Clone, useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
+import { type ForestProp, forestProps, nearRiver } from './forest-layout'
 import { type Prop, villageExtras, villageProps } from './layout'
+import type { Palette } from './palette'
+import { River } from './River'
 import {
+  forestModelUrl,
   ROCK_MODELS,
   ROOF_MODELS,
   SIDE_WALL_MODELS,
@@ -12,6 +16,8 @@ import {
 
 const VILLAGE_SEED = 20261214
 const VILLAGE_COUNTS = { houses: 8, trees: 22, rocks: 2, lanterns: 4 }
+const FOREST_SEED = 20261215
+const RIVER_TREE_MARGIN = 1.2
 
 function pick<T>(items: readonly [T, ...T[]], variant: number): T {
   return items[variant % items.length] ?? items[0]
@@ -87,16 +93,41 @@ function VillageProp({ prop }: { prop: Prop }) {
   }
 }
 
-export function Village() {
-  const props = useMemo(
-    () => [...villageProps(VILLAGE_SEED, VILLAGE_COUNTS), ...villageExtras(VILLAGE_COUNTS.houses)],
-    [],
+function ForestPiece({ prop }: { prop: ForestProp }) {
+  const gltf = useGLTF(forestModelUrl(prop.model), false, false)
+  return (
+    <Clone
+      object={gltf.scene}
+      position={[prop.x, prop.y, prop.z]}
+      rotation={[0, prop.rotation, 0]}
+      scale={prop.scale}
+      castShadow={prop.castShadow}
+      receiveShadow
+    />
   )
+}
+
+function keepClearOfRiver(prop: Prop): boolean {
+  return prop.kind !== 'tree' || !nearRiver(prop.x, prop.z, RIVER_TREE_MARGIN)
+}
+
+export function Village({ palette }: { palette: Palette }) {
+  const { props, forest } = useMemo(() => {
+    const village = [
+      ...villageProps(VILLAGE_SEED, VILLAGE_COUNTS),
+      ...villageExtras(VILLAGE_COUNTS.houses),
+    ].filter(keepClearOfRiver)
+    return { props: village, forest: forestProps(FOREST_SEED, village) }
+  }, [])
   return (
     <group>
       {props.map((prop, index) => (
         <VillageProp key={index} prop={prop} />
       ))}
+      {forest.map((prop, index) => (
+        <ForestPiece key={index} prop={prop} />
+      ))}
+      <River palette={palette} />
     </group>
   )
 }
