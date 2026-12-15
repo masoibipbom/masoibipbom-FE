@@ -22,6 +22,6 @@ describe('roomAssets', () => {
 
   it('không tải trùng file nào', () => {
     expect(new Set(urls).size).toBe(urls.length)
-    expect(CARD_FACES).toHaveLength(10)
+    expect(CARD_FACES).toHaveLength(13)
   })
 })

@@ -20,11 +20,13 @@ import { GamePlayerList, ModeratorBoard, YouPanel } from './GameDetails'
 import {
   DawnPanel,
   DiscussionPanel,
+  ElderNotice,
   GameOverPanel,
   HunterPanel,
   LoverNotice,
   TurnedNotice,
   NightPanel,
+  PowersLostNotice,
   RoleReveal,
 } from './PhasePanels'
 import { RoleReview } from './RoleReview'
@@ -118,6 +120,8 @@ export function GameScreen({ view }: { view: StateView }) {
             <PausePanel view={view} />
             <LoverNotice view={view} />
             <TurnedNotice view={view} />
+            <ElderNotice view={view} />
+            <PowersLostNotice view={view} />
             <PhaseBody view={view} />
             <ModeratorBoard view={view} />
             <HostControls view={view} />

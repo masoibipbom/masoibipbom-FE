@@ -3,6 +3,7 @@ import { SkullIcon } from '../../../components/SkullIcon'
 import { ALIGNMENT_TEXT, roleName } from '../../../game/labels'
 import { COUPLE_COLOR, PACK_COLOR, nameColor } from '../../../game/name-color'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
+import { ROLES_LOSING_POWER } from '../../../game/role-guide'
 import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
 import type { SeerResultView } from '../../../protocol/generated/SeerResultView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -62,8 +63,16 @@ export function YouPanel({ view }: { view: StateView }) {
           <span style={{ color: COUPLE_COLOR }}>{directory.name(loverId)}</span>
         </Fact>
       )}
+      {view.phase.powers_lost && ROLES_LOSING_POWER.has(role) && (
+        <Fact label="Năng lực">Đã mất tới hết ván vì làng treo cổ Già làng</Fact>
+      )}
+      {knowledge !== null && knowledge.elder_bitten !== null && (
+        <Fact label="Bị Sói cắn trúng">
+          {knowledge.elder_bitten ? 'Đã sống sót một lần, lần sau sẽ chết' : 'Chưa lần nào'}
+        </Fact>
+      )}
       {knowledge !== null && knowledge.wolf_team.length > 0 && (
-        <Fact label="Đồng đội Sói">
+        <Fact label={role === 'traitor' ? 'Sói trong làng' : 'Đồng đội Sói'}>
           <span style={{ color: PACK_COLOR }}>{directory.names(knowledge.wolf_team)}</span>
         </Fact>
       )}

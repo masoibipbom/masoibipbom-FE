@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ROLE_NAMES } from './labels'
-import { GUIDE_ROLES, ROLE_GUIDE } from './role-guide'
+import { GUIDE_ROLES, ROLES_LOSING_POWER, ROLE_GUIDE } from './role-guide'
 
 describe('GUIDE_ROLES', () => {
   it('có đủ mọi vai, mỗi vai một lần', () => {
@@ -9,9 +9,9 @@ describe('GUIDE_ROLES', () => {
 })
 
 describe('ROLE_GUIDE', () => {
-  it('chỉ Sói thuộc phe Sói và chỉ Gã hề chơi một mình', () => {
+  it('chỉ Sói và Kẻ phản bội thuộc phe Sói, chỉ Gã hề chơi một mình', () => {
     const inCamp = (camp: string) => GUIDE_ROLES.filter((role) => ROLE_GUIDE[role].camp === camp)
-    expect(inCamp('werewolves')).toEqual(['werewolf'])
+    expect(inCamp('werewolves')).toEqual(['werewolf', 'traitor'])
     expect(inCamp('solo')).toEqual(['jester'])
   })
 
@@ -21,5 +21,16 @@ describe('ROLE_GUIDE', () => {
       expect(notes.length).toBeGreaterThan(0)
       expect(new Set(notes).size).toBe(notes.length)
     }
+  })
+})
+
+describe('ROLES_LOSING_POWER', () => {
+  it('chỉ gồm vai phe Dân có năng lực, không có Cupid, Bán sói hay Già làng', () => {
+    for (const role of ROLES_LOSING_POWER) {
+      expect(ROLE_GUIDE[role].camp).toBe('village')
+    }
+    expect(ROLES_LOSING_POWER.has('cupid')).toBe(false)
+    expect(ROLES_LOSING_POWER.has('half_wolf')).toBe(false)
+    expect(ROLES_LOSING_POWER.has('elder')).toBe(false)
   })
 })

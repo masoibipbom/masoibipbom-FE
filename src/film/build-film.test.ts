@@ -16,9 +16,17 @@ const CAST: readonly (readonly [string, RoleView])[] = [
   ['Lan', 'villager'],
 ]
 
-function film(entries: FilmEntry[]): FilmView {
+const ELDER_CAST: readonly (readonly [string, RoleView])[] = [
+  ['An', 'werewolf'],
+  ['Bình', 'bear_tamer'],
+  ['Chi', 'elder'],
+  ['Dũng', 'traitor'],
+  ['Em', 'hunter'],
+]
+
+function film(entries: FilmEntry[], cast = CAST): FilmView {
   return {
-    players: CAST.map(([nickname, role], seat) => ({ id: nickname, nickname, seat, role })),
+    players: cast.map(([nickname, role], seat) => ({ id: nickname, nickname, seat, role })),
     entries,
   }
 }
@@ -36,6 +44,8 @@ function night(
     witch_poison: null,
     seer_check: null,
     turned: null,
+    elder_survived: null,
+    bear_growl: false,
     suspicions: {},
     deaths: [],
     ...overrides,
@@ -113,6 +123,7 @@ describe('buildFilm', () => {
           day: 1,
           votes: { Lan: 'Khoa', Chi: null },
           lynched: 'Khoa',
+          powers_lost: false,
           deaths: [{ player: 'Khoa', cause: 'lynched' }],
         },
       ]),
@@ -147,7 +158,7 @@ describe('buildFilm', () => {
         chat('Bình', true),
         night(),
         chat('Chi', false),
-        { kind: 'vote', day: 1, votes: {}, lynched: null, deaths: [] },
+        { kind: 'vote', day: 1, votes: {}, lynched: null, powers_lost: false, deaths: [] },
         chat('Dũng', true),
         night({ night: 2 }),
       ]),
@@ -174,6 +185,42 @@ describe('buildFilm', () => {
     })
     expect(captions([night(), shot(false)])).toContain('Thợ săn Giang bắn An (Sói).')
     expect(captions([night(), shot(true)])).toContain('Thợ săn Giang hết giờ, máy bắn An (Sói).')
+  })
+
+  it('kể Kẻ phản bội, Già làng sống sót, gấu gầm và làng treo nhầm Già làng', () => {
+    const beats = buildFilm(
+      film(
+        [
+          night({
+            wolf_choices: { An: 'Chi' },
+            bitten: 'Chi',
+            elder_survived: 'Chi',
+            bear_growl: true,
+          }),
+          {
+            kind: 'vote',
+            day: 1,
+            votes: { An: 'Chi', Dũng: 'Chi' },
+            lynched: 'Chi',
+            powers_lost: true,
+            deaths: [{ player: 'Chi', cause: 'lynched' }],
+          },
+        ],
+        ELDER_CAST,
+      ),
+      null,
+    )
+    const captionsOf = beats.map((beat) => beat.caption)
+    expect(captionsOf[0]).toBe('Sói của ván này: An. Kẻ phản bội: Dũng.')
+    expect(beats[0]?.focus).toEqual(['An', 'Dũng'])
+    expect(captionsOf).toContain(
+      'Già làng Chi bị cắn nhưng sống sót. Trời sáng, không ai chết. Gấu của Bình gầm: có Sói ngồi sát bên.',
+    )
+    expect(captionsOf).toContain(
+      'Chi (Già làng) bị treo cổ. Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván.',
+    )
+    const dawn = beats.find((beat) => beat.caption.startsWith('Già làng'))
+    expect(dawn?.focus).toEqual(['Chi', 'Bình'])
   })
 })
 

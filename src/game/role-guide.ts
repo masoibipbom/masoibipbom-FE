@@ -17,19 +17,32 @@ export const CAMP_NAMES: Record<Camp, string> = {
 
 export const GUIDE_ROLES: readonly RoleView[] = [
   'werewolf',
+  'traitor',
   'half_wolf',
   'seer',
   'guard',
   'witch',
   'hunter',
+  'bear_tamer',
+  'elder',
   'cupid',
   'villager',
   'jester',
 ]
 
+export const ROLES_LOSING_POWER: ReadonlySet<RoleView> = new Set([
+  'seer',
+  'guard',
+  'witch',
+  'hunter',
+  'bear_tamer',
+])
+
 const VILLAGE_WIN = 'Không còn Sói nào sống. Cả phe cùng thắng, kể cả người đã chết.'
 const NO_NIGHT_ACTION =
   'Không có hành động riêng. Bạn vẫn chọn một người mình nghi trên điện thoại để không ai đoán được vai.'
+const ELDER_LYNCHED = 'Làng treo cổ Già làng thì bạn mất năng lực tới hết ván'
+const OPT_IN = 'Không có trong bộ vai gợi ý, chủ phòng phải tự bật.'
 
 export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
   werewolf: {
@@ -40,6 +53,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Các Sói biết nhau: tên đồng bọn hiện màu đỏ, và thấy được lựa chọn của nhau.',
       'Hết giờ mà chưa chọn giống nhau thì đêm đó không ai bị cắn.',
       'Được cắn cả đồng bọn, kể cả chính mình.',
+      'Kẻ phản bội cùng phe với bầy, biết bầy là ai, nhưng bầy không biết Kẻ phản bội là ai.',
       'Mặc định 5–6 người có 1 Sói, 7–10 người có 2, 11–15 người có 3.',
       'Chủ phòng có thể đổi số Sói, nhưng luôn phải ít hơn một nửa số người chơi.',
     ],
@@ -53,7 +67,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Sáng hôm sau bạn được báo đã hóa Sói và biết đồng đội là ai. Cả làng chỉ thấy không ai chết.',
       'Tiên tri soi trước khi hóa ra Tốt, sau khi hóa ra Xấu.',
       'Đã hóa Sói mà bị bầy cắn tiếp thì chết như Sói thường.',
-      'Không có trong bộ vai gợi ý, chủ phòng phải tự bật.',
+      OPT_IN,
     ],
   },
   seer: {
@@ -62,7 +76,8 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     night: 'Soi một người để biết người đó Tốt hay Xấu. Biết kết quả ngay khi gửi.',
     notes: [
       'Không soi được chính mình.',
-      'Chỉ Sói mới ra Xấu. Gã hề và Bán sói chưa hóa đều ra Tốt.',
+      'Chỉ Sói mới ra Xấu. Gã hề, Bán sói chưa hóa và Kẻ phản bội đều ra Tốt.',
+      `${ELDER_LYNCHED}, nhưng vẫn xem lại được các kết quả đã soi.`,
     ],
   },
   guard: {
@@ -72,6 +87,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     notes: [
       'Không được chọn cùng một người hai đêm liền.',
       'Chỉ chặn Sói cắn, không chặn bình độc của Phù thủy.',
+      `${ELDER_LYNCHED}.`,
     ],
   },
   witch: {
@@ -83,6 +99,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Được tự cứu mình, không được tự đầu độc.',
       'Bảo vệ đã đỡ đúng người bị cắn thì bạn vẫn thấy người đó bị cắn mà không được báo là đã đỡ, nên có thể phí bình cứu.',
       'Dùng bình cứu rồi vẫn biết ai bị cắn, trừ khi chủ phòng tắt điều này.',
+      `${ELDER_LYNCHED}: không dùng được bình nào và không còn thấy ai bị cắn.`,
     ],
   },
   hunter: {
@@ -93,6 +110,47 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Chết vì bất kỳ lý do gì cũng phải bắn một người, có 20 giây để chọn.',
       'Hết giờ mà chưa chọn thì máy chọn ngẫu nhiên.',
       'Ngoại lệ: chết theo người yêu là Gã hề bị treo cổ thì không được bắn, vì ván đã kết thúc.',
+      `${ELDER_LYNCHED}: chết thì không được bắn, kể cả khi chết theo người yêu là Già làng.`,
+    ],
+  },
+  traitor: {
+    camp: 'werewolves',
+    win: 'Phe Sói thắng: số Sói còn sống bằng hoặc nhiều hơn số người còn lại. Bạn thắng cùng bầy, kể cả khi đã chết.',
+    night: NO_NIGHT_ACTION,
+    notes: [
+      'Bạn biết ai là Sói: tên họ hiện màu đỏ. Bán sói hóa Sói thì bạn biết ngay từ sáng hôm đó.',
+      'Bạn không thức dậy cùng bầy và không được cắn. Bầy không biết bạn là ai nên có thể cắn nhầm bạn.',
+      'Khi đếm số Sói, bạn tính vào bên người còn lại: còn 1 Sói và bạn thì phe Sói thắng.',
+      'Hết Sói thì Dân thắng và bạn thua, dù còn sống.',
+      'Tiên tri soi bạn ra Tốt.',
+      OPT_IN,
+    ],
+  },
+  bear_tamer: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: NO_NIGHT_ACTION,
+    notes: [
+      'Mỗi sáng, nếu một trong hai người ngồi sát bên bạn là Sói còn sống thì cả làng được báo gấu gầm, không kèm tên ai.',
+      'Ghế là thứ tự vào phòng, ghế cuối sát ghế đầu. Mọi người ngồi theo số ghế trên màn hình. Quản trò đứng ngoài không chiếm ghế.',
+      'Người ngồi sát bên đã chết thì bên đó không tính, không xét sang người kế tiếp.',
+      'Kẻ phản bội ngồi sát bên thì gấu không gầm. Bán sói vừa hóa Sói thì gấu gầm ngay sáng đó.',
+      'Bạn chết trong đêm thì sáng đó gấu không gầm.',
+      `${ELDER_LYNCHED}: gấu không gầm nữa.`,
+      OPT_IN,
+    ],
+  },
+  elder: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: NO_NIGHT_ACTION,
+    notes: [
+      'Sống sót qua lần đầu bị Sói cắn trúng. Được Bảo vệ đỡ hay Phù thủy cứu thì chưa tính là trúng.',
+      'Đêm bạn sống sót, cả làng chỉ thấy không ai chết. Sáng hôm sau bạn được báo riêng.',
+      'Bị cắn trúng lần thứ hai thì chết. Bị đầu độc thì chết, kể cả đêm bị cắn lần đầu.',
+      'Làng treo cổ bạn thì Tiên tri, Bảo vệ, Phù thủy, Thợ săn và Người nuôi gấu mất năng lực tới hết ván, và cả làng đều được báo.',
+      'Chết vì độc, bị Thợ săn bắn hay chết theo người yêu thì không ai mất năng lực.',
+      OPT_IN,
     ],
   },
   cupid: {
@@ -125,7 +183,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Dân thắng thì bạn thua, dù còn sống.',
       'Bị ghép đôi với Sói thì có thêm cách thắng của cặp đôi: chỉ còn hai người sống.',
       'Tiên tri soi ra Tốt.',
-      'Không có trong bộ vai gợi ý, chủ phòng phải tự bật.',
+      OPT_IN,
     ],
   },
 }

@@ -207,17 +207,30 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       parts.push(`${name(entry.turned)} bị cắn và hóa Sói.`)
       turned = new Set([...turned, entry.turned])
     }
+    if (entry.elder_survived !== null) {
+      parts.push(`Già làng ${name(entry.elder_survived)} bị cắn nhưng sống sót.`)
+    }
     parts.push(
       entry.deaths.length === 0
         ? 'Trời sáng, không ai chết.'
         : `Trời sáng: ${deathText(entry.deaths)}.`,
     )
+    const tamer = holder('bear_tamer')
+    if (entry.bear_growl) {
+      parts.push(
+        tamer === null
+          ? 'Gấu gầm: có Sói ngồi sát bên.'
+          : `Gấu của ${name(tamer)} gầm: có Sói ngồi sát bên.`,
+      )
+    }
     bury(entry.deaths)
     shoot({
       caption: parts.join(' '),
       focus: [
         ...entry.deaths.map((death) => death.player),
         ...(entry.turned === null ? [] : [entry.turned]),
+        ...(entry.elder_survived === null ? [] : [entry.elder_survived]),
+        ...(entry.bear_growl && tamer !== null ? [tamer] : []),
       ],
       ms: RESULT_MS,
     })
@@ -252,8 +265,11 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       caption: links.length === 0 ? 'Không ai bỏ phiếu treo ai.' : 'Dân làng bỏ phiếu.',
       links,
     })
-    const caption =
+    const outcome =
       entry.deaths.length === 0 ? 'Không ai bị treo cổ.' : `${deathText(entry.deaths)}.`
+    const caption = entry.powers_lost
+      ? `${outcome} Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván.`
+      : outcome
     bury(entry.deaths)
     shoot({ caption, focus: entry.deaths.map((death) => death.player), ms: RESULT_MS })
   }
@@ -276,7 +292,15 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
   }
 
   const wolves = film.players.filter((player) => player.role === 'werewolf').map(({ id }) => id)
-  shoot({ caption: `Sói của ván này: ${names(wolves)}.`, focus: wolves, ms: RESULT_MS })
+  const traitor = holder('traitor')
+  shoot({
+    caption:
+      traitor === null
+        ? `Sói của ván này: ${names(wolves)}.`
+        : `Sói của ván này: ${names(wolves)}. Kẻ phản bội: ${name(traitor)}.`,
+    focus: traitor === null ? wolves : [...wolves, traitor],
+    ms: RESULT_MS,
+  })
 
   for (const entry of trimChats(film.entries, MAX_CHATS_IN_A_ROW)) {
     switch (entry.kind) {

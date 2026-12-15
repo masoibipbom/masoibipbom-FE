@@ -4,7 +4,7 @@ import { currentBeat, filmStore, nextBeat, playFilm, stopFilm } from './film-sto
 
 const FILM: FilmView = {
   players: [{ id: 'a', nickname: 'An', seat: 0, role: 'werewolf' }],
-  entries: [{ kind: 'vote', day: 1, votes: {}, lynched: null, deaths: [] }],
+  entries: [{ kind: 'vote', day: 1, votes: {}, lynched: null, powers_lost: false, deaths: [] }],
 }
 
 afterEach(stopFilm)

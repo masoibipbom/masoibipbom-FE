@@ -8,6 +8,7 @@ const NOTHING: KnowledgeView = {
   witch: null,
   guard_last_target: null,
   cupid_pair: null,
+  elder_bitten: null,
 }
 
 describe('nameColor', () => {

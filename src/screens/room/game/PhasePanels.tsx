@@ -38,6 +38,9 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
           {team.length === 0 ? 'Bạn là Sói duy nhất.' : `Đồng đội Sói: ${directory.names(team)}.`}
         </p>
       )}
+      {role === 'traitor' && team.length > 0 && (
+        <p className={styles.highlight}>Sói trong làng: {directory.names(team)}.</p>
+      )}
     </div>
   )
 }
@@ -152,10 +155,17 @@ function VillageHunch({ view }: { view: StateView }) {
   )
 }
 
+export const BEAR_GROWL_TEXT = 'Gấu gầm! Có Sói đang ngồi sát bên Người nuôi gấu.'
+
+function BearGrowl({ view }: { view: StateView }) {
+  return view.phase.bear_growl ? <p className={styles.highlight}>{BEAR_GROWL_TEXT}</p> : null
+}
+
 export function DawnPanel({ view }: { view: StateView }) {
   return (
     <div className={styles.stack}>
       <Deaths view={view} empty="Đêm qua không ai chết." />
+      <BearGrowl view={view} />
       <VillageHunch view={view} />
       <IdleText view={view} />
     </div>
@@ -169,6 +179,7 @@ export function DiscussionPanel({ view }: { view: StateView }) {
         Mọi người thảo luận trực tiếp, tìm ra Sói rồi chuẩn bị bỏ phiếu.
       </p>
       <Deaths view={view} empty={null} />
+      <BearGrowl view={view} />
       <VillageHunch view={view} />
       <IdleText view={view} />
     </div>
@@ -246,6 +257,49 @@ export function TurnedNotice({ view }: { view: StateView }) {
         và thuộc phe Sói.
         {team.length > 0 && <> Đồng đội: {directory.names(team)}.</>}
       </p>
+      <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
+        Đã hiểu
+      </Button>
+    </div>
+  )
+}
+
+export function ElderNotice({ view }: { view: StateView }) {
+  const [dismissed, setDismissed] = useState(false)
+  const { role, alive, knowledge } = view.you
+  if (
+    role !== 'elder' ||
+    knowledge?.elder_bitten !== true ||
+    !alive ||
+    dismissed ||
+    view.room.status !== 'in_game'
+  ) {
+    return null
+  }
+  return (
+    <div className={styles.notice} role="status">
+      <p className={styles.noticeText}>
+        Bạn đã bị Sói cắn trúng nhưng <strong>vẫn sống sót</strong>. Cả làng chỉ thấy không ai chết.
+        Lần bị cắn trúng tiếp theo bạn sẽ chết.
+      </p>
+      <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
+        Đã hiểu
+      </Button>
+    </div>
+  )
+}
+
+export const POWERS_LOST_TEXT =
+  'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn và Người nuôi gấu mất năng lực tới hết ván.'
+
+export function PowersLostNotice({ view }: { view: StateView }) {
+  const [dismissed, setDismissed] = useState(false)
+  if (!view.phase.powers_lost || dismissed || view.room.status !== 'in_game') {
+    return null
+  }
+  return (
+    <div className={styles.notice} role="status">
+      <p className={styles.noticeText}>{POWERS_LOST_TEXT}</p>
       <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
         Đã hiểu
       </Button>
