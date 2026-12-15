@@ -87,6 +87,10 @@ Từ F4: khi `you.lover_id` có giá trị và ván đang chạy, đầu sheet h
 
 Bán sói: khi `you.role = half_wolf` và `you.turned = true`, người còn sống và ván đang chạy, đầu sheet hiện "Đêm qua bạn bị Sói cắn và đã hóa Sói…" kèm tên đồng đội lấy từ `you.knowledge.wolf_team` (`TurnedNotice` trong `PhasePanels.tsx`), nút "Đã hiểu" để ẩn. Nơi hiện vai (bảng chi tiết, người vừa chết, kết quả hết ván) dùng `roleName(role, turned)`, nên Bán sói đã hóa hiện "Bán sói (đã hóa Sói)". FE không tự suy ra việc hóa Sói, chỉ đọc `turned` server gửi. Luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md).
 
+### Thư viện vai trò
+
+Icon quyển sách trên thanh trên mở lớp phủ tra luật của mọi vai, ai cũng có ở mọi pha: [role-library.md](role-library.md).
+
 ### Xem lại vai
 
 Anh trai yêu cầu ngày 2026-12-15: người chơi xem lại được vai của mình sau màn xem vai, nhưng không để người ngồi cạnh nhìn thấy.

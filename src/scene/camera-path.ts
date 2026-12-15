@@ -64,6 +64,10 @@ export function zoomStep(level: number, change: number): number {
   return Math.min(ZOOM_STEPS.length - 1, Math.max(0, level + change))
 }
 
+export function isFarthestZoom(level: number): boolean {
+  return level === ZOOM_STEPS.length - 1
+}
+
 export function zoomFactor(level: number): number {
   return ZOOM_STEPS[zoomStep(level, 0)] ?? 1
 }

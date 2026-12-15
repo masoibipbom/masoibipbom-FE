@@ -1,0 +1,39 @@
+# Thư viện vai trò
+
+> **Trạng thái:** xong ngày 2026-12-15. Đã xem trong trình duyệt của Claude (Chromium, khổ 390×844) với BE chạy local, **chưa thử trên iPhone thật**.
+
+## Mục đích
+
+Người chơi tra được cả 9 vai: thuộc phe nào, khi nào thắng, ban đêm làm gì và các điều cần nhớ. Anh trai yêu cầu ngày 2026-12-15 và chốt:
+
+- **Bố cục:** lưới thẻ 3 cột, chạm một lá thì mở thẻ 3D lật ra kèm luật của vai.
+- **Lối vào:** nút ở màn hình chính mở trang `/roles`; trong phòng chờ và trong ván thì mở dạng lớp phủ để không rời `/room/:code` (rời trang là đóng kết nối).
+- **Nội dung:** phe, cách thắng, luật chi tiết, không chỉ mô tả ngắn.
+
+## Thành phần
+
+| Phần             | Mã                                                                           | Ghi chú                                                                                        |
+| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Nội dung         | [game/role-guide.ts](../../src/game/role-guide.ts)                           | `ROLE_GUIDE`, `GUIDE_ROLES` (thứ tự trong lưới), `CAMP_NAMES`                                  |
+| Lưới và chi tiết | [roles/RoleLibrary.tsx](../../src/screens/roles/RoleLibrary.tsx)             | Dùng chung cho trang và lớp phủ. Chi tiết là lớp phủ riêng (`createPortal` vào `body`)         |
+| Trang `/roles`   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx)             | Nút "Về màn hình chính", nút loa, lưới thẻ. Nhạc nền là bài `menu`                             |
+| Nút trong phòng  | [roles/RoleLibraryButton.tsx](../../src/screens/roles/RoleLibraryButton.tsx) | Icon quyển sách trên thanh mã phòng, `aria-label` "Thư viện vai trò", mở lớp phủ chứa lưới thẻ |
+
+- Ảnh lưới lấy từ `public/cards/*.webp` như thẻ vai trong ván. Thẻ chi tiết là `RoleCard3D`, tự lật sau 250ms; chạm vào thẻ thì lật qua lại. Mỗi lúc chỉ vẽ một thẻ 3D.
+- Đóng bằng nút "Đóng" hoặc chạm ra ngoài khung. Đóng chi tiết thì về lại lưới.
+- **Không lộ vai:** ai cũng có nút như nhau, ở mọi pha và cả khi đã chết. Thư viện không đọc vai của người chơi.
+- **Đang tới lượt:** trong ván, khi có `prompt` chưa gửi (`awaitsAction`), đầu cả hai lớp phủ hiện "Ván đang chờ bạn thao tác." Lớp phủ không tự đóng. Cutscene vẫn phủ lên trên (`z-index` 50 so với 20).
+- Hết ván chuyển sang cuốn phim hoặc phòng chờ thì lớp phủ tự gỡ cùng màn hình cũ.
+
+## Nguồn nội dung
+
+Luật gốc ở BE: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md). Đổi luật vai ở BE thì sửa `role-guide.ts` theo. BE thêm vai mới thì `tsc` báo thiếu trong `ROLE_GUIDE`, còn test báo thiếu trong `GUIDE_ROLES`.
+
+Trường hợp Bán sói bị cắn và bị đầu độc cùng đêm **không** ghi trong thư viện, vì `game-rules.md` đang ghi là anh trai chưa duyệt luật này.
+
+Không dùng message WebSocket nào và không gọi BE.
+
+## Kiểm thử
+
+- `src/game/role-guide.test.ts`: đủ mọi vai và mỗi vai một lần, phe của Sói và Gã hề, lưu ý không trùng nhau.
+- Đã xem ngày 2026-12-15 với 1 người thật và 4 bot: nút ở màn hình chính, trang `/roles`, chi tiết vài vai, nút và lớp phủ ở phòng chờ và trong ván, câu nhắc khi đang tới lượt, đóng chi tiết rồi đóng lưới. Thanh mã phòng có đủ ba nút vẫn nằm một hàng ở bề ngang 360, 375 và 390px (dưới 390px thì thu khoảng cách giữa các nút và giữa các chữ số).

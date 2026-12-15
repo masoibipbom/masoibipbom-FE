@@ -12,7 +12,7 @@ import { useRoom } from '../store/room-store'
 import { Avatar } from './Avatar'
 import { characterForSeat } from './characters'
 import { cameraMode } from './camera-mode'
-import { cameraSpin, coast } from './camera-spin'
+import { cameraSpin, coast, driftSpeed } from './camera-spin'
 import { cameraZoom } from './camera-zoom'
 import {
   FLY_SECS,
@@ -22,6 +22,7 @@ import {
   OVERVIEW_HALF_WIDTH,
   blendPose,
   fogRange,
+  isFarthestZoom,
   orbitStep,
   posePosition,
   wrapAngle,
@@ -33,12 +34,14 @@ import { cameraDistance, circleRadius, seatPlacements, standingPlacements } from
 
 const CAMERA_EASE = 4
 const SHEET_SHIFT = 0.55
+const MAX_DRIFT_DELTA = 0.1
 
 function CameraRig({ radius }: { radius: number }) {
   const blend = useRef({ value: cameraMode.getState().overview ? 1 : 0 })
   const orbit = useRef(0)
   const gatherDistance = useRef<number | null>(null)
   const frames = useRef(0)
+  const drift = useRef(0)
   const zoom = useRef({ value: zoomFactor(cameraZoom.getState().level) })
 
   useEffect(() => {
@@ -101,6 +104,14 @@ function CameraRig({ radius }: { radius: number }) {
       const next = coast(cameraSpin.angle, cameraSpin.velocity, delta)
       cameraSpin.angle = next.angle
       cameraSpin.velocity = next.velocity
+    }
+    if (cameraSpin.dragging || cameraSpin.velocity !== 0 || gsap.isTweening(cameraSpin)) {
+      drift.current = 0
+    } else {
+      const drifting = isFarthestZoom(cameraZoom.getState().level)
+      const step = Math.min(delta, MAX_DRIFT_DELTA)
+      drift.current = driftSpeed(drift.current, drifting, step)
+      cameraSpin.angle += drift.current * step
     }
     if (cameraMode.getState().overview) {
       orbit.current = orbitStep(orbit.current, delta)

@@ -3,6 +3,10 @@ export const SPIN_MIN_SPEED = 0.02
 export const SPIN_START_PX = 8
 export const SPIN_SAMPLE_MS = 100
 export const RESET_SECS = 0.8
+export const DRIFT_TURN_SECS = 120
+export const DRIFT_RAMP_SECS = 2
+
+const DRIFT_SPEED = -(2 * Math.PI) / DRIFT_TURN_SECS
 
 export type Spin = {
   angle: number
@@ -28,6 +32,11 @@ export function coast(
   const next = velocity * Math.exp(-SPIN_DAMPING * deltaSecs)
   const moved = (velocity - next) / SPIN_DAMPING
   return { angle: angle + moved, velocity: Math.abs(next) < SPIN_MIN_SPEED ? 0 : next }
+}
+
+export function driftSpeed(speed: number, drifting: boolean, deltaSecs: number): number {
+  const step = (Math.abs(DRIFT_SPEED) * deltaSecs) / DRIFT_RAMP_SECS
+  return drifting ? Math.max(DRIFT_SPEED, speed - step) : Math.min(0, speed + step)
 }
 
 export function stopSpin(): void {

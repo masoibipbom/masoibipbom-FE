@@ -11,6 +11,7 @@ import { useNow } from '../../../game/use-now'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { phaseClock } from '../../../store/clock'
 import { useRoom } from '../../../store/room-store'
+import { RoleLibraryButton } from '../../roles/RoleLibraryButton'
 import { QuickChat } from '../QuickChat'
 import { SceneControls } from '../SceneControls'
 import { RoomHeader } from '../RoomHeader'
@@ -80,6 +81,9 @@ export function GameScreen({ view }: { view: StateView }) {
     <Screen align="stretch">
       <RoomHeader code={view.room.code} invite={false}>
         {reviewRole !== null && <RoleReview view={view} role={reviewRole} />}
+        <RoleLibraryButton
+          notice={awaitsAction(view.prompt) ? 'Ván đang chờ bạn thao tác.' : null}
+        />
         <SoundToggle />
       </RoomHeader>
 

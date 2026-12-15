@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { useStore } from 'zustand'
 import { Button } from '../../components/Button'
-import { wrapAngle, ZOOM_STEPS } from '../../scene/camera-path'
+import { isFarthestZoom, wrapAngle } from '../../scene/camera-path'
 import { cameraSpin, RESET_SECS } from '../../scene/camera-spin'
 import { cameraZoom, changeZoom } from '../../scene/camera-zoom'
 import styles from './SceneControls.module.css'
@@ -43,7 +43,7 @@ export function SceneControls({ hidden }: { hidden: boolean }) {
           className={styles.button}
           aria-label="Thu nhỏ"
           title="Thu nhỏ"
-          disabled={level === ZOOM_STEPS.length - 1}
+          disabled={isFarthestZoom(level)}
           onClick={() => changeZoom(1)}
         >
           <ZoomIcon plus={false} />

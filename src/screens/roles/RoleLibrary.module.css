@@ -1,0 +1,186 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 26rem;
+}
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-mist);
+  font-size: clamp(0.6rem, 3.2vw, 0.8rem);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-stone-dark);
+  border-radius: 0.45rem;
+  background: var(--color-night);
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 80ms ease-out;
+}
+
+.card:active {
+  transform: scale(0.96);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.name {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.1rem 0.2rem 0.5rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-night) 85%, transparent) 45%
+  );
+  color: var(--color-sunrise);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.toggle {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  padding-inline: 0.6rem;
+}
+
+.icon {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding: calc(env(safe-area-inset-top) + 1.5rem) calc(env(safe-area-inset-right) + 1.25rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem) calc(env(safe-area-inset-left) + 1.25rem);
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--color-night) 94%, transparent);
+}
+
+.overlay[data-closing='true'] {
+  pointer-events: none;
+}
+
+.panel {
+  composes: panel from '../../components/Screen.module.css';
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  width: min(24rem, 100%);
+  padding: 1.2rem 1.2rem 1.3rem;
+}
+
+.notice {
+  margin: 0;
+  color: var(--color-amber);
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.camp {
+  --camp-color: var(--color-moonlight);
+  align-self: center;
+  margin: 0;
+  padding: 0.15rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--camp-color) 60%, transparent);
+  border-radius: 999px;
+  color: var(--camp-color);
+  font-size: 0.85rem;
+}
+
+.camp[data-camp='werewolves'] {
+  --camp-color: var(--color-dawn);
+}
+
+.camp[data-camp='solo'] {
+  --camp-color: var(--color-amber);
+}
+
+.facts {
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--color-sunrise);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.facts dd {
+  margin: 0.1rem 0 0.6rem;
+  line-height: 1.4;
+}
+
+.facts dd:last-child {
+  margin-bottom: 0;
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.notes li::marker {
+  color: var(--color-amber);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

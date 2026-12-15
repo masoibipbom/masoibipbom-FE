@@ -29,6 +29,7 @@ const CARD_WIDTH = (CARD_HEIGHT * CARD_TEXTURE_WIDTH) / CARD_TEXTURE_HEIGHT
 const CARD_DEPTH = 0.05
 const MAX_DELTA = 0.1
 const MAX_PIXEL_RATIO = 2
+const CANVAS_RESIZE = { scroll: true, debounce: { scroll: 50, resize: 0 }, offsetSize: true }
 const EDGES = [0, 1, 2, 3] as const
 const TITLE_LAYOUT = titleLayout()
 
@@ -135,6 +136,7 @@ export function RoleCard3D({ role, title, revealed, onFlip }: RoleCard3DProps) {
       <Canvas
         frameloop="demand"
         dpr={[1, MAX_PIXEL_RATIO]}
+        resize={CANVAS_RESIZE}
         camera={{ fov: CAMERA_FOV, near: 0.1, far: 20, position: [0, 0, CAMERA_DISTANCE] }}
       >
         <Card role={role} revealed={revealed} palette={palette} onFlip={onFlip} />

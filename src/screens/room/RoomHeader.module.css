@@ -122,3 +122,17 @@
   word-break: break-all;
   user-select: all;
 }
+
+@media (max-width: 389px) {
+  .header {
+    column-gap: 0.25rem;
+  }
+
+  .actions {
+    gap: 0.25rem;
+  }
+
+  .code {
+    letter-spacing: 0.08em;
+  }
+}

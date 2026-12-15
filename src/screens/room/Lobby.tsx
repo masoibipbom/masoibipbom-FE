@@ -6,6 +6,7 @@ import { Screen } from '../../components/Screen'
 import { SoundToggle } from '../../audio/SoundToggle'
 import { countPlayers, roleSetupText } from '../../lobby/settings'
 import type { StateView } from '../../protocol/generated/StateView'
+import { RoleLibraryButton } from '../roles/RoleLibraryButton'
 import { PlayerList } from './PlayerList'
 import { QuickChat } from './QuickChat'
 import { SceneControls } from './SceneControls'
@@ -27,6 +28,7 @@ export function Lobby({ view }: { view: StateView }) {
   return (
     <Screen align="stretch">
       <RoomHeader code={view.room.code}>
+        <RoleLibraryButton />
         <SoundToggle />
       </RoomHeader>
 

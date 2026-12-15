@@ -10,12 +10,13 @@ Hợp đồng gốc nằm ở BE: `docs/features/rooms.md` (HTTP) và `docs/feat
 
 ## Định tuyến
 
-| Đường dẫn     | Màn hình                                               | Mã                                                           |
-| ------------- | ------------------------------------------------------ | ------------------------------------------------------------ |
-| `/`           | Màn chính: tạo phòng, nhập mã phòng                    | [HomeScreen.tsx](../../src/screens/HomeScreen.tsx)           |
-| `/join/:code` | Xem phòng, nhập tên rồi vào. QR của phòng trỏ tới đây  | [JoinScreen.tsx](../../src/screens/JoinScreen.tsx)           |
-| `/room/:code` | Kết nối WebSocket, phòng chờ, thông báo kết thúc phiên | [room/RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx) |
-| Khác          | Chuyển về `/`                                          | [App.tsx](../../src/App.tsx)                                 |
+| Đường dẫn     | Màn hình                                               | Mã                                                               |
+| ------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `/`           | Màn chính: tạo phòng, nhập mã phòng                    | [HomeScreen.tsx](../../src/screens/HomeScreen.tsx)               |
+| `/join/:code` | Xem phòng, nhập tên rồi vào. QR của phòng trỏ tới đây  | [JoinScreen.tsx](../../src/screens/JoinScreen.tsx)               |
+| `/roles`      | Thư viện vai trò: [role-library.md](role-library.md)   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx) |
+| `/room/:code` | Kết nối WebSocket, phòng chờ, thông báo kết thúc phiên | [room/RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx)     |
+| Khác          | Chuyển về `/`                                          | [App.tsx](../../src/App.tsx)                                     |
 
 - Đường dẫn `/join/{CODE}` theo tài liệu BE. `/room/:code` do Claude chọn.
 - `VITE_API_URL` thiếu hoặc sai thì mọi đường dẫn chỉ hiện thông báo lỗi cấu hình.
@@ -41,6 +42,7 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
 - **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay). Phần mở thêm trượt chiều cao và mờ dần trong 280ms bằng `Collapse`: [motion.md](motion.md).
   - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false`, nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
+- **Nút thư viện vai trò** (icon quyển sách) trên đầu trang, cạnh nút loa, có cả trong ván: [role-library.md](role-library.md).
 - **Nút chat mẫu** nổi trên mép bảng dưới: [quick-chat.md](quick-chat.md).
 - **Nút thu phóng, về góc gốc và vuốt xoay camera** (cũng có trong ván), xếp dọc ngay trên nút chat: [village-scene.md](village-scene.md#thu-phóng-và-xoay).
 - **Danh sách người chơi** ([PlayerList.tsx](../../src/screens/room/PlayerList.tsx)): theo `seat`, tên của mình màu vàng, chấm sáng khi đang kết nối, nhãn _Bạn_, _Chủ phòng_, _Đứng ngoài_. Chủ phòng thấy nút **Nhượng** (tắt khi người kia mất kết nối, vì BE trả `invalid_target`) và **Mời ra**, cả hai có bước xác nhận.

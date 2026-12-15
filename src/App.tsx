@@ -6,6 +6,7 @@ import { endpoints } from './config'
 import { VillageScene } from './scene/VillageScene'
 import { HomeScreen } from './screens/HomeScreen'
 import { JoinScreen } from './screens/JoinScreen'
+import { RolesScreen } from './screens/roles/RolesScreen'
 import { RoomScreen } from './screens/room/RoomScreen'
 
 export function App() {
@@ -19,6 +20,7 @@ export function App() {
             <Route path="/" element={<HomeScreen />} />
             <Route path="/join/:code" element={<JoinScreen />} />
             <Route path="/room/:code" element={<RoomScreen />} />
+            <Route path="/roles" element={<RolesScreen />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AudioProvider>

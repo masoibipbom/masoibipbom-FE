@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { DEFAULT_ZOOM, ZOOM_STEPS, zoomFactor, zoomStep } from './camera-path'
+import { DEFAULT_ZOOM, isFarthestZoom, ZOOM_STEPS, zoomFactor, zoomStep } from './camera-path'
 import { cameraZoom, changeZoom, resetZoom } from './camera-zoom'
 
 afterEach(resetZoom)
@@ -15,6 +15,12 @@ describe('zoomStep', () => {
     expect(zoomFactor(DEFAULT_ZOOM)).toBe(1)
     expect(zoomFactor(0)).toBeLessThan(1)
     expect(zoomFactor(ZOOM_STEPS.length - 1)).toBeGreaterThan(1)
+  })
+})
+
+describe('isFarthestZoom', () => {
+  it('chỉ đúng ở nấc cuối', () => {
+    expect(ZOOM_STEPS.map((_, level) => isFarthestZoom(level))).toEqual([false, false, false, true])
   })
 })
 

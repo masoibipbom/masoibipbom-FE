@@ -1,0 +1,130 @@
+import type { RoleView } from '../protocol/generated/RoleView'
+
+export type Camp = 'village' | 'werewolves' | 'solo'
+
+export type RoleGuide = {
+  readonly camp: Camp
+  readonly win: string
+  readonly night: string
+  readonly notes: readonly string[]
+}
+
+export const CAMP_NAMES: Record<Camp, string> = {
+  village: 'Phe Dân',
+  werewolves: 'Phe Sói',
+  solo: 'Chơi một mình',
+}
+
+export const GUIDE_ROLES: readonly RoleView[] = [
+  'werewolf',
+  'half_wolf',
+  'seer',
+  'guard',
+  'witch',
+  'hunter',
+  'cupid',
+  'villager',
+  'jester',
+]
+
+const VILLAGE_WIN = 'Không còn Sói nào sống. Cả phe cùng thắng, kể cả người đã chết.'
+const NO_NIGHT_ACTION =
+  'Không có hành động riêng. Bạn vẫn chọn một người mình nghi trên điện thoại để không ai đoán được vai.'
+
+export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
+  werewolf: {
+    camp: 'werewolves',
+    win: 'Số Sói còn sống không ít hơn số người không phải Sói còn sống.',
+    night: 'Cùng bầy chọn một người để cắn. Cả bầy phải chọn trùng một người.',
+    notes: [
+      'Các Sói biết nhau và thấy lựa chọn của nhau.',
+      'Hết giờ mà chưa thống nhất thì đêm đó không ai bị cắn.',
+      'Được cắn Sói trong bầy, kể cả chính mình.',
+      'Ván 5–6 người có 1 Sói, 7–10 người có 2 Sói, 11–15 người có 3 Sói.',
+    ],
+  },
+  half_wolf: {
+    camp: 'village',
+    win: 'Chưa hóa Sói thì thắng cùng phe Dân. Đã hóa Sói thì thắng cùng phe Sói.',
+    night: `${NO_NIGHT_ACTION} Hóa Sói rồi thì đi cắn cùng bầy.`,
+    notes: [
+      'Bị Sói cắn mà không được Bảo vệ đỡ hay Phù thủy cứu thì không chết mà hóa Sói.',
+      'Sáng hôm sau bạn được báo đã hóa Sói và biết đồng đội là ai. Cả làng chỉ thấy không ai chết.',
+      'Tiên tri soi trước khi hóa ra Tốt, sau khi hóa ra Xấu.',
+      'Đã hóa Sói mà bị bầy cắn tiếp thì chết như Sói thường.',
+      'Không có trong bộ vai gợi ý, chủ phòng phải tự bật.',
+    ],
+  },
+  seer: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: 'Soi một người để biết người đó Tốt hay Xấu. Biết kết quả ngay khi gửi.',
+    notes: [
+      'Không soi được chính mình.',
+      'Chỉ Sói mới ra Xấu. Gã hề và Bán sói chưa hóa đều ra Tốt.',
+    ],
+  },
+  guard: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: 'Bảo vệ một người khỏi Sói cắn. Được tự bảo vệ mình.',
+    notes: [
+      'Không được chọn cùng một người hai đêm liền.',
+      'Chỉ chặn Sói cắn, không chặn bình độc của Phù thủy.',
+    ],
+  },
+  witch: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: 'Được biết ai vừa bị Sói cắn, rồi dùng bình cứu, bình độc, cả hai hoặc không dùng.',
+    notes: [
+      'Mỗi bình chỉ dùng được một lần trong cả ván.',
+      'Được tự cứu mình, không được tự đầu độc.',
+      'Bảo vệ đã đỡ đúng người bị cắn thì bạn vẫn thấy người đó bị cắn mà không được báo là đã đỡ, nên có thể phí bình cứu.',
+      'Dùng bình cứu rồi vẫn biết ai bị cắn, trừ khi chủ phòng tắt điều này.',
+    ],
+  },
+  hunter: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: NO_NIGHT_ACTION,
+    notes: [
+      'Chết vì bất kỳ lý do gì cũng phải bắn một người, có 20 giây để chọn.',
+      'Hết giờ mà chưa chọn thì máy chọn ngẫu nhiên.',
+      'Ngoại lệ: chết theo người yêu là Gã hề bị treo cổ thì không được bắn, vì ván đã kết thúc.',
+    ],
+  },
+  cupid: {
+    camp: 'village',
+    win: 'Thường thì thắng cùng phe Dân. Nếu ghép một Sói với một người không phải Sói, bạn chỉ thắng khi còn đúng hai người họ sống, kể cả lúc bạn đã chết.',
+    night: 'Chỉ đêm đầu tiên: ghép hai người thành cặp đôi, được ghép chính mình.',
+    notes: [
+      'Hai người yêu biết nhau là ai nhưng không biết vai của nhau.',
+      'Một người chết thì người kia chết theo.',
+      'Cặp đôi cùng phe vẫn thắng thua theo phe của mình.',
+      'Hết giờ mà chưa ghép thì máy ghép ngẫu nhiên.',
+    ],
+  },
+  villager: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: NO_NIGHT_ACTION,
+    notes: [
+      'Tìm ra Sói bằng thảo luận và bỏ phiếu.',
+      'Sáng ra cả làng biết ai bị nghi nhất đêm qua, trừ khi chủ phòng tắt điều này.',
+      'Ván nào cũng có ít nhất một Dân.',
+    ],
+  },
+  jester: {
+    camp: 'solo',
+    win: 'Chính bạn bị làng treo cổ, kể cả ngày đầu tiên. Ván kết thúc ngay và chỉ mình bạn thắng.',
+    night: NO_NIGHT_ACTION,
+    notes: [
+      'Chết kiểu khác thì không thắng: bị cắn, bị đầu độc, bị Thợ săn bắn hay chết theo người yêu.',
+      'Dân thắng thì bạn thua, dù còn sống.',
+      'Bị ghép đôi với Sói thì có thêm cách thắng của cặp đôi: chỉ còn hai người sống.',
+      'Tiên tri soi ra Tốt.',
+      'Không có trong bộ vai gợi ý, chủ phòng phải tự bật.',
+    ],
+  },
+}

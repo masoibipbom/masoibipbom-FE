@@ -15,6 +15,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, font Texturina
   - [Màn hình tải asset khi vào phòng](docs/features/loading-screen.md): tiến độ, nút Vào luôn, tải video tới mốc phát được
   - [Màn hình trong ván và cutscene](docs/features/in-game.md)
+  - [Thư viện vai trò](docs/features/role-library.md): trang `/roles` và lớp phủ trong phòng, luật của 9 vai
   - [Chat mẫu](docs/features/quick-chat.md): 12 câu có sẵn, bong bóng trên đầu nhân vật
   - [Cuốn phim sự thật](docs/features/truth-film.md): chiếu lại diễn biến thật của ván khi hết ván
   - [Hiệu ứng mở rộng và thu gọn](docs/features/motion.md): GSAP, `Collapse`, lớp phủ, chạy cả khi bật giảm chuyển động

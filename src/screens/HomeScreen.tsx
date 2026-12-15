@@ -97,6 +97,10 @@ export function HomeScreen() {
           </Button>
         </form>
       </Panel>
+
+      <Button variant="secondary" onClick={() => navigate('/roles')}>
+        Thư viện vai trò
+      </Button>
     </Screen>
   )
 }

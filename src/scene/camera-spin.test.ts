@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { coast, isHorizontalSwipe, SPIN_DAMPING, SPIN_START_PX, spinPerPixel } from './camera-spin'
+import { posePosition } from './camera-path'
+import {
+  coast,
+  DRIFT_RAMP_SECS,
+  DRIFT_TURN_SECS,
+  driftSpeed,
+  isHorizontalSwipe,
+  SPIN_DAMPING,
+  SPIN_START_PX,
+  spinPerPixel,
+} from './camera-spin'
 
 describe('isHorizontalSwipe', () => {
   it('chỉ nhận vuốt ngang đủ xa', () => {
@@ -36,5 +46,28 @@ describe('coast', () => {
 
   it('đứng yên thì không trôi', () => {
     expect(coast(1, 0, 0.5)).toEqual({ angle: 1, velocity: 0 })
+  })
+})
+
+describe('driftSpeed', () => {
+  const full = (2 * Math.PI) / DRIFT_TURN_SECS
+
+  it('tăng dần tới tốc độ một vòng trong DRIFT_TURN_SECS rồi giữ nguyên', () => {
+    const half = driftSpeed(0, true, DRIFT_RAMP_SECS / 2)
+    expect(half).toBeCloseTo(-full / 2)
+    expect(driftSpeed(half, true, 10)).toBeCloseTo(-full)
+  })
+
+  it('camera đi theo chiều kim đồng hồ khi nhìn từ trên xuống', () => {
+    const angle = driftSpeed(0, true, 10)
+    const [x, , z] = posePosition({ angle, elevation: 0.62, distance: 40, lookY: 0 })
+    expect(x).toBeLessThan(0)
+    expect(z).toBeGreaterThan(0)
+  })
+
+  it('thôi ở nấc xa nhất thì chậm dần rồi dừng hẳn', () => {
+    const slowing = driftSpeed(-full, false, DRIFT_RAMP_SECS / 2)
+    expect(slowing).toBeCloseTo(-full / 2)
+    expect(driftSpeed(slowing, false, 10)).toBe(0)
   })
 })
