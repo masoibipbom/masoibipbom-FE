@@ -10,6 +10,8 @@ Hướng dẫn tạo bằng AI 10 ảnh cho thẻ vai 3D ở màn xem vai: 1 m�
 
 **Cập nhật ngày 2026-12-15:** thêm `jester.webp` (Gã hề), làm cùng cách: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 277 KB. PNG gốc ở `card-art-goc/`.
 
+**Đang chờ ảnh (2026-12-15):** Claude đã soạn prompt cho 3 vai sắp thêm là `traitor`, `bear_tamer`, `elder` ở [cuối mục 5](#ba-vai-sắp-thêm). Game chưa có 3 vai này; kế hoạch: [traitor-bear-tamer-elder.md](../../masoibipbom-BE/docs/plans/traitor-bear-tamer-elder.md).
+
 Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
 
 ## 1. Quy cách file
@@ -133,6 +135,40 @@ SCENE: A medieval jester in a worn patchwork costume of faded amber and midnight
 ```
 
 Negative prompt thêm: `modern circus clown, red nose, playing cards`. Ảnh anh trai chọn mặc đồ đỏ tím thay vì hổ phách và xanh đêm.
+
+### Ba vai sắp thêm
+
+Dùng lá `villager` làm ảnh tham chiếu phong cách để khung viền và chất giấy khớp bộ cũ. Anh trai gửi PNG cũng được, Claude thu nhỏ và nén sang WebP.
+
+#### `traitor`: Kẻ phản bội
+
+Một dân làng trông bình thường đang lén mở cổng cho Sói. Không vẽ mặt nạ để khỏi trùng ý với Gã hề, không vẽ khiên giáo để khỏi trùng với Bảo vệ.
+
+```text
+SCENE: A hooded villager in a coarse dark brown wool cloak, face completely hidden in shadow, secretly unlatching a heavy wooden village gate from the inside at night. One hand slides back the iron bolt, the other hides a dimmed lantern beneath the cloak so only a thin line of amber light escapes. Through the narrow gap of the gate, mist drifts in and two pairs of faint deep crimson (#8B1E2D) eyes wait in the dark pine forest. Sleeping timber houses with unlit windows behind. Secretive, tense, quiet, not gory.
+```
+
+Negative prompt thêm: `mask, shield, spear, full wolf body`.
+
+#### `bear_tamer`: Người nuôi gấu
+
+Con gấu quay đầu sang một bên và gầm, khớp luật "gấu gầm khi Sói ngồi sát bên".
+
+```text
+SCENE: A hooded bear tamer in a heavy fur-trimmed brown cloak, face hidden in shadow, standing beside a massive old brown bear in a misty village square at night. The bear wears a wide worn leather collar with a small tarnished gold bell; the tamer rests one hand calmly on its shoulder and holds a loose rope in the other. The bear turns its head sharply to one side, lips raised in a low warning growl toward something unseen in the darkness beyond the frame. Warm amber lantern light on the fur, cold moonlight from behind, dark timber houses with thatched roofs in the mist. Loyal and watchful, not attacking, not gory.
+```
+
+Negative prompt thêm: `circus, muzzle, cage, polar bear, cute teddy bear, wolf`.
+
+#### `elder`: Già làng
+
+Áo choàng có vết cào cũ, gợi ý người này từng thoát khỏi Sói.
+
+```text
+SCENE: A very old village elder, slightly stooped but dignified, in a long grey-brown hooded robe, face hidden in the shadow of the hood with only a long white beard visible. Both hands rest on a tall gnarled wooden staff wrapped with faded cloth ribbons. The edge of the robe is torn by four long old claw marks, the cloth frayed and carefully mended with gold thread. The elder stands beneath an enormous ancient oak in the center of the village, small lanterns hanging from its branches glowing warm amber, the full moon behind the leaves. Wise, resilient, solemn, not gory.
+```
+
+Negative prompt thêm: `crystal orb, magic glow, wizard hat, wounds`.
 
 ## 6. Checklist trước khi thả vào repo
 
