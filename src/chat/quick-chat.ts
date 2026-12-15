@@ -3,6 +3,7 @@ import type { ChatMessage, RoomSnapshot } from '../store/room-store'
 
 export const CHAT_COOLDOWN_MS = 2000
 export const BUBBLE_MS = 4000
+const GATHERING_BOTTOM = 0.5
 
 export function canChat(view: StateView): boolean {
   if (view.room.status !== 'in_game') {
@@ -10,6 +11,10 @@ export function canChat(view: StateView): boolean {
   }
   const you = view.players.find((player) => player.id === view.you.player_id)
   return you !== undefined && you.alive && !you.is_spectator
+}
+
+export function coversGathering(sheetTop: number, viewportHeight: number): boolean {
+  return sheetTop < viewportHeight * GATHERING_BOTTOM
 }
 
 export type ChatLine = ChatMessage & { readonly playerId: string }

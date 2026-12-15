@@ -1,7 +1,15 @@
+.edge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0;
+}
+
 .launcher {
   position: absolute;
   right: 0.75rem;
-  bottom: calc(100% + 0.9rem);
+  bottom: 0.9rem;
 }
 
 .toggle {

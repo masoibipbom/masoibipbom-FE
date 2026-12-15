@@ -33,9 +33,7 @@
   border: 2px solid var(--color-wood);
   border-radius: 0.55rem;
   background: var(--qr-light);
-  box-shadow:
-    0 0 0 1px var(--color-stone-dark),
-    0 0 18px color-mix(in srgb, var(--color-amber) 25%, transparent);
+  box-shadow: 0 0 0 1px var(--color-stone-dark);
 }
 
 .codeRow {

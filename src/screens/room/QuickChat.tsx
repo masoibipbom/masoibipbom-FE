@@ -1,7 +1,7 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CHAT_PHRASES, CHAT_TEXT } from '../../chat/phrases'
-import { CHAT_COOLDOWN_MS, canChat, panelTop } from '../../chat/quick-chat'
+import { CHAT_COOLDOWN_MS, canChat, coversGathering, panelTop } from '../../chat/quick-chat'
 import { Button } from '../../components/Button'
 import { ErrorText } from '../../components/Field'
 import { Panel } from '../../components/Screen'
@@ -14,17 +14,37 @@ import styles from './QuickChat.module.css'
 
 const PANEL_GAP_PX = 10
 
-type QuickChatProps = {
-  readonly view: StateView
-  readonly avatarsCovered: boolean
+function useSheetCovers(edge: RefObject<HTMLDivElement | null>): boolean {
+  const [covers, setCovers] = useState(false)
+
+  useLayoutEffect(() => {
+    const element = edge.current
+    const sheet = element?.parentElement
+    if (!element || !sheet) {
+      return
+    }
+    const measure = () =>
+      setCovers(coversGathering(element.getBoundingClientRect().top, window.innerHeight))
+    const observer = new ResizeObserver(measure)
+    observer.observe(sheet)
+    window.addEventListener('resize', measure)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [edge])
+
+  return covers
 }
 
-export function QuickChat({ view, avatarsCovered }: QuickChatProps) {
+export function QuickChat({ view }: { view: StateView }) {
+  const edge = useRef<HTMLDivElement>(null)
+  const covers = useSheetCovers(edge)
   return (
-    <>
-      {avatarsCovered && <ChatFeed players={view.players} />}
+    <div ref={edge} className={styles.edge}>
+      {covers && <ChatFeed players={view.players} />}
       {canChat(view) && <ChatLauncher />}
-    </>
+    </div>
   )
 }
 

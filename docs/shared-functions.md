@@ -56,6 +56,16 @@
 - **`phaseClock(view, clockOffsetMs, now)`** → `{remainingMs, waitingCutscene} | null`: như trên nhưng không tính phần cutscene còn chiếu; khi `now < cutscene_until` thì đứng yên ở thời lượng pha và `waitingCutscene = true`.
 - **`cutscenes`**, **`cutsceneSeq`**, **`shiftCutscene()`**: hàng đợi cutscene; `cutsceneSeq` tăng mỗi lần lấy ra (hàng rỗng thì không đổi), để hai cutscene trùng tên liền nhau vẫn là hai lượt phát.
 
+- **`chats`**, **`chatSeq`**, **`expireChat(playerId, seq)`**: câu chat mẫu mới nhất của từng người. `expireChat` chỉ xóa khi `seq` còn khớp, nên hẹn giờ của câu cũ không xóa nhầm câu mới.
+
+## Chat mẫu — [src/chat/](../src/chat/)
+
+- **`phrases.ts`**: `CHAT_TEXT` (mã câu → chữ), `CHAT_PHRASES` (thứ tự trong bảng), `isChatPhrase(value)`.
+- **`quick-chat.ts`**: hàm thuần `canChat(view)`, `latestChats(chats, limit)`, `coversGathering(sheetTop, viewportHeight)`, `panelTop(...)`, `clampBubbleX(...)`; hằng `CHAT_COOLDOWN_MS`, `BUBBLE_MS`.
+- **`chat-expiry.ts`**: `watchChatExpiry(store)` hẹn giờ xóa từng câu, trả hàm dừng; phải gọi hàm dừng khi rời phòng.
+- **[avatar-cover.ts](../src/scene/avatar-cover.ts)**: `setAvatarsCovered(bool)`, `useAvatarsCovered()`; `ChatFeed` bật khi đang hiện để ẩn bong bóng 3D.
+- Hành vi chi tiết: [features/quick-chat.md](features/quick-chat.md).
+
 ## Dịch vụ — [src/app/services.ts](../src/app/services.ts)
 
 - **`roomsApi`**: `createRoomsApi(endpoints.httpBase)`, `null` khi thiếu `VITE_API_URL` (khi đó `App` chỉ hiện lỗi cấu hình).
@@ -128,6 +138,7 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`palette.ts`**: `documentPalette()` đọc 14 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
 - **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`; chu kỳ ngày ở phòng chờ: `DAY_CYCLE_SECS` (45), `DAY_PERIODS` (`morning`, `afternoon`, `evening`, `late_night`), `PERIOD_HOLD_SHARE` (0,6), `cycleBlend(elapsedSecs)` → `{from, to, t}`. Dùng trong `Daylight.tsx`.
 - **`sky-state.ts`**: `skyState.nightness` (0 là ngày, 1 là khuya), `Daylight` ghi mỗi khung, `Undergrowth` đọc để bật đom đóm. Biến thường, không phải store React, để đọc trong `useFrame` không gây render lại.
+- **`shadows.ts`**: `FIRE_SHADOW_LAYER` (layer duy nhất mà bóng đèn lửa thấy; mesh muốn đổ bóng từ lửa phải `layers.enable` layer này), kích thước bản đồ bóng và tầm bóng. **`Effects`**: `EffectComposer` hậu kỳ của cảnh làng, `BLOOM_THRESHOLD`. Chi tiết: [features/village-scene.md](features/village-scene.md#bóng-đổ-và-hậu-kỳ).
 - **`camera-mode.ts`**: store zustand vanilla `cameraMode` `{overview}` và `setOverview(bool)`. `RoomScreen` bật `overview` khi màn tải đang hiện; `Gathering` và `Daylight` đọc.
 - **`camera-path.ts`**: hằng `GATHERING_ELEVATION`, `OVERVIEW_ELEVATION`, `OVERVIEW_HALF_WIDTH`, `ORBIT_SECS`, `FLY_SECS`, `FOG_NEAR`, `FOG_FAR`; kiểu `CameraPose`; hàm `clamp01`, `wrapAngle` (về khoảng (−π, π]), `blendPose(gathering, overview, t)`, `posePosition(pose)`, `orbitStep(angle, delta)`, `fogRange(distance, gatheringDistance)`. Chi tiết: [features/village-scene.md](features/village-scene.md#camera).
 - **`RoleCard3D`**: thẻ vai 3D có thể lật. Props `{role, title, revealed, onFlip?}` (`role` để chọn ảnh mặt trước, `title` hiện bằng lớp chữ HTML không lật cùng thẻ). Có `onFlip` thì chạm vào thẻ gọi nó và con trỏ là bàn tay; không có thì thẻ chỉ lật theo `revealed` (lớp "Xem lại vai" dùng cách này để nhấn giữ). Tự tạo `<Canvas>` riêng với `frameloop="demand"`, `aria-hidden`. Nơi dùng phải tự đưa tên vai cho trình đọc màn hình. Chi tiết: [features/in-game.md](features/in-game.md#cảnh-3d).

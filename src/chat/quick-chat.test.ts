@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { lobbyPlayer, lobbyState } from '../test/fixtures'
 import type { PlayerView } from '../protocol/generated/PlayerView'
 import type { RoomStatusView } from '../protocol/generated/RoomStatusView'
-import { canChat, clampBubbleX, latestChats, panelTop } from './quick-chat'
+import { canChat, clampBubbleX, coversGathering, latestChats, panelTop } from './quick-chat'
 
 function viewAs(status: RoomStatusView, overrides: Partial<PlayerView>) {
   const base = lobbyState(1)
@@ -21,6 +21,14 @@ describe('canChat', () => {
     expect(canChat(viewAs('lobby', { is_spectator: true }))).toBe(true)
     expect(canChat(viewAs('game_over', { alive: false }))).toBe(true)
     expect(canChat(viewAs('game_over', { is_spectator: true }))).toBe(true)
+  })
+})
+
+describe('coversGathering', () => {
+  it('bảng cao quá nửa màn hình thì che nhân vật', () => {
+    expect(coversGathering(260, 844)).toBe(true)
+    expect(coversGathering(462, 844)).toBe(false)
+    expect(coversGathering(670, 844)).toBe(false)
   })
 })
 

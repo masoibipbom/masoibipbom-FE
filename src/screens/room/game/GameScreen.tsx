@@ -86,7 +86,7 @@ export function GameScreen({ view }: { view: StateView }) {
         className={open ? styles.sheet : `${styles.sheet} ${styles.collapsed}`}
         aria-label="Trong ván"
       >
-        <QuickChat view={view} avatarsCovered={open} />
+        <QuickChat view={view} />
         <button
           type="button"
           className={styles.handle}

@@ -67,6 +67,29 @@ Anh trai yêu cầu ngày 2026-12-15 và chốt: một ngày trong game bằng 4
 
 Đã xem ảnh chụp Chrome headless ngày 2026-12-15: buổi chiều sáng, buổi tối ngả đỏ cam, buổi khuya tối; màn tải thấy toàn cảnh làng và cảnh lướt vào giữa chừng, lúc tới nơi đúng góc thường. Không có lỗi console. **Chưa thử trên iPhone thật.**
 
+## Bóng đổ và hậu kỳ
+
+Anh trai yêu cầu ngày 2026-12-15 ("kỹ xảo đổ bóng… mượt và đẹp lên") và chọn: đổ bóng thật, bloom ánh lửa, vignette và khử răng cưa SMAA. Motion blur đã bỏ vì cả hai gói hậu kỳ đều không có hiệu ứng này (Claude đã kiểm danh sách export).
+
+**Bóng đổ** (có sẵn trong three.js, hằng số ở [shadows.ts](../../src/scene/shadows.ts)):
+
+- `<Canvas shadows="percentage">` (`PCFShadowMap`). three 0.187 đã bỏ `PCFSoftShadowMap`: đặt kiểu đó chỉ làm hiện cảnh báo rồi quay về PCF.
+- **Đèn hướng** (nắng/trăng trong [Daylight.tsx](../../src/scene/Daylight.tsx)): bản đồ bóng 1024px, vùng bóng ±16 quanh đống lửa. Vật nằm ngoài vùng này không có bóng, nên ở góc toàn cảnh lúc tải, nhà và cây ở rìa có thể không có bóng.
+- **Đèn lửa** (anh trai chọn thêm, [Campfire.tsx](../../src/scene/Campfire.tsx)): bóng của đèn điểm phải vẽ 6 mặt mỗi khung, nên chỉ dùng bản đồ 512px, tầm 16, và chỉ nhân vật đổ bóng với đèn này. Cách làm: camera bóng của đèn lửa chỉ thấy layer `FIRE_SHADOW_LAYER` (1); mesh nhân vật bật thêm layer đó, còn mọi vật khác chỉ ở layer 0. Ban đêm bóng người chơi hắt ra từ đống lửa.
+- Vật đổ bóng (với đèn hướng): nhân vật, nhà, cây, đá, đèn lồng, hàng rào, ghế, xe kéo (qua `castShadow` của `Clone`), khúc gỗ và đá quanh lửa, bụi cây, gốc cây. Cỏ và hoa chỉ nhận bóng.
+- Nhân vật mất kết nối (mờ đi) thì tắt bóng để không có bóng đậm dưới một hình mờ.
+
+**Hậu kỳ** ([Effects.tsx](../../src/scene/Effects.tsx), gói `@react-three/postprocessing` 3.2.2 và `postprocessing` 6.39.6, anh trai duyệt ngày 2026-12-15), theo thứ tự:
+
+1. `Bloom` (mipmap blur, ngưỡng độ sáng 1): chỉ ngọn lửa vượt ngưỡng vì màu lửa được nhân lên 4 lần (lõi 6 lần) và đặt `toneMapped={false}`. Đèn lồng, đom đóm, trời không bị bloom.
+2. `ToneMapping` với `ToneMappingMode.ACES_FILMIC`. `EffectComposer` tắt tone mapping của renderer, nên phải thêm bước này. **Phải ghi rõ `mode`**: mã của `postprocessing` 6.39.6 mặc định là AgX (dù chú thích trong file kiểu ghi ACES), và AgX làm cảnh nhạt hẳn so với ACES mà R3F dùng trước đây.
+3. `Vignette` (offset 0,32, darkness 0,55): tối dần ở mép.
+4. `SMAA` thay cho MSAA (`multisampling={0}`).
+
+**Màu sương:** khi vẽ thẳng ra màn hình, three trộn sương sau bước đổi sang sRGB, nên trước đây sương hiện tối hơn màu đặt. Qua `EffectComposer`, sương được trộn trong không gian tuyến tính, làm cả cảnh mờ đục. `Daylight` nay đặt `fog.color` bằng màu trời rồi gọi `convertSRGBToLinear()` để giữ sắc như cũ.
+
+Đã thử bằng Chrome headless ngày 2026-12-15 (khổ 390×844, phòng 6 người): so màu điểm ảnh với ảnh chụp không hậu kỳ để tìm ra hai lỗi trên; sau khi sửa, 4 buổi sáng, chiều, tối, khuya đúng màu, lửa có quầng sáng, ban đêm thấy rõ bóng người hắt ra từ lửa; không có lỗi console. **Chưa thử trên iPhone thật**, chưa đo FPS.
+
 ## Model và giấy phép
 
 Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `License.txt` đi kèm trong từng thư mục). Anh trai tải tay ngày 2026-12-14 và duyệt danh sách file.
@@ -86,7 +109,7 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 
 - Model nạp bằng `useGLTF` của drei với `useDraco = false`, `useMeshopt = false` để không tải bộ giải nén từ CDN. Model làng được nạp trước lúc tải trang; nhân vật chỉ nạp khi có người ngồi ghế tương ứng.
 - Model nằm trong bộ nhớ đệm của `useGLTF` suốt phiên chơi, không giải phóng. Mỗi `Avatar` clone khung xương (`SkeletonUtils.clone`) và clone material để chỉnh độ trong riêng; material clone được `dispose()` khi avatar bị gỡ, texture dùng chung không bị giải phóng.
-- `dpr` tối đa 2. Không đổ bóng. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng. Chuyển ngày/đêm chỉ đổi màu và cường độ của các đèn này, không thêm đèn.
+- `dpr` tối đa 2. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng; từ 2026-12-15 đèn lửa và đèn hướng đổ bóng, xem [Bóng đổ và hậu kỳ](#bóng-đổ-và-hậu-kỳ). Chuyển ngày/đêm chỉ đổi màu và cường độ của các đèn này, không thêm đèn.
 - Khi hàng đợi cutscene khác rỗng, `<Canvas frameloop="never">`: video phủ toàn màn nên không cần vẽ cảnh.
 - Ước tính draw call: làng khoảng 80, mỗi nhân vật 2. Từ 2026-12-14 thêm khoảng 15 (hàng rào, ghế, xe kéo) và 5 cho lớp cỏ cây (4 `InstancedMesh`: 180 bụi cỏ, 110 bông hoa, 60 bụi cây, 10 gốc cây; 1 `Points` 36 đom đóm). Chưa đo trên iPhone.
 - Cũng ngày 2026-12-14, anh trai thấy cảnh nhiều đá quá nên Claude đổi như sau. Cỏ trước đây là 440 khối chóp xanh đậm, nhìn như hòn đá; nay là 180 bụi, mỗi bụi 7 lá mảnh, cao 0,32–0,55 (trước khi nhân `baseScale` 1,3), nghiêng ra ngoài, vẽ hai mặt (`DoubleSide`). Đá Kenney giảm từ 6 còn 2. Đá được sinh sau cùng trong `villageProps` nên vị trí nhà, cây, đèn lồng không đổi. Bụi cây đổi sang `icosahedronGeometry` chi tiết 1 cho tròn mềm hơn.
@@ -102,5 +125,5 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 
 - Mới xem qua ảnh chụp headless; màu và độ sáng trên màn iPhone có thể khác.
 - Ở góc toàn cảnh camera thấy nhiều nhà, cây hơn cùng lúc; chưa đo FPS của màn tải trên iPhone.
-- Chưa đo FPS, nhiệt độ máy trên iPhone. Từ F4 cảnh ngừng vẽ trong lúc phát cutscene.
+- Chưa đo FPS, nhiệt độ máy trên iPhone. Từ 2026-12-15 mỗi khung có thêm 7 lượt vẽ bóng (1 đèn hướng, 6 mặt đèn lửa chỉ với nhân vật) và các lượt hậu kỳ (bloom nhiều mức, SMAA 3 lượt) ở độ phân giải tới `dpr` 2; nếu iPhone nóng hay giật thì cần hạ `dpr` hoặc tắt bớt, hỏi anh trai trước. Từ F4 cảnh ngừng vẽ trong lúc phát cutscene.
 - Nhà chưa gộp mesh hay instancing; làm khi đo thấy chậm.

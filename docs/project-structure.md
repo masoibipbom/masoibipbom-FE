@@ -62,6 +62,7 @@
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
+    ├── chat/              # chat mẫu: chữ của 12 câu, quyền gửi, vị trí bảng và bong bóng, hẹn giờ xóa, xem features/quick-chat.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
     ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha
     ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
@@ -70,7 +71,7 @@
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, đầu trang có mã QR mời vào phòng, thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
-    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera (toàn cảnh lúc tải rồi lướt vào), ngày/đêm và chu kỳ ngày ở phòng chờ, thẻ vai lật 3D
+    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, bố trí, camera (toàn cảnh lúc tải rồi lướt vào), bóng đổ và hậu kỳ, ngày/đêm và chu kỳ ngày ở phòng chờ, thẻ vai lật 3D
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)
@@ -119,14 +120,15 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 
 ## Dependency runtime
 
-| Gói                           | Dùng ở                                                                                                              |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `react-router`                | `App.tsx`, các màn hình (`BrowserRouter`, `Routes`, `useParams`, `useNavigate`)                                     |
-| `zustand`                     | `store/`                                                                                                            |
-| `three`, `@react-three/fiber` | `scene/`                                                                                                            |
-| `@react-three/drei` 10.7.9    | `scene/`: `useGLTF`, `Clone`, `useAnimations`, `Html`, `Stars` (anh trai duyệt ngày 2026-12-14)                     |
-| `uqr` 0.1.3                   | `components/QrCode.tsx`: mã hóa QR, FE tự vẽ SVG (anh trai duyệt ngày 2026-12-14)                                   |
-| `gsap` 3.15.1                 | `components/motion.ts` (thu/mở, lớp phủ), `scene/Gathering.tsx` (camera lướt vào); anh trai yêu cầu ngày 2026-12-15 |
+| Gói                                                          | Dùng ở                                                                                                              |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `react-router`                                               | `App.tsx`, các màn hình (`BrowserRouter`, `Routes`, `useParams`, `useNavigate`)                                     |
+| `zustand`                                                    | `store/`                                                                                                            |
+| `three`, `@react-three/fiber`                                | `scene/`                                                                                                            |
+| `@react-three/drei` 10.7.9                                   | `scene/`: `useGLTF`, `Clone`, `useAnimations`, `Html`, `Stars` (anh trai duyệt ngày 2026-12-14)                     |
+| `uqr` 0.1.3                                                  | `components/QrCode.tsx`: mã hóa QR, FE tự vẽ SVG (anh trai duyệt ngày 2026-12-14)                                   |
+| `gsap` 3.15.1                                                | `components/motion.ts` (thu/mở, lớp phủ), `scene/Gathering.tsx` (camera lướt vào); anh trai yêu cầu ngày 2026-12-15 |
+| `@react-three/postprocessing` 3.2.2, `postprocessing` 6.39.6 | `scene/Effects.tsx`: bloom ánh lửa, tone mapping ACES, vignette, SMAA (anh trai duyệt ngày 2026-12-15)              |
 
 ## Video và logo của anh trai
 

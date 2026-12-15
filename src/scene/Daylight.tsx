@@ -120,7 +120,7 @@ export function Daylight({ palette }: { palette: Palette }) {
     const final = mixLook(scratch.final, scratch.phase, scratch.cycle, cycleWeight.current)
 
     background.copy(final.sky)
-    fog.color.copy(background)
+    fog.color.copy(background).convertSRGBToLinear()
     if (hemisphere.current) {
       hemisphere.current.color.copy(final.upper)
       hemisphere.current.groundColor.copy(final.ground)
