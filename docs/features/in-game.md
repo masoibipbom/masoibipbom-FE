@@ -62,6 +62,7 @@ Sau đó anh trai cho phép Claude tự quyết theo phương án đề xuất. 
 | `wolf_choose`       | `wolf_choose {target}`       | Cạnh mỗi tên ghi Sói nào đang chọn (`prompt.wolf_choices`). Gửi lại được để đổi                                                                                                              |
 | `witch_act`         | `witch_act {save, poison}`   | Hiện người bị cắn (`prompt.bitten_id`). Nút "Dùng bình cứu" khóa khi đã dùng hoặc không thấy ai bị cắn. Chọn một người trong danh sách là dùng bình độc. Gửi được cả khi không dùng bình nào |
 | `seer_check`        | `seer_check {target}`        | Gửi xong hiện "X là Tốt/Xấu/Không rõ" lấy từ `knowledge.seer_results`                                                                                                                        |
+| `detective_check`   | `detective_check {targets}`  | Chọn đúng 2 người, khóa nút của chính mình. Gửi xong hiện "X và Y: Cùng phe/Khác phe" lấy từ kết quả mới nhất của đúng cặp đó trong `knowledge.detective_results`                            |
 | `piper_charm`       | `piper_charm {targets}`      | Chọn đúng `prompt.charm_count` người (2, hoặc 1 khi chỉ còn 1). Khóa nút của chính mình và người đã bị mê hoặc (`knowledge.charmed`), kèm chữ "Đã bị mê hoặc" (`blockedTargets`)             |
 | `decoy`             | `decoy {target}`             | "Chọn người bạn nghi ngờ"                                                                                                                                                                    |
 
@@ -69,7 +70,7 @@ Sau khi gửi (`prompt.submitted`) thì danh sách khóa và hiện câu chờ, 
 
 ### Chi tiết
 
-- **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói (Kẻ phản bội thấy nhãn "Sói trong làng"), kết quả soi, bình thuốc, người đã bảo vệ đêm trước. Thợ săn có dòng "Đang nhắm" (`you.knowledge.hunter_target`), Thợ săn quái thú có dòng "Đang có bẫy" (`you.knowledge.trap_target`). Thợ săn người có dòng "Mục tiêu của bạn" (`you.knowledge.headhunter`), thêm "đã chết, về phe Dân" khi `joined_village`. Già làng có dòng "Bị Sói cắn trúng" (`you.knowledge.elder_bitten`). Kẻ thổi sáo và người đã bị mê hoặc có dòng "Đã bị mê hoặc" liệt kê mọi người trong `you.knowledge.charmed`. Khi `phase.powers_lost` là `true` và vai nằm trong `ROLES_LOSING_POWER` (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú) thì có dòng "Năng lực: Đã mất tới hết ván…". Danh sách vai này lặp lại `Role::loses_power_when_elder_lynched` của BE chỉ để hiển thị; ván vẫn do server quyết, người mất năng lực nhận `decoy` như mọi người.
+- **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói (Kẻ phản bội thấy nhãn "Sói trong làng"), kết quả soi, kết quả điều tra của Thám tử (`you.knowledge.detective_results`, mỗi cặp ghi "Cùng phe" hoặc "Khác phe"), bình thuốc, người đã bảo vệ đêm trước. Thợ săn có dòng "Đang nhắm" (`you.knowledge.hunter_target`), Thợ săn quái thú có dòng "Đang có bẫy" (`you.knowledge.trap_target`). Thợ săn người có dòng "Mục tiêu của bạn" (`you.knowledge.headhunter`), thêm "đã chết, về phe Dân" khi `joined_village`. Già làng có dòng "Bị Sói cắn trúng" (`you.knowledge.elder_bitten`). Kẻ thổi sáo và người đã bị mê hoặc có dòng "Đã bị mê hoặc" liệt kê mọi người trong `you.knowledge.charmed`. Khi `phase.powers_lost` là `true` và vai nằm trong `ROLES_LOSING_POWER` (Tiên tri, Thám tử, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú) thì có dòng "Năng lực: Đã mất tới hết ván…". Danh sách vai này lặp lại `Role::loses_power_when_elder_lynched` của BE chỉ để hiển thị; ván vẫn do server quyết, người mất năng lực nhận `decoy` như mọi người.
 - **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì in đậm, gạch ngang, opacity 25%, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, Sói (đồng đội), Chủ phòng, Đứng ngoài.
 
 ### Quản trò
@@ -80,7 +81,7 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 - `auto`: chỉ Bỏ qua và +30 giây ở `discussion`, `vote`; Kết thúc ván.
 - "Kết thúc ván": từ 2026-12-14 anh trai đổi bước xác nhận thành **nhấn giữ 5 giây** (`END_GAME_HOLD_MS`) vì nút dễ bị bấm nhầm. Nút "Giữ 5 giây để kết thúc ván" nằm riêng một hàng dưới các nút quản trò; khi giữ thì có lớp tối chạy từ trái sang và chữ "Giữ thêm N giây…". Thả tay, kéo ngón tay làm mất pointer capture hoặc rời focus thì hủy; giữ đủ 5 giây thì gửi `end_game`. Bàn phím: giữ phím cách hoặc Enter. Nút đặt `touch-action: none` để kéo nhẹ ngón tay không thành cuộn trang và tự hủy.
 - **Tạm dừng** (`room.paused`): sheet hiện người mất kết nối. Chủ phòng có "Chơi tiếp" (`mod_resume`). Khi chủ phòng đang mất kết nối, người khác có "Đồng ý chơi tiếp" (`vote_resume`, `aria-pressed` khi đã đồng ý) và số người đã đồng ý trên số người đang kết nối.
-- **Quản trò đứng ngoài** (`view.moderator` khác `null`): bảng cặp đôi, bình thuốc, người Bảo vệ đêm trước, kết quả soi, người đã bị mê hoặc, mục tiêu của Thợ săn, bẫy đang canh, mục tiêu của Thợ săn người (`moderator.headhunter`, có từ lúc xem vai), và trong đêm: ai đã gửi, lựa chọn của Cupid, Bảo vệ, Thợ săn quái thú, Sói, Phù thủy, Kẻ thổi sáo.
+- **Quản trò đứng ngoài** (`view.moderator` khác `null`): bảng cặp đôi, bình thuốc, người Bảo vệ đêm trước, kết quả soi, kết quả điều tra của Thám tử (`moderator.detective_results`), người đã bị mê hoặc, mục tiêu của Thợ săn, bẫy đang canh, mục tiêu của Thợ săn người (`moderator.headhunter`, có từ lúc xem vai), và trong đêm: ai đã gửi, lựa chọn của Cupid, Bảo vệ, Thợ săn quái thú, Sói, Phù thủy, Kẻ thổi sáo.
 
 ### Thông báo cặp đôi
 
@@ -213,7 +214,7 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
 ## Message WebSocket dùng tới
 
 - Nhận: `state`, `cutscene`, `film` (khi hết ván, xem [truth-film.md](truth-film.md)).
-- Gửi: `ready`, `cupid_pair`, `guard_protect`, `beast_hunter_trap`, `hunter_aim`, `wolf_choose`, `witch_act`, `seer_check`, `piper_charm`, `decoy`, `vote`, `vote_resume`, `mod_skip`, `mod_extend`, `mod_pause`, `mod_resume`, `end_game`, `return_to_lobby`. Định nghĩa: mục _Lệnh client gửi lên_ của tài liệu giao thức BE.
+- Gửi: `ready`, `cupid_pair`, `guard_protect`, `beast_hunter_trap`, `hunter_aim`, `wolf_choose`, `witch_act`, `seer_check`, `detective_check`, `piper_charm`, `decoy`, `vote`, `vote_resume`, `mod_skip`, `mod_extend`, `mod_pause`, `mod_resume`, `end_game`, `return_to_lobby`. Định nghĩa: mục _Lệnh client gửi lên_ của tài liệu giao thức BE.
 
 ## Lỗi và rớt mạng
 
@@ -262,6 +263,8 @@ Kẻ thổi sáo, thử ngày 2026-12-16 trong trình duyệt của Claude (Chro
 Thợ săn và Thợ săn quái thú, thử ngày 2026-12-16 trong trình duyệt của Claude (Chromium, khổ 390×844), BE local không nối DB, 2 ván với 1 người thật + 4 bot: thẻ trong thư viện và ở màn xem vai; màn đặt bẫy, người đang có bẫy bị khóa, tự đặt lên mình; khung báo bẫy chặn bình độc và bẫy giết Sói; dòng "Đang có bẫy" ở phần Chi tiết; màn nhắm của Thợ săn, không đổi thì giữ người cũ; bị treo cổ thì người bị nhắm chết theo và có video `hunter_shot`; cảnh đặt bẫy và nhắm trong cuốn phim; công tắc ở phòng chờ. Không có lỗi console. Chưa xem: bảng của quản trò đứng ngoài, dòng "Đang nhắm" trên màn chọn ở đêm sau, cảnh bẫy nổ trong phim, tiếng và iPhone thật.
 
 Thợ săn người, thử ngày 2026-12-16 trong trình duyệt của Claude (Chromium, khổ 390×844), BE local không nối DB, 3 ván với 1 người thật + bot. Ván 1: dòng mục tiêu lúc xem vai và ở phần Chi tiết, treo đúng mục tiêu thì hết ván và chỉ Thợ săn người thắng, lúc đó chưa có `win_headhunter.mp4` nên app bỏ qua rồi chiếu phim. Ván 2: mục tiêu bị Sói cắn thì có khung báo về phe Dân, "Xem lại vai" đổi câu, rồi thắng cùng Dân. Ván 3: công tắc ở phòng chờ, bảng của quản trò đứng ngoài có mục tiêu và cập nhật khi mục tiêu chết. Cả ba không có lỗi console. Chưa xem: ảnh thẻ và video thật, cặp đôi với Thợ săn người, tiếng và iPhone thật.
+
+Thám tử, thêm ngày 2026-12-16: **chưa thử trong trình duyệt** và chưa thử trên iPhone. Mới kiểm bằng `pnpm typecheck`, `pnpm lint`, `pnpm test` (lệnh gửi, số người phải chọn, khóa chính mình, cảnh trong cuốn phim, bộ tài nguyên) và `pnpm build`. Ảnh thẻ `detective.webp` có từ 2026-12-16.
 
 ## Giới hạn
 

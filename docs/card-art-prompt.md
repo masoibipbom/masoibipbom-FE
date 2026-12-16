@@ -1,6 +1,6 @@
 # Prompt tạo ảnh thẻ vai
 
-Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 14 vai, tổng 15 ảnh). Anh trai chốt ngày 2026-12-14:
+Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 16 vai, tổng 17 ảnh). Anh trai chốt ngày 2026-12-14:
 
 - Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
 - **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Cormorant Unicase của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
@@ -18,21 +18,23 @@ Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt 
 
 **Cập nhật ngày 2026-12-16 (lần 3):** thêm `headhunter.webp` (Thợ săn người) theo prompt ở [cuối mục 5](#headhunter-thợ-săn-người), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,85, 294 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
 
+**Cập nhật ngày 2026-12-16 (lần 4):** thêm `detective.webp` (Thám tử) theo prompt ở [cuối mục 5](#detective-thám-tử), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 276 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
+
 Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
 
 ## 1. Quy cách file
 
 Quy cách do Claude đề xuất. Anh trai muốn đổi mục nào thì báo để Claude sửa code theo.
 
-| Mục          | Giá trị                                                                                                                                                                                                                                                                                |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thư mục      | `public/cards/`                                                                                                                                                                                                                                                                        |
-| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `fool.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp`, `piper.webp`, `beast_hunter.webp`, `headhunter.webp` (trùng id vai của giao thức) |
-| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                                                                            |
-| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                                                                             |
-| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                                                                                   |
-| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                                                                           |
-| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                                                                               |
+| Mục          | Giá trị                                                                                                                                                                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thư mục      | `public/cards/`                                                                                                                                                                                                                                                                                          |
+| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `fool.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp`, `piper.webp`, `beast_hunter.webp`, `headhunter.webp`, `detective.webp` (trùng id vai của giao thức) |
+| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                                                                                              |
+| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                                                                                               |
+| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                                                                                                     |
+| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                                                                                             |
+| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                                                                                                 |
 
 Thiếu file nào thì thẻ vẽ kiểu cũ cho mặt đó, nên có thể thả từng file vào dần.
 
@@ -208,7 +210,7 @@ Negative prompt thêm: `scroll with writing, noose, hanging body, severed head, 
 
 ### `detective`: Thám tử
 
-Tên file: `detective.webp`. Chưa có ảnh (2026-12-16). Ý chính là so sánh hai người: hai tượng gỗ giống hệt nhau nhưng đổ bóng khác nhau. Nét riêng là kính lúp đồng; không có quả cầu pha lê (của Tiên tri) hay tờ chân dung (của Thợ săn người).
+Tên file: `detective.webp`. BE và FE đã có vai này, anh trai thêm ảnh ngày 2026-12-16. Ảnh khác prompt ở hai chỗ: hai bóng đổ trên mặt bàn chứ không trên tường, và hai tượng gỗ có mặt. Ý chính là so sánh hai người: hai tượng gỗ giống hệt nhau nhưng đổ bóng khác nhau. Nét riêng là kính lúp đồng; không có quả cầu pha lê (của Tiên tri) hay tờ chân dung (của Thợ săn người).
 
 Bản thử đầu bị lỗi (anh trai báo ngày 2026-12-16): phần dưới là hộp đen viền cứng, bóng trên tường to và lệch khỏi hai tượng. Bản dưới đây đặt đèn ngay sau hai tượng để bóng đổ về phía người xem, nằm trên mặt bàn và nối liền chân tượng; dòng `LAYOUT` chung ở mục 3 cũng đổi sang tối dần.
 
@@ -220,7 +222,7 @@ Negative prompt thêm: `shadows on the wall, giant shadow, shadow detached from 
 
 ## 6. Checklist trước khi thả vào repo
 
-- [ ] Đủ 16 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
+- [ ] Đủ 17 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
 - [ ] Không có chữ hay ký tự giả chữ nào trên ảnh.
 - [ ] 26% dưới cùng của mặt trước trống, không có chi tiết quan trọng.
 - [ ] Mặt sau không gợi ý vai nào.

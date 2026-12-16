@@ -20,7 +20,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 ## Danh sách asset
 
-[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 81 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest và texture của bộ đó, rồi ảnh thẻ và video của Gã hề, rồi ảnh thẻ của Kẻ phản bội, Người nuôi gấu và Già làng; ngày 2026-12-16 thêm 5 texture giao diện, bỏ `panel-border.png`, rồi thêm ảnh thẻ và video của Thợ săn người, rồi ảnh thẻ của Thám tử, file này chưa có nên lúc tải bị bỏ qua như file lỗi):
+[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 81 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest và texture của bộ đó, rồi ảnh thẻ và video của Gã hề, rồi ảnh thẻ của Kẻ phản bội, Người nuôi gấu và Già làng; ngày 2026-12-16 thêm 5 texture giao diện, bỏ `panel-border.png`, rồi thêm ảnh thẻ và video của Thợ săn người, rồi ảnh thẻ của Thám tử):
 
 | Loại                                                                             | Số lượng | Cách tải                                            |
 | -------------------------------------------------------------------------------- | -------- | --------------------------------------------------- |
