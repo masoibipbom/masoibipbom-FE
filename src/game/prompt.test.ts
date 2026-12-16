@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { NO_KNOWLEDGE } from '../test/fixtures'
 import {
   awaitsAction,
   blockedTargets,
@@ -38,8 +39,13 @@ describe('promptCommand', () => {
       type: 'decoy',
       data: { target: 'x' },
     })
-    expect(promptCommand('hunter_shoot', { targets: ['x'], save: false })).toEqual({
-      type: 'hunter_shoot',
+    expect(promptCommand('hunter_aim', EMPTY_SELECTION)).toBeNull()
+    expect(promptCommand('hunter_aim', { targets: ['x'], save: false })).toEqual({
+      type: 'hunter_aim',
+      data: { target: 'x' },
+    })
+    expect(promptCommand('beast_hunter_trap', { targets: ['x'], save: false })).toEqual({
+      type: 'beast_hunter_trap',
       data: { target: 'x' },
     })
   })
@@ -80,11 +86,25 @@ describe('promptCommand', () => {
 
 describe('blockedTargets', () => {
   it('Kẻ thổi sáo không chọn được chính mình và người đã bị mê hoặc', () => {
-    expect([...blockedTargets('piper_charm', 'me', ['a', 'b'])]).toEqual(['me', 'a', 'b'])
+    const knowledge = { ...NO_KNOWLEDGE, charmed: ['a', 'b'] }
+    expect([...blockedTargets('piper_charm', 'me', knowledge)]).toEqual(['me', 'a', 'b'])
+  })
+
+  it('Thợ săn chỉ không nhắm được chính mình, kể cả khi đang nhắm ai đó', () => {
+    const knowledge = { ...NO_KNOWLEDGE, hunter_target: 'a' }
+    expect([...blockedTargets('hunter_aim', 'me', knowledge)]).toEqual(['me'])
+  })
+
+  it('Thợ săn quái thú chỉ không đặt được lên người đang có bẫy', () => {
+    const knowledge = { ...NO_KNOWLEDGE, trap_target: 'a' }
+    expect([...blockedTargets('beast_hunter_trap', 'me', knowledge)]).toEqual(['a'])
+    expect(blockedTargets('beast_hunter_trap', 'me', NO_KNOWLEDGE).size).toBe(0)
   })
 
   it('vai khác không bị khóa ai', () => {
-    expect(blockedTargets('seer_check', 'me', ['a']).size).toBe(0)
+    const knowledge = { ...NO_KNOWLEDGE, charmed: ['a'], trap_target: 'b' }
+    expect(blockedTargets('seer_check', 'me', knowledge).size).toBe(0)
+    expect(blockedTargets('decoy', 'me', knowledge).size).toBe(0)
   })
 })
 

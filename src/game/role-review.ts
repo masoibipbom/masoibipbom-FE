@@ -2,13 +2,7 @@ import type { PhaseKindView } from '../protocol/generated/PhaseKindView'
 import type { RoleView } from '../protocol/generated/RoleView'
 import type { StateView } from '../protocol/generated/StateView'
 
-const REVIEW_PHASES: ReadonlySet<PhaseKindView> = new Set([
-  'night',
-  'dawn',
-  'hunter_shot',
-  'discussion',
-  'vote',
-])
+const REVIEW_PHASES: ReadonlySet<PhaseKindView> = new Set(['night', 'dawn', 'discussion', 'vote'])
 
 export function reviewableRole(view: StateView): RoleView | null {
   if (view.room.status !== 'in_game' || !REVIEW_PHASES.has(view.phase.kind)) {

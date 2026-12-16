@@ -33,6 +33,8 @@ export const ROLE_ORDER: readonly RoleKey[] = [
   'bear_tamer',
   'elder',
   'piper',
+  'beast_hunter',
+  'headhunter',
 ]
 
 export const ROLE_LABELS: Record<RoleKey, string> = {
@@ -47,6 +49,8 @@ export const ROLE_LABELS: Record<RoleKey, string> = {
   bear_tamer: 'Người nuôi gấu',
   elder: 'Già làng',
   piper: 'Kẻ thổi sáo',
+  beast_hunter: 'Thợ săn quái thú',
+  headhunter: 'Thợ săn người',
 }
 
 export const MODERATOR_MODES: readonly ModeratorModeView[] = [

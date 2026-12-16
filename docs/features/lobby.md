@@ -51,7 +51,7 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
 - **Cài đặt** ([SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx)): người thường chỉ xem. Chủ phòng chỉnh:
   - Chế độ quản trò (3 lựa chọn).
   - **Số Sói** (từ 2026-12-15): nút −/+ từ 1 tới `role_setup.max_wolves` (ít hơn một nửa số người). Chưa chỉnh thì ghi "tự động" và đi theo số người; bấm là gửi `wolves` và giữ nguyên số đó. Nếu sau đó có người rời làm số Sói vượt mức thì hiện cảnh báo và server không cho bắt đầu.
-  - 11 vai đặc biệt bật/tắt (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid, Bán sói, Gã hề, Kẻ phản bội, Người nuôi gấu, Già làng, Kẻ thổi sáo; sáu vai sau cùng không có trong bộ gợi ý nên chủ phòng tự bật); khi `roles_customized` hoặc `wolves_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`, số Sói cũng về tự động).
+  - 13 vai đặc biệt bật/tắt (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid, Bán sói, Gã hề, Kẻ phản bội, Người nuôi gấu, Già làng, Kẻ thổi sáo, Thợ săn quái thú, Thợ săn người; tám vai từ Bán sói trở đi không có trong bộ gợi ý nên chủ phòng tự bật); khi `roles_customized` hoặc `wolves_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`, số Sói cũng về tự động).
   - `max_players` (bước 1), `night_step_secs` (bước 5 giây), `discussion_secs` (bước 30 giây), `vote_secs` (bước 5 giây). Nút +/− dừng ở giới hạn ghi trong tài liệu BE; server vẫn là nơi kiểm tra. Bước nhảy do Claude chọn.
   - `reveal_role_on_death`, `witch_sees_bite_after_save`, `announce_suspects` (nhãn "Linh cảm của làng").
 

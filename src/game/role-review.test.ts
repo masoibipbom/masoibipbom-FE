@@ -25,7 +25,7 @@ function game({ kind, status = 'in_game', role = 'seer', alive = true }: Options
 
 describe('reviewableRole', () => {
   it('cho xem lại vai từ đêm đến lúc bỏ phiếu', () => {
-    const phases: PhaseKindView[] = ['night', 'dawn', 'hunter_shot', 'discussion', 'vote']
+    const phases: PhaseKindView[] = ['night', 'dawn', 'discussion', 'vote']
     for (const kind of phases) {
       expect(reviewableRole(game({ kind }))).toBe('seer')
     }

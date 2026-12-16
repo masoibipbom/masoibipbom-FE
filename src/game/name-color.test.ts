@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { KnowledgeView } from '../protocol/generated/KnowledgeView'
+import { NO_KNOWLEDGE as NOTHING } from '../test/fixtures'
 import { COUPLE_COLOR, PACK_COLOR, nameColor } from './name-color'
-
-const NOTHING: KnowledgeView = {
-  seer_results: [],
-  wolf_team: [],
-  witch: null,
-  guard_last_target: null,
-  cupid_pair: null,
-  elder_bitten: null,
-  charmed: [],
-}
 
 describe('nameColor', () => {
   it('Cupid thấy cả hai người trong cặp đôi màu hồng', () => {

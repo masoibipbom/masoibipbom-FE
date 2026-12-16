@@ -24,6 +24,16 @@ const ELDER_CAST: readonly (readonly [string, RoleView])[] = [
   ['Em', 'hunter'],
 ]
 
+const HEADHUNTER_CAST: readonly (readonly [string, RoleView])[] = [
+  ['An', 'werewolf'],
+  ['Bình', 'headhunter'],
+  ['Chi', 'seer'],
+  ['Dũng', 'villager'],
+  ['Em', 'villager'],
+]
+
+const CONTRACT: FilmEntry = { kind: 'headhunter_target', target: 'Chi' }
+
 function film(entries: FilmEntry[], cast = CAST): FilmView {
   return {
     players: cast.map(([nickname, role], seat) => ({ id: nickname, nickname, seat, role })),
@@ -38,6 +48,8 @@ function night(
     kind: 'night',
     night: 1,
     guard_target: null,
+    trap_target: null,
+    hunter_target: null,
     wolf_choices: {},
     bitten: null,
     witch_saved: false,
@@ -47,6 +59,8 @@ function night(
     elder_survived: null,
     bear_growl: false,
     charmed: [],
+    trapped_wolf: null,
+    trap_saved: null,
     suspicions: {},
     deaths: [],
     ...overrides,
@@ -68,6 +82,11 @@ describe('hasFilm', () => {
     expect(hasFilm(film([chat('An', false)]))).toBe(false)
     expect(buildFilm(film([chat('An', false)]), null)).toEqual([])
     expect(hasFilm(film([night()]))).toBe(true)
+  })
+
+  it('chỉ mới có mục tiêu của Thợ săn người thì cũng chưa có phim', () => {
+    expect(hasFilm(film([CONTRACT], HEADHUNTER_CAST))).toBe(false)
+    expect(hasFilm(film([CONTRACT, night()], HEADHUNTER_CAST))).toBe(true)
   })
 })
 
@@ -176,16 +195,90 @@ describe('buildFilm', () => {
     ])
   })
 
-  it('phân biệt Thợ săn tự bắn với máy bắn thay', () => {
-    const shot = (random: boolean): FilmEntry => ({
-      kind: 'hunter_shot',
-      hunter: 'Giang',
-      target: 'An',
-      random,
-      deaths: [{ player: 'An', cause: 'shot' }],
-    })
-    expect(captions([night(), shot(false)])).toContain('Thợ săn Giang bắn An (Sói).')
-    expect(captions([night(), shot(true)])).toContain('Thợ săn Giang hết giờ, máy bắn An (Sói).')
+  it('kể Thợ săn nhắm ai và kéo người đó chết theo, cả ban đêm lẫn lúc bị treo cổ', () => {
+    const beats = buildFilm(
+      film([
+        night({ hunter_target: 'An' }),
+        {
+          kind: 'vote',
+          day: 1,
+          votes: { Lan: 'Giang' },
+          lynched: 'Giang',
+          powers_lost: false,
+          deaths: [
+            { player: 'Giang', cause: 'lynched' },
+            { player: 'An', cause: 'shot' },
+          ],
+        },
+      ]),
+      null,
+    )
+    const aim = beats.find((beat) => beat.caption === 'Thợ săn Giang nhắm An (Sói).')
+    expect(aim?.night).toBe(true)
+    expect(aim?.links).toEqual([{ from: 'Giang', to: 'An', kind: 'shot' }])
+    const lynch = beats.find((beat) => beat.caption.includes('bị treo cổ'))
+    expect(lynch?.caption).toBe('Giang (Thợ săn) bị treo cổ, An (Sói) bị Thợ săn kéo chết theo.')
+    expect(lynch?.links).toEqual([{ from: 'Giang', to: 'An', kind: 'shot' }])
+
+    const dawn = buildFilm(
+      film([
+        night({
+          hunter_target: 'An',
+          deaths: [
+            { player: 'An', cause: 'shot' },
+            { player: 'Giang', cause: 'bitten' },
+          ],
+        }),
+      ]),
+      null,
+    ).find((beat) => beat.caption.startsWith('Trời sáng'))
+    expect(dawn?.links).toEqual([{ from: 'Giang', to: 'An', kind: 'shot' }])
+  })
+
+  it('kể đặt bẫy, bẫy giết Sói và bẫy chặn đòn khác', () => {
+    const cast = [
+      ['An', 'werewolf'],
+      ['Bình', 'beast_hunter'],
+      ['Chi', 'witch'],
+      ['Dũng', 'hunter'],
+      ['Em', 'villager'],
+    ] as const
+    const beatsOf = (entry: FilmEntry) => buildFilm(film([entry], cast), null)
+    const captionsOf = (entry: FilmEntry) => beatsOf(entry).map((beat) => beat.caption)
+
+    const set = beatsOf(night({ trap_target: 'Em' })).find((beat) => beat.links.length > 0)
+    expect(set?.caption).toBe('Thợ săn quái thú Bình đặt bẫy lên Em.')
+    expect(set?.links).toEqual([{ from: 'Bình', to: 'Em', kind: 'trap' }])
+    expect(captionsOf(night({ trap_target: 'Bình' }))).toContain(
+      'Thợ săn quái thú Bình đặt bẫy lên chính mình.',
+    )
+
+    const sprung = beatsOf(
+      night({
+        wolf_choices: { An: 'Em' },
+        bitten: 'Em',
+        guard_target: 'Em',
+        trapped_wolf: 'An',
+        deaths: [{ player: 'An', cause: 'trapped' }],
+      }),
+    ).find((beat) => beat.caption.startsWith('Bẫy'))
+    expect(sprung?.caption).toBe(
+      'Bẫy cứu Em khỏi Sói và giết An. Trời sáng: An (Sói) dính bẫy chết.',
+    )
+    expect(sprung?.focus).toEqual(['An', 'Em'])
+
+    expect(captionsOf(night({ witch_poison: 'Em', trap_saved: 'Em' }))).toContain(
+      'Bẫy cứu Em khỏi bình độc. Trời sáng, không ai chết.',
+    )
+    expect(
+      captionsOf(
+        night({
+          hunter_target: 'Em',
+          trap_saved: 'Em',
+          deaths: [{ player: 'Dũng', cause: 'bitten' }],
+        }),
+      ),
+    ).toContain('Bẫy cứu Em khỏi phát súng của Thợ săn. Trời sáng: Dũng (Thợ săn) bị Sói cắn chết.')
   })
 
   it('kể Kẻ thổi sáo mê hoặc ai, sau Tiên tri và trước khi trời sáng', () => {
@@ -199,7 +292,7 @@ describe('buildFilm', () => {
     const beats = buildFilm(
       film(
         [
-          night({ seer_check: { target: 'Bình', alignment: 'good' }, charmed: ['An', 'Chi'] }),
+          night({ seer_check: { target: 'Bình', alignment: 'unknown' }, charmed: ['An', 'Chi'] }),
           night({ night: 2, charmed: [] }),
         ],
         cast,
@@ -209,7 +302,7 @@ describe('buildFilm', () => {
     expect(beats.map((beat) => beat.caption)).toEqual([
       'Sói của ván này: An.',
       'Bầy Sói không chọn ai để cắn.',
-      'Tiên tri Chi soi Bình: Tốt.',
+      'Tiên tri Chi soi Bình: Không rõ.',
       'Kẻ thổi sáo Bình mê hoặc An, Chi.',
       'Trời sáng, không ai chết.',
       'Bầy Sói không chọn ai để cắn.',
@@ -222,6 +315,76 @@ describe('buildFilm', () => {
     ])
     expect(beats[3]?.focus).toEqual(['Bình', 'An', 'Chi'])
     expect(beats[3]?.night).toBe(true)
+  })
+
+  describe('Thợ săn người', () => {
+    const tell = (...entries: FilmEntry[]) =>
+      buildFilm(film([CONTRACT, ...entries], HEADHUNTER_CAST), null)
+    const lynch = (
+      lynched: string,
+      deaths: Extract<FilmEntry, { kind: 'vote' }>['deaths'],
+    ): FilmEntry => ({
+      kind: 'vote',
+      day: 1,
+      votes: { An: lynched },
+      lynched,
+      powers_lost: false,
+      deaths,
+    })
+
+    it('mở đầu bằng mục tiêu, trước khi trời tối', () => {
+      const beat = tell(night())[1]
+      expect(beat?.caption).toBe('Thợ săn người Bình nhận mục tiêu Chi (Tiên tri).')
+      expect(beat?.chapter).toBe('Trước khi trời tối')
+      expect(beat?.night).toBe(false)
+      expect(beat?.links).toEqual([{ from: 'Bình', to: 'Chi', kind: 'contract' }])
+    })
+
+    it('mục tiêu bị treo thì kể đã treo đúng, kể cả khi kéo Thợ săn người chết theo', () => {
+      const beats = tell(
+        night(),
+        lynch('Chi', [
+          { player: 'Chi', cause: 'lynched' },
+          { player: 'Bình', cause: 'heartbreak' },
+        ]),
+      )
+      expect(beats.map((beat) => beat.caption)).toContain(
+        'Chi (Tiên tri) bị treo cổ, Bình (Thợ săn người) chết theo người yêu. Làng đã treo đúng mục tiêu của Thợ săn người Bình.',
+      )
+    })
+
+    it('mục tiêu chết trong đêm hay bị kéo theo ban ngày thì về phe Dân', () => {
+      const joined = 'Mục tiêu không bị treo cổ nên Thợ săn người Bình về phe Dân.'
+      const bitten = tell(night({ deaths: [{ player: 'Chi', cause: 'bitten' }] }))
+      expect(bitten.map((beat) => beat.caption)).toContain(
+        `Trời sáng: Chi (Tiên tri) bị Sói cắn chết. ${joined}`,
+      )
+      const dragged = tell(
+        night(),
+        lynch('Dũng', [
+          { player: 'Dũng', cause: 'lynched' },
+          { player: 'Chi', cause: 'heartbreak' },
+        ]),
+      )
+      expect(dragged.map((beat) => beat.caption)).toContain(
+        `Dũng (Dân) bị treo cổ, Chi (Tiên tri) chết theo người yêu. ${joined}`,
+      )
+    })
+
+    it('Thợ săn người chết trước thì treo đúng mục tiêu cũng không còn tác dụng', () => {
+      const beats = tell(
+        night({ deaths: [{ player: 'Bình', cause: 'bitten' }] }),
+        lynch('Chi', [{ player: 'Chi', cause: 'lynched' }]),
+      )
+      expect(beats.map((beat) => beat.caption)).toContain(
+        'Chi (Tiên tri) bị treo cổ. Đúng mục tiêu, nhưng Thợ săn người Bình đã chết từ trước.',
+      )
+    })
+
+    it('người khác chết thì không nhắc tới mục tiêu', () => {
+      const beats = tell(night({ deaths: [{ player: 'Em', cause: 'bitten' }] }))
+      expect(beats.map((beat) => beat.caption)).toContain('Trời sáng: Em (Dân) bị Sói cắn chết.')
+    })
   })
 
   it('kể Kẻ phản bội, Già làng sống sót, gấu gầm và làng treo nhầm Già làng', () => {

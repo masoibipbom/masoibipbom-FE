@@ -1,4 +1,5 @@
 import type { ClientMessage } from '../protocol/generated/ClientMessage'
+import type { KnowledgeView } from '../protocol/generated/KnowledgeView'
 import type { PromptActionView } from '../protocol/generated/PromptActionView'
 import type { PromptView } from '../protocol/generated/PromptView'
 
@@ -20,6 +21,16 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     title: 'Chọn người để bảo vệ đêm nay',
     confirm: 'Bảo vệ',
     done: 'Đã chọn người bảo vệ. Chờ hết lượt…',
+  },
+  beast_hunter_trap: {
+    title: 'Chọn người để đặt bẫy',
+    confirm: 'Đặt bẫy',
+    done: 'Đã đặt bẫy. Chờ hết lượt…',
+  },
+  hunter_aim: {
+    title: 'Chọn người sẽ chết theo bạn',
+    confirm: 'Nhắm',
+    done: 'Đã chọn mục tiêu. Chờ hết lượt…',
   },
   wolf_choose: {
     title: 'Chọn người để cắn. Cả bầy phải chọn trùng một người',
@@ -45,11 +56,6 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     title: 'Chọn người bạn nghi ngờ',
     confirm: 'Xác nhận',
     done: 'Đã chọn. Chờ hết lượt…',
-  },
-  hunter_shoot: {
-    title: 'Bạn là Thợ săn. Chọn người để bắn',
-    confirm: 'Bắn',
-    done: 'Đã bắn.',
   },
 }
 
@@ -78,9 +84,18 @@ export function selectionLimit(action: TargetAction, charmCount = 1): number {
 export function blockedTargets(
   action: TargetAction,
   youId: string,
-  charmed: readonly string[],
+  knowledge: KnowledgeView | null,
 ): ReadonlySet<string> {
-  return new Set(action === 'piper_charm' ? [youId, ...charmed] : [])
+  switch (action) {
+    case 'piper_charm':
+      return new Set([youId, ...(knowledge?.charmed ?? [])])
+    case 'hunter_aim':
+      return new Set([youId])
+    case 'beast_hunter_trap':
+      return new Set(knowledge?.trap_target ? [knowledge.trap_target] : [])
+    default:
+      return new Set()
+  }
 }
 
 export function toggleTarget(
@@ -113,10 +128,11 @@ export function promptCommand(
     case 'witch_act':
       return { type: 'witch_act', data: { save: selection.save, poison: first ?? null } }
     case 'guard_protect':
+    case 'beast_hunter_trap':
+    case 'hunter_aim':
     case 'wolf_choose':
     case 'seer_check':
     case 'decoy':
-    case 'hunter_shoot':
       return first === undefined ? null : { type: action, data: { target: first } }
   }
 }

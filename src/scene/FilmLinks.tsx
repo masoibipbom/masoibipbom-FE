@@ -9,6 +9,7 @@ import { type PaletteKey, documentPalette } from './palette'
 const LINK_COLORS: Readonly<Record<FilmLinkKind, PaletteKey>> = {
   lovers: 'lovers',
   guard: 'daylight',
+  trap: 'moss',
   bite: 'wolf',
   save: 'moss',
   poison: 'amber',
@@ -17,6 +18,7 @@ const LINK_COLORS: Readonly<Record<FilmLinkKind, PaletteKey>> = {
   suspect: 'dawn',
   vote: 'sunrise',
   shot: 'wolf',
+  contract: 'amber',
 }
 
 const LINK_HEIGHT = 0.75

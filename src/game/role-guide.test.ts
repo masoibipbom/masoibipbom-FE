@@ -9,10 +9,10 @@ describe('GUIDE_ROLES', () => {
 })
 
 describe('ROLE_GUIDE', () => {
-  it('chỉ Sói và Kẻ phản bội thuộc phe Sói, chỉ Gã hề và Kẻ thổi sáo chơi một mình', () => {
+  it('chỉ Sói và Kẻ phản bội thuộc phe Sói, chỉ Gã hề, Kẻ thổi sáo và Thợ săn người chơi một mình', () => {
     const inCamp = (camp: string) => GUIDE_ROLES.filter((role) => ROLE_GUIDE[role].camp === camp)
     expect(inCamp('werewolves')).toEqual(['werewolf', 'traitor'])
-    expect(inCamp('solo')).toEqual(['fool', 'piper'])
+    expect(inCamp('solo')).toEqual(['fool', 'piper', 'headhunter'])
   })
 
   it('các lưu ý của một vai không trùng nhau', () => {

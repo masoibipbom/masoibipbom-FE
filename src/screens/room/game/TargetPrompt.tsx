@@ -38,8 +38,10 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const canChange = action === 'wolf_choose'
   const locked = prompt.submitted && !canChange
   const charmed = action === 'piper_charm' ? (knowledge?.charmed ?? []) : []
-  const blocked = blockedTargets(action, youId, charmed)
+  const blocked = blockedTargets(action, youId, knowledge)
   const command = promptCommand(action, selection, limit)
+  const aimed = action === 'hunter_aim' ? (knowledge?.hunter_target ?? null) : null
+  const trapped = action === 'beast_hunter_trap' ? (knowledge?.trap_target ?? null) : null
   const poisonLocked = witch !== null && witch.poison_used
   const bitten = prompt.bitten_id ?? null
 
@@ -63,6 +65,20 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
       {action === 'guard_protect' && knowledge?.guard_last_target && (
         <p className={styles.note}>
           Đêm trước bạn đã bảo vệ {directory.name(knowledge.guard_last_target)}.
+        </p>
+      )}
+
+      {action === 'hunter_aim' && (
+        <p className={styles.note}>
+          {aimed === null
+            ? 'Bạn chưa nhắm ai. Hết giờ mà chưa chọn thì máy chọn ngẫu nhiên.'
+            : `Bạn đang nhắm ${directory.name(aimed)}. Hết giờ mà không đổi thì giữ nguyên.`}
+        </p>
+      )}
+
+      {action === 'beast_hunter_trap' && (
+        <p className={styles.note}>
+          Bẫy đặt đêm nay sẽ canh đêm sau. Không được đặt cùng một người hai đêm liền.
         </p>
       )}
 
@@ -123,6 +139,8 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                   {id === youId && <span className={styles.you}> (bạn)</span>}
                 </span>
                 {charmed.includes(id) && <span className={styles.badge}>Đã bị mê hoặc</span>}
+                {id === aimed && <span className={styles.badge}>Đang nhắm</span>}
+                {id === trapped && <span className={styles.badge}>Đang có bẫy</span>}
                 {wolves.length > 0 && (
                   <span className={styles.badge}>Sói chọn: {directory.names(wolves)}</span>
                 )}

@@ -50,6 +50,8 @@ describe('roleSetupText', () => {
     bear_tamer: false,
     elder: false,
     piper: false,
+    beast_hunter: false,
+    headhunter: false,
   }
 
   it('lists wolves, enabled specials and villagers', () => {
@@ -98,6 +100,24 @@ describe('roleSetupText', () => {
         { ...roles, piper: true },
       ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Kẻ thổi sáo · 1 Dân')
+  })
+
+  it('names Thợ săn and Thợ săn quái thú apart', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, hunter: true, beast_hunter: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Thợ săn · Thợ săn quái thú · 1 Dân')
+  })
+
+  it('names Thợ săn người when it is enabled', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, headhunter: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Thợ săn người · 1 Dân')
   })
 })
 

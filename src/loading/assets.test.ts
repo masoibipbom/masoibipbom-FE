@@ -15,7 +15,10 @@ describe('roomAssets', () => {
     expect(urls).toContain('/cards/fool.webp')
     expect(urls).toContain('/cutscenes/win_fool.mp4')
     expect(urls).toContain('/cards/piper.webp')
+    expect(urls).toContain('/cards/beast_hunter.webp')
+    expect(urls).toContain('/cards/headhunter.webp')
     expect(urls).toContain('/cutscenes/win_piper.mp4')
+    expect(urls).toContain('/cutscenes/win_headhunter.mp4')
     expect(urls).toContain('/ui/wood.png')
     expect(urls).toContain('/ui/iron-frame.png')
     expect(urls).toContain('/models/town/tree.glb')
@@ -26,6 +29,6 @@ describe('roomAssets', () => {
 
   it('không tải trùng file nào', () => {
     expect(new Set(urls).size).toBe(urls.length)
-    expect(CARD_FACES).toHaveLength(14)
+    expect(CARD_FACES).toHaveLength(16)
   })
 })

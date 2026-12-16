@@ -1,12 +1,6 @@
 import type { PhaseKindView } from '../protocol/generated/PhaseKindView'
 
-const DAY_PHASES: ReadonlySet<PhaseKindView> = new Set([
-  'dawn',
-  'hunter_shot',
-  'discussion',
-  'vote',
-  'game_over',
-])
+const DAY_PHASES: ReadonlySet<PhaseKindView> = new Set(['dawn', 'discussion', 'vote', 'game_over'])
 
 export const DAYLIGHT_TRANSITION_SECS = 3
 

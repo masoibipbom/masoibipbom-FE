@@ -4,6 +4,7 @@ import { ALIGNMENT_TEXT, roleName } from '../../../game/labels'
 import { COUPLE_COLOR, PACK_COLOR, nameColor } from '../../../game/name-color'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
 import { ROLES_LOSING_POWER } from '../../../game/role-guide'
+import type { HeadhunterView } from '../../../protocol/generated/HeadhunterView'
 import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
 import type { SeerResultView } from '../../../protocol/generated/SeerResultView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -23,6 +24,11 @@ function witchText(witch: WitchView): string {
   const save = witch.save_used ? 'đã dùng bình cứu' : 'còn bình cứu'
   const poison = witch.poison_used ? 'đã dùng bình độc' : 'còn bình độc'
   return `${save}, ${poison}`
+}
+
+function contractText(contract: HeadhunterView, directory: PlayerDirectory): string {
+  const target = directory.name(contract.target)
+  return contract.joined_village ? `${target} đã chết, về phe Dân` : target
 }
 
 function SeerResults({
@@ -93,6 +99,15 @@ export function YouPanel({ view }: { view: StateView }) {
       {knowledge?.guard_last_target && (
         <Fact label="Đêm trước bảo vệ">{directory.name(knowledge.guard_last_target)}</Fact>
       )}
+      {knowledge?.hunter_target && (
+        <Fact label="Đang nhắm">{directory.name(knowledge.hunter_target)}</Fact>
+      )}
+      {knowledge?.trap_target && (
+        <Fact label="Đang có bẫy">{directory.name(knowledge.trap_target)}</Fact>
+      )}
+      {knowledge?.headhunter && (
+        <Fact label="Mục tiêu của bạn">{contractText(knowledge.headhunter, directory)}</Fact>
+      )}
     </dl>
   )
 }
@@ -156,6 +171,7 @@ function NightFacts({ board, directory }: { board: ModeratorView; directory: Pla
       </Fact>
       {night.cupid_pair && <Fact label="Cupid ghép">{directory.names(night.cupid_pair)}</Fact>}
       {night.guard_target && <Fact label="Bảo vệ chọn">{directory.name(night.guard_target)}</Fact>}
+      {night.trap_target && <Fact label="Vừa đặt bẫy">{directory.name(night.trap_target)}</Fact>}
       {wolfChoices !== '' && <Fact label="Sói đang chọn">{wolfChoices}</Fact>}
       {night.bitten && <Fact label="Sói chốt cắn">{directory.name(night.bitten)}</Fact>}
       {night.witch_save && <Fact label="Phù thủy">Dùng bình cứu</Fact>}
@@ -192,7 +208,17 @@ export function ModeratorBoard({ view }: { view: StateView }) {
         {board.charmed.length > 0 && (
           <Fact label="Đã bị mê hoặc">{directory.names(board.charmed)}</Fact>
         )}
-        {board.hunter && <Fact label="Thợ săn đang bắn">{directory.name(board.hunter)}</Fact>}
+        {board.hunter_target && (
+          <Fact label="Thợ săn đang nhắm">{directory.name(board.hunter_target)}</Fact>
+        )}
+        {board.trap_target && (
+          <Fact label="Bẫy đang canh">{directory.name(board.trap_target)}</Fact>
+        )}
+        {board.headhunter && (
+          <Fact label="Mục tiêu của Thợ săn người">
+            {contractText(board.headhunter, directory)}
+          </Fact>
+        )}
         <NightFacts board={board} directory={directory} />
       </dl>
     </section>

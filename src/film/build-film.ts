@@ -10,7 +10,18 @@ import type { ResultView } from '../protocol/generated/ResultView'
 import type { RoleView } from '../protocol/generated/RoleView'
 
 export type FilmLinkKind =
-  'lovers' | 'guard' | 'bite' | 'save' | 'poison' | 'seer' | 'charm' | 'suspect' | 'vote' | 'shot'
+  | 'lovers'
+  | 'guard'
+  | 'trap'
+  | 'bite'
+  | 'save'
+  | 'poison'
+  | 'seer'
+  | 'charm'
+  | 'suspect'
+  | 'vote'
+  | 'shot'
+  | 'contract'
 
 export type FilmLink = {
   readonly from: string
@@ -40,8 +51,9 @@ const DEATH_TEXT: Readonly<Record<DeathCauseView, string>> = {
   bitten: 'bị Sói cắn chết',
   poisoned: 'trúng độc chết',
   heartbreak: 'chết theo người yêu',
-  shot: 'bị bắn chết',
+  shot: 'bị Thợ săn kéo chết theo',
   lynched: 'bị treo cổ',
+  trapped: 'dính bẫy chết',
 }
 
 type Entry<K extends FilmEntry['kind']> = Extract<FilmEntry, { kind: K }>
@@ -51,7 +63,7 @@ type Shot = Partial<Pick<FilmBeat, 'links' | 'focus' | 'chat' | 'ms'>> & {
 }
 
 export function hasFilm(film: FilmView): boolean {
-  return film.entries.some((entry) => entry.kind !== 'chat')
+  return film.entries.some(({ kind }) => kind !== 'chat' && kind !== 'headhunter_target')
 }
 
 export function trimChats(entries: readonly FilmEntry[], limit: number): FilmEntry[] {
@@ -100,6 +112,7 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
   let chapter = 'Trước khi trời tối'
   let night = false
   let nights = 0
+  let target: string | null = null
 
   const name = (id: string) => cast.get(id)?.nickname ?? UNKNOWN_PLAYER
   const names = (ids: readonly string[]) =>
@@ -115,8 +128,29 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
   const holder = (role: RoleView) => film.players.find((player) => player.role === role)?.id ?? null
   const deathText = (deaths: readonly FilmDeath[]) =>
     deaths.map((death) => `${withRole(death.player)} ${DEATH_TEXT[death.cause]}`).join(', ')
+  const dragLinks = (deaths: readonly FilmDeath[]): readonly FilmLink[] => {
+    const hunter = holder('hunter')
+    return hunter === null
+      ? []
+      : deaths
+          .filter((death) => death.cause === 'shot')
+          .map((death) => ({ from: hunter, to: death.player, kind: 'shot' }))
+  }
   const bury = (deaths: readonly FilmDeath[]) => {
     dead = new Set([...dead, ...deaths.map((death) => death.player)])
+  }
+  const contractText = (deaths: readonly FilmDeath[]): string | null => {
+    const headhunter = holder('headhunter')
+    const death = deaths.find(({ player }) => player === target)
+    if (headhunter === null || death === undefined) {
+      return null
+    }
+    if (death.cause !== 'lynched') {
+      return `Mục tiêu không bị treo cổ nên Thợ săn người ${name(headhunter)} về phe Dân.`
+    }
+    return dead.has(headhunter)
+      ? `Đúng mục tiêu, nhưng Thợ săn người ${name(headhunter)} đã chết từ trước.`
+      : `Làng đã treo đúng mục tiêu của Thợ săn người ${name(headhunter)}.`
   }
   const fallNight = () => {
     night = true
@@ -147,6 +181,11 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       chat: { playerId: entry.player, phrase: entry.phrase },
       ms: CHAT_MS,
     })
+  }
+
+  const showContract = (entry: Entry<'headhunter_target'>) => {
+    target = entry.target
+    act('headhunter', entry.target, 'contract', `nhận mục tiêu ${withRole(entry.target)}`)
   }
 
   const showLovers = ({ lovers: [a, b], random }: Entry<'lovers_paired'>) => {
@@ -212,8 +251,14 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     night = false
     chapter = `Ngày ${entry.night}`
     const parts: string[] = []
-    if (entry.bitten !== null && entry.bitten === entry.guard_target) {
+    if (entry.trapped_wolf !== null && entry.bitten !== null) {
+      parts.push(`Bẫy cứu ${name(entry.bitten)} khỏi Sói và giết ${name(entry.trapped_wolf)}.`)
+    } else if (entry.bitten !== null && entry.bitten === entry.guard_target) {
       parts.push(`Bảo vệ đã đỡ cho ${name(entry.bitten)}.`)
+    }
+    if (entry.trap_saved !== null) {
+      const blow = entry.trap_saved === entry.witch_poison ? 'bình độc' : 'phát súng của Thợ săn'
+      parts.push(`Bẫy cứu ${name(entry.trap_saved)} khỏi ${blow}.`)
     }
     if (entry.turned !== null) {
       parts.push(`${name(entry.turned)} bị cắn và hóa Sói.`)
@@ -235,11 +280,18 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
           : `Gấu của ${name(tamer)} gầm: có Sói ngồi sát bên.`,
       )
     }
+    const contract = contractText(entry.deaths)
+    if (contract !== null) {
+      parts.push(contract)
+    }
     bury(entry.deaths)
     shoot({
       caption: parts.join(' '),
+      links: dragLinks(entry.deaths),
       focus: [
         ...entry.deaths.map((death) => death.player),
+        ...(entry.trapped_wolf === null || entry.bitten === null ? [] : [entry.bitten]),
+        ...(entry.trap_saved === null ? [] : [entry.trap_saved]),
         ...(entry.turned === null ? [] : [entry.turned]),
         ...(entry.elder_survived === null ? [] : [entry.elder_survived]),
         ...(entry.bear_growl && tamer !== null ? [tamer] : []),
@@ -250,10 +302,29 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
 
   const showNight = (entry: Entry<'night'>) => {
     fallNight()
-    const { guard_target: guarded, bitten, witch_poison: poisoned, seer_check: check } = entry
+    const {
+      guard_target: guarded,
+      trap_target: trap,
+      hunter_target: aimed,
+      bitten,
+      witch_poison: poisoned,
+      seer_check: check,
+    } = entry
     if (guarded !== null) {
       const own = guarded === holder('guard')
       act('guard', guarded, 'guard', own ? 'tự bảo vệ mình' : `bảo vệ ${name(guarded)}`)
+    }
+    if (trap !== null) {
+      const own = trap === holder('beast_hunter')
+      act(
+        'beast_hunter',
+        trap,
+        'trap',
+        own ? 'đặt bẫy lên chính mình' : `đặt bẫy lên ${name(trap)}`,
+      )
+    }
+    if (aimed !== null) {
+      act('hunter', aimed, 'shot', `nhắm ${withRole(aimed)}`)
     }
     showWolves(entry)
     if (entry.witch_saved && bitten !== null) {
@@ -280,26 +351,19 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     })
     const outcome =
       entry.deaths.length === 0 ? 'Không ai bị treo cổ.' : `${deathText(entry.deaths)}.`
-    const caption = entry.powers_lost
-      ? `${outcome} Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván.`
-      : outcome
-    bury(entry.deaths)
-    shoot({ caption, focus: entry.deaths.map((death) => death.player), ms: RESULT_MS })
-  }
-
-  const showHunter = ({ hunter, target, random, deaths }: Entry<'hunter_shot'>) => {
-    if (target === null) {
-      return
+    const parts = [outcome]
+    if (entry.powers_lost) {
+      parts.push('Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván.')
     }
-    const follows = deaths.filter((death) => death.player !== target)
-    const shot = random
-      ? `Thợ săn ${name(hunter)} hết giờ, máy bắn ${withRole(target)}.`
-      : `Thợ săn ${name(hunter)} bắn ${withRole(target)}.`
-    bury(deaths)
+    const contract = contractText(entry.deaths)
+    if (contract !== null) {
+      parts.push(contract)
+    }
+    bury(entry.deaths)
     shoot({
-      caption: follows.length === 0 ? shot : `${shot} ${deathText(follows)}.`,
-      links: linksTo({ [hunter]: target }, 'shot'),
-      focus: [hunter, ...deaths.map((death) => death.player)],
+      caption: parts.join(' '),
+      links: dragLinks(entry.deaths),
+      focus: entry.deaths.map((death) => death.player),
       ms: RESULT_MS,
     })
   }
@@ -320,6 +384,9 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       case 'chat':
         showChat(entry)
         break
+      case 'headhunter_target':
+        showContract(entry)
+        break
       case 'lovers_paired':
         showLovers(entry)
         break
@@ -328,9 +395,6 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
         break
       case 'vote':
         showVote(entry)
-        break
-      case 'hunter_shot':
-        showHunter(entry)
         break
     }
   }

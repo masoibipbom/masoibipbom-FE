@@ -23,12 +23,13 @@ import {
   DiscussionPanel,
   ElderNotice,
   GameOverPanel,
-  HunterPanel,
+  HeadhunterNotice,
   LoverNotice,
   TurnedNotice,
   NightPanel,
   PowersLostNotice,
   RoleReveal,
+  TrapNotice,
 } from './PhasePanels'
 import { RoleReview } from './RoleReview'
 import { VotePanel } from './VotePanel'
@@ -61,8 +62,6 @@ function PhaseBody({ view }: { view: StateView }) {
       return <NightPanel view={view} />
     case 'dawn':
       return <DawnPanel view={view} />
-    case 'hunter_shot':
-      return <HunterPanel view={view} />
     case 'discussion':
       return <DiscussionPanel view={view} />
     case 'vote':
@@ -124,6 +123,8 @@ export function GameScreen({ view }: { view: StateView }) {
             <TurnedNotice view={view} />
             <ElderNotice view={view} />
             <CharmedNotice view={view} />
+            <TrapNotice view={view} />
+            <HeadhunterNotice view={view} />
             <PowersLostNotice view={view} />
             <PhaseBody view={view} />
             <ModeratorBoard view={view} />

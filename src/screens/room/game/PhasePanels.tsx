@@ -16,6 +16,7 @@ import { isTargetAction } from '../../../game/prompt'
 import { knowsWolfTeam } from '../../../game/role-review'
 import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
+import type { TrapOutcomeView } from '../../../protocol/generated/TrapOutcomeView'
 import { useRoom } from '../../../store/room-store'
 import { useCommand } from '../room-commands'
 import { RoleCard3D } from '../../../scene/RoleCard3D'
@@ -24,6 +25,7 @@ import styles from './PhasePanels.module.css'
 
 export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
   const { turned, knowledge } = view.you
+  const contract = knowledge?.headhunter ?? null
   const team = knowledge?.wolf_team ?? []
   const directory = playerDirectory(view.players)
   return (
@@ -39,6 +41,13 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
       )}
       {role === 'traitor' && team.length > 0 && (
         <p className={styles.highlight}>Sói trong làng: {directory.names(team)}.</p>
+      )}
+      {contract !== null && (
+        <p className={styles.highlight}>
+          {contract.joined_village
+            ? `Mục tiêu ${directory.name(contract.target)} đã chết, bạn thuộc phe Dân.`
+            : `Mục tiêu của bạn: ${directory.name(contract.target)}.`}
+        </p>
       )}
       <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
     </div>
@@ -194,19 +203,6 @@ export function DiscussionPanel({ view }: { view: StateView }) {
   )
 }
 
-export function HunterPanel({ view }: { view: StateView }) {
-  const prompt = view.prompt
-  if (prompt?.action === 'hunter_shoot') {
-    return <TargetPrompt key="hunter" view={view} prompt={prompt} action="hunter_shoot" />
-  }
-  return (
-    <div className={styles.stack}>
-      <p className={styles.text}>Thợ săn đang chọn người để bắn.</p>
-      <Deaths view={view} empty={null} />
-    </div>
-  )
-}
-
 export function GameOverPanel({ view }: { view: StateView }) {
   const back = useCommand()
   const film = useRoom((state) => state.film?.view ?? null)
@@ -318,8 +314,57 @@ export function CharmedNotice({ view }: { view: StateView }) {
   )
 }
 
+const TRAP_OUTCOME_TEXT: Record<TrapOutcomeView, string> = {
+  killed_wolf: 'Bẫy của bạn đã nổ: người có bẫy được cứu và một Sói đã chết.',
+  blocked_kill:
+    'Bẫy của bạn đã chặn một đòn không phải của Sói. Người có bẫy được cứu, bẫy đã biến mất.',
+}
+
+function TrapOutcomeNotice({ outcome }: { outcome: TrapOutcomeView }) {
+  const [dismissed, setDismissed] = useState(false)
+  if (dismissed) {
+    return null
+  }
+  return (
+    <div className={styles.notice} role="status">
+      <p className={styles.noticeText}>{TRAP_OUTCOME_TEXT[outcome]}</p>
+      <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
+        Đã hiểu
+      </Button>
+    </div>
+  )
+}
+
+export function TrapNotice({ view }: { view: StateView }) {
+  const outcome = view.you.knowledge?.trap_outcome ?? null
+  if (outcome === null || view.room.status !== 'in_game') {
+    return null
+  }
+  return <TrapOutcomeNotice outcome={outcome} />
+}
+
+export function HeadhunterNotice({ view }: { view: StateView }) {
+  const [dismissed, setDismissed] = useState(false)
+  const contract = view.you.knowledge?.headhunter ?? null
+  if (!contract?.joined_village || dismissed || view.room.status !== 'in_game') {
+    return null
+  }
+  return (
+    <div className={styles.notice} role="status">
+      <p className={styles.noticeText}>
+        Mục tiêu <strong>{playerDirectory(view.players).name(contract.target)}</strong> đã chết mà
+        không phải do bị treo cổ. Từ giờ bạn <strong>thuộc phe Dân</strong>: Dân thắng là bạn thắng,
+        kể cả khi bạn đã chết.
+      </p>
+      <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
+        Đã hiểu
+      </Button>
+    </div>
+  )
+}
+
 export const POWERS_LOST_TEXT =
-  'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn và Người nuôi gấu mất năng lực tới hết ván.'
+  'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu và Thợ săn quái thú mất năng lực tới hết ván.'
 
 export function PowersLostNotice({ view }: { view: StateView }) {
   const [dismissed, setDismissed] = useState(false)

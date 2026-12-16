@@ -1,6 +1,6 @@
 # Prompt tạo ảnh thẻ vai
 
-Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 13 vai, tổng 14 ảnh). Anh trai chốt ngày 2026-12-14:
+Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 14 vai, tổng 15 ảnh). Anh trai chốt ngày 2026-12-14:
 
 - Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
 - **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Cormorant Unicase của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
@@ -14,21 +14,23 @@ Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt 
 
 **Cập nhật ngày 2026-12-16:** thêm `piper.webp` (Kẻ thổi sáo) theo prompt ở [cuối mục 5](#piper-kẻ-thổi-sáo), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 248 KB. PNG gốc ở `card-art-goc/`.
 
+**Cập nhật ngày 2026-12-16 (lần 2):** thêm `beast_hunter.webp` (Thợ săn quái thú) theo prompt ở [cuối mục 5](#beast_hunter-thợ-săn-quái-thú), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 262 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
+
 Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
 
 ## 1. Quy cách file
 
 Quy cách do Claude đề xuất. Anh trai muốn đổi mục nào thì báo để Claude sửa code theo.
 
-| Mục          | Giá trị                                                                                                                                                                                                                                        |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thư mục      | `public/cards/`                                                                                                                                                                                                                                |
-| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `fool.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp`, `piper.webp` (trùng id vai của giao thức) |
-| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                                    |
-| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                                     |
-| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                                           |
-| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                                   |
-| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                                       |
+| Mục          | Giá trị                                                                                                                                                                                                                                                                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thư mục      | `public/cards/`                                                                                                                                                                                                                                                                        |
+| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `fool.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp`, `piper.webp`, `beast_hunter.webp`, `headhunter.webp` (trùng id vai của giao thức) |
+| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                                                                            |
+| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                                                                             |
+| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                                                                                   |
+| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                                                                           |
+| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                                                                               |
 
 Thiếu file nào thì thẻ vẽ kiểu cũ cho mặt đó, nên có thể thả từng file vào dần.
 
@@ -182,9 +184,29 @@ SCENE: A mysterious piper in a long tattered midnight blue hooded cloak with fad
 
 Negative prompt thêm: `rats, musical notes, sheet music, modern flute, metal flute`.
 
+### `beast_hunter`: Thợ săn quái thú
+
+Tên file: `beast_hunter.webp`. Phải khác hẳn lá `hunter`: không súng, không mũ rộng vành, vật chính là bẫy sắt. Bẫy giơ ngang ngực vì 26% dưới cùng bị dải tên che.
+
+```text
+SCENE: A rugged beast trapper in a heavy hooded cloak of grey-brown fur and patched leather, face completely lost in the shadow of the hood, standing in a misty pine forest clearing at night. Held up at chest height in both gloved hands, in the exact center of the card, is a large open iron jaw trap with jagged teeth, its worn metal edges catching warm amber light from a small lantern hanging on a low branch. Coils of thick rope and a heavy iron chain are slung across the shoulder, and old beast claws hang from a leather cord around the neck. Behind, between the dark pine trunks, the faint silhouette of a huge prowling beast passes through the moonlit mist, unaware of the trap. Patient, cunning and tense, quiet, not gory.
+```
+
+Negative prompt thêm: `gun, rifle, musket, crossbow, bow and arrow, wide-brimmed hat, trapped animal, injured animal`.
+
+### `headhunter`: Thợ săn người
+
+Tên file: `headhunter.webp`. BE và FE đã có vai này (2026-12-16), **chưa có ảnh**: trong lúc chờ, thẻ 3D tự vẽ mặt trước kiểu cũ, còn ô trong lưới thư viện hiện biểu tượng ảnh vỡ. Nét riêng là tờ chân dung không mặt và con dao bạc; không có súng (của Thợ săn) hay bẫy (của Thợ săn quái thú).
+
+```text
+SCENE: A cunning bounty hunter in a long charcoal-black leather coat with a high collar and a deep hood, face completely lost in shadow, standing in a narrow village alley at night. In the exact center of the card, at chest height, one gloved hand holds up an old parchment bearing only a simple painted portrait of an anonymous hooded figure with no facial features, and no writing at all. The other gloved hand points a slender silver dagger at the portrait, its tip resting on the parchment. A neat coil of rope hangs from the belt and a small leather pouch of gold coins glints at the hip. Far behind, at the misty end of the alley, a crowd of small hooded villagers holding torches gathers in the village square, all turned toward one lone distant silhouette. Dark timber houses with dim lanterns and the large full moon above. Deceitful, patient, coldly calculating, quiet, not gory.
+```
+
+Negative prompt thêm: `scroll with writing, noose, hanging body, severed head, skull, gun, rifle, bow and arrow, iron trap, wide-brimmed hat, wolf`.
+
 ## 6. Checklist trước khi thả vào repo
 
-- [ ] Đủ 14 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
+- [ ] Đủ 16 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
 - [ ] Không có chữ hay ký tự giả chữ nào trên ảnh.
 - [ ] 26% dưới cùng của mặt trước trống, không có chi tiết quan trọng.
 - [ ] Mặt sau không gợi ý vai nào.

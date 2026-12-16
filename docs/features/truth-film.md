@@ -10,7 +10,7 @@ Hết ván, mỗi máy tự chiếu lại diễn biến thật của ván ngay t
 
 - **Tự chiếu** ngay sau video kết thúc ván. Máy kết nối lại (hoặc tải lại trang) lúc đã hết ván thì không tự chiếu, chỉ có nút xem lại.
 - **Bỏ qua** đóng phim trên máy mình và về màn kết quả. **Xem lại cuốn phim sự thật** ở màn kết quả chiếu từ đầu. Các máy không đồng bộ với nhau.
-- Ván bị kết thúc khi chưa có sự kiện nào (chưa ghép đôi, chưa hết đêm đầu tiên) thì không có phim, dù đã có câu chat.
+- Ván bị kết thúc khi chưa có sự kiện nào (chưa ghép đôi, chưa hết đêm đầu tiên) thì không có phim, dù đã có câu chat hay đã có mục tiêu của Thợ săn người.
 - Chủ phòng bấm "Về phòng chờ" thì phim trên mọi máy dừng và không xem lại được nữa.
 - Chat mới gửi lúc đang chiếu không hiện trong phim.
 
@@ -18,12 +18,14 @@ Hết ván, mỗi máy tự chiếu lại diễn biến thật của ván ngay t
 
 `buildFilm(film, result)` biến dữ liệu thành danh sách cảnh (`FilmBeat`), mỗi cảnh có tên chương, ngày hay đêm, câu kể, đường nối, người được viền sáng và ai đã chết tới lúc đó. Thứ tự:
 
-1. Mở đầu: bầy Sói của ván, kèm Kẻ phản bội nếu có.
-2. Mỗi đêm: chat ban đêm, Cupid, Bảo vệ, Sói, Phù thủy, Tiên tri, Kẻ thổi sáo, ai nghi ai, rồi kết quả lúc trời sáng (có cả Già làng bị cắn mà sống sót và gấu gầm, gấu gầm thì viền sáng Người nuôi gấu).
-3. Mỗi ngày: chat, bỏ phiếu, người bị treo cổ (treo Già làng thì thêm câu "Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván."), phát bắn của Thợ săn.
+1. Mở đầu: bầy Sói của ván, kèm Kẻ phản bội nếu có. Ván có Thợ săn người thì thêm cảnh nhận mục tiêu (`headhunter_target`), có đường nối `contract` màu hổ phách từ họ tới mục tiêu.
+2. Mỗi đêm: chat ban đêm, Cupid, Bảo vệ, Thợ săn quái thú đặt bẫy, Thợ săn nhắm ai, Sói, Phù thủy, Tiên tri, Kẻ thổi sáo, ai nghi ai, rồi kết quả lúc trời sáng (có cả Già làng bị cắn mà sống sót và gấu gầm, gấu gầm thì viền sáng Người nuôi gấu; bẫy nổ hay chặn đòn khác thì nói rõ cứu ai khỏi đòn gì).
+3. Mỗi ngày: chat, bỏ phiếu, người bị treo cổ (treo Già làng thì thêm câu "Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván.").
 4. Kết cục: phe thắng.
 
-Bước không có hành động thì không có cảnh, trừ bầy Sói không chọn ai. Máy ghép đôi hoặc bắn thay người chơi hết giờ thì câu kể nói rõ.
+Mục tiêu của Thợ săn người chết lúc nào thì cảnh báo tử hoặc cảnh treo cổ lúc đó có thêm một câu: bị treo cổ là "Làng đã treo đúng mục tiêu…", chết kiểu khác là "…về phe Dân.", còn Thợ săn người đã chết từ trước mà mục tiêu bị treo thì câu kể nói rõ là không còn tác dụng. FE suy ra câu này từ `deaths[].cause`, BE không gửi mục riêng cho việc về phe Dân.
+
+Bước không có hành động thì không có cảnh, trừ bầy Sói không chọn ai. Máy ghép đôi thay Cupid hết giờ thì câu kể nói rõ. Người bị Thợ săn kéo theo nằm trong cảnh báo tử của đêm hoặc cảnh treo cổ, kèm đường nối từ Thợ săn.
 
 | Hằng số              | Giá trị | Ý nghĩa                                                    |
 | -------------------- | ------- | ---------------------------------------------------------- |
@@ -51,6 +53,6 @@ Các con số, màu đường nối và lời kể do Claude chọn.
 
 ## Kiểm thử
 
-- `film/build-film.test.ts`: thứ tự cảnh, lời kể, lúc chết, lúc hóa Sói, chương của câu chat, cắt bớt chat, Kẻ phản bội, Già làng sống sót, gấu gầm, treo Già làng.
+- `film/build-film.test.ts`: thứ tự cảnh, lời kể, lúc chết, lúc hóa Sói, chương của câu chat, cắt bớt chat, Kẻ phản bội, Già làng sống sót, gấu gầm, treo Già làng, mục tiêu của Thợ săn người (bị treo, chết kiểu khác, bị treo khi Thợ săn người đã chết).
 - `film/film-store.test.ts`: hết phim, xem lại, bỏ qua.
 - `store/room-store.test.ts`: tự chiếu, kết nối lại, về phòng chờ.
