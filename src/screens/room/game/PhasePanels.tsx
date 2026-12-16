@@ -29,7 +29,6 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
   return (
     <div className={styles.stack} role="status">
       <p className={styles.srOnly}>Vai của bạn: {roleName(role, turned)}</p>
-      <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
       {role === 'half_wolf' && turned && (
         <p className={styles.highlight}>Bạn đã hóa Sói và thuộc phe Sói.</p>
       )}
@@ -41,6 +40,7 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
       {role === 'traitor' && team.length > 0 && (
         <p className={styles.highlight}>Sói trong làng: {directory.names(team)}.</p>
       )}
+      <p className={styles.text}>{ROLE_DESCRIPTIONS[role]}</p>
     </div>
   )
 }
@@ -57,30 +57,38 @@ export function RoleReveal({ view }: { view: StateView }) {
 
   return (
     <div className={styles.stack}>
-      <RoleCard3D
-        role={role}
-        title={ROLE_NAMES[role]}
-        revealed={revealed}
-        onFlip={() => setRevealed((value) => !value)}
-      />
+      <div className={styles.card}>
+        <RoleCard3D
+          role={role}
+          title={ROLE_NAMES[role]}
+          revealed={revealed}
+          onFlip={() => setRevealed((value) => !value)}
+        />
+      </div>
       {revealed ? (
         <RoleFacts view={view} role={role} />
       ) : (
         <p className={styles.text}>Che màn hình rồi chạm vào thẻ để xem vai của bạn.</p>
       )}
-      <Button variant="secondary" size="sm" onClick={() => setRevealed((value) => !value)}>
-        {revealed ? 'Úp thẻ' : 'Lật thẻ'}
-      </Button>
-      {prompt &&
-        (prompt.submitted ? (
-          <p className={styles.text} role="status">
-            Đã sẵn sàng. Chờ mọi người…
-          </p>
-        ) : (
-          <Button busy={ready.pending} onClick={() => void ready.send({ type: 'ready' })}>
-            Sẵn sàng
-          </Button>
-        ))}
+      <div className={styles.actions}>
+        <Button variant="secondary" size="sm" onClick={() => setRevealed((value) => !value)}>
+          {revealed ? 'Úp thẻ' : 'Lật thẻ'}
+        </Button>
+        {prompt &&
+          (prompt.submitted ? (
+            <p className={styles.waiting} role="status">
+              Đã sẵn sàng. Chờ mọi người…
+            </p>
+          ) : (
+            <Button
+              size="sm"
+              busy={ready.pending}
+              onClick={() => void ready.send({ type: 'ready' })}
+            >
+              Sẵn sàng
+            </Button>
+          ))}
+      </div>
       <ErrorText>{ready.error}</ErrorText>
     </div>
   )

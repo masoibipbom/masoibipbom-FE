@@ -9,6 +9,10 @@
   transition: padding-bottom 0.28s ease;
 }
 
+.sheet[data-phase='role_reveal'] {
+  max-height: calc(100dvh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
 .handle {
   display: grid;
   grid-template-columns: 1fr auto;

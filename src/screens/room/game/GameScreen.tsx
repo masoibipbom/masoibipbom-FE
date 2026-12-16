@@ -92,6 +92,7 @@ export function GameScreen({ view }: { view: StateView }) {
       <section
         className={open ? styles.sheet : `${styles.sheet} ${styles.collapsed}`}
         aria-label="Trong ván"
+        data-phase={kind}
       >
         <QuickChat view={view} hidden={open} />
         <SceneControls hidden={open} />

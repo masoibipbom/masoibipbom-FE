@@ -1,4 +1,4 @@
-# Hiệu ứng mở rộng và thu gọn
+# Hiệu ứng mở, đóng và chuyển trang
 
 ## Mục đích
 
@@ -27,6 +27,16 @@ Mã nằm ở [src/components/motion.ts](../../src/components/motion.ts) và [sr
   - Hết hiệu ứng thì gỡ lớp phủ khỏi DOM.
 - Sheet pha còn chuyển `padding-bottom` bằng CSS trong 0,28 giây, để khoảng đệm dưới thay đổi cùng nhịp với nội dung.
 
+## Chuyển trang
+
+Anh trai yêu cầu ngày 2026-12-16. Thời lượng và kiểu do Claude chọn theo nhịp các hiệu ứng có sẵn.
+
+- **Đóng trang:** [PageTransition.tsx](../../src/app/PageTransition.tsx) bọc `<Routes>` trong `App.tsx`. Khi `pathname` đổi, trang cũ được giữ lại thêm `PAGE_EXIT_SECS` (0,18 giây) để mờ và trôi lên 14px (`usePageExit`), rồi mới đổi sang trang mới. Trong lúc đóng, trang cũ có `inert` nên bấm tiếp không ăn.
+- **Mở trang:** `Screen` gọi `usePageEnter` khi gắn vào DOM: từng khối con trực tiếp hiện dần và nhô lên 18px trong 0,28 giây, khối sau trễ hơn khối trước 0,06 giây. Vì nằm ở `Screen` nên các màn trong phòng (màn tải, phòng chờ, trong ván, cuốn phim) cũng có hiệu ứng này khi đổi màn, nhưng không có hiệu ứng đóng.
+- Hiệu ứng đặt lên từng khối, không đặt lên `<main>`: khối có `transform` làm lệch con `position: fixed`. Khối con trực tiếp đang `fixed` chỉ mờ, không dịch chuyển. Xong thì xóa thuộc tính inline.
+- Vào phòng chậm thêm 0,18 giây, vì trang phòng chỉ gắn vào DOM (và mở WebSocket) sau khi trang cũ đóng xong.
+- Trang bị ẩn hoặc cửa sổ bị che thì trình duyệt ngừng vẽ, hiệu ứng chờ và chạy tiếp khi trang hiện lại.
+
 ## Message WebSocket
 
 Không dùng. Đây là phần giao diện thuần.
@@ -43,6 +53,8 @@ Chưa có test tự động vì môi trường Vitest chưa có DOM. Ngày 2026-
 - Sheet pha trong ván: khi thu, chiều cao đi 460px → 5px (khoảng 140ms) → 0px; khi mở lại, đi 452px → 460px. Bấm "Xem chi tiết" thì phần chi tiết mở hết, sheet cuộn được (nội dung 772px trong khung 460px).
 - Lớp QR (lúc còn lớp này): độ mờ giảm dần khi đóng và lớp được gỡ khỏi DOM sau khoảng 300ms, thử hai lượt liên tiếp.
 - Không có lỗi console.
+
+Ngày 2026-12-16, Claude thử chuyển trang chủ ↔ thư viện vai trong trình duyệt của app Claude, khổ 390×664. Cửa sổ lúc đó bị che nên nhịp GSAP được chạy bằng `setInterval` để lấy mẫu độ mờ: trang cũ mờ dần rồi đổi trang sau khoảng 0,2 giây, các khối của trang mới lần lượt lên 1, hết thuộc tính inline. Chưa xem bằng mắt độ mượt thật.
 
 **Chưa thử trên iPhone thật.**
 

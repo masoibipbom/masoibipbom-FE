@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Panel, Screen } from './components/Screen'
 import { HistoryGuard } from './app/HistoryGuard'
 import { tryLockPortrait } from './app/orientation'
+import { PageTransition } from './app/PageTransition'
 import { RotateNotice } from './app/RotateNotice'
 import { AudioProvider } from './audio/AudioProvider'
 import { useSound } from './audio/sound-context'
@@ -34,13 +35,17 @@ function Game() {
   return (
     <>
       {cover !== 'open' && (
-        <Routes>
-          <Route path="/" element={<HomeScreen />} />
-          <Route path="/join/:code" element={<JoinScreen />} />
-          <Route path="/room/:code" element={<RoomScreen />} />
-          <Route path="/roles" element={<RolesScreen />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <PageTransition>
+          {(location) => (
+            <Routes location={location}>
+              <Route path="/" element={<HomeScreen />} />
+              <Route path="/join/:code" element={<JoinScreen />} />
+              <Route path="/room/:code" element={<RoomScreen />} />
+              <Route path="/roles" element={<RolesScreen />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          )}
+        </PageTransition>
       )}
       {cover !== 'gone' && (
         <CoverScreen closing={cover === 'closing'} onEnter={enter} onExited={coverExited} />

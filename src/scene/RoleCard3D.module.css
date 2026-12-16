@@ -17,7 +17,7 @@
   font-weight: 700;
   line-height: 1;
   color: var(--color-sunrise);
-  text-shadow: 0 0.12em 0 var(--color-wood);
+  text-shadow: 0 0.075em 0 var(--color-wood);
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;

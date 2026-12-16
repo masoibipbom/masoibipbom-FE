@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { usePageEnter } from './motion'
 import styles from './Screen.module.css'
 
 type ScreenProps = {
@@ -7,7 +8,12 @@ type ScreenProps = {
 }
 
 export function Screen({ children, align = 'center' }: ScreenProps) {
-  return <main className={`${styles.screen} ${styles[align]}`}>{children}</main>
+  const screen = usePageEnter()
+  return (
+    <main ref={screen} className={`${styles.screen} ${styles[align]}`}>
+      {children}
+    </main>
+  )
 }
 
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {

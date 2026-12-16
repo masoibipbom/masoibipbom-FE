@@ -7,6 +7,7 @@ import {
   easeInOut,
   flipProgress,
   titleLayout,
+  titleScale,
 } from './role-card'
 
 describe('flipProgress', () => {
@@ -53,5 +54,13 @@ describe('cardArtUrl', () => {
     expect(cardArtUrl('back')).toBe('/cards/back.webp')
     expect(cardArtUrl('werewolf')).toBe('/cards/werewolf.webp')
     expect(cardArtUrl('cupid')).toBe('/cards/cupid.webp')
+  })
+})
+
+describe('titleScale', () => {
+  it('giữ nguyên tên ngắn và thu nhỏ tên dài', () => {
+    expect(titleScale('Sói')).toBe(1)
+    expect(titleScale('Phù thủy')).toBe(1)
+    expect(titleScale('Người nuôi gấu')).toBeCloseTo(0.7)
   })
 })

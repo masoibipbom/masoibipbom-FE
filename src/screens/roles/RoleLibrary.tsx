@@ -83,36 +83,53 @@ function RoleDetail({ role, notice, closing, onClose, onExited }: RoleDetailProp
       data-closing={closing}
       onClick={onClose}
     >
-      <div ref={panel} className={styles.panel} onClick={(event) => event.stopPropagation()}>
-        {notice !== null && (
-          <p className={styles.notice} role="status">
-            {notice}
-          </p>
-        )}
-        <RoleCard3D
-          role={role}
-          title={name}
-          revealed={revealed}
-          onFlip={() => setRevealed((value) => !value)}
-        />
-        <p className={styles.camp} data-camp={guide.camp}>
-          {CAMP_NAMES[guide.camp]}
-        </p>
-        <dl className={styles.facts}>
-          <dt>Thắng khi</dt>
-          <dd>{guide.win}</dd>
-          <dt>Ban đêm</dt>
-          <dd>{guide.night}</dd>
-        </dl>
-        <ul className={styles.notes}>
-          {guide.notes.map((note) => (
-            <li key={note}>{note}</li>
-          ))}
-        </ul>
-        <Button variant="secondary" size="sm" onClick={onClose}>
-          Đóng
+      <div ref={panel} className={styles.detail} onClick={(event) => event.stopPropagation()}>
+        <Button
+          variant="secondary"
+          size="sm"
+          className={styles.close}
+          aria-label="Đóng"
+          title="Đóng"
+          onClick={onClose}
+        >
+          <CloseIcon />
         </Button>
+        <div className={styles.scroll}>
+          {notice !== null && (
+            <p className={styles.notice} role="status">
+              {notice}
+            </p>
+          )}
+          <RoleCard3D
+            role={role}
+            title={name}
+            revealed={revealed}
+            onFlip={() => setRevealed((value) => !value)}
+          />
+          <p className={styles.camp} data-camp={guide.camp}>
+            {CAMP_NAMES[guide.camp]}
+          </p>
+          <dl className={styles.facts}>
+            <dt>Thắng khi</dt>
+            <dd>{guide.win}</dd>
+            <dt>Ban đêm</dt>
+            <dd>{guide.night}</dd>
+          </dl>
+          <ul className={styles.notes}>
+            {guide.notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
   )
 }

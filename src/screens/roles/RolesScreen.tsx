@@ -11,7 +11,8 @@ export function RolesScreen() {
   return (
     <Screen>
       <nav className={styles.bar} aria-label="Điều hướng">
-        <Button variant="ghost" onClick={() => navigate('/')}>
+        <Button variant="secondary" size="sm" className={styles.home} onClick={() => navigate('/')}>
+          <BackIcon />
           Về màn hình chính
         </Button>
         <SoundToggle />
@@ -22,5 +23,13 @@ export function RolesScreen() {
         <RoleLibrary />
       </Panel>
     </Screen>
+  )
+}
+
+function BackIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </svg>
   )
 }

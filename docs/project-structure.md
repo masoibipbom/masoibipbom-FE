@@ -65,7 +65,8 @@
     │   ├── history-guard.ts # đẩy mục lịch sử trùng URL để Back không rời trang, xem features/swipe-lock.md
     │   ├── orientation.ts # nhận biết điện thoại nằm ngang, thử khóa hướng dọc, xem features/cover.md
     │   ├── RotateNotice.tsx # lớp phủ nhắc cầm dọc máy
-    │   └── HistoryGuard.tsx # gắn history-guard theo location của react-router
+    │   ├── HistoryGuard.tsx # gắn history-guard theo location của react-router
+    │   └── PageTransition.tsx # giữ trang cũ tới khi hiệu ứng đóng xong, xem features/motion.md
     ├── cover/             # ảnh bìa khi mở game: khi nào hiện, màn bìa chạm để vào, xem features/cover.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
@@ -130,15 +131,15 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 
 ## Dependency runtime
 
-| Gói                                                          | Dùng ở                                                                                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| `react-router`                                               | `App.tsx`, các màn hình (`BrowserRouter`, `Routes`, `useParams`, `useNavigate`)                                     |
-| `zustand`                                                    | `store/`                                                                                                            |
-| `three`, `@react-three/fiber`                                | `scene/`                                                                                                            |
-| `@react-three/drei` 10.7.9                                   | `scene/`: `useGLTF`, `Clone`, `useAnimations`, `Html`, `Stars` (anh trai duyệt ngày 2026-12-14)                     |
-| `uqr` 0.1.3                                                  | `components/QrCode.tsx`: mã hóa QR, FE tự vẽ SVG (anh trai duyệt ngày 2026-12-14)                                   |
-| `gsap` 3.15.1                                                | `components/motion.ts` (thu/mở, lớp phủ), `scene/Gathering.tsx` (camera lướt vào); anh trai yêu cầu ngày 2026-12-15 |
-| `@react-three/postprocessing` 3.2.2, `postprocessing` 6.39.6 | `scene/Effects.tsx`: bloom ánh lửa, tone mapping ACES, vignette, SMAA (anh trai duyệt ngày 2026-12-15)              |
+| Gói                                                          | Dùng ở                                                                                                                            |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `react-router`                                               | `App.tsx`, các màn hình (`BrowserRouter`, `Routes`, `useParams`, `useNavigate`)                                                   |
+| `zustand`                                                    | `store/`                                                                                                                          |
+| `three`, `@react-three/fiber`                                | `scene/`                                                                                                                          |
+| `@react-three/drei` 10.7.9                                   | `scene/`: `useGLTF`, `Clone`, `useAnimations`, `Html`, `Stars` (anh trai duyệt ngày 2026-12-14)                                   |
+| `uqr` 0.1.3                                                  | `components/QrCode.tsx`: mã hóa QR, FE tự vẽ SVG (anh trai duyệt ngày 2026-12-14)                                                 |
+| `gsap` 3.15.1                                                | `components/motion.ts` (thu/mở, lớp phủ, chuyển trang), `scene/Gathering.tsx` (camera lướt vào); anh trai yêu cầu ngày 2026-12-15 |
+| `@react-three/postprocessing` 3.2.2, `postprocessing` 6.39.6 | `scene/Effects.tsx`: bloom ánh lửa, tone mapping ACES, vignette, SMAA (anh trai duyệt ngày 2026-12-15)                            |
 
 ## Video và logo của anh trai
 

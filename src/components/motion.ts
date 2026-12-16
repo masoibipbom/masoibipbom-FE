@@ -1,7 +1,16 @@
 import gsap from 'gsap'
-import { type RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type RefObject,
+  useCallback,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 export const MOTION_SECS = 0.28
+export const PAGE_EXIT_SECS = 0.18
+const PAGE_STAGGER_SECS = 0.06
 
 export type Presence = {
   readonly mounted: boolean
@@ -74,6 +83,77 @@ export function useCollapseMotion(open: boolean): RefObject<HTMLDivElement | nul
   }, [open])
 
   return ref
+}
+
+function pageBlocks(screen: Element): { moving: Element[]; pinned: Element[] } {
+  const moving: Element[] = []
+  const pinned: Element[] = []
+  for (const block of screen.children) {
+    if (getComputedStyle(block).position === 'fixed') {
+      pinned.push(block)
+    } else {
+      moving.push(block)
+    }
+  }
+  return { moving, pinned }
+}
+
+export function usePageEnter(): RefObject<HTMLElement | null> {
+  const screen = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    if (!screen.current) {
+      return
+    }
+    const { moving, pinned } = pageBlocks(screen.current)
+    const context = gsap.context(() => {
+      if (moving.length > 0) {
+        gsap.from(moving, {
+          opacity: 0,
+          y: 18,
+          duration: MOTION_SECS,
+          ease: 'power2.out',
+          stagger: PAGE_STAGGER_SECS,
+          clearProps: 'opacity,transform',
+        })
+      }
+      if (pinned.length > 0) {
+        gsap.from(pinned, { opacity: 0, duration: MOTION_SECS, clearProps: 'opacity' })
+      }
+    })
+    return () => context.revert()
+  }, [])
+
+  return screen
+}
+
+export function usePageExit(
+  leaving: boolean,
+  onExited: () => void,
+): RefObject<HTMLDivElement | null> {
+  const page = useRef<HTMLDivElement>(null)
+  const exited = useEffectEvent(onExited)
+
+  useLayoutEffect(() => {
+    if (!leaving) {
+      return
+    }
+    const screen = page.current?.querySelector('main')
+    const { moving, pinned } = screen ? pageBlocks(screen) : { moving: [], pinned: [] }
+    const context = gsap.context(() => {
+      const timeline = gsap.timeline({ onComplete: () => exited() })
+      const timing = { duration: PAGE_EXIT_SECS, ease: 'power2.in', overwrite: true }
+      if (moving.length > 0) {
+        timeline.to(moving, { ...timing, opacity: 0, y: -14 }, 0)
+      }
+      if (pinned.length > 0) {
+        timeline.to(pinned, { ...timing, opacity: 0 }, 0)
+      }
+    })
+    return () => context.revert()
+  }, [leaving])
+
+  return page
 }
 
 export function useOverlayMotion(closing: boolean, onExited: () => void) {

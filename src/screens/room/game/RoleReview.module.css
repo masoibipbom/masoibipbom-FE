@@ -34,6 +34,7 @@
 
 .panel {
   composes: panel from '../../../components/Screen.module.css';
+  --role-card-height: clamp(14rem, calc(100svh - 21rem), 29rem);
   display: flex;
   flex-direction: column;
   align-items: stretch;

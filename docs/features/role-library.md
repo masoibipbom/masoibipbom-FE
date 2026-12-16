@@ -16,12 +16,12 @@ Người chơi tra được cả 12 vai (thêm Kẻ phản bội, Người nuôi
 | ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Nội dung         | [game/role-guide.ts](../../src/game/role-guide.ts)                           | `ROLE_GUIDE`, `GUIDE_ROLES` (thứ tự trong lưới), `CAMP_NAMES`                                  |
 | Lưới và chi tiết | [roles/RoleLibrary.tsx](../../src/screens/roles/RoleLibrary.tsx)             | Dùng chung cho trang và lớp phủ. Chi tiết là lớp phủ riêng (`createPortal` vào `body`)         |
-| Trang `/roles`   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx)             | Nút "Về màn hình chính", nút loa, lưới thẻ. Nhạc nền là bài `menu`                             |
+| Trang `/roles`   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx)             | Nút đá có mũi tên "Về màn hình chính", nút loa, lưới thẻ. Nhạc nền là bài `menu`               |
 | Nút trong phòng  | [roles/RoleLibraryButton.tsx](../../src/screens/roles/RoleLibraryButton.tsx) | Icon quyển sách trên thanh mã phòng, `aria-label` "Thư viện vai trò", mở lớp phủ chứa lưới thẻ |
 
 - Ảnh lưới lấy từ `public/cards/*.webp` như thẻ vai trong ván. Thẻ chi tiết là `RoleCard3D`, tự lật sau 250ms; chạm vào thẻ thì lật qua lại. Mỗi lúc chỉ vẽ một thẻ 3D.
-- **Thẻ chi tiết phóng to** (anh trai yêu cầu 2026-12-16 để nhìn hình trên điện thoại): khung vẽ cao `clamp(14rem, 64svh, 29rem)`, đặt qua biến `--role-card-height` của `.panel`. Hình thẻ khoảng 270×405px ở khổ 390×844 và 247×371px ở khổ 390×664, trước đó là 130×195px. Phần luật phải cuộn nhiều hơn. Tên dài (trên 9 ký tự) tự thu nhỏ bằng `titleScale` để không tràn khỏi thẻ, áp dụng cho mọi nơi dùng `RoleCard3D`.
-- Đóng bằng nút "Đóng" hoặc chạm ra ngoài khung. Đóng chi tiết thì về lại lưới.
+- **Thẻ chi tiết phóng to** (anh trai yêu cầu 2026-12-16 để nhìn hình trên điện thoại): khung vẽ cao `clamp(14rem, 64svh, 29rem)`, đặt qua biến `--role-card-height` của `.detail`. Hình thẻ khoảng 270×405px ở khổ 390×844 và 247×371px ở khổ 390×664, trước đó là 130×195px. Phần luật phải cuộn nhiều hơn. Tên dài (trên 9 ký tự) tự thu nhỏ bằng `titleScale` để không tràn khỏi thẻ, áp dụng cho mọi nơi dùng `RoleCard3D`.
+- Chi tiết vai đóng bằng nút đá tròn có icon X, đè lên góc trên bên phải khung và hơi nhô ra ngoài (`aria-label` "Đóng", anh trai yêu cầu 2026-12-16); khung và nút đứng yên, chỉ nội dung bên trong (`.scroll`) cuộn, nên nút luôn dính góc khung và luôn bấm được. Lớp phủ lưới đóng bằng nút "Đóng" ở cuối. Cả hai đóng được bằng cách chạm ra ngoài khung. Đóng chi tiết thì về lại lưới.
 - **Không lộ vai:** ai cũng có nút như nhau, ở mọi pha và cả khi đã chết. Thư viện không đọc vai của người chơi.
 - **Đang tới lượt:** trong ván, khi có `prompt` chưa gửi (`awaitsAction`), đầu cả hai lớp phủ hiện "Ván đang chờ bạn thao tác." Lớp phủ không tự đóng. Cutscene vẫn phủ lên trên (`z-index` 50 so với 20).
 - Hết ván chuyển sang cuốn phim hoặc phòng chờ thì lớp phủ tự gỡ cùng màn hình cũ.
