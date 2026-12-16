@@ -19,43 +19,32 @@
 }
 
 .panel {
+  --panel-veil: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-wood) 44%, black) 60%,
+    transparent
+  );
+  --color-mist: color-mix(in srgb, var(--color-moonlight) 78%, var(--color-stone));
   position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 26rem;
   padding: 1.5rem 1.4rem 1.4rem;
   border: 1px solid var(--color-stone-dark);
-  border-radius: 6px;
+  border-radius: 8px;
   background:
-    radial-gradient(
-      ellipse 80% 60% at 50% 0%,
-      color-mix(in srgb, var(--color-stone) 22%, transparent),
-      transparent 70%
-    ),
-    color-mix(
-      in srgb,
-      color-mix(in srgb, var(--color-stone-dark) 55%, var(--color-night)) 88%,
-      transparent
-    );
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--color-moonlight) 10%, transparent),
-    0 10px 24px color-mix(in srgb, var(--color-night) 60%, transparent);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+    linear-gradient(var(--panel-veil), var(--panel-veil)),
+    url('/ui/wood.png') -150px 0 / 320px 240px,
+    color-mix(in srgb, var(--color-wood) 46%, var(--color-stone-dark));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--color-night) 70%, transparent);
 }
 
 .panel::before {
-  content: none;
+  content: '';
   position: absolute;
-  inset: 0.4rem;
-  background: color-mix(in srgb, var(--color-sunrise) 45%, var(--color-mist));
-  opacity: 0.75;
+  z-index: -1;
+  inset: -1px;
+  border: 42px solid transparent;
+  border-image: url('/ui/iron-frame.png') 84 / 42px stretch;
   pointer-events: none;
-}
-
-@supports (-webkit-mask-box-image: none) {
-  .panel::before {
-    content: '';
-    -webkit-mask-box-image: url('/ui/panel-border.png') 32 / 12px stretch;
-    mask-border: url('/ui/panel-border.png') 32 / 12px stretch;
-  }
 }

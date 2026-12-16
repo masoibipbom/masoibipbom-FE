@@ -24,7 +24,7 @@
 │   ├── favicon-192.png    # icon tab độ phân giải cao, cùng vùng cắt
 │   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, huy hiệu trên nền xanh đêm
 │   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
-│   ├── ui/                # khung và thanh phân cách Kenney CC0 dùng làm mask, xem features/stone-ui.md
+│   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md
 │   ├── cutscenes/         # 13 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
 │   ├── mascot/            # ảnh sói: lost.webp, error.webp (màn báo lỗi), rotate.webp (nhắc cầm dọc máy), xem mascot-prompt.md
@@ -37,6 +37,7 @@
 ├── scripts/
 │   ├── logo/              # logo gốc anh trai tạo (logo3.png), chỉ make-icons.ps1 dùng
 │   ├── make-icons.ps1     # tạo lại logo và các icon trong public/ từ logo3.png (Windows PowerShell)
+│   ├── make-ui-textures.mjs # vẽ lại texture khung và nút trong public/ui/ (node)
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 └── src/

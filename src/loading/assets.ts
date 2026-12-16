@@ -25,8 +25,12 @@ const TEXTURES = [
   '/models/town/Textures/colormap.png',
   '/models/forest/Textures/colormap.png',
   '/models/characters/Textures/colormap.png',
-  '/ui/panel-border.png',
   '/ui/divider.png',
+  '/ui/wood.png',
+  '/ui/iron-frame.png',
+  '/ui/stone.png',
+  '/ui/moss-wide.png',
+  '/ui/moss-small.png',
 ]
 
 export function roomAssets(): readonly Asset[] {

@@ -14,10 +14,17 @@
   padding: 0.55rem 0.85rem;
   border: 2px solid var(--color-stone-dark);
   border-radius: 10px 8px 11px 7px / 8px 10px 7px 9px;
-  background: color-mix(in srgb, var(--color-night) 72%, var(--color-stone-dark));
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--color-night) 82%, transparent),
+      color-mix(in srgb, var(--color-night) 62%, transparent)
+    ),
+    url('/ui/wood.png') 30% 14px / 320px 240px,
+    color-mix(in srgb, var(--color-wood) 45%, var(--color-stone-dark));
   box-shadow:
-    inset 0 3px 6px color-mix(in srgb, var(--color-night) 85%, transparent),
-    0 1px 0 color-mix(in srgb, var(--color-moonlight) 14%, transparent);
+    inset 0 4px 7px color-mix(in srgb, var(--color-night) 90%, transparent),
+    inset 2px 0 4px color-mix(in srgb, var(--color-night) 70%, transparent),
+    0 1px 0 color-mix(in srgb, var(--color-sunrise) 24%, transparent);
   color: var(--color-moonlight);
   font: inherit;
   font-size: 1rem;

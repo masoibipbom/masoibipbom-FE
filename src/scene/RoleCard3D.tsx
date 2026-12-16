@@ -14,6 +14,7 @@ import {
   cardRotation,
   flipProgress,
   titleLayout,
+  titleScale,
 } from './role-card'
 import {
   CARD_TEXTURE_HEIGHT,
@@ -146,7 +147,7 @@ export function RoleCard3D({ role, title, revealed, onFlip }: RoleCard3DProps) {
         data-revealed={revealed}
         style={{
           bottom: `${TITLE_LAYOUT.bottomShare * 100}%`,
-          fontSize: `calc(var(--card-stage-height) * ${TITLE_LAYOUT.cardShare * TITLE_HEIGHT})`,
+          fontSize: `calc(var(--card-stage-height) * ${TITLE_LAYOUT.cardShare * TITLE_HEIGHT * titleScale(title)})`,
           transitionDelay: revealed ? `${TITLE_DELAY_SECS}s` : '0s',
         }}
       >

@@ -14,6 +14,8 @@ describe('roomAssets', () => {
     expect(urls).toContain('/cards/half_wolf.webp')
     expect(urls).toContain('/cards/jester.webp')
     expect(urls).toContain('/cutscenes/win_jester.mp4')
+    expect(urls).toContain('/ui/wood.png')
+    expect(urls).toContain('/ui/iron-frame.png')
     expect(urls).toContain('/models/town/tree.glb')
     expect(urls).toContain('/models/forest/tree.glb')
     expect(urls).toContain('/models/forest/Textures/colormap.png')

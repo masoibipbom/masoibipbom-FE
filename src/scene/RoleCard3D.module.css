@@ -1,5 +1,5 @@
 .stage {
-  --card-stage-height: 14rem;
+  --card-stage-height: var(--role-card-height, 14rem);
   position: relative;
   width: 100%;
   height: var(--card-stage-height);

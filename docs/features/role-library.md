@@ -20,6 +20,7 @@ Người chơi tra được cả 12 vai (thêm Kẻ phản bội, Người nuôi
 | Nút trong phòng  | [roles/RoleLibraryButton.tsx](../../src/screens/roles/RoleLibraryButton.tsx) | Icon quyển sách trên thanh mã phòng, `aria-label` "Thư viện vai trò", mở lớp phủ chứa lưới thẻ |
 
 - Ảnh lưới lấy từ `public/cards/*.webp` như thẻ vai trong ván. Thẻ chi tiết là `RoleCard3D`, tự lật sau 250ms; chạm vào thẻ thì lật qua lại. Mỗi lúc chỉ vẽ một thẻ 3D.
+- **Thẻ chi tiết phóng to** (anh trai yêu cầu 2026-12-16 để nhìn hình trên điện thoại): khung vẽ cao `clamp(14rem, 64svh, 29rem)`, đặt qua biến `--role-card-height` của `.panel`. Hình thẻ khoảng 270×405px ở khổ 390×844 và 247×371px ở khổ 390×664, trước đó là 130×195px. Phần luật phải cuộn nhiều hơn. Tên dài (trên 9 ký tự) tự thu nhỏ bằng `titleScale` để không tràn khỏi thẻ, áp dụng cho mọi nơi dùng `RoleCard3D`.
 - Đóng bằng nút "Đóng" hoặc chạm ra ngoài khung. Đóng chi tiết thì về lại lưới.
 - **Không lộ vai:** ai cũng có nút như nhau, ở mọi pha và cả khi đã chết. Thư viện không đọc vai của người chơi.
 - **Đang tới lượt:** trong ván, khi có `prompt` chưa gửi (`awaitsAction`), đầu cả hai lớp phủ hiện "Ván đang chờ bạn thao tác." Lớp phủ không tự đóng. Cutscene vẫn phủ lên trên (`z-index` 50 so với 20).

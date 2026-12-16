@@ -1,5 +1,5 @@
 .button {
-  --stone-face: var(--color-stone);
+  --stone-face: color-mix(in srgb, var(--color-stone) 88%, var(--color-stone-dark));
   --stone-depth: 4px;
   position: relative;
   min-height: 3rem;
@@ -8,25 +8,11 @@
   border-radius: 14px 10px 16px 9px / 10px 14px 9px 13px;
   background:
     radial-gradient(
-      circle at 18% 35%,
-      color-mix(in srgb, var(--color-moonlight) 14%, transparent) 0 2px,
-      transparent 3px
+      ellipse 62% 85% at 50% 58%,
+      color-mix(in srgb, var(--color-stone-dark) 76%, transparent) 50%,
+      transparent
     ),
-    radial-gradient(
-      circle at 72% 62%,
-      color-mix(in srgb, var(--color-stone-dark) 45%, transparent) 0 3px,
-      transparent 4px
-    ),
-    radial-gradient(
-      circle at 44% 82%,
-      color-mix(in srgb, var(--color-stone-dark) 35%, transparent) 0 2px,
-      transparent 3px
-    ),
-    radial-gradient(
-      circle at 88% 30%,
-      color-mix(in srgb, var(--color-stone-dark) 30%, transparent) 0 2px,
-      transparent 3px
-    ),
+    url('/ui/stone.png') center / 160px 160px,
     linear-gradient(
       180deg,
       color-mix(in srgb, var(--stone-face) 90%, var(--color-moonlight)) 0%,
@@ -44,7 +30,9 @@
   font-weight: 700;
   letter-spacing: 0.03em;
   line-height: 1.2;
-  text-shadow: 0 -1px 0 var(--color-stone-dark);
+  text-shadow:
+    0 -1px 0 var(--color-stone-dark),
+    0 0 4px var(--color-stone-dark);
   cursor: pointer;
   touch-action: manipulation;
   transition:
@@ -56,17 +44,14 @@
 .button::before {
   content: '';
   position: absolute;
-  top: -6px;
-  right: 3%;
-  left: 3%;
-  height: 13px;
+  top: -7px;
+  right: 2px;
+  left: 2px;
+  height: 16px;
   background:
-    radial-gradient(ellipse 9% 45% at 6% 70%, var(--color-moss) 60%, transparent 64%),
-    radial-gradient(ellipse 13% 50% at 24% 62%, var(--color-moss-deep) 60%, transparent 64%),
-    radial-gradient(ellipse 7% 40% at 41% 78%, var(--color-moss) 60%, transparent 64%),
-    radial-gradient(ellipse 11% 45% at 63% 66%, var(--color-moss-deep) 60%, transparent 64%),
-    radial-gradient(ellipse 6% 38% at 80% 80%, var(--color-moss) 60%, transparent 64%),
-    radial-gradient(ellipse 8% 42% at 94% 72%, var(--color-moss-deep) 60%, transparent 64%);
+    url('/ui/moss-wide.png') 4% 0 / auto 100% no-repeat,
+    url('/ui/moss-small.png') 58% 0 / auto 70% no-repeat,
+    url('/ui/moss-small.png') 98% 0 / auto 88% no-repeat;
   pointer-events: none;
   transition: opacity 120ms ease-out;
 }
@@ -86,11 +71,12 @@
   color: var(--color-sunrise);
   text-shadow:
     0 -1px 0 var(--color-stone-dark),
-    0 0 10px color-mix(in srgb, var(--color-amber) 70%, transparent);
+    0 0 4px var(--color-stone-dark),
+    0 0 12px color-mix(in srgb, var(--color-amber) 45%, transparent);
 }
 
 .button:disabled {
-  filter: grayscale(0.7) brightness(0.75);
+  filter: grayscale(0.7) brightness(0.9);
   cursor: default;
 }
 
@@ -112,15 +98,16 @@
   color: var(--color-sunrise);
   text-shadow:
     0 -1px 0 var(--color-stone-dark),
-    0 0 10px color-mix(in srgb, var(--color-amber) 70%, transparent);
+    0 0 4px var(--color-stone-dark),
+    0 0 12px color-mix(in srgb, var(--color-amber) 45%, transparent);
 }
 
 .danger {
-  --stone-face: color-mix(in srgb, var(--color-stone) 62%, var(--color-wolf));
+  --stone-face: color-mix(in srgb, var(--color-stone-dark) 38%, var(--color-wolf));
   color: var(--color-dawn);
   text-shadow:
     0 -1px 0 var(--color-stone-dark),
-    0 0 8px var(--color-wolf);
+    0 0 4px var(--color-stone-dark);
 }
 
 .ghost {
@@ -153,8 +140,8 @@
 }
 
 .sm::before {
-  top: -5px;
-  height: 10px;
+  top: -6px;
+  height: 13px;
 }
 
 @media (prefers-reduced-motion: reduce) {
