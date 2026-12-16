@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from 'react'
-import { BufferAttribute, BufferGeometry, Color } from 'three'
-import { mountainMesh, mountains, type Rgb } from './mountains'
+import { useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { BufferAttribute, BufferGeometry, Color, Fog, type MeshStandardMaterial } from 'three'
+import { mountainClarity, mountainMesh, mountains, type Rgb } from './mountains'
 import type { Palette, PaletteKey } from './palette'
 
 function rangeGeometry(palette: Palette): BufferGeometry {
@@ -23,9 +24,17 @@ function rangeGeometry(palette: Palette): BufferGeometry {
 export function MountainRange({ palette }: { palette: Palette }) {
   const geometry = useMemo(() => rangeGeometry(palette), [palette])
   useEffect(() => () => geometry.dispose(), [geometry])
+  const material = useRef<MeshStandardMaterial>(null)
+
+  useFrame(({ scene }) => {
+    if (material.current && scene.fog instanceof Fog) {
+      material.current.opacity = mountainClarity(scene.fog.far)
+    }
+  })
+
   return (
     <mesh geometry={geometry}>
-      <meshStandardMaterial vertexColors transparent flatShading fog={false} />
+      <meshStandardMaterial ref={material} vertexColors transparent flatShading fog={false} />
     </mesh>
   )
 }

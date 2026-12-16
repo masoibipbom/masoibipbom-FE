@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from 'react'
 import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry } from 'three'
 import type { Palette } from './palette'
+import { surfaceDetail } from './surface-detail'
 import { type PaintedPart, mergePainted } from './vertex-paint'
 
+const ROOF_DETAIL = surfaceDetail('roof-attribute', { roof: 1.1, leaf: 1 })
 const RING_STONES = 10
 const RING_ROWS = 3
 const RING_RADIUS = 0.62
@@ -40,6 +42,7 @@ function wellGeometry(palette: Palette): BufferGeometry {
         .rotateX(side * 0.75)
         .translate(0, 2.13, 0),
       color: roof,
+      roof: true,
     })
   }
   parts.push({
@@ -76,7 +79,7 @@ export function Well({ palette, position, rotation, scale }: WellProps) {
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial vertexColors flatShading />
+      <meshStandardMaterial vertexColors flatShading {...ROOF_DETAIL} />
     </mesh>
   )
 }

@@ -82,13 +82,16 @@ export function arcAngle(fraction: number): number {
   return CAMERA_SIDE_ANGLE + CAMERA_GAP_HALF_ANGLE + fraction * OPEN_ARC
 }
 
+const HOUSE_RADII = [9.6, 12.6, 14, 11.4, 11, 13.8, 12.2, 14.6] as const
+
 export function villageProps(seed: number, counts: VillageCounts): Prop[] {
   const random = seededRandom(seed)
   const variant = () => Math.floor(random() * 4)
   const props: Prop[] = []
   for (let index = 0; index < counts.houses; index += 1) {
     const angle = arcAngle((index + 0.5) / counts.houses) + (random() - 0.5) * 0.15
-    const radius = 9 + random() * 2.5
+    const base = HOUSE_RADII[index % HOUSE_RADII.length] ?? HOUSE_RADII[0]
+    const radius = base + (random() - 0.5) * 0.4
     const x = radius * Math.cos(angle)
     const z = radius * Math.sin(angle)
     props.push({

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { type Rgb, tintColor, tintFamily, tintPixels, villageRamps } from './gothic-tint'
 import { readPalette } from './palette'
+import { LEAF_MARK, ROOF_MARK } from './surface-detail'
 
 const COLORS: Readonly<Record<string, string>> = {
   '--color-wood': '#5a4632',
@@ -51,11 +52,13 @@ describe('tintColor', () => {
 })
 
 describe('tintPixels', () => {
-  it('đổi màu từng điểm ảnh và giữ nguyên độ trong', () => {
-    const pixels = new Uint8ClampedArray([103, 148, 218, 255, 255, 128, 66, 40])
+  it('đổi màu từng điểm ảnh và đánh dấu mái nhà, lá cây trong kênh alpha', () => {
+    const pixels = new Uint8ClampedArray([
+      103, 148, 218, 255, 255, 128, 66, 40, 95, 205, 140, 255, 255, 128, 66, 255,
+    ])
     tintPixels(pixels, ramps)
     expect([...pixels.slice(0, 3)]).toEqual(tintColor([103, 148, 218], ramps))
     expect([...pixels.slice(4, 7)]).toEqual(tintColor([255, 128, 66], ramps))
-    expect([pixels[3], pixels[7]]).toEqual([255, 40])
+    expect([3, 7, 11, 15].map((index) => pixels[index])).toEqual([ROOF_MARK, 40, LEAF_MARK, 255])
   })
 })

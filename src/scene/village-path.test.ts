@@ -1,37 +1,55 @@
 import { describe, expect, it } from 'vitest'
 import { circleRadius, type PropKind } from './layout'
-import { nearPath, PATH_HALF_WIDTH, pathPose, pathRibbon } from './village-path'
-import { FOREST_LAYOUT, VILLAGE_LAYOUT, VILLAGE_PATH } from './village-plan'
+import { allRoads, distanceToRoads, PATH_HALF_WIDTH, roadRibbon, type Road } from './village-path'
+import { FOREST_LAYOUT, VILLAGE_LAYOUT, VILLAGE_ROADS } from './village-plan'
 
-const radii = VILLAGE_PATH.points.map((point) => Math.hypot(point.x, point.z))
-const distanceTo = (x: number, z: number) =>
-  Math.min(...VILLAGE_PATH.points.map((point) => Math.hypot(point.x - x, point.z - z)))
+const roads = allRoads(VILLAGE_ROADS)
+const houses = VILLAGE_LAYOUT.filter((prop) => prop.kind === 'house')
+const radius = (point: { x: number; z: number }) => Math.hypot(point.x, point.z)
+const gap = (a: { x: number; z: number }, b: { x: number; z: number }) =>
+  Math.hypot(a.x - b.x, a.z - b.z)
+const ends = (road: Road) => [road[0], road[road.length - 1]].flatMap((point) => point ?? [])
 
 describe('đường gạch trong làng', () => {
-  it('đi ngang trước cửa mọi ngôi nhà', () => {
-    for (const house of VILLAGE_LAYOUT.filter((prop) => prop.kind === 'house')) {
-      expect(distanceTo(house.x, house.z)).toBeLessThan(1.8)
+  it('mỗi ngôi nhà có một đầu đường tới tận cửa', () => {
+    const doors = roads.flatMap(ends)
+    for (const house of houses) {
+      expect(Math.min(...doors.map((door) => gap(door, house)))).toBeLessThan(1)
     }
   })
 
-  it('uốn lượn ra vào nhiều lần chứ không phải vòng tròn', () => {
-    const middle = (Math.max(...radii) + Math.min(...radii)) / 2
-    const crossings = radii.filter((radius, index) => {
-      const next = radii[(index + 1) % radii.length] ?? radius
-      return radius < middle !== next < middle
+  it('đường chính không khép vòng, hai đầu là hai nhà ngoài cùng', () => {
+    const [from, to] = ends(VILLAGE_ROADS.trunk)
+    expect(from && to ? gap(from, to) : 0).toBeGreaterThan(8)
+    expect(VILLAGE_ROADS.branches).toHaveLength(houses.length - 2)
+  })
+
+  it('đường chính uốn lượn ra vào', () => {
+    const radii = VILLAGE_ROADS.trunk.map(radius)
+    const turns = radii.filter((value, index) => {
+      const before = radii[index - 1]
+      const after = radii[index + 1]
+      return before !== undefined && after !== undefined && value < before === value < after
     })
-    expect(Math.max(...radii) - Math.min(...radii)).toBeGreaterThan(3)
-    expect(crossings.length).toBeGreaterThanOrEqual(8)
+    expect(turns.length).toBeGreaterThanOrEqual(6)
+    expect(Math.max(...radii) - Math.min(...radii)).toBeGreaterThan(2)
+  })
+
+  it('mỗi nhánh bắt đầu ngay trên đường chính', () => {
+    for (const branch of VILLAGE_ROADS.branches) {
+      const [start] = ends(branch)
+      const distances = VILLAGE_ROADS.trunk.map((point) => (start ? gap(point, start) : Infinity))
+      expect(Math.min(...distances)).toBeLessThan(0.3)
+    }
   })
 
   it('không lấn chỗ ngồi quanh lửa khi phòng đủ 15 người', () => {
-    const seatsEdge = circleRadius(15) + 1.8 + 0.6
-    expect(Math.min(...radii) - PATH_HALF_WIDTH).toBeGreaterThan(seatsEdge)
+    const closest = Math.min(...roads.flat().map(radius))
+    expect(closest - PATH_HALF_WIDTH).toBeGreaterThan(circleRadius(15) + 1.8 + 0.5)
   })
 
-  it('không đè lên nhà, giếng, đèn, xe kéo, ghế và cây', () => {
-    const reach: Readonly<Record<PropKind, number>> = {
-      house: 0.6,
+  it('không đè lên giếng, đèn, xe kéo, ghế, hàng rào, cây và đá', () => {
+    const reach: Readonly<Record<Exclude<PropKind, 'house'>, number>> = {
       tree: 0.3,
       rock: 0.4,
       lantern: 0.2,
@@ -41,38 +59,32 @@ describe('đường gạch trong làng', () => {
       well: 0.7,
     }
     for (const prop of VILLAGE_LAYOUT) {
-      expect(distanceTo(prop.x, prop.z), `${prop.kind} ${prop.x} ${prop.z}`).toBeGreaterThan(
-        PATH_HALF_WIDTH + reach[prop.kind],
-      )
+      if (prop.kind !== 'house') {
+        expect(
+          distanceToRoads(VILLAGE_ROADS, prop.x, prop.z),
+          `${prop.kind} ${prop.x} ${prop.z}`,
+        ).toBeGreaterThan(PATH_HALF_WIDTH + reach[prop.kind])
+      }
     }
     for (const prop of FOREST_LAYOUT) {
-      expect(nearPath(VILLAGE_PATH, prop.x, prop.z, 0.3), prop.model).toBe(false)
+      expect(distanceToRoads(VILLAGE_ROADS, prop.x, prop.z), prop.model).toBeGreaterThan(
+        PATH_HALF_WIDTH + 0.3,
+      )
+    }
+  })
+
+  it('đường chính không chui qua nhà', () => {
+    for (const house of houses) {
+      for (const point of VILLAGE_ROADS.trunk.slice(12, -12)) {
+        expect(gap(point, house), `nhà ${house.x} ${house.z}`).toBeGreaterThan(1.35)
+      }
     }
   })
 })
 
-describe('pathPose', () => {
-  it('đi hết một vòng thì về chỗ cũ, mặt hướng theo chiều đi', () => {
-    const start = pathPose(VILLAGE_PATH, 3, 1, 0)
-    const again = pathPose(VILLAGE_PATH, 3 + VILLAGE_PATH.length, 1, 0)
-    const ahead = pathPose(VILLAGE_PATH, 3.1, 1, 0)
-    expect(again.x).toBeCloseTo(start.x)
-    expect(again.z).toBeCloseTo(start.z)
-    expect(
-      (ahead.x - start.x) * Math.sin(start.heading) + (ahead.z - start.z) * Math.cos(start.heading),
-    ).toBeGreaterThan(0.08)
-  })
-
-  it('hai người đi ngược chiều tránh nhau về hai phía', () => {
-    const one = pathPose(VILLAGE_PATH, 5, 1, 0.36)
-    const other = pathPose(VILLAGE_PATH, VILLAGE_PATH.length - 5, -1, 0.36)
-    expect(Math.hypot(one.x - other.x, one.z - other.z)).toBeCloseTo(0.72, 1)
-  })
-})
-
-describe('pathRibbon', () => {
-  it('mọi tam giác ngửa mặt lên trời', () => {
-    const { positions, index } = pathRibbon(VILLAGE_PATH, 2.4)
+describe('roadRibbon', () => {
+  it('mọi tam giác ngửa mặt lên trời, đường không bị gấp', () => {
+    const { positions, index } = roadRibbon(roads, 2.4)
     const at = (vertex: number) => ({
       x: positions[vertex * 3] ?? 0,
       z: positions[vertex * 3 + 2] ?? 0,

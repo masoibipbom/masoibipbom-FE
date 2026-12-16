@@ -9,21 +9,47 @@ import {
   Object3D,
   type Points,
 } from 'three'
+import { createFlowerGeometry, flowerPatches } from './flowers'
+import { nearRiver } from './forest-layout'
 import { tuftPositions } from './grass-tuft'
+import { nearHerd } from './herd'
 import { type Scatter, groundScatter } from './layout'
 import { mixedHex, type Palette } from './palette'
 import { skyState } from './sky-state'
-import { nearPath } from './village-path'
-import { VILLAGE_PATH } from './village-plan'
+import { fallenLeaves, mossClumps } from './soil-cover'
+import { createLeafGeometry } from './fallen-leaf'
+import { surfaceDetail } from './surface-detail'
+import { joinHooks, type ShaderHooks } from './torch-glow'
+import { swayHooks } from './wind'
+import { nearRoads } from './village-path'
+import { VILLAGE_ROADS } from './village-plan'
 
 const NEAR_GRASS = 80
 const FAR_GRASS = 110
 const NEAR_RADIUS = 7.5
-const FLOWER_COUNT = 70
 const STUMP_COUNT = 10
 const BUSH_COUNT = 60
+const HERD_CLEARANCE = 1.3
 const FIREFLY_COUNT = 36
 const FIREFLY_NIGHTNESS = 0.5
+const BUSH_DETAIL = joinHooks(
+  surfaceDetail('leaf', { roof: 1, leaf: 1.5 }),
+  swayHooks({ reach: 0.04, height: 0.6 }),
+)
+const GRASS_SWAY = swayHooks({ reach: 0.16, height: 0.85 })
+const FLOWER_SWAY = swayHooks({ reach: 0.07, height: 0.32 })
+const ROUND_POINT: ShaderHooks = {
+  onBeforeCompile: (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      diffuseColor.a *= 1.0 - smoothstep(0.25, 0.5, length(gl_PointCoord - 0.5));`,
+    )
+  },
+  customProgramCacheKey: () => 'round-point',
+}
+const LEAF_LIFT = 0.035
+const CLUMP_SCALE = 0.5
 const INNER_RADIUS = 3.5
 const OUTER_RADIUS = 22
 
@@ -40,7 +66,10 @@ function faded(palette: Palette, key: keyof Palette, share: number): string {
 }
 
 function offPath(items: readonly Scatter[], margin: number): Scatter[] {
-  return items.filter((item) => !nearPath(VILLAGE_PATH, item.x, item.z, margin))
+  return items.filter(
+    (item) =>
+      !nearRoads(VILLAGE_ROADS, item.x, item.z, margin) && !nearRiver(item.x, item.z, margin),
+  )
 }
 
 function createTuftGeometry(): BufferGeometry {
@@ -126,6 +155,7 @@ function Fireflies({ palette }: { palette: Palette }) {
         opacity={0.9}
         depthWrite={false}
         toneMapped={false}
+        {...ROUND_POINT}
       />
     </points>
   )
@@ -134,11 +164,18 @@ function Fireflies({ palette }: { palette: Palette }) {
 export function Undergrowth({ palette }: { palette: Palette }) {
   const grass = useRef<InstancedMesh>(null)
   const flowers = useRef<InstancedMesh>(null)
+  const clumps = useRef<InstancedMesh>(null)
+  const leaves = useRef<InstancedMesh>(null)
   const stumps = useRef<InstancedMesh>(null)
   const bushes = useRef<InstancedMesh>(null)
   const [tuft] = useState(createTuftGeometry)
+  const [leaf] = useState(createLeafGeometry)
+
+  const flower = useMemo(() => createFlowerGeometry(palette), [palette])
 
   useEffect(() => () => tuft.dispose(), [tuft])
+  useEffect(() => () => leaf.dispose(), [leaf])
+  useEffect(() => () => flower.dispose(), [flower])
 
   const grassLayer = useMemo<Layer>(
     () => ({
@@ -160,23 +197,55 @@ export function Undergrowth({ palette }: { palette: Palette }) {
     }),
     [palette],
   )
+  const clumpLayer = useMemo<Layer>(
+    () => ({
+      items: offPath(mossClumps(), 0),
+      lift: 0,
+      baseScale: [CLUMP_SCALE * 1.5, CLUMP_SCALE, CLUMP_SCALE * 1.5],
+      tilt: 0.1,
+      colors: [
+        faded(palette, 'moss', 0.2),
+        faded(palette, 'moss', 0.35),
+        faded(palette, 'moss-deep', 0.15),
+      ],
+    }),
+    [palette],
+  )
+  const leafLayer = useMemo<Layer>(
+    () => ({
+      items: fallenLeaves().filter(({ x, z }) => !nearRiver(x, z, 0)),
+      lift: LEAF_LIFT,
+      baseScale: [1, 1, 1],
+      tilt: 0.16,
+      colors: [
+        faded(palette, 'amber', 0.45),
+        mixedHex(palette, 'wood', 'wolf', 0.3),
+        faded(palette, 'dawn', 0.5),
+        faded(palette, 'wood', 0.1),
+      ],
+    }),
+    [palette],
+  )
   const flowerLayer = useMemo<Layer>(
     () => ({
-      items: offPath(groundScatter(23, FLOWER_COUNT, 5, OUTER_RADIUS), 0),
-      lift: 0.1,
-      baseScale: [1, 1, 1],
-      tilt: 0,
+      items: offPath(flowerPatches(), 0),
+      lift: 0,
+      baseScale: [1.15, 1.15, 1.15],
+      tilt: 0.12,
       colors: [
-        faded(palette, 'sunrise', 0.5),
-        faded(palette, 'mist', 0.2),
-        faded(palette, 'amber', 0.55),
+        faded(palette, 'sunrise', 0.15),
+        faded(palette, 'moonlight', 0.15),
+        faded(palette, 'amber', 0.2),
+        faded(palette, 'dawn', 0.15),
       ],
     }),
     [palette],
   )
   const stumpLayer = useMemo<Layer>(
     () => ({
-      items: offPath(groundScatter(37, STUMP_COUNT, 7, 18), 0.3),
+      items: offPath(groundScatter(37, STUMP_COUNT, 7, 18), 0.3).filter(
+        ({ x, z }) => !nearHerd(x, z, HERD_CLEARANCE),
+      ),
       lift: 0.15,
       baseScale: [1, 1, 1],
       tilt: 0.05,
@@ -187,9 +256,13 @@ export function Undergrowth({ palette }: { palette: Palette }) {
 
   useInstances(grass, grassLayer)
   useInstances(flowers, flowerLayer)
+  useInstances(clumps, clumpLayer)
+  useInstances(leaves, leafLayer)
   const bushLayer = useMemo<Layer>(
     () => ({
-      items: offPath(groundScatter(53, BUSH_COUNT, 4.5, OUTER_RADIUS), 0.4),
+      items: offPath(groundScatter(53, BUSH_COUNT, 4.5, OUTER_RADIUS), 0.4).filter(
+        ({ x, z }) => !nearHerd(x, z, HERD_CLEARANCE),
+      ),
       lift: 0.18,
       baseScale: [1, 0.65, 1],
       tilt: 0,
@@ -204,15 +277,20 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   return (
     <group>
       <instancedMesh ref={grass} args={[tuft, undefined, grassLayer.items.length]} receiveShadow>
+        <meshStandardMaterial side={DoubleSide} flatShading {...GRASS_SWAY} />
+      </instancedMesh>
+      <instancedMesh ref={clumps} args={[tuft, undefined, clumpLayer.items.length]} receiveShadow>
+        <meshStandardMaterial side={DoubleSide} flatShading {...GRASS_SWAY} />
+      </instancedMesh>
+      <instancedMesh ref={leaves} args={[leaf, undefined, leafLayer.items.length]} receiveShadow>
         <meshStandardMaterial side={DoubleSide} flatShading />
       </instancedMesh>
       <instancedMesh
         ref={flowers}
-        args={[undefined, undefined, flowerLayer.items.length]}
+        args={[flower, undefined, flowerLayer.items.length]}
         receiveShadow
       >
-        <icosahedronGeometry args={[0.08, 0]} />
-        <meshStandardMaterial flatShading />
+        <meshStandardMaterial vertexColors side={DoubleSide} flatShading {...FLOWER_SWAY} />
       </instancedMesh>
       <instancedMesh
         ref={stumps}
@@ -230,7 +308,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
         receiveShadow
       >
         <icosahedronGeometry args={[0.38, 1]} />
-        <meshStandardMaterial flatShading />
+        <meshStandardMaterial flatShading {...BUSH_DETAIL} />
       </instancedMesh>
       <Fireflies palette={palette} />
     </group>

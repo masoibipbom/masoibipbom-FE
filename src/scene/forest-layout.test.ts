@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  BRIDGE_X,
+  alongBridge,
+  BRIDGE,
+  BRIDGE_LENGTH,
   forestProps,
   LOW_PROP_MIN_RADIUS,
   nearRiver,
@@ -19,10 +21,11 @@ describe('forestProps', () => {
   })
 
   it('cầu nằm giữa dòng sông và bắc ngang qua', () => {
-    const bridge = props.find((prop) => prop.model === 'bridge')
-    expect(bridge?.x).toBe(BRIDGE_X)
-    expect(bridge?.z).toBeCloseTo(riverCenterZ(BRIDGE_X))
-    expect(bridge?.rotation).toBeCloseTo(Math.PI / 2)
+    expect(BRIDGE.z).toBeCloseTo(riverCenterZ(BRIDGE.x))
+    for (const side of [1, -1]) {
+      const end = alongBridge((side * BRIDGE_LENGTH) / 2)
+      expect(nearRiver(end.x, end.z, 0)).toBe(false)
+    }
   })
 
   it('cây thông không mọc trên sông', () => {
@@ -34,7 +37,7 @@ describe('forestProps', () => {
   })
 
   it('vật cao không chắn hướng camera và không lấn vòng ngồi', () => {
-    for (const prop of tall.filter((item) => item.model !== 'bridge')) {
+    for (const prop of tall) {
       const radius = Math.hypot(prop.x, prop.z)
       expect(radius).toBeGreaterThan(9)
       if (radius < 13) {

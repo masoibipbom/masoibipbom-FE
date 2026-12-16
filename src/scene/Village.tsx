@@ -1,11 +1,13 @@
 import { Clone, useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
 import type { ForestProp } from './forest-layout'
+import { Bridge } from './Bridge'
 import { paintGothic } from './gothic-material'
 import type { Prop } from './layout'
 import type { Palette } from './palette'
 import { River } from './River'
 import {
+  type ForestModel,
   forestModelUrl,
   ROCK_MODELS,
   ROOF_MODELS,
@@ -124,9 +126,12 @@ function VillageProp({ prop, palette }: PropProps) {
   }
 }
 
+const SHELTERS: ReadonlySet<ForestModel> = new Set<ForestModel>(['tent', 'building-roof'])
+
 function ForestPiece({ prop, palette }: { prop: ForestProp; palette: Palette }) {
   const gltf = useGLTF(forestModelUrl(prop.model), false, false)
-  const scene = useMemo(() => paintGothic(gltf.scene, 'forest', palette), [gltf.scene, palette])
+  const pack = SHELTERS.has(prop.model) ? 'forest-shelter' : 'forest'
+  const scene = useMemo(() => paintGothic(gltf.scene, pack, palette), [gltf.scene, pack, palette])
   return (
     <Clone
       object={scene}
@@ -150,6 +155,7 @@ export function Village({ palette }: { palette: Palette }) {
       ))}
       <VillageLights props={VILLAGE_LAYOUT} palette={palette} />
       <River palette={palette} />
+      <Bridge palette={palette} />
     </group>
   )
 }

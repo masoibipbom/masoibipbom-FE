@@ -4,13 +4,14 @@ import {
   AdditiveBlending,
   BoxGeometry,
   type BufferGeometry,
-  CanvasTexture,
+  CircleGeometry,
   Color,
   type InstancedMesh,
   type MeshBasicMaterial,
   Object3D,
 } from 'three'
 import type { Prop } from './layout'
+import { LIGHT_POOL_ORDER, lightPoolTexture } from './light-pool'
 import type { Palette } from './palette'
 import { skyState } from './sky-state'
 import { mergePainted } from './vertex-paint'
@@ -19,9 +20,8 @@ import { lampSpots, type LightSpot, windowSpots } from './village-lights'
 const WINDOW_GLOW = 1.5
 const LAMP_GLOW = 2.6
 const POOL_RADIUS = 2
-const POOL_OPACITY = 0.3
+const POOL_OPACITY = 0.5
 const POOL_Y = 0.03
-const POOL_TEXTURE_SIZE = 128
 
 function placeInstances(mesh: InstancedMesh | null, spots: readonly LightSpot[], y?: number) {
   if (!mesh) {
@@ -55,22 +55,6 @@ function windowFrame(palette: Palette): BufferGeometry {
   ])
 }
 
-function poolTexture(): CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = POOL_TEXTURE_SIZE
-  canvas.height = POOL_TEXTURE_SIZE
-  const context = canvas.getContext('2d')
-  if (context) {
-    const half = POOL_TEXTURE_SIZE / 2
-    const gradient = context.createRadialGradient(half, half, 0, half, half, half)
-    gradient.addColorStop(0, 'white')
-    gradient.addColorStop(1, 'black')
-    context.fillStyle = gradient
-    context.fillRect(0, 0, POOL_TEXTURE_SIZE, POOL_TEXTURE_SIZE)
-  }
-  return new CanvasTexture(canvas)
-}
-
 export function VillageLights({
   props,
   palette,
@@ -81,7 +65,8 @@ export function VillageLights({
   const windows = useMemo(() => windowSpots(props), [props])
   const lamps = useMemo(() => lampSpots(props), [props])
   const frame = useMemo(() => windowFrame(palette), [palette])
-  const pool = useMemo(() => poolTexture(), [])
+  const pool = useMemo(() => lightPoolTexture(), [])
+  const poolShape = useMemo(() => new CircleGeometry(POOL_RADIUS, 24).rotateX(-Math.PI / 2), [])
   const colors = useMemo(
     () => ({
       windowDay: new Color(palette['stone-dark']),
@@ -108,6 +93,7 @@ export function VillageLights({
 
   useEffect(() => () => frame.dispose(), [frame])
   useEffect(() => () => pool.dispose(), [pool])
+  useEffect(() => () => poolShape.dispose(), [poolShape])
 
   useFrame(() => {
     const { nightness } = skyState
@@ -134,8 +120,11 @@ export function VillageLights({
         <octahedronGeometry args={[0.08, 1]} />
         <meshBasicMaterial ref={bulbMaterial} toneMapped={false} />
       </instancedMesh>
-      <instancedMesh ref={pools} args={[undefined, undefined, lamps.length]}>
-        <circleGeometry args={[POOL_RADIUS, 24]} onUpdate={(self) => self.rotateX(-Math.PI / 2)} />
+      <instancedMesh
+        ref={pools}
+        args={[poolShape, undefined, lamps.length]}
+        renderOrder={LIGHT_POOL_ORDER}
+      >
         <meshBasicMaterial
           ref={poolMaterial}
           color={palette.amber}
@@ -143,6 +132,7 @@ export function VillageLights({
           transparent
           blending={AdditiveBlending}
           depthWrite={false}
+          fog={false}
         />
       </instancedMesh>
     </group>

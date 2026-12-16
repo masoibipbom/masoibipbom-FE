@@ -1,5 +1,7 @@
+import { FOG_FAR } from './camera-path'
 import { nearRiver } from './forest-layout'
 import { seededRandom } from './layout'
+import { GATE_ROADS } from './village-wall'
 
 export type Mountain = {
   readonly x: number
@@ -29,10 +31,19 @@ const LEVELS = [
   { height: 1, radius: 0 },
 ] as const
 const JITTER = 0.28
+const ROAD_GAP = 0.8
 const NEAR_OPACITY = 0.6
 const FAR_OPACITY = 0.45
 
+const FOGGED_CLARITY = 0.4
+const CLEARING_DISTANCE = 12
+
 type Ring = typeof NEAR_RING
+
+export function mountainClarity(fogFar: number): number {
+  const share = Math.min(1, Math.max(0, (fogFar - FOG_FAR) / CLEARING_DISTANCE))
+  return FOGGED_CLARITY + (1 - FOGGED_CLARITY) * share
+}
 
 function ring(shape: Ring, far: boolean, random: () => number): Mountain[] {
   return Array.from({ length: shape.count }, (_, index) => {
@@ -45,7 +56,11 @@ function ring(shape: Ring, far: boolean, random: () => number): Mountain[] {
       height: shape.height * (0.7 + random() * 0.6),
       far,
     }
-  }).filter(({ x, z, radius }) => !nearRiver(x, z, radius * 0.8))
+  }).filter(
+    ({ x, z, radius }) =>
+      !nearRiver(x, z, radius * 0.8) &&
+      GATE_ROADS.flat().every((point) => Math.hypot(point.x - x, point.z - z) > radius + ROAD_GAP),
+  )
 }
 
 export function mountains(seed: number = SEED): Mountain[] {

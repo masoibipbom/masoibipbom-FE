@@ -8,10 +8,14 @@ import {
 } from 'three'
 import { tintPixels, villageRamps } from './gothic-tint'
 import type { Palette } from './palette'
+import { joinHooks } from './torch-glow'
+import { swayHooks } from './wind'
+import { surfaceDetail, LEAF_MARK, ROOF_MARK } from './surface-detail'
 
-export type ModelPack = 'town' | 'forest'
+export type ModelPack = 'town' | 'forest' | 'forest-shelter'
 
 const COLORMAP_SIZE = 256
+const DETAIL_SCALE = { roof: 2, leaf: 1.6 }
 
 const materials = new Map<ModelPack, MeshStandardMaterial>()
 const painted = new WeakSet<Object3D>()
@@ -38,6 +42,12 @@ function tintedTexture(source: Texture, palette: Palette): Texture {
   return texture
 }
 
+const LEAF_SWAY = swayHooks({
+  reach: 0.11,
+  height: 3.2,
+  leavesOnly: { from: (ROOF_MARK + LEAF_MARK) / 2, to: (LEAF_MARK + 255) / 2 },
+})
+
 function packMaterial(pack: ModelPack, source: Texture, palette: Palette): MeshStandardMaterial {
   const known = materials.get(pack)
   if (known) {
@@ -49,6 +59,12 @@ function packMaterial(pack: ModelPack, source: Texture, palette: Palette): MeshS
     metalness: 0,
     side: DoubleSide,
   })
+  Object.assign(
+    material,
+    pack === 'forest-shelter'
+      ? surfaceDetail('marked-map-roof', DETAIL_SCALE)
+      : joinHooks(surfaceDetail('marked-map', DETAIL_SCALE), LEAF_SWAY),
+  )
   materials.set(pack, material)
   return material
 }

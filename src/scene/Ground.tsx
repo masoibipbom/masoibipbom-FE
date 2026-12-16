@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import {
-  BufferAttribute,
+  Float32BufferAttribute,
   BufferGeometry,
   CanvasTexture,
   RepeatWrapping,
@@ -9,8 +9,9 @@ import {
 import { cobbles } from './cobblestone'
 import { seededRandom } from './layout'
 import { mixedHex, type Palette } from './palette'
-import { pathRibbon } from './village-path'
-import { VILLAGE_PATH } from './village-plan'
+import { soilCoverHooks, turfTexture } from './soil-cover'
+import { allRoads, roadRibbon } from './village-path'
+import { VILLAGE_ROADS } from './village-plan'
 
 const GROUND_RADIUS = 60
 const SOIL_SEED = 41
@@ -143,11 +144,11 @@ function edgeTexture(): CanvasTexture {
 }
 
 function pathGeometry(): BufferGeometry {
-  const ribbon = pathRibbon(VILLAGE_PATH, STONE_TILE)
+  const ribbon = roadRibbon(allRoads(VILLAGE_ROADS), STONE_TILE)
   const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new BufferAttribute(ribbon.positions, 3))
-  geometry.setAttribute('uv', new BufferAttribute(ribbon.stoneUv, 2))
-  geometry.setAttribute('uv1', new BufferAttribute(ribbon.edgeUv, 2))
+  geometry.setAttribute('position', new Float32BufferAttribute(ribbon.positions, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(ribbon.stoneUv, 2))
+  geometry.setAttribute('uv1', new Float32BufferAttribute(ribbon.edgeUv, 2))
   geometry.setIndex(ribbon.index)
   geometry.computeVertexNormals()
   return geometry
@@ -157,18 +158,21 @@ export function Ground({ palette }: { palette: Palette }) {
   const soil = useMemo(() => soilTexture(palette), [palette])
   const stone = useMemo(() => cobbleTexture(palette), [palette])
   const edge = useMemo(() => edgeTexture(), [])
+  const turf = useMemo(() => turfTexture(), [])
+  const cover = useMemo(() => soilCoverHooks(palette, turf), [palette, turf])
   const path = useMemo(() => pathGeometry(), [])
 
   useEffect(() => () => soil.dispose(), [soil])
   useEffect(() => () => stone.dispose(), [stone])
   useEffect(() => () => edge.dispose(), [edge])
   useEffect(() => () => path.dispose(), [path])
+  useEffect(() => () => turf.dispose(), [turf])
 
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <circleGeometry args={[GROUND_RADIUS, 48]} />
-        <meshStandardMaterial map={soil} />
+        <meshStandardMaterial map={soil} {...cover} />
       </mesh>
       <mesh geometry={path} position={[0, PATH_Y, 0]} receiveShadow>
         <meshStandardMaterial map={stone} alphaMap={edge} transparent depthWrite={false} />

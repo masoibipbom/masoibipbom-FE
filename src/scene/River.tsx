@@ -1,74 +1,44 @@
 import { useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
-import { BufferAttribute, Color, PlaneGeometry } from 'three'
-import { RIVER_BANK, RIVER_HALF_LENGTH, RIVER_HALF_WIDTH, riverCenterZ } from './forest-layout'
-import type { Palette } from './palette'
-
-const SEGMENTS = 64
-const ACROSS = 3
-const WATER_Y = 0.05
-const BANK_Y = 0.015
-const RIPPLE = 0.035
-const RIPPLE_SPEED = 1.4
-
-function ribbon(halfWidth: number, y: number): PlaneGeometry {
-  const geometry = new PlaneGeometry(RIVER_HALF_LENGTH * 2, halfWidth * 2, SEGMENTS, ACROSS)
-  geometry.rotateX(-Math.PI / 2)
-  const position = geometry.getAttribute('position')
-  for (let index = 0; index < position.count; index += 1) {
-    const x = position.getX(index)
-    position.setZ(index, position.getZ(index) + riverCenterZ(x))
-    position.setY(index, y)
-  }
-  position.needsUpdate = true
-  geometry.computeVertexNormals()
-  return geometry
-}
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { type InstancedMesh, Object3D } from 'three'
+import { mixedHex, type Palette } from './palette'
+import { createRiverSurface } from './river-surface'
+import { riverPebbles } from './river-pebbles'
 
 export function River({ palette }: { palette: Palette }) {
-  const water = useMemo(() => ribbon(RIVER_HALF_WIDTH, WATER_Y), [])
-  const bank = useMemo(() => ribbon(RIVER_HALF_WIDTH + RIVER_BANK, BANK_Y), [])
-  const waterColor = useMemo(
-    () => new Color(palette['night-mid']).lerp(new Color(palette.moonlight), 0.12),
-    [palette],
-  )
-  const bankColor = useMemo(
-    () => new Color(palette['moss-deep']).lerp(new Color(palette.wood), 0.5),
-    [palette],
-  )
-  const elapsed = useRef(0)
+  const surface = useMemo(() => createRiverSurface(palette), [palette])
+  const pebbles = useMemo(() => riverPebbles(), [])
+  const stones = useRef<InstancedMesh>(null)
 
-  useEffect(
-    () => () => {
-      water.dispose()
-      bank.dispose()
-    },
-    [water, bank],
-  )
+  useEffect(() => () => surface.dispose(), [surface])
 
-  useFrame((_, delta) => {
-    elapsed.current += delta
-    const time = elapsed.current * RIPPLE_SPEED
-    const position = water.getAttribute('position')
-    if (!(position instanceof BufferAttribute)) {
+  useLayoutEffect(() => {
+    const mesh = stones.current
+    if (!mesh) {
       return
     }
-    for (let index = 0; index < position.count; index += 1) {
-      const x = position.getX(index)
-      const z = position.getZ(index)
-      position.setY(index, WATER_Y + RIPPLE * Math.sin(x * 0.9 + z * 2.3 + time))
-    }
-    position.needsUpdate = true
-  })
+    const dummy = new Object3D()
+    pebbles.forEach(({ x, z, rotation, scale }, index) => {
+      dummy.position.set(x, 0.03, z)
+      dummy.rotation.set(0, rotation, 0)
+      dummy.scale.set(scale, scale * 0.6, scale * 0.8)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(index, dummy.matrix)
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [pebbles])
+
+  useFrame((_, delta) => surface.flow(delta))
 
   return (
     <group>
-      <mesh geometry={bank} receiveShadow>
-        <meshStandardMaterial color={bankColor} flatShading />
-      </mesh>
-      <mesh geometry={water} receiveShadow>
-        <meshStandardMaterial color={waterColor} roughness={0.15} metalness={0.2} flatShading />
-      </mesh>
+      <mesh geometry={surface.bank} material={surface.bankMaterial} receiveShadow />
+      <mesh geometry={surface.water} material={surface.waterMaterial} receiveShadow />
+      <instancedMesh ref={stones} args={[undefined, undefined, pebbles.length]} receiveShadow>
+        <dodecahedronGeometry args={[1, 0]} />
+        <meshStandardMaterial color={mixedHex(palette, 'stone', 'stone-dark', 0.25)} flatShading />
+      </instancedMesh>
     </group>
   )
 }

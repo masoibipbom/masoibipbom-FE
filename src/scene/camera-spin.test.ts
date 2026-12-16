@@ -65,7 +65,7 @@ describe('driftSpeed', () => {
     expect(z).toBeGreaterThan(0)
   })
 
-  it('thôi ở nấc xa nhất thì chậm dần rồi dừng hẳn', () => {
+  it('thôi thu nhỏ thì chậm dần rồi dừng hẳn', () => {
     const slowing = driftSpeed(-full, false, DRIFT_RAMP_SECS / 2)
     expect(slowing).toBeCloseTo(-full / 2)
     expect(driftSpeed(slowing, false, 10)).toBe(0)

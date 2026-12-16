@@ -23,7 +23,7 @@ import {
   OVERVIEW_HALF_WIDTH,
   blendPose,
   fogRange,
-  isFarthestZoom,
+  isZoomedOut,
   orbitStep,
   posePosition,
   wrapAngle,
@@ -109,7 +109,7 @@ function CameraRig({ radius }: { radius: number }) {
     if (cameraSpin.dragging || cameraSpin.velocity !== 0 || gsap.isTweening(cameraSpin)) {
       drift.current = 0
     } else {
-      const drifting = isFarthestZoom(cameraZoom.getState().level)
+      const drifting = isZoomedOut(cameraZoom.getState().level)
       const step = Math.min(delta, MAX_DRIFT_DELTA)
       drift.current = driftSpeed(drift.current, drifting, step)
       cameraSpin.angle += drift.current * step

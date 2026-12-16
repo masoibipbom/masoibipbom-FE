@@ -68,6 +68,10 @@ export function isFarthestZoom(level: number): boolean {
   return level === ZOOM_STEPS.length - 1
 }
 
+export function isZoomedOut(level: number): boolean {
+  return level > DEFAULT_ZOOM
+}
+
 export function zoomFactor(level: number): number {
   return ZOOM_STEPS[zoomStep(level, 0)] ?? 1
 }

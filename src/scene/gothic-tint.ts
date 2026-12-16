@@ -1,5 +1,6 @@
 import { Color, SRGBColorSpace } from 'three'
 import type { Palette } from './palette'
+import { LEAF_MARK, ROOF_MARK } from './surface-detail'
 
 export type Rgb = readonly [number, number, number]
 
@@ -13,6 +14,7 @@ const GREY_SATURATION = 0.2
 const PALE_LIGHTNESS = 0.85
 const RAMP_START = 0.2
 const RAMP_SPAN = 0.6
+const OPAQUE = 255
 
 function mixed(palette: Palette, from: keyof Palette, to: keyof Palette, share: number): Rgb {
   const out = { r: 0, g: 0, b: 0 }
@@ -61,6 +63,19 @@ export function tintFamily(hue: number, saturation: number, lightness: number): 
   return 'timber'
 }
 
+function surfaceMark(family: TintFamily): number {
+  switch (family) {
+    case 'leaf':
+      return LEAF_MARK
+    case 'thatch':
+    case 'shingle':
+      return ROOF_MARK
+    case 'stone':
+    case 'timber':
+      return OPAQUE
+  }
+}
+
 function hsl(red: number, green: number, blue: number): [number, number, number] {
   const max = Math.max(red, green, blue) / 255
   const min = Math.min(red, green, blue) / 255
@@ -90,10 +105,10 @@ export function tintColor([red, green, blue]: Rgb, ramps: TintRamps): Rgb {
 
 export function tintPixels(pixels: Uint8ClampedArray, ramps: TintRamps): void {
   for (let index = 0; index + 3 < pixels.length; index += 4) {
-    const tinted = tintColor(
-      [pixels[index] ?? 0, pixels[index + 1] ?? 0, pixels[index + 2] ?? 0],
-      ramps,
-    )
-    pixels.set(tinted, index)
+    const [red, green, blue] = [pixels[index] ?? 0, pixels[index + 1] ?? 0, pixels[index + 2] ?? 0]
+    pixels.set(tintColor([red, green, blue], ramps), index)
+    if (pixels[index + 3] === OPAQUE) {
+      pixels[index + 3] = surfaceMark(tintFamily(...hsl(red, green, blue)))
+    }
   }
 }

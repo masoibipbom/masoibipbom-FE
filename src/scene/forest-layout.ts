@@ -1,4 +1,4 @@
-import { arcAngle, seededRandom } from './layout'
+import { arcAngle, type Placement, seededRandom } from './layout'
 import type { ForestModel } from './village-models'
 
 export const RIVER_Z = -15.5
@@ -8,8 +8,13 @@ export const RIVER_HALF_LENGTH = 50
 const RIVER_MEANDER = 1.1
 const RIVER_WAVE = 0.14
 
-export const BRIDGE_X = 3
-const BRIDGE_SCALE = 3.4
+const BRIDGE_X = 4.6
+export const BRIDGE_LENGTH = 4.6
+export const BRIDGE_HALF_WIDTH = 0.85
+const BRIDGE_FOOT = 0.05
+const BRIDGE_RISE = 0.5
+const BRIDGE_PLANK = 0.035
+const BRIDGE_RAMP = 0.3
 const HUT_FRACTION = 0.08
 const HUT_RADIUS = 12
 const HUT_SCALE = 2.2
@@ -37,6 +42,40 @@ export function riverCenterZ(x: number): number {
   return RIVER_Z + RIVER_MEANDER * Math.sin(x * RIVER_WAVE)
 }
 
+function riverSlope(x: number): number {
+  return RIVER_MEANDER * RIVER_WAVE * Math.cos(x * RIVER_WAVE)
+}
+
+export const BRIDGE: Placement = {
+  x: BRIDGE_X,
+  z: riverCenterZ(BRIDGE_X),
+  facing: Math.atan2(-riverSlope(BRIDGE_X), 1),
+}
+
+export function alongBridge(distance: number): Point {
+  return {
+    x: BRIDGE.x + Math.sin(BRIDGE.facing) * distance,
+    z: BRIDGE.z + Math.cos(BRIDGE.facing) * distance,
+  }
+}
+
+export function bridgeHeight(across: number): number {
+  const reach = (2 * across) / BRIDGE_LENGTH
+  return BRIDGE_FOOT + BRIDGE_RISE * Math.max(0, 1 - reach * reach)
+}
+
+export function walkHeight(x: number, z: number): number {
+  const sin = Math.sin(BRIDGE.facing)
+  const cos = Math.cos(BRIDGE.facing)
+  const across = (x - BRIDGE.x) * sin + (z - BRIDGE.z) * cos
+  const aside = (x - BRIDGE.x) * cos - (z - BRIDGE.z) * sin
+  const ramp = Math.min(
+    1,
+    Math.max(0, (BRIDGE_LENGTH / 2 + BRIDGE_RAMP - Math.abs(across)) / BRIDGE_RAMP),
+  )
+  return Math.abs(aside) < BRIDGE_HALF_WIDTH ? (bridgeHeight(across) + BRIDGE_PLANK) * ramp : 0
+}
+
 export function nearRiver(x: number, z: number, margin: number): boolean {
   return Math.abs(z - riverCenterZ(x)) < RIVER_HALF_WIDTH + RIVER_BANK + margin
 }
@@ -62,7 +101,6 @@ function onBank(x: number, side: 1 | -1, offset: number): Point {
 }
 
 function riverside(): ForestProp[] {
-  const bridge = prop('bridge', BRIDGE_X, riverCenterZ(BRIDGE_X), Math.PI / 2, BRIDGE_SCALE)
   const fenceLeft = onBank(BRIDGE_X - 2.6, 1, 0.9)
   const fenceRight = onBank(BRIDGE_X + 2.6, 1, 0.9)
   const rocksLow = onBank(-6.5, 1, 0.5)
@@ -71,7 +109,6 @@ function riverside(): ForestProp[] {
   const stonesFar = onBank(13, 1, 0.4)
   const rocksHigh = onBank(-12, -1, 1.2)
   return [
-    bridge,
     prop('fence', fenceLeft.x, fenceLeft.z, 0, 2),
     prop('fence', fenceRight.x, fenceRight.z, 0, 2),
     prop('rocks-low', rocksLow.x, rocksLow.z, 0.6, 1.6),
@@ -104,7 +141,7 @@ function camp(): ForestProp[] {
 export function forestProps(seed: number, occupied: readonly Point[]): ForestProp[] {
   const random = seededRandom(seed)
   const fixed = [...riverside(), ...camp()]
-  const taken: Point[] = [...occupied, ...fixed]
+  const taken: Point[] = [...occupied, ...fixed, BRIDGE]
   const pines: ForestProp[] = []
   for (let index = 0; index < PINE_COUNT; index += 1) {
     const angle = arcAngle(random())

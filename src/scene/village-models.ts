@@ -33,7 +33,6 @@ export const FOREST_MODELS = [
   'rocks-high',
   'rocks-low',
   'stones',
-  'bridge',
   'flag',
   'building-structure',
   'building-roof',
