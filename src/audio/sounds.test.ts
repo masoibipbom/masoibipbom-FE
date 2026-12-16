@@ -43,7 +43,9 @@ describe('musicTrackFor', () => {
     expect(musicTrackFor('game_over', 'village')).toBe('win_village')
     expect(musicTrackFor('game_over', 'werewolves')).toBe('win_werewolves')
     expect(musicTrackFor('game_over', 'lovers')).toBe('win_lovers')
-    expect(musicTrackFor('game_over', 'jester')).toBe('win_jester')
+    expect(musicTrackFor('game_over', 'fool')).toBe('win_fool')
+    expect(musicTrackFor('game_over', 'piper')).toBe('win_fool')
+    expect(musicTrackFor('game_over', 'headhunter')).toBe('win_fool')
     expect(musicTrackFor('game_over', null)).toBe('day')
   })
 
@@ -52,7 +54,7 @@ describe('musicTrackFor', () => {
     expect(MUSIC_TRACKS.win_village).toBe('/music/win_villager.mp3')
     expect(MUSIC_TRACKS.win_werewolves).toBe('/music/win_werewolves.m4a')
     expect(MUSIC_TRACKS.win_lovers).toBe('/music/win_cupid.mp3')
-    expect(MUSIC_TRACKS.win_jester).toBe('/music/win_jester.mp3')
+    expect(MUSIC_TRACKS.win_fool).toBe('/music/win_fool.mp3')
   })
 })
 

@@ -1,4 +1,5 @@
 import type { ClientMessage } from '../protocol/generated/ClientMessage'
+import type { KnowledgeView } from '../protocol/generated/KnowledgeView'
 import type { PromptActionView } from '../protocol/generated/PromptActionView'
 import type { PromptView } from '../protocol/generated/PromptView'
 
@@ -21,6 +22,16 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     confirm: 'Bảo vệ',
     done: 'Đã chọn người bảo vệ. Chờ hết lượt…',
   },
+  beast_hunter_trap: {
+    title: 'Chọn người để đặt bẫy',
+    confirm: 'Đặt bẫy',
+    done: 'Đã đặt bẫy. Chờ hết lượt…',
+  },
+  hunter_aim: {
+    title: 'Chọn người sẽ chết theo bạn',
+    confirm: 'Nhắm',
+    done: 'Đã chọn mục tiêu. Chờ hết lượt…',
+  },
   wolf_choose: {
     title: 'Chọn người để cắn. Cả bầy phải chọn trùng một người',
     confirm: 'Chọn',
@@ -36,15 +47,20 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     confirm: 'Soi',
     done: 'Đã soi. Chờ hết lượt…',
   },
+  detective_check: {
+    title: 'Chọn hai người để điều tra',
+    confirm: 'Điều tra',
+    done: 'Đã điều tra. Chờ hết lượt…',
+  },
+  piper_charm: {
+    title: 'Chọn người để mê hoặc',
+    confirm: 'Mê hoặc',
+    done: 'Đã mê hoặc. Chờ hết lượt…',
+  },
   decoy: {
     title: 'Chọn người bạn nghi ngờ',
     confirm: 'Xác nhận',
     done: 'Đã chọn. Chờ hết lượt…',
-  },
-  hunter_shoot: {
-    title: 'Bạn là Thợ săn. Chọn người để bắn',
-    confirm: 'Bắn',
-    done: 'Đã bắn.',
   },
 }
 
@@ -59,8 +75,34 @@ export function isTargetAction(action: PromptActionView): action is TargetAction
   return action !== 'ready' && action !== 'vote'
 }
 
-export function selectionLimit(action: TargetAction): number {
-  return action === 'cupid_pair' ? 2 : 1
+export function selectionLimit(action: TargetAction, charmCount = 1): number {
+  switch (action) {
+    case 'cupid_pair':
+    case 'detective_check':
+      return 2
+    case 'piper_charm':
+      return charmCount
+    default:
+      return 1
+  }
+}
+
+export function blockedTargets(
+  action: TargetAction,
+  youId: string,
+  knowledge: KnowledgeView | null,
+): ReadonlySet<string> {
+  switch (action) {
+    case 'piper_charm':
+      return new Set([youId, ...(knowledge?.charmed ?? [])])
+    case 'hunter_aim':
+    case 'detective_check':
+      return new Set([youId])
+    case 'beast_hunter_trap':
+      return new Set(knowledge?.trap_target ? [knowledge.trap_target] : [])
+    default:
+      return new Set()
+  }
 }
 
 export function toggleTarget(
@@ -75,20 +117,33 @@ export function toggleTarget(
   return next.slice(Math.max(0, next.length - limit))
 }
 
-export function promptCommand(action: TargetAction, selection: Selection): ClientMessage | null {
+export function promptCommand(
+  action: TargetAction,
+  selection: Selection,
+  limit = selectionLimit(action),
+): ClientMessage | null {
   const [first, second] = selection.targets
   switch (action) {
     case 'cupid_pair':
       return first !== undefined && second !== undefined
         ? { type: 'cupid_pair', data: { a: first, b: second } }
         : null
+    case 'detective_check':
+      return first !== undefined && second !== undefined
+        ? { type: 'detective_check', data: { targets: [first, second] } }
+        : null
+    case 'piper_charm':
+      return selection.targets.length === limit
+        ? { type: 'piper_charm', data: { targets: [...selection.targets] } }
+        : null
     case 'witch_act':
       return { type: 'witch_act', data: { save: selection.save, poison: first ?? null } }
     case 'guard_protect':
+    case 'beast_hunter_trap':
+    case 'hunter_aim':
     case 'wolf_choose':
     case 'seer_check':
     case 'decoy':
-    case 'hunter_shoot':
       return first === undefined ? null : { type: action, data: { target: first } }
   }
 }

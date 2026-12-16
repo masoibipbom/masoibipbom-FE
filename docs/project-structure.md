@@ -26,7 +26,7 @@
 │   ├── fonts/             # 4 font OFL tự host, mỗi font một thư mục, xem features/stone-ui.md#font-chữ
 │   ├── game-title.webp    # tên game dạng huy hiệu, từ scripts/logo/game-title.png
 │   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md
-│   ├── cutscenes/         # 13 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
+│   ├── cutscenes/         # 14 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
 │   ├── mascot/            # ảnh sói: lost.webp, error.webp (màn báo lỗi), rotate.webp (nhắc cầm dọc máy), xem mascot-prompt.md
 │   ├── cover.webp         # ảnh bìa động khi mở game, xem features/cover.md và cover-prompt.md
@@ -145,4 +145,4 @@ Viết ngay trong [eslint.config.js](../eslint.config.js), không cần gói ngo
 ## Video và logo của anh trai
 
 - Logo trong `scripts/logo/`: từ ngày 2026-12-15 dùng `logo3.png` (huy hiệu tròn, Sói trùm áo choàng hạ mặt nạ người, cùng phong cách thẻ bài). Màn chính hiện cả huy hiệu; icon tab cắt sát đầu Sói và mặt nạ vì cả huy hiệu ở cỡ 32px bị rối; icon iPhone đặt huy hiệu trên nền xanh đêm vì iOS tô nền trong suốt thành màu đen. Hai bản hoạt hình cũ `logo.png`, `logo2.png` đã xóa ngày 2026-12-15 theo ý anh trai; lấy lại được từ lịch sử git. Các file trong `public/` được tạo bằng `powershell -ExecutionPolicy Bypass -File scripts/make-icons.ps1`; đổi logo thì sửa tên file và vùng cắt trong script, chạy lại, rồi tăng số `?v=` của ba icon trong `index.html` để trình duyệt không dùng icon cũ trong cache.
-- 13 video cutscene trong `public/cutscenes/` (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Thư mục `assets/` cũ (chứa bản trùng của video và logo) đã bỏ ngày 2026-12-14 theo ý anh trai; lấy lại được từ lịch sử git.
+- 14 video cutscene trong `public/cutscenes/` (`<cutscene.id>.mp4`, khớp danh sách `cutscene.id` trong giao thức của BE). Thư mục `assets/` cũ (chứa bản trùng của video và logo) đã bỏ ngày 2026-12-14 theo ý anh trai; lấy lại được từ lịch sử git.

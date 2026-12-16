@@ -39,7 +39,6 @@ describe('isDaytime', () => {
     expect(isDaytime('role_reveal')).toBe(false)
     expect(isDaytime('night')).toBe(false)
     expect(isDaytime('dawn')).toBe(true)
-    expect(isDaytime('hunter_shot')).toBe(true)
     expect(isDaytime('discussion')).toBe(true)
     expect(isDaytime('vote')).toBe(true)
     expect(isDaytime('game_over')).toBe(true)

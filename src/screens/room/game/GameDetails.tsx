@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import { SkullIcon } from '../../../components/SkullIcon'
-import { ALIGNMENT_TEXT, roleName } from '../../../game/labels'
+import { ALIGNMENT_TEXT, roleName, sameSideText } from '../../../game/labels'
 import { COUPLE_COLOR, PACK_COLOR, nameColor } from '../../../game/name-color'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
 import { ROLES_LOSING_POWER } from '../../../game/role-guide'
+import type { DetectiveResultView } from '../../../protocol/generated/DetectiveResultView'
+import type { HeadhunterView } from '../../../protocol/generated/HeadhunterView'
 import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
 import type { SeerResultView } from '../../../protocol/generated/SeerResultView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -25,6 +27,11 @@ function witchText(witch: WitchView): string {
   return `${save}, ${poison}`
 }
 
+function contractText(contract: HeadhunterView, directory: PlayerDirectory): string {
+  const target = directory.name(contract.target)
+  return contract.joined_village ? `${target} đã chết, về phe Dân` : target
+}
+
 function SeerResults({
   results,
   directory,
@@ -36,6 +43,22 @@ function SeerResults({
     <>
       {results
         .map((result) => `${directory.name(result.target)}: ${ALIGNMENT_TEXT[result.alignment]}`)
+        .join(' · ')}
+    </>
+  )
+}
+
+function DetectiveResults({
+  results,
+  directory,
+}: {
+  results: readonly DetectiveResultView[]
+  directory: PlayerDirectory
+}) {
+  return (
+    <>
+      {results
+        .map((result) => `${directory.names(result.targets)}: ${sameSideText(result.same_side)}`)
         .join(' · ')}
     </>
   )
@@ -86,9 +109,26 @@ export function YouPanel({ view }: { view: StateView }) {
           <SeerResults results={knowledge.seer_results} directory={directory} />
         </Fact>
       )}
+      {knowledge !== null && knowledge.detective_results.length > 0 && (
+        <Fact label="Kết quả điều tra">
+          <DetectiveResults results={knowledge.detective_results} directory={directory} />
+        </Fact>
+      )}
+      {knowledge !== null && knowledge.charmed.length > 0 && (
+        <Fact label="Đã bị mê hoặc">{directory.names(knowledge.charmed)}</Fact>
+      )}
       {knowledge?.witch && <Fact label="Bình thuốc">{witchText(knowledge.witch)}</Fact>}
       {knowledge?.guard_last_target && (
         <Fact label="Đêm trước bảo vệ">{directory.name(knowledge.guard_last_target)}</Fact>
+      )}
+      {knowledge?.hunter_target && (
+        <Fact label="Đang nhắm">{directory.name(knowledge.hunter_target)}</Fact>
+      )}
+      {knowledge?.trap_target && (
+        <Fact label="Đang có bẫy">{directory.name(knowledge.trap_target)}</Fact>
+      )}
+      {knowledge?.headhunter && (
+        <Fact label="Mục tiêu của bạn">{contractText(knowledge.headhunter, directory)}</Fact>
       )}
     </dl>
   )
@@ -153,11 +193,15 @@ function NightFacts({ board, directory }: { board: ModeratorView; directory: Pla
       </Fact>
       {night.cupid_pair && <Fact label="Cupid ghép">{directory.names(night.cupid_pair)}</Fact>}
       {night.guard_target && <Fact label="Bảo vệ chọn">{directory.name(night.guard_target)}</Fact>}
+      {night.trap_target && <Fact label="Vừa đặt bẫy">{directory.name(night.trap_target)}</Fact>}
       {wolfChoices !== '' && <Fact label="Sói đang chọn">{wolfChoices}</Fact>}
       {night.bitten && <Fact label="Sói chốt cắn">{directory.name(night.bitten)}</Fact>}
       {night.witch_save && <Fact label="Phù thủy">Dùng bình cứu</Fact>}
       {night.witch_poison && (
         <Fact label="Phù thủy đầu độc">{directory.name(night.witch_poison)}</Fact>
+      )}
+      {night.piper_targets.length > 0 && (
+        <Fact label="Kẻ thổi sáo chọn">{directory.names(night.piper_targets)}</Fact>
       )}
     </>
   )
@@ -183,7 +227,25 @@ export function ModeratorBoard({ view }: { view: StateView }) {
             <SeerResults results={board.seer_results} directory={directory} />
           </Fact>
         )}
-        {board.hunter && <Fact label="Thợ săn đang bắn">{directory.name(board.hunter)}</Fact>}
+        {board.detective_results.length > 0 && (
+          <Fact label="Thám tử đã điều tra">
+            <DetectiveResults results={board.detective_results} directory={directory} />
+          </Fact>
+        )}
+        {board.charmed.length > 0 && (
+          <Fact label="Đã bị mê hoặc">{directory.names(board.charmed)}</Fact>
+        )}
+        {board.hunter_target && (
+          <Fact label="Thợ săn đang nhắm">{directory.name(board.hunter_target)}</Fact>
+        )}
+        {board.trap_target && (
+          <Fact label="Bẫy đang canh">{directory.name(board.trap_target)}</Fact>
+        )}
+        {board.headhunter && (
+          <Fact label="Mục tiêu của Thợ săn người">
+            {contractText(board.headhunter, directory)}
+          </Fact>
+        )}
         <NightFacts board={board} directory={directory} />
       </dl>
     </section>

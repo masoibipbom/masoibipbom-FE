@@ -1,7 +1,23 @@
+import type { KnowledgeView } from '../protocol/generated/KnowledgeView'
 import type { PlayerView } from '../protocol/generated/PlayerView'
 import type { StateView } from '../protocol/generated/StateView'
 
 export const HOST_ID = '019b1a2e-7c4d-7f00-9a1b-3c2d4e5f6a7b'
+
+export const NO_KNOWLEDGE: KnowledgeView = {
+  seer_results: [],
+  detective_results: [],
+  wolf_team: [],
+  witch: null,
+  guard_last_target: null,
+  cupid_pair: null,
+  elder_bitten: null,
+  charmed: [],
+  hunter_target: null,
+  trap_target: null,
+  trap_outcome: null,
+  headhunter: null,
+}
 
 export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.000Z'): StateView {
   return {
@@ -21,10 +37,14 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
           hunter: false,
           cupid: false,
           half_wolf: false,
-          jester: false,
+          fool: false,
           traitor: false,
           bear_tamer: false,
           elder: false,
+          piper: false,
+          beast_hunter: false,
+          headhunter: false,
+          detective: false,
         },
         roles_customized: false,
         wolves_customized: false,

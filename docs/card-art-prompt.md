@@ -1,6 +1,6 @@
 # Prompt tạo ảnh thẻ vai
 
-Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 12 vai, tổng 13 ảnh). Anh trai chốt ngày 2026-12-14:
+Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 16 vai, tổng 17 ảnh). Anh trai chốt ngày 2026-12-14:
 
 - Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
 - **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Cormorant Unicase của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
@@ -8,9 +8,17 @@ Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt 
 
 **Trạng thái (2026-12-14):** đủ 9 ảnh trong `public/cards/`. Anh trai tạo ảnh PNG 1664×2496. Claude thu nhỏ về 1024×1536 và nén WebP bằng bộ mã hóa canvas của trình duyệt trong app Claude (`createImageBitmap` với `resizeQuality: "high"`, rồi `toBlob("image/webp")`), bắt đầu ở chất lượng 0,85 và giảm 0,05 mỗi lần cho tới khi file dưới 300 KB. Kết quả: 0,85 cho 6 lá; 0,8 cho `werewolf`, `seer`; 0,75 cho `back`. Mỗi file 241–298 KB, tổng khoảng 2,5 MB. Bản PNG gốc được chuyển ra ngoài repo, sang thư mục `card-art-goc/` cạnh hai repo, để không bị đưa lên Vercel. Góc dưới bên phải mỗi ảnh có dấu ngôi sao 4 cánh nhỏ, có vẻ là watermark của công cụ tạo ảnh, trái với checklist ở mục 6. Ở mặt trước dấu này nằm trong dải tên nên bị phủ tối một phần; ở mặt sau dấu mờ nằm sát khung viền. Anh trai chốt ngày 2026-12-14: giữ nguyên dấu này.
 
-**Cập nhật ngày 2026-12-15:** thêm `jester.webp` (Gã hề), làm cùng cách: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 277 KB. PNG gốc ở `card-art-goc/`.
+**Cập nhật ngày 2026-12-15:** thêm `fool.webp` (Gã hề), làm cùng cách: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 277 KB. PNG gốc ở `card-art-goc/`.
 
 **Cập nhật ngày 2026-12-15 (lần 2):** thêm `traitor.webp` (Kẻ phản bội), `bear_tamer.webp` (Người nuôi gấu), `elder.webp` (Già làng) theo prompt ở [cuối mục 5](#ba-vai-thêm-ngày-2026-12-15). Anh trai tạo PNG 1664×2496. Máy dev không có công cụ chuyển ảnh, nên Claude chạy Chrome headless (`--allow-file-access-from-files`, `--dump-dom`) với một trang HTML tạm: vẽ ảnh lên canvas 1024×1536 (`imageSmoothingQuality: "high"`) rồi `toDataURL("image/webp")`, bắt đầu ở 0,85 và giảm 0,05 tới khi dưới 300 KB. Cả 3 lá ra chất lượng 0,8: `elder` 250 KB, `traitor` 253 KB, `bear_tamer` 248 KB. PNG gốc ở `card-art-goc/`. Ba lá vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
+
+**Cập nhật ngày 2026-12-16:** thêm `piper.webp` (Kẻ thổi sáo) theo prompt ở [cuối mục 5](#piper-kẻ-thổi-sáo), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 248 KB. PNG gốc ở `card-art-goc/`.
+
+**Cập nhật ngày 2026-12-16 (lần 2):** thêm `beast_hunter.webp` (Thợ săn quái thú) theo prompt ở [cuối mục 5](#beast_hunter-thợ-săn-quái-thú), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 262 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
+
+**Cập nhật ngày 2026-12-16 (lần 3):** thêm `headhunter.webp` (Thợ săn người) theo prompt ở [cuối mục 5](#headhunter-thợ-săn-người), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,85, 294 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
+
+**Cập nhật ngày 2026-12-16 (lần 4):** thêm `detective.webp` (Thám tử) theo prompt ở [cuối mục 5](#detective-thám-tử), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 276 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
 
 Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
 
@@ -18,15 +26,15 @@ Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng An
 
 Quy cách do Claude đề xuất. Anh trai muốn đổi mục nào thì báo để Claude sửa code theo.
 
-| Mục          | Giá trị                                                                                                                                                                                                                            |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thư mục      | `public/cards/`                                                                                                                                                                                                                    |
-| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `jester.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp` (trùng id vai của giao thức) |
-| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                        |
-| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                         |
-| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                               |
-| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                       |
-| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                           |
+| Mục          | Giá trị                                                                                                                                                                                                                                                                                                  |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thư mục      | `public/cards/`                                                                                                                                                                                                                                                                                          |
+| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `fool.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp`, `piper.webp`, `beast_hunter.webp`, `headhunter.webp`, `detective.webp` (trùng id vai của giao thức) |
+| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                                                                                              |
+| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                                                                                               |
+| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                                                                                                     |
+| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                                                                                             |
+| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                                                                                                 |
 
 Thiếu file nào thì thẻ vẽ kiểu cũ cho mặt đó, nên có thể thả từng file vào dần.
 
@@ -49,7 +57,7 @@ PEOPLE: Figures wear coarse hooded cloaks; faces are always hidden in shadow or 
 Với **mặt trước** (9 vai), thêm dòng này ngay sau khối style:
 
 ```text
-LAYOUT: The lower quarter of the card is a plain, dark, empty area inside the border with no objects and no details, reserved for a title added later.
+LAYOUT: The painted scene fills the whole card inside the border from top to bottom. Toward the lower quarter it fades very gradually and smoothly into deep warm darkness, like a soft feathered vignette: clothing, furniture and ground slowly dissolve into shadow with no visible edge. The lowest part is almost black and holds no objects or details. There is no horizontal line, no hard cut, no separate black box or panel.
 ```
 
 ### Negative prompt chung
@@ -128,7 +136,7 @@ Người chơi xem lá này lúc vai còn thuộc phe Dân, nên tranh vẽ mộ
 SCENE: A hooded villager in a coarse brown wool cloak, face hidden in shadow, standing under the full moon at the edge of the pine forest. The moonlight casts the villager's long shadow on the misty ground, and the shadow has the shape of a wolf with a faint deep crimson (#8B1E2D) glint where its eye would be. One hand grips the cloak, the fingers just starting to turn clawed. Unsettling but quiet, not gory.
 ```
 
-### `jester`: Gã hề
+### `fool`: Gã hề
 
 ```text
 SCENE: A medieval jester in a worn patchwork costume of faded amber and midnight blue diamonds, wearing a drooping two-pointed fool's cap with small tarnished gold bells, face completely lost in the shadow of the cap. The jester balances on one foot on the edge of an old stone well in the empty village square, bending in a mocking theatrical bow, one arm swept wide, the other hand holding a pale smiling wooden theatre mask. Scraps of coloured cloth drift in the night wind, dark timber houses with dim lanterns and the full moon behind. Playful but sinister, quiet, not gory.
@@ -170,9 +178,51 @@ SCENE: A very old village elder, slightly stooped but dignified, in a long grey-
 
 Negative prompt thêm: `crystal orb, magic glow, wizard hat, wounds`.
 
+### `piper`: Kẻ thổi sáo
+
+Tên file: `piper.webp`. Dấu hiệu mê hoặc là sợi sáng vàng nhạt, giống video `win_piper`; không dùng hồng (của Cupid) hay đỏ (của Sói).
+
+```text
+SCENE: A mysterious piper in a long tattered midnight blue hooded cloak with faded amber lining, face completely lost in the shadow of the hood, playing a slender carved wooden flute with both hands. Thin glowing ribbons of soft gold light (#F4C97A) flow out of the flute like visible music, curling through the mist around the figure. Far behind in the foggy village square, small hooded villagers stand motionless as dark silhouettes, each wrapped in a faint golden thread of light. Dark timber houses with dim lanterns and the large full moon behind. Hypnotic, elegant and sinister, quiet, not gory.
+```
+
+Negative prompt thêm: `rats, musical notes, sheet music, modern flute, metal flute`.
+
+### `beast_hunter`: Thợ săn quái thú
+
+Tên file: `beast_hunter.webp`. Phải khác hẳn lá `hunter`: không súng, không mũ rộng vành, vật chính là bẫy sắt. Bẫy giơ ngang ngực vì 26% dưới cùng bị dải tên che.
+
+```text
+SCENE: A rugged beast trapper in a heavy hooded cloak of grey-brown fur and patched leather, face completely lost in the shadow of the hood, standing in a misty pine forest clearing at night. Held up at chest height in both gloved hands, in the exact center of the card, is a large open iron jaw trap with jagged teeth, its worn metal edges catching warm amber light from a small lantern hanging on a low branch. Coils of thick rope and a heavy iron chain are slung across the shoulder, and old beast claws hang from a leather cord around the neck. Behind, between the dark pine trunks, the faint silhouette of a huge prowling beast passes through the moonlit mist, unaware of the trap. Patient, cunning and tense, quiet, not gory.
+```
+
+Negative prompt thêm: `gun, rifle, musket, crossbow, bow and arrow, wide-brimmed hat, trapped animal, injured animal`.
+
+### `headhunter`: Thợ săn người
+
+Tên file: `headhunter.webp`. BE và FE đã có vai này (2026-12-16). Ảnh anh trai tạo có thêm tóc trắng dài xõa ra từ mũ trùm, khớp với video `win_headhunter`; prompt dưới đây chưa ghi chi tiết này. Nét riêng là tờ chân dung không mặt và con dao bạc; không có súng (của Thợ săn) hay bẫy (của Thợ săn quái thú).
+
+```text
+SCENE: A cunning bounty hunter in a long charcoal-black leather coat with a high collar and a deep hood, face completely lost in shadow, standing in a narrow village alley at night. In the exact center of the card, at chest height, one gloved hand holds up an old parchment bearing only a simple painted portrait of an anonymous hooded figure with no facial features, and no writing at all. The other gloved hand points a slender silver dagger at the portrait, its tip resting on the parchment. A neat coil of rope hangs from the belt and a small leather pouch of gold coins glints at the hip. Far behind, at the misty end of the alley, a crowd of small hooded villagers holding torches gathers in the village square, all turned toward one lone distant silhouette. Dark timber houses with dim lanterns and the large full moon above. Deceitful, patient, coldly calculating, quiet, not gory.
+```
+
+Negative prompt thêm: `scroll with writing, noose, hanging body, severed head, skull, gun, rifle, bow and arrow, iron trap, wide-brimmed hat, wolf`.
+
+### `detective`: Thám tử
+
+Tên file: `detective.webp`. BE và FE đã có vai này, anh trai thêm ảnh ngày 2026-12-16. Ảnh khác prompt ở hai chỗ: hai bóng đổ trên mặt bàn chứ không trên tường, và hai tượng gỗ có mặt. Ý chính là so sánh hai người: hai tượng gỗ giống hệt nhau nhưng đổ bóng khác nhau. Nét riêng là kính lúp đồng; không có quả cầu pha lê (của Tiên tri) hay tờ chân dung (của Thợ săn người).
+
+Bản thử đầu bị lỗi (anh trai báo ngày 2026-12-16): phần dưới là hộp đen viền cứng, bóng trên tường to và lệch khỏi hai tượng. Bản dưới đây đặt đèn ngay sau hai tượng để bóng đổ về phía người xem, nằm trên mặt bàn và nối liền chân tượng; dòng `LAYOUT` chung ở mục 3 cũng đổi sang tối dần.
+
+```text
+SCENE: A sharp-minded medieval investigator in a long dark slate-blue wool cloak with a short shoulder cape and a deep hood, face completely lost in shadow, standing behind an old wooden desk in a dim timber study at night, leaning slightly forward. In the upper center, at chest height, one leather-gloved hand holds a large round brass magnifying glass, looking down through it at the desk; the other hand is hidden under the cloak. The desk top is seen from slightly above and fills the middle of the card. In the middle of the desk stand two small carved wooden figurines of hooded villagers, side by side with a gap between them, identical in shape and size. The only light in the room is one small lit lantern standing on the desk directly behind the two figurines, between them and the investigator. Because the light is behind them, each figurine casts one shadow straight forward across the desk top toward the viewer. Each shadow starts exactly at the base of its own figurine, lies flat on the wood, is about twice as long as the figurine and has soft edges. The left shadow has the shape of an ordinary hooded person. The right shadow has the shape of a standing wolf with two pointed ears and a long muzzle. The walls behind are dark and plain with no shadows on them. Through a small window in the background, the full moon and misty village rooftops in faint cold blue light. The front of the desk below the shadows fades softly into darkness. Observant, patient, quietly suspicious, calm, not gory.
+```
+
+Negative prompt thêm: `shadows on the wall, giant shadow, shadow detached from its figurine, more than two shadows, lantern in front of the figurines, second lantern, candles, hard-edged black rectangle, black bar, black panel at the bottom, horizontal dividing line, crystal orb, magic glow, parchment portrait, deerstalker hat, top hat, smoking pipe, modern detective, trench coat, gun, more than two figurines, real wolf, living animal`.
+
 ## 6. Checklist trước khi thả vào repo
 
-- [ ] Đủ 13 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
+- [ ] Đủ 17 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
 - [ ] Không có chữ hay ký tự giả chữ nào trên ảnh.
 - [ ] 26% dưới cùng của mặt trước trống, không có chi tiết quan trọng.
 - [ ] Mặt sau không gợi ý vai nào.

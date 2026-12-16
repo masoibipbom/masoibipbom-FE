@@ -45,10 +45,14 @@ describe('roleSetupText', () => {
     hunter: false,
     cupid: false,
     half_wolf: false,
-    jester: false,
+    fool: false,
     traitor: false,
     bear_tamer: false,
     elder: false,
+    piper: false,
+    beast_hunter: false,
+    headhunter: false,
+    detective: false,
   }
 
   it('lists wolves, enabled specials and villagers', () => {
@@ -76,7 +80,7 @@ describe('roleSetupText', () => {
     expect(
       roleSetupText(
         { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
-        { ...roles, jester: true },
+        { ...roles, fool: true },
       ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Gã hề · 1 Dân')
   })
@@ -88,6 +92,42 @@ describe('roleSetupText', () => {
         { ...roles, traitor: true, bear_tamer: true, elder: true },
       ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Kẻ phản bội · Người nuôi gấu · Già làng · 1 Dân')
+  })
+
+  it('names Kẻ thổi sáo when it is enabled', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, piper: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Kẻ thổi sáo · 1 Dân')
+  })
+
+  it('names Thợ săn and Thợ săn quái thú apart', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, hunter: true, beast_hunter: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Thợ săn · Thợ săn quái thú · 1 Dân')
+  })
+
+  it('names Thợ săn người when it is enabled', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, headhunter: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Thợ săn người · 1 Dân')
+  })
+
+  it('names Thám tử when it is enabled', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, detective: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Thám tử · 1 Dân')
   })
 })
 

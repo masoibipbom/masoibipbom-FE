@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
-import { ALIGNMENT_TEXT } from '../../../game/labels'
+import { ALIGNMENT_TEXT, sameSideText } from '../../../game/labels'
 import { playerDirectory } from '../../../game/players'
 import {
   EMPTY_SELECTION,
   PROMPT_COPY,
   type Selection,
   type TargetAction,
+  blockedTargets,
   promptCommand,
   selectionLimit,
   toggleTarget,
@@ -29,14 +30,18 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const { send, pending, error } = useCommand()
   const directory = playerDirectory(view.players)
   const copy = PROMPT_COPY[action]
-  const limit = selectionLimit(action)
+  const limit = selectionLimit(action, prompt.charm_count)
   const youId = view.you.player_id
   const knowledge = view.you.knowledge
   const witch = action === 'witch_act' ? (knowledge?.witch ?? null) : null
   const wolfChoices = action === 'wolf_choose' ? (prompt.wolf_choices ?? {}) : null
   const canChange = action === 'wolf_choose'
   const locked = prompt.submitted && !canChange
-  const command = promptCommand(action, selection)
+  const charmed = action === 'piper_charm' ? (knowledge?.charmed ?? []) : []
+  const blocked = blockedTargets(action, youId, knowledge)
+  const command = promptCommand(action, selection, limit)
+  const aimed = action === 'hunter_aim' ? (knowledge?.hunter_target ?? null) : null
+  const trapped = action === 'beast_hunter_trap' ? (knowledge?.trap_target ?? null) : null
   const poisonLocked = witch !== null && witch.poison_used
   const bitten = prompt.bitten_id ?? null
 
@@ -53,6 +58,13 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
       ? knowledge?.seer_results.find((result) => result.target === selection.targets[0])
       : undefined
 
+  const detectiveResult =
+    action === 'detective_check' && prompt.submitted && selection.targets.length === limit
+      ? knowledge?.detective_results.findLast((result) =>
+          selection.targets.every((target) => result.targets.includes(target)),
+        )
+      : undefined
+
   return (
     <div className={styles.prompt}>
       <p className={styles.title}>{copy.title}</p>
@@ -60,6 +72,26 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
       {action === 'guard_protect' && knowledge?.guard_last_target && (
         <p className={styles.note}>
           Đêm trước bạn đã bảo vệ {directory.name(knowledge.guard_last_target)}.
+        </p>
+      )}
+
+      {action === 'hunter_aim' && (
+        <p className={styles.note}>
+          {aimed === null
+            ? 'Bạn chưa nhắm ai. Hết giờ mà chưa chọn thì máy chọn ngẫu nhiên.'
+            : `Bạn đang nhắm ${directory.name(aimed)}. Hết giờ mà không đổi thì giữ nguyên.`}
+        </p>
+      )}
+
+      {action === 'beast_hunter_trap' && (
+        <p className={styles.note}>
+          Bẫy đặt đêm nay sẽ canh đêm sau. Không được đặt cùng một người hai đêm liền.
+        </p>
+      )}
+
+      {action === 'piper_charm' && (
+        <p className={styles.note}>
+          Đêm nay chọn đúng {limit} người. Người đã bị mê hoặc thì không chọn lại được.
         </p>
       )}
 
@@ -101,7 +133,7 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                 size="sm"
                 className={styles.target}
                 aria-pressed={pressed}
-                disabled={locked || pending || poisonLocked}
+                disabled={locked || pending || poisonLocked || blocked.has(id)}
                 onClick={() =>
                   setSelection((current) => ({
                     ...current,
@@ -113,6 +145,9 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                   <KnownName you={view.you} playerId={id} name={directory.name(id)} />
                   {id === youId && <span className={styles.you}> (bạn)</span>}
                 </span>
+                {charmed.includes(id) && <span className={styles.badge}>Đã bị mê hoặc</span>}
+                {id === aimed && <span className={styles.badge}>Đang nhắm</span>}
+                {id === trapped && <span className={styles.badge}>Đang có bẫy</span>}
                 {wolves.length > 0 && (
                   <span className={styles.badge}>Sói chọn: {directory.names(wolves)}</span>
                 )}
@@ -125,6 +160,13 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
       {seerResult && (
         <p className={styles.result} role="status">
           {directory.name(seerResult.target)} là {ALIGNMENT_TEXT[seerResult.alignment]}.
+        </p>
+      )}
+
+      {detectiveResult && (
+        <p className={styles.result} role="status">
+          {directory.name(detectiveResult.targets[0])} và{' '}
+          {directory.name(detectiveResult.targets[1])}: {sameSideText(detectiveResult.same_side)}.
         </p>
       )}
 
