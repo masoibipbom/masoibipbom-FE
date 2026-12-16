@@ -44,6 +44,7 @@ describe('musicTrackFor', () => {
     expect(musicTrackFor('game_over', 'werewolves')).toBe('win_werewolves')
     expect(musicTrackFor('game_over', 'lovers')).toBe('win_lovers')
     expect(musicTrackFor('game_over', 'jester')).toBe('win_jester')
+    expect(musicTrackFor('game_over', 'piper')).toBe('win_jester')
     expect(musicTrackFor('game_over', null)).toBe('day')
   })
 

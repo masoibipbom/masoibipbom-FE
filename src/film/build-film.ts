@@ -10,7 +10,7 @@ import type { ResultView } from '../protocol/generated/ResultView'
 import type { RoleView } from '../protocol/generated/RoleView'
 
 export type FilmLinkKind =
-  'lovers' | 'guard' | 'bite' | 'save' | 'poison' | 'seer' | 'suspect' | 'vote' | 'shot'
+  'lovers' | 'guard' | 'bite' | 'save' | 'poison' | 'seer' | 'charm' | 'suspect' | 'vote' | 'shot'
 
 export type FilmLink = {
   readonly from: string
@@ -179,6 +179,18 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     })
   }
 
+  const showCharm = (charmed: readonly string[]) => {
+    const piper = holder('piper')
+    if (piper === null || charmed.length === 0) {
+      return
+    }
+    shoot({
+      caption: `Kẻ thổi sáo ${name(piper)} mê hoặc ${names(charmed)}.`,
+      links: charmed.map((to) => ({ from: piper, to, kind: 'charm' })),
+      focus: [piper, ...charmed],
+    })
+  }
+
   const showSuspicions = (suspicions: Entry<'night'>['suspicions']) => {
     const top = mostSuspected(suspicions)
     if (top.length === 0) {
@@ -255,6 +267,7 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       const verdict = ALIGNMENT_TEXT[check.alignment]
       act('seer', check.target, 'seer', `soi ${name(check.target)}: ${verdict}`)
     }
+    showCharm(entry.charmed)
     showSuspicions(entry.suspicions)
     showDawn(entry)
   }

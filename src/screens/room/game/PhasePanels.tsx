@@ -297,6 +297,27 @@ export function ElderNotice({ view }: { view: StateView }) {
   )
 }
 
+export function CharmedNotice({ view }: { view: StateView }) {
+  const [dismissed, setDismissed] = useState(false)
+  const { player_id: youId, alive, knowledge } = view.you
+  const charmed = knowledge?.charmed ?? []
+  if (!charmed.includes(youId) || !alive || dismissed || view.room.status !== 'in_game') {
+    return null
+  }
+  return (
+    <div className={styles.notice} role="status">
+      <p className={styles.noticeText}>
+        Đêm qua bạn đã bị <strong>Kẻ thổi sáo mê hoặc</strong>. Bạn vẫn giữ vai và năng lực của
+        mình. Đã bị mê hoặc: {playerDirectory(view.players).names(charmed)}. Kẻ thổi sáo thắng khi
+        mọi người khác còn sống đều bị mê hoặc.
+      </p>
+      <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
+        Đã hiểu
+      </Button>
+    </div>
+  )
+}
+
 export const POWERS_LOST_TEXT =
   'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn và Người nuôi gấu mất năng lực tới hết ván.'
 

@@ -21,6 +21,28 @@ Chưa đặt header cache riêng; dùng mặc định của Vercel.
 3. Ở BE, thêm origin của FE (địa chỉ Vercel cấp cho project, gồm `https://`, không có `/` ở cuối) vào `CORS_ALLOWED_ORIGINS`. BE so khớp chính xác và từ chối WebSocket có `Origin` lạ (xem tài liệu BE `docs/features/realtime-protocol.md`).
 4. Mở trên điện thoại: tạo phòng, quét QR, tải lại trang giữa ván.
 
+## Bảo vệ nhánh `main`
+
+`main` được bảo vệ bằng ruleset `protect-main` trên GitHub (tạo ngày 2026-12-16), xem và sửa tại **Settings > Rules > Rulesets** của repo. Ruleset nhắm vào default branch (`~DEFAULT_BRANCH`) thay vì ghi cứng tên `main`. Cấu hình giống repo BE, trừ phần status check (xem tài liệu BE `docs/deployment.md`).
+
+| Luật | Cấu hình |
+| --- | --- |
+| Bắt buộc qua Pull Request | Không push thẳng lên `main`. Số approve tối thiểu là `0`, vì GitHub không cho tác giả tự approve PR của mình |
+| Status check bắt buộc | Không có. Repo chưa có GitHub Actions; check duy nhất trên commit là của Vercel và không bắt buộc |
+| Chặn force push | Có |
+| Chặn xóa nhánh | Có |
+| Bypass | Role **Repository admin**, luôn được bypass |
+
+Quy trình: tạo nhánh từ `main`, push, mở PR vào `main` rồi merge. Admin vẫn push thẳng được vì có bypass.
+
+Khi thêm CI cho FE, cập nhật ruleset để bắt buộc job CI qua trước khi merge, và cập nhật bảng trên.
+
+Kiểm tra các luật đang áp lên `main` bằng GitHub CLI:
+
+```bash
+gh api repos/masoibipbom/masoibipbom-FE/rules/branches/main
+```
+
 ## Message WebSocket dùng tới
 
 Không có. Phần này chỉ đổi cách phục vụ file tĩnh; địa chỉ WebSocket vẫn suy ra từ `VITE_API_URL` (`https` thành `wss`, xem [room-connection.md](room-connection.md)).

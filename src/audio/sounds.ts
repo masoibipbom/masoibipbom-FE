@@ -50,6 +50,7 @@ const WIN_TRACKS: Readonly<Record<WinnerView, MusicTrack>> = {
   werewolves: 'win_werewolves',
   lovers: 'win_lovers',
   jester: 'win_jester',
+  piper: 'win_jester',
 }
 
 const AFTER_CUTSCENE: ReadonlySet<MusicTrack> = new Set(Object.values(WIN_TRACKS))

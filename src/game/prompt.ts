@@ -36,6 +36,11 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     confirm: 'Soi',
     done: 'Đã soi. Chờ hết lượt…',
   },
+  piper_charm: {
+    title: 'Chọn người để mê hoặc',
+    confirm: 'Mê hoặc',
+    done: 'Đã mê hoặc. Chờ hết lượt…',
+  },
   decoy: {
     title: 'Chọn người bạn nghi ngờ',
     confirm: 'Xác nhận',
@@ -59,8 +64,23 @@ export function isTargetAction(action: PromptActionView): action is TargetAction
   return action !== 'ready' && action !== 'vote'
 }
 
-export function selectionLimit(action: TargetAction): number {
-  return action === 'cupid_pair' ? 2 : 1
+export function selectionLimit(action: TargetAction, charmCount = 1): number {
+  switch (action) {
+    case 'cupid_pair':
+      return 2
+    case 'piper_charm':
+      return charmCount
+    default:
+      return 1
+  }
+}
+
+export function blockedTargets(
+  action: TargetAction,
+  youId: string,
+  charmed: readonly string[],
+): ReadonlySet<string> {
+  return new Set(action === 'piper_charm' ? [youId, ...charmed] : [])
 }
 
 export function toggleTarget(
@@ -75,12 +95,20 @@ export function toggleTarget(
   return next.slice(Math.max(0, next.length - limit))
 }
 
-export function promptCommand(action: TargetAction, selection: Selection): ClientMessage | null {
+export function promptCommand(
+  action: TargetAction,
+  selection: Selection,
+  limit = selectionLimit(action),
+): ClientMessage | null {
   const [first, second] = selection.targets
   switch (action) {
     case 'cupid_pair':
       return first !== undefined && second !== undefined
         ? { type: 'cupid_pair', data: { a: first, b: second } }
+        : null
+    case 'piper_charm':
+      return selection.targets.length === limit
+        ? { type: 'piper_charm', data: { targets: [...selection.targets] } }
         : null
     case 'witch_act':
       return { type: 'witch_act', data: { save: selection.save, poison: first ?? null } }

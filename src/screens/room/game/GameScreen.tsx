@@ -18,6 +18,7 @@ import { RoomHeader } from '../RoomHeader'
 import { HostControls, PausePanel } from './ControlPanels'
 import { GamePlayerList, ModeratorBoard, YouPanel } from './GameDetails'
 import {
+  CharmedNotice,
   DawnPanel,
   DiscussionPanel,
   ElderNotice,
@@ -122,6 +123,7 @@ export function GameScreen({ view }: { view: StateView }) {
             <LoverNotice view={view} />
             <TurnedNotice view={view} />
             <ElderNotice view={view} />
+            <CharmedNotice view={view} />
             <PowersLostNotice view={view} />
             <PhaseBody view={view} />
             <ModeratorBoard view={view} />

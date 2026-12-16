@@ -17,6 +17,7 @@ export const ROLE_NAMES: Record<RoleView, string> = {
   traitor: 'Kẻ phản bội',
   bear_tamer: 'Người nuôi gấu',
   elder: 'Già làng',
+  piper: 'Kẻ thổi sáo',
 }
 
 export const TURNED_ROLE_NAME = 'Bán sói (đã hóa Sói)'
@@ -46,6 +47,8 @@ export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
     'Bạn thuộc phe Dân, ban đêm không có hành động. Mỗi sáng, nếu một trong hai người ngồi sát bên bạn là Sói còn sống thì cả làng nghe gấu gầm, không kèm tên ai.',
   elder:
     'Bạn thuộc phe Dân, ban đêm không có hành động. Bạn sống sót qua lần đầu bị Sói cắn trúng. Nếu làng treo cổ bạn, các vai đặc biệt của phe Dân mất năng lực tới hết ván.',
+  piper:
+    'Bạn chơi một mình. Mỗi đêm mê hoặc hai người. Khi bạn còn sống và mọi người khác còn sống đều đã bị mê hoặc thì chỉ mình bạn thắng.',
 }
 
 export const PHASE_TITLES: Record<PhaseKindView, string> = {
@@ -65,6 +68,7 @@ export const NIGHT_STEP_NAMES: Record<NightStepView, string> = {
   wolves: 'Sói',
   witch: 'Phù thủy',
   seer: 'Tiên tri',
+  piper: 'Kẻ thổi sáo',
 }
 
 export const ALIGNMENT_TEXT: Record<AlignmentView, string> = {
@@ -77,6 +81,7 @@ export const WINNER_TEXT: Record<WinnerView, string> = {
   werewolves: 'Phe Sói thắng',
   lovers: 'Cặp đôi thắng',
   jester: 'Gã hề thắng',
+  piper: 'Kẻ thổi sáo thắng',
 }
 
 export const NO_WINNER_TEXT = 'Không ai thắng'

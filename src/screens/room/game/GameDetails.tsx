@@ -86,6 +86,9 @@ export function YouPanel({ view }: { view: StateView }) {
           <SeerResults results={knowledge.seer_results} directory={directory} />
         </Fact>
       )}
+      {knowledge !== null && knowledge.charmed.length > 0 && (
+        <Fact label="Đã bị mê hoặc">{directory.names(knowledge.charmed)}</Fact>
+      )}
       {knowledge?.witch && <Fact label="Bình thuốc">{witchText(knowledge.witch)}</Fact>}
       {knowledge?.guard_last_target && (
         <Fact label="Đêm trước bảo vệ">{directory.name(knowledge.guard_last_target)}</Fact>
@@ -159,6 +162,9 @@ function NightFacts({ board, directory }: { board: ModeratorView; directory: Pla
       {night.witch_poison && (
         <Fact label="Phù thủy đầu độc">{directory.name(night.witch_poison)}</Fact>
       )}
+      {night.piper_targets.length > 0 && (
+        <Fact label="Kẻ thổi sáo chọn">{directory.names(night.piper_targets)}</Fact>
+      )}
     </>
   )
 }
@@ -182,6 +188,9 @@ export function ModeratorBoard({ view }: { view: StateView }) {
           <Fact label="Tiên tri đã soi">
             <SeerResults results={board.seer_results} directory={directory} />
           </Fact>
+        )}
+        {board.charmed.length > 0 && (
+          <Fact label="Đã bị mê hoặc">{directory.names(board.charmed)}</Fact>
         )}
         {board.hunter && <Fact label="Thợ săn đang bắn">{directory.name(board.hunter)}</Fact>}
         <NightFacts board={board} directory={directory} />

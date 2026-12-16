@@ -49,6 +49,7 @@ describe('roleSetupText', () => {
     traitor: false,
     bear_tamer: false,
     elder: false,
+    piper: false,
   }
 
   it('lists wolves, enabled specials and villagers', () => {
@@ -88,6 +89,15 @@ describe('roleSetupText', () => {
         { ...roles, traitor: true, bear_tamer: true, elder: true },
       ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Kẻ phản bội · Người nuôi gấu · Già làng · 1 Dân')
+  })
+
+  it('names Kẻ thổi sáo when it is enabled', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, piper: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Kẻ thổi sáo · 1 Dân')
   })
 })
 

@@ -28,6 +28,7 @@ export const GUIDE_ROLES: readonly RoleView[] = [
   'cupid',
   'villager',
   'jester',
+  'piper',
 ]
 
 export const ROLES_LOSING_POWER: ReadonlySet<RoleView> = new Set([
@@ -76,7 +77,8 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     night: 'Soi một người để biết người đó Tốt hay Xấu. Biết kết quả ngay khi gửi.',
     notes: [
       'Không soi được chính mình.',
-      'Chỉ Sói mới ra Xấu. Gã hề, Bán sói chưa hóa và Kẻ phản bội đều ra Tốt.',
+      'Chỉ Sói mới ra Xấu. Gã hề, Bán sói chưa hóa, Kẻ phản bội và Kẻ thổi sáo đều ra Tốt.',
+      'Hết giờ mà chưa soi thì máy soi ngẫu nhiên một người khác người bạn vừa soi đêm trước.',
       `${ELDER_LYNCHED}, nhưng vẫn xem lại được các kết quả đã soi.`,
     ],
   },
@@ -86,6 +88,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     night: 'Bảo vệ một người khỏi Sói cắn. Được tự bảo vệ mình.',
     notes: [
       'Không được chọn cùng một người hai đêm liền.',
+      'Hết giờ mà chưa chọn thì máy chọn ngẫu nhiên, có thể trúng chính bạn, nhưng không trùng người đêm trước.',
       'Chỉ chặn Sói cắn, không chặn bình độc của Phù thủy.',
       `${ELDER_LYNCHED}.`,
     ],
@@ -161,6 +164,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Hai người yêu biết nhau là ai nhưng không biết vai của nhau.',
       'Một người chết thì người kia chết theo.',
       'Cặp đôi cùng phe vẫn thắng thua theo phe của mình.',
+      'Cặp đôi có Kẻ phản bội hay Kẻ thổi sáo thì ai vẫn theo phe nấy, chỉ thêm luật chết theo nhau.',
       'Hết giờ mà chưa ghép thì máy ghép ngẫu nhiên.',
     ],
   },
@@ -182,6 +186,23 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Chết kiểu khác thì không thắng: bị cắn, bị đầu độc, bị Thợ săn bắn hay chết theo người yêu.',
       'Dân thắng thì bạn thua, dù còn sống.',
       'Bị ghép đôi với Sói thì có thêm cách thắng của cặp đôi: chỉ còn hai người sống.',
+      'Tiên tri soi ra Tốt.',
+      OPT_IN,
+    ],
+  },
+  piper: {
+    camp: 'solo',
+    win: 'Bạn còn sống và mọi người khác còn sống đều đã bị mê hoặc. Chỉ mình bạn thắng.',
+    night:
+      'Sau Tiên tri, mê hoặc hai người chưa bị mê hoặc. Chỉ còn một người như vậy thì chọn một.',
+    notes: [
+      'Hết giờ mà chưa chọn thì máy chọn ngẫu nhiên.',
+      'Sáng ra, người bị mê hoặc được báo riêng và thấy tên mọi người đã bị mê hoặc, nhưng không biết bạn là ai. Cả làng không được báo gì.',
+      'Bị mê hoặc thì không hết, và không làm mất vai hay năng lực. Bảo vệ và Phù thủy không chặn được.',
+      'Người chết không tính: người cuối cùng chưa bị mê hoặc mà chết thì bạn thắng.',
+      'Hết Sói mà bạn chưa mê hoặc đủ người thì Dân thắng và bạn thua, dù còn sống.',
+      'Bị ghép đôi thì ai vẫn theo phe nấy, người yêu không thắng cùng bạn.',
+      'Làng treo cổ Già làng thì bạn không mất năng lực.',
       'Tiên tri soi ra Tốt.',
       OPT_IN,
     ],

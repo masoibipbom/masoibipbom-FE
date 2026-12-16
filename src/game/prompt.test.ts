@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   awaitsAction,
+  blockedTargets,
   EMPTY_SELECTION,
   isTargetAction,
   promptCommand,
@@ -54,12 +55,36 @@ describe('promptCommand', () => {
     })
   })
 
-  it('chỉ Cupid chọn hai người; ready và vote không đi qua khung chọn mục tiêu', () => {
+  it('Kẻ thổi sáo phải chọn đúng số người server yêu cầu', () => {
+    const charm = (targets: string[], limit: number) =>
+      promptCommand('piper_charm', { targets, save: false }, limit)
+    expect(charm([], 2)).toBeNull()
+    expect(charm(['a'], 2)).toBeNull()
+    expect(charm(['a', 'b'], 2)).toEqual({
+      type: 'piper_charm',
+      data: { targets: ['a', 'b'] },
+    })
+    expect(charm(['a'], 1)).toEqual({ type: 'piper_charm', data: { targets: ['a'] } })
+  })
+
+  it('Cupid chọn hai người, Kẻ thổi sáo theo charm_count; ready và vote không đi qua khung chọn mục tiêu', () => {
     expect(selectionLimit('cupid_pair')).toBe(2)
     expect(selectionLimit('wolf_choose')).toBe(1)
+    expect(selectionLimit('piper_charm', 2)).toBe(2)
+    expect(selectionLimit('piper_charm', 1)).toBe(1)
     expect(isTargetAction('ready')).toBe(false)
     expect(isTargetAction('vote')).toBe(false)
     expect(isTargetAction('decoy')).toBe(true)
+  })
+})
+
+describe('blockedTargets', () => {
+  it('Kẻ thổi sáo không chọn được chính mình và người đã bị mê hoặc', () => {
+    expect([...blockedTargets('piper_charm', 'me', ['a', 'b'])]).toEqual(['me', 'a', 'b'])
+  })
+
+  it('vai khác không bị khóa ai', () => {
+    expect(blockedTargets('seer_check', 'me', ['a']).size).toBe(0)
   })
 })
 

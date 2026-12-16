@@ -14,6 +14,7 @@ const CUTSCENE_SET: Record<Cutscene, true> = {
   win_village: true,
   win_lovers: true,
   win_jester: true,
+  win_piper: true,
   no_winner: true,
 }
 

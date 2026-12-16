@@ -46,6 +46,7 @@ function night(
     turned: null,
     elder_survived: null,
     bear_growl: false,
+    charmed: [],
     suspicions: {},
     deaths: [],
     ...overrides,
@@ -185,6 +186,42 @@ describe('buildFilm', () => {
     })
     expect(captions([night(), shot(false)])).toContain('Thợ săn Giang bắn An (Sói).')
     expect(captions([night(), shot(true)])).toContain('Thợ săn Giang hết giờ, máy bắn An (Sói).')
+  })
+
+  it('kể Kẻ thổi sáo mê hoặc ai, sau Tiên tri và trước khi trời sáng', () => {
+    const cast = [
+      ['An', 'werewolf'],
+      ['Bình', 'piper'],
+      ['Chi', 'seer'],
+      ['Dũng', 'villager'],
+      ['Em', 'villager'],
+    ] as const
+    const beats = buildFilm(
+      film(
+        [
+          night({ seer_check: { target: 'Bình', alignment: 'good' }, charmed: ['An', 'Chi'] }),
+          night({ night: 2, charmed: [] }),
+        ],
+        cast,
+      ),
+      { winner: 'piper', winners: ['Bình'] },
+    )
+    expect(beats.map((beat) => beat.caption)).toEqual([
+      'Sói của ván này: An.',
+      'Bầy Sói không chọn ai để cắn.',
+      'Tiên tri Chi soi Bình: Tốt.',
+      'Kẻ thổi sáo Bình mê hoặc An, Chi.',
+      'Trời sáng, không ai chết.',
+      'Bầy Sói không chọn ai để cắn.',
+      'Trời sáng, không ai chết.',
+      'Kẻ thổi sáo thắng.',
+    ])
+    expect(beats[3]?.links).toEqual([
+      { from: 'Bình', to: 'An', kind: 'charm' },
+      { from: 'Bình', to: 'Chi', kind: 'charm' },
+    ])
+    expect(beats[3]?.focus).toEqual(['Bình', 'An', 'Chi'])
+    expect(beats[3]?.night).toBe(true)
   })
 
   it('kể Kẻ phản bội, Già làng sống sót, gấu gầm và làng treo nhầm Già làng', () => {

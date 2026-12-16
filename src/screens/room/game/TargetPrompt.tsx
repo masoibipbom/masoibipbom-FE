@@ -8,6 +8,7 @@ import {
   PROMPT_COPY,
   type Selection,
   type TargetAction,
+  blockedTargets,
   promptCommand,
   selectionLimit,
   toggleTarget,
@@ -29,14 +30,16 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const { send, pending, error } = useCommand()
   const directory = playerDirectory(view.players)
   const copy = PROMPT_COPY[action]
-  const limit = selectionLimit(action)
+  const limit = selectionLimit(action, prompt.charm_count)
   const youId = view.you.player_id
   const knowledge = view.you.knowledge
   const witch = action === 'witch_act' ? (knowledge?.witch ?? null) : null
   const wolfChoices = action === 'wolf_choose' ? (prompt.wolf_choices ?? {}) : null
   const canChange = action === 'wolf_choose'
   const locked = prompt.submitted && !canChange
-  const command = promptCommand(action, selection)
+  const charmed = action === 'piper_charm' ? (knowledge?.charmed ?? []) : []
+  const blocked = blockedTargets(action, youId, charmed)
+  const command = promptCommand(action, selection, limit)
   const poisonLocked = witch !== null && witch.poison_used
   const bitten = prompt.bitten_id ?? null
 
@@ -60,6 +63,12 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
       {action === 'guard_protect' && knowledge?.guard_last_target && (
         <p className={styles.note}>
           Đêm trước bạn đã bảo vệ {directory.name(knowledge.guard_last_target)}.
+        </p>
+      )}
+
+      {action === 'piper_charm' && (
+        <p className={styles.note}>
+          Đêm nay chọn đúng {limit} người. Người đã bị mê hoặc thì không chọn lại được.
         </p>
       )}
 
@@ -101,7 +110,7 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                 size="sm"
                 className={styles.target}
                 aria-pressed={pressed}
-                disabled={locked || pending || poisonLocked}
+                disabled={locked || pending || poisonLocked || blocked.has(id)}
                 onClick={() =>
                   setSelection((current) => ({
                     ...current,
@@ -113,6 +122,7 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                   <KnownName you={view.you} playerId={id} name={directory.name(id)} />
                   {id === youId && <span className={styles.you}> (bạn)</span>}
                 </span>
+                {charmed.includes(id) && <span className={styles.badge}>Đã bị mê hoặc</span>}
                 {wolves.length > 0 && (
                   <span className={styles.badge}>Sói chọn: {directory.names(wolves)}</span>
                 )}
