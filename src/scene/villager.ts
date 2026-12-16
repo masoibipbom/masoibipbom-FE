@@ -11,12 +11,16 @@ import {
 } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { CharacterModel } from './characters'
+import { clothFlow, type Stride } from './cloth-flow'
+import { joinHooks } from './torch-glow'
+import { walkerGlow } from './walker-glow'
 
 export const VILLAGER_MODEL: CharacterModel = 'character-male-a'
 export const VILLAGER_SCALE = 1.6
 
 const SHADE = 0.35
-const CLOTH_GLOW = 0.07
+const CLOTH_GLOW = 0.045
+const OWN_TORCH = 0.45
 const HAND_REACH = 0.17
 const HOLDING = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 3)
 
@@ -25,6 +29,7 @@ export type Villager = {
   readonly cloth: MeshStandardMaterial
   readonly body: MeshStandardMaterial
   readonly arm: Object3D | undefined
+  readonly stride: Stride
 }
 
 export function createVillager(
@@ -42,6 +47,8 @@ export function createVillager(
     emissive: glow,
     emissiveIntensity: 0,
   })
+  const stride: Stride = { value: 0 }
+  Object.assign(cloth, joinHooks(clothFlow(stride), walkerGlow.dimmed(OWN_TORCH)))
   const body = new MeshStandardMaterial({ color: new Color(color).multiplyScalar(SHADE) })
   root.traverse((object) => {
     if (object instanceof Mesh) {
@@ -55,7 +62,7 @@ export function createVillager(
   garment.castShadow = true
   garment.receiveShadow = true
   root.getObjectByName('torso')?.add(garment)
-  return { root, cloth, body, arm: root.getObjectByName('arm-right') }
+  return { root, cloth, body, arm: root.getObjectByName('arm-right'), stride }
 }
 
 export function giveItem({ arm }: Villager, item: Object3D): void {

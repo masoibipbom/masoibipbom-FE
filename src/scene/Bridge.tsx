@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry } from 'three'
 import { BRIDGE, BRIDGE_HALF_WIDTH, BRIDGE_LENGTH, bridgeHeight } from './forest-layout'
 import type { Palette } from './palette'
+import { walkerGlow } from './walker-glow'
 import { mergePainted, type PaintedPart } from './vertex-paint'
 
 const DECK_WIDTH = BRIDGE_HALF_WIDTH * 2
@@ -83,7 +84,7 @@ export function Bridge({ palette }: { palette: Palette }) {
       castShadow
       receiveShadow
     >
-      <meshStandardMaterial vertexColors flatShading />
+      <meshStandardMaterial vertexColors flatShading {...walkerGlow.hooks} />
     </mesh>
   )
 }

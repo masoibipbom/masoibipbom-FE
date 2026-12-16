@@ -1,9 +1,18 @@
 import { useAnimations, useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import type { BufferGeometry, Group, Mesh, Object3D } from 'three'
+import {
+  type BufferGeometry,
+  Color,
+  type Group,
+  type Mesh,
+  type Object3D,
+  type Vector3,
+} from 'three'
 import { characterUrl } from './characters'
 import { createCloakGeometry } from './cloak'
+import { easeStride } from './cloth-flow'
+import type { Flame } from './flame'
 import { walkHeight } from './forest-layout'
 import { mixedHex, type Palette } from './palette'
 import { skyState } from './sky-state'
@@ -20,6 +29,7 @@ import {
   VILLAGER_SCALE,
   warmCloth,
 } from './villager'
+import { walkerGlow } from './walker-glow'
 import { type Activity, type Wanderer, WANDERERS, wandererPose } from './wander-route'
 
 const CLIPS: Readonly<Record<Activity, { readonly name: string; readonly rate: number }>> = {
@@ -28,6 +38,7 @@ const CLIPS: Readonly<Record<Activity, { readonly name: string; readonly rate: n
 }
 const FADE_SECS = 0.35
 const MAX_DELTA = 0.1
+const GLOW_LIFT = 0.15
 const POOL_Y = 0.035
 const POOL_AHEAD = 0.3
 const POOL_OPACITY = 0.6
@@ -36,7 +47,7 @@ const TORCH_PHASES = 40
 type Figure = {
   readonly villager: Villager
   readonly torch: Mesh
-  readonly flame: Mesh
+  readonly flame: Flame
   readonly pool: Mesh
 }
 
@@ -49,26 +60,36 @@ function equip(scene: Object3D, cloak: BufferGeometry, color: string, kit: Torch
   return { villager, torch, flame, pool }
 }
 
-function carryTorch({ villager, torch, flame, pool }: Figure, share: number, time: number): void {
+function carryTorch(
+  { villager, torch, flame, pool }: Figure,
+  share: number,
+  time: number,
+  glow: Vector3 | undefined,
+): void {
   const lit = share > 0
   torch.visible = lit
   pool.visible = lit
   warmCloth(villager, share * flicker(time))
   if (lit) {
     holdOut(villager, share)
-    flame.scale.set(share, share * flicker(time), share)
+    flame.burn(time, share, share)
+    if (glow) {
+      flame.mesh.getWorldPosition(glow)
+      glow.y += GLOW_LIFT
+    }
     pool.scale.setScalar(0.95 + flicker(time) * 0.05)
   }
 }
 
 type WalkerProps = {
+  readonly order: number
   readonly wanderer: Wanderer
   readonly cloak: BufferGeometry
   readonly kit: TorchKit
   readonly palette: Palette
 }
 
-function Walker({ wanderer, cloak, kit, palette }: WalkerProps) {
+function Walker({ order, wanderer, cloak, kit, palette }: WalkerProps) {
   const gltf = useGLTF(characterUrl(VILLAGER_MODEL), false, false)
   const figure = useMemo<Figure>(
     () => equip(gltf.scene, cloak, mixedHex(palette, ...wanderer.cloth), kit, palette.amber),
@@ -105,10 +126,12 @@ function Walker({ wanderer, cloak, kit, palette }: WalkerProps) {
     }
     group.current?.position.set(pose.x, walkHeight(pose.x, pose.z), pose.z)
     group.current?.rotation.set(0, pose.heading, 0)
+    easeStride(figure.villager.stride, pose.activity === 'walk', delta)
     carryTorch(
       figure,
       torchShare(skyState.nightness),
       elapsed.current + wanderer.start * TORCH_PHASES,
+      walkerGlow.spots[order],
     )
   })
 
@@ -125,8 +148,20 @@ export function Wanderers({ palette }: { palette: Palette }) {
   const kit = useMemo(() => createTorchKit(palette), [palette])
   useEffect(() => () => cloak.dispose(), [cloak])
   useEffect(() => () => kit.dispose(), [kit])
-  useFrame(() => shinePools(kit, POOL_OPACITY * torchShare(skyState.nightness)))
-  return WANDERERS.map((wanderer) => (
-    <Walker key={wanderer.start} wanderer={wanderer} cloak={cloak} kit={kit} palette={palette} />
+  const amber = useMemo(() => new Color(palette.amber), [palette])
+  useFrame(({ clock }) => {
+    const share = torchShare(skyState.nightness)
+    shinePools(kit, POOL_OPACITY * share)
+    walkerGlow.shine(share * flicker(clock.elapsedTime), amber)
+  })
+  return WANDERERS.map((wanderer, order) => (
+    <Walker
+      order={order}
+      key={wanderer.start}
+      wanderer={wanderer}
+      cloak={cloak}
+      kit={kit}
+      palette={palette}
+    />
   ))
 }

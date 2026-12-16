@@ -8,15 +8,20 @@ import {
 } from 'three'
 import { tintPixels, villageRamps } from './gothic-tint'
 import type { Palette } from './palette'
-import { joinHooks } from './torch-glow'
+import { joinHooks, type ShaderHooks } from './torch-glow'
+import { walkerGlow } from './walker-glow'
+import { wallCover } from './wall-cover'
+import { wallTexture } from './wall-texture'
 import { swayHooks } from './wind'
 import { surfaceDetail, LEAF_MARK, ROOF_MARK } from './surface-detail'
 
-export type ModelPack = 'town' | 'forest' | 'forest-shelter'
+export type ModelPack = 'town' | 'town-wall' | 'town-door' | 'forest' | 'forest-shelter'
 
 const COLORMAP_SIZE = 256
+const DOOR_MESH = 'door'
 const DETAIL_SCALE = { roof: 2, leaf: 1.6 }
 
+const boards = new Map<Palette, Texture>()
 const materials = new Map<ModelPack, MeshStandardMaterial>()
 const painted = new WeakSet<Object3D>()
 
@@ -48,6 +53,26 @@ const LEAF_SWAY = swayHooks({
   leavesOnly: { from: (ROOF_MARK + LEAF_MARK) / 2, to: (LEAF_MARK + 255) / 2 },
 })
 
+function boardTexture(palette: Palette): Texture {
+  const known = boards.get(palette) ?? wallTexture(palette)
+  boards.set(palette, known)
+  return known
+}
+
+function packDetail(pack: ModelPack, palette: Palette): ShaderHooks {
+  switch (pack) {
+    case 'town-wall':
+      return wallCover(palette, boardTexture(palette), 'wall')
+    case 'town-door':
+      return wallCover(palette, boardTexture(palette), 'door')
+    case 'forest-shelter':
+      return surfaceDetail('marked-map-roof', DETAIL_SCALE)
+    case 'town':
+    case 'forest':
+      return joinHooks(surfaceDetail('marked-map', DETAIL_SCALE), LEAF_SWAY)
+  }
+}
+
 function packMaterial(pack: ModelPack, source: Texture, palette: Palette): MeshStandardMaterial {
   const known = materials.get(pack)
   if (known) {
@@ -59,12 +84,7 @@ function packMaterial(pack: ModelPack, source: Texture, palette: Palette): MeshS
     metalness: 0,
     side: DoubleSide,
   })
-  Object.assign(
-    material,
-    pack === 'forest-shelter'
-      ? surfaceDetail('marked-map-roof', DETAIL_SCALE)
-      : joinHooks(surfaceDetail('marked-map', DETAIL_SCALE), LEAF_SWAY),
-  )
+  Object.assign(material, joinHooks(packDetail(pack, palette), walkerGlow.hooks))
   materials.set(pack, material)
   return material
 }
@@ -79,7 +99,11 @@ export function paintGothic(scene: Object3D, pack: ModelPack, palette: Palette):
       object.material instanceof MeshStandardMaterial &&
       object.material.map
     ) {
-      object.material = packMaterial(pack, object.material.map, palette)
+      object.material = packMaterial(
+        pack === 'town-wall' && object.name === DOOR_MESH ? 'town-door' : pack,
+        object.material.map,
+        palette,
+      )
     }
   })
   painted.add(scene)

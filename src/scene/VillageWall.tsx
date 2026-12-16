@@ -24,6 +24,7 @@ const GLOW_SPOTS = GATE_TORCHES.map(({ x, y, z }) => {
   const spot = atGate(x, z + 0.9)
   return [spot.x, y + 1.3, spot.z] as const
 })
+const GATE_GLOW = { reach: 7, falloff: 0.3, strength: 7 }
 const ROOF_DETAIL = surfaceDetail('roof-attribute', { roof: 0.8, leaf: 1 })
 const LOG_HEIGHTS = [2.5, 2.8, 2.6, 2.9, 2.55] as const
 const LOG_SIDES = 5
@@ -157,12 +158,13 @@ export function VillageWall({ palette }: { palette: Palette }) {
   const lantern = useMemo(() => lanternGeometry(), [])
   const glow = useMemo(
     () => ({
+      torch: new Color(palette.amber),
       day: new Color(palette.mist),
       night: new Color(palette.amber).multiplyScalar(LANTERN_GLOW),
     }),
     [palette],
   )
-  const torchGlow = useMemo(() => createTorchGlow(GLOW_SPOTS, palette.amber), [palette])
+  const torchGlow = useMemo(() => createTorchGlow(GLOW_SPOTS, GATE_GLOW), [])
   const gateHooks = useMemo(() => joinHooks(ROOF_DETAIL, torchGlow.hooks), [torchGlow])
   const wall = useRef<InstancedMesh>(null)
   const lanternMaterial = useRef<MeshBasicMaterial>(null)
@@ -193,7 +195,7 @@ export function VillageWall({ palette }: { palette: Palette }) {
   }, [panels])
 
   useFrame(({ clock }) => {
-    torchGlow.shine(torchShare(skyState.nightness) * flicker(clock.elapsedTime))
+    torchGlow.shine(torchShare(skyState.nightness) * flicker(clock.elapsedTime), glow.torch)
     lanternMaterial.current?.color.lerpColors(glow.day, glow.night, skyState.nightness)
   })
 

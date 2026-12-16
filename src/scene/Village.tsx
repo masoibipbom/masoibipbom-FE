@@ -2,6 +2,7 @@ import { Clone, useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
 import type { ForestProp } from './forest-layout'
 import { Bridge } from './Bridge'
+import { HouseIvy } from './HouseIvy'
 import { paintGothic } from './gothic-material'
 import type { Prop } from './layout'
 import type { Palette } from './palette'
@@ -34,7 +35,8 @@ type ModelProps = {
 
 function Model({ name, position = [0, 0, 0], rotation = 0, scale = 1, palette }: ModelProps) {
   const gltf = useGLTF(villageModelUrl(name), false, false)
-  const scene = useMemo(() => paintGothic(gltf.scene, 'town', palette), [gltf.scene, palette])
+  const pack = name.startsWith('wall-') ? 'town-wall' : 'town'
+  const scene = useMemo(() => paintGothic(gltf.scene, pack, palette), [gltf.scene, pack, palette])
   return (
     <Clone
       object={scene}
@@ -154,6 +156,7 @@ export function Village({ palette }: { palette: Palette }) {
         <ForestPiece key={index} prop={prop} palette={palette} />
       ))}
       <VillageLights props={VILLAGE_LAYOUT} palette={palette} />
+      <HouseIvy props={VILLAGE_LAYOUT} palette={palette} />
       <River palette={palette} />
       <Bridge palette={palette} />
     </group>

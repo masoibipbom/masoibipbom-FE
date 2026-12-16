@@ -2,20 +2,19 @@ import {
   AdditiveBlending,
   CircleGeometry,
   Color,
-  ConeGeometry,
   CylinderGeometry,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
 } from 'three'
+import { createFlame, type Flame } from './flame'
 import { LIGHT_POOL_ORDER, lightPoolTexture } from './light-pool'
 import type { Palette } from './palette'
 import { mergePainted } from './vertex-paint'
 
 const LIT_FROM = 0.3
 const LIT_FULL = 0.6
-const FLAME_GLOW = 4
-const CORE_GLOW = 6
+const FLAME_SIZE = { width: 0.3, height: 0.34 }
 const POOL_RADIUS = 2.2
 const STICK_TOP = 0.3
 
@@ -32,7 +31,7 @@ export function shinePools(kit: TorchKit, opacity: number): void {
 }
 
 export type TorchKit = {
-  readonly createTorch: () => { readonly torch: Mesh; readonly flame: Mesh }
+  readonly createTorch: () => { readonly torch: Mesh; readonly flame: Flame }
   readonly createPool: () => Mesh
   readonly poolMaterial: MeshBasicMaterial
   readonly dispose: () => void
@@ -40,6 +39,7 @@ export type TorchKit = {
 
 export function createTorchKit(palette: Palette): TorchKit {
   const wood = new Color(palette.wood)
+  const flames: Flame[] = []
   const stick = mergePainted([
     {
       geometry: new CylinderGeometry(0.018, 0.013, 0.42, 5).translate(0, STICK_TOP - 0.21, 0),
@@ -50,20 +50,9 @@ export function createTorchKit(palette: Palette): TorchKit {
       color: new Color(palette['stone-dark']),
     },
   ])
-  const fire = mergePainted([
-    {
-      geometry: new ConeGeometry(0.048, 0.17, 6).translate(0, 0.085, 0),
-      color: new Color(palette.amber).multiplyScalar(FLAME_GLOW),
-    },
-    {
-      geometry: new ConeGeometry(0.028, 0.12, 5).translate(0.008, 0.07, 0.03),
-      color: new Color(palette.sunrise).multiplyScalar(CORE_GLOW),
-    },
-  ])
   const pool = new CircleGeometry(POOL_RADIUS, 24).rotateX(-Math.PI / 2)
   const poolMap = lightPoolTexture()
   const stickMaterial = new MeshStandardMaterial({ vertexColors: true, flatShading: true })
-  const fireMaterial = new MeshBasicMaterial({ vertexColors: true, toneMapped: false, fog: false })
   const poolMaterial = new MeshBasicMaterial({
     color: palette.amber,
     map: poolMap,
@@ -76,9 +65,10 @@ export function createTorchKit(palette: Palette): TorchKit {
   return {
     createTorch: () => {
       const torch = new Mesh(stick, stickMaterial)
-      const flame = new Mesh(fire, fireMaterial)
-      flame.position.y = STICK_TOP + 0.03
-      torch.add(flame)
+      const flame = createFlame(palette, FLAME_SIZE)
+      flame.mesh.position.y = STICK_TOP + 0.01
+      flames.push(flame)
+      torch.add(flame.mesh)
       return { torch, flame }
     },
     createPool: () => {
@@ -88,7 +78,7 @@ export function createTorchKit(palette: Palette): TorchKit {
     },
     poolMaterial,
     dispose: () => {
-      for (const item of [stick, fire, pool, poolMap, stickMaterial, fireMaterial, poolMaterial]) {
+      for (const item of [...flames, stick, pool, poolMap, stickMaterial, poolMaterial]) {
         item.dispose()
       }
     },

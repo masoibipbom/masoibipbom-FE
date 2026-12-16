@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { Group, type Mesh } from 'three'
+import { Group } from 'three'
+import type { Flame } from './flame'
 import type { Palette } from './palette'
 import { skyState } from './sky-state'
 import { createTorchKit, flicker, shinePools, type TorchKit, torchShare } from './torch'
@@ -14,7 +15,7 @@ const GROUND_GLOW_SCALE = 2.1
 const GLOW_OPACITY = 0.5
 const FLICKER_GAP = 5
 
-type GateLights = { readonly root: Group; readonly flames: readonly Mesh[] }
+type GateLights = { readonly root: Group; readonly flames: readonly Flame[] }
 
 function createLights(kit: TorchKit): GateLights {
   const root = new Group()
@@ -34,8 +35,7 @@ function createLights(kit: TorchKit): GateLights {
 
 function burn({ flames }: GateLights, share: number, time: number): void {
   flames.forEach((flame, index) => {
-    flame.visible = share > 0
-    flame.scale.set(share, share * flicker(time + index * FLICKER_GAP), share)
+    flame.burn(time + index * FLICKER_GAP, share, share)
   })
 }
 

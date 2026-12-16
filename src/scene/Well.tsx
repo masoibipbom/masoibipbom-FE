@@ -2,9 +2,14 @@ import { useEffect, useMemo } from 'react'
 import { BoxGeometry, type BufferGeometry, Color, CylinderGeometry } from 'three'
 import type { Palette } from './palette'
 import { surfaceDetail } from './surface-detail'
+import { joinHooks } from './torch-glow'
+import { walkerGlow } from './walker-glow'
 import { type PaintedPart, mergePainted } from './vertex-paint'
 
-const ROOF_DETAIL = surfaceDetail('roof-attribute', { roof: 1.1, leaf: 1 })
+const ROOF_DETAIL = joinHooks(
+  surfaceDetail('roof-attribute', { roof: 1.1, leaf: 1 }),
+  walkerGlow.hooks,
+)
 const RING_STONES = 10
 const RING_ROWS = 3
 const RING_RADIUS = 0.62
