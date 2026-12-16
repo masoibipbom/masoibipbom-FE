@@ -27,7 +27,7 @@ export const GUIDE_ROLES: readonly RoleView[] = [
   'elder',
   'cupid',
   'villager',
-  'jester',
+  'fool',
   'piper',
 ]
 
@@ -178,7 +178,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Ván nào cũng có ít nhất một Dân.',
     ],
   },
-  jester: {
+  fool: {
     camp: 'solo',
     win: 'Chính bạn bị làng treo cổ, kể cả ngày đầu tiên. Ván kết thúc ngay và chỉ mình bạn thắng.',
     night: NO_NIGHT_ACTION,

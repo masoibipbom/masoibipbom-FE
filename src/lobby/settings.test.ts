@@ -45,7 +45,7 @@ describe('roleSetupText', () => {
     hunter: false,
     cupid: false,
     half_wolf: false,
-    jester: false,
+    fool: false,
     traitor: false,
     bear_tamer: false,
     elder: false,
@@ -77,7 +77,7 @@ describe('roleSetupText', () => {
     expect(
       roleSetupText(
         { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
-        { ...roles, jester: true },
+        { ...roles, fool: true },
       ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Gã hề · 1 Dân')
   })

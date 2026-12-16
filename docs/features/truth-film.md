@@ -19,7 +19,7 @@ Hết ván, mỗi máy tự chiếu lại diễn biến thật của ván ngay t
 `buildFilm(film, result)` biến dữ liệu thành danh sách cảnh (`FilmBeat`), mỗi cảnh có tên chương, ngày hay đêm, câu kể, đường nối, người được viền sáng và ai đã chết tới lúc đó. Thứ tự:
 
 1. Mở đầu: bầy Sói của ván, kèm Kẻ phản bội nếu có.
-2. Mỗi đêm: chat ban đêm, Cupid, Bảo vệ, Sói, Phù thủy, Tiên tri, ai nghi ai, rồi kết quả lúc trời sáng (có cả Già làng bị cắn mà sống sót và gấu gầm, gấu gầm thì viền sáng Người nuôi gấu).
+2. Mỗi đêm: chat ban đêm, Cupid, Bảo vệ, Sói, Phù thủy, Tiên tri, Kẻ thổi sáo, ai nghi ai, rồi kết quả lúc trời sáng (có cả Già làng bị cắn mà sống sót và gấu gầm, gấu gầm thì viền sáng Người nuôi gấu).
 3. Mỗi ngày: chat, bỏ phiếu, người bị treo cổ (treo Già làng thì thêm câu "Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván."), phát bắn của Thợ săn.
 4. Kết cục: phe thắng.
 

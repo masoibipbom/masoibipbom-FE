@@ -25,13 +25,13 @@ Chưa đặt header cache riêng; dùng mặc định của Vercel.
 
 `main` được bảo vệ bằng ruleset `protect-main` trên GitHub (tạo ngày 2026-12-16), xem và sửa tại **Settings > Rules > Rulesets** của repo. Ruleset nhắm vào default branch (`~DEFAULT_BRANCH`) thay vì ghi cứng tên `main`. Cấu hình giống repo BE, trừ phần status check (xem tài liệu BE `docs/deployment.md`).
 
-| Luật | Cấu hình |
-| --- | --- |
+| Luật                      | Cấu hình                                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | Bắt buộc qua Pull Request | Không push thẳng lên `main`. Số approve tối thiểu là `0`, vì GitHub không cho tác giả tự approve PR của mình |
-| Status check bắt buộc | Không có. Repo chưa có GitHub Actions; check duy nhất trên commit là của Vercel và không bắt buộc |
-| Chặn force push | Có |
-| Chặn xóa nhánh | Có |
-| Bypass | Role **Repository admin**, luôn được bypass |
+| Status check bắt buộc     | Không có. Repo chưa có GitHub Actions; check duy nhất trên commit là của Vercel và không bắt buộc            |
+| Chặn force push           | Có                                                                                                           |
+| Chặn xóa nhánh            | Có                                                                                                           |
+| Bypass                    | Role **Repository admin**, luôn được bypass                                                                  |
 
 Quy trình: tạo nhánh từ `main`, push, mở PR vào `main` rồi merge. Admin vẫn push thẳng được vì có bypass.
 
@@ -61,4 +61,4 @@ Không có. Phần này chỉ đổi cách phục vụ file tĩnh; địa chỉ 
 
 ## Giới hạn
 
-- 13 video cutscene khoảng 76 MB nằm trong bản deploy và được tải trước ở phòng chờ; chưa đo băng thông Vercel tiêu tốn.
+- 14 video cutscene khoảng 82 MB nằm trong bản deploy và được tải trước ở phòng chờ; chưa đo băng thông Vercel tiêu tốn.

@@ -307,9 +307,9 @@ export function CharmedNotice({ view }: { view: StateView }) {
   return (
     <div className={styles.notice} role="status">
       <p className={styles.noticeText}>
-        Đêm qua bạn đã bị <strong>Kẻ thổi sáo mê hoặc</strong>. Bạn vẫn giữ vai và năng lực của
-        mình. Đã bị mê hoặc: {playerDirectory(view.players).names(charmed)}. Kẻ thổi sáo thắng khi
-        mọi người khác còn sống đều bị mê hoặc.
+        Bạn đã bị <strong>Kẻ thổi sáo mê hoặc</strong>, nhưng vẫn giữ vai và năng lực của mình. Đã
+        bị mê hoặc: {playerDirectory(view.players).names(charmed)}. Kẻ thổi sáo thắng khi mọi người
+        khác còn sống đều bị mê hoặc.
       </p>
       <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
         Đã hiểu

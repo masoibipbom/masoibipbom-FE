@@ -13,7 +13,7 @@ export const ROLE_NAMES: Record<RoleView, string> = {
   hunter: 'Thợ săn',
   cupid: 'Cupid',
   half_wolf: 'Bán sói',
-  jester: 'Gã hề',
+  fool: 'Gã hề',
   traitor: 'Kẻ phản bội',
   bear_tamer: 'Người nuôi gấu',
   elder: 'Già làng',
@@ -39,8 +39,7 @@ export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
   cupid: 'Đêm đầu tiên ghép hai người thành cặp đôi. Một người chết thì người kia chết theo.',
   half_wolf:
     'Bạn thuộc phe Dân, ban đêm không có hành động. Nếu bị Sói cắn mà không được cứu, bạn không chết mà hóa Sói và từ đêm sau thức dậy cùng bầy Sói.',
-  jester:
-    'Bạn chơi một mình, ban đêm không có hành động. Làm sao để cả làng treo cổ bạn: bị treo là bạn thắng ngay. Chết kiểu khác thì không thắng.',
+  fool: 'Bạn chơi một mình, ban đêm không có hành động. Làm sao để cả làng treo cổ bạn: bị treo là bạn thắng ngay. Chết kiểu khác thì không thắng.',
   traitor:
     'Bạn thắng cùng phe Sói, kể cả khi đã chết. Bạn biết ai là Sói nhưng Sói không biết bạn, nên có thể cắn nhầm bạn. Ban đêm không có hành động, Tiên tri soi bạn ra Tốt.',
   bear_tamer:
@@ -80,7 +79,7 @@ export const WINNER_TEXT: Record<WinnerView, string> = {
   village: 'Dân làng thắng',
   werewolves: 'Phe Sói thắng',
   lovers: 'Cặp đôi thắng',
-  jester: 'Gã hề thắng',
+  fool: 'Gã hề thắng',
   piper: 'Kẻ thổi sáo thắng',
 }
 
