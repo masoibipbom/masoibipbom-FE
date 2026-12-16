@@ -1,7 +1,8 @@
 import { Clone, useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
-import { type ForestProp, forestProps, nearRiver } from './forest-layout'
-import { type Prop, villageExtras, villageProps } from './layout'
+import type { ForestProp } from './forest-layout'
+import { paintGothic } from './gothic-material'
+import type { Prop } from './layout'
 import type { Palette } from './palette'
 import { River } from './River'
 import {
@@ -13,11 +14,9 @@ import {
   type VillageModel,
   villageModelUrl,
 } from './village-models'
-
-const VILLAGE_SEED = 20261214
-const VILLAGE_COUNTS = { houses: 8, trees: 22, rocks: 2, lanterns: 4 }
-const FOREST_SEED = 20261215
-const RIVER_TREE_MARGIN = 1.2
+import { FOREST_LAYOUT, VILLAGE_LAYOUT } from './village-plan'
+import { VillageLights } from './VillageLights'
+import { Well } from './Well'
 
 function pick<T>(items: readonly [T, ...T[]], variant: number): T {
   return items[variant % items.length] ?? items[0]
@@ -28,13 +27,15 @@ type ModelProps = {
   readonly position?: [number, number, number]
   readonly rotation?: number
   readonly scale?: number
+  readonly palette: Palette
 }
 
-function Model({ name, position = [0, 0, 0], rotation = 0, scale = 1 }: ModelProps) {
+function Model({ name, position = [0, 0, 0], rotation = 0, scale = 1, palette }: ModelProps) {
   const gltf = useGLTF(villageModelUrl(name), false, false)
+  const scene = useMemo(() => paintGothic(gltf.scene, 'town', palette), [gltf.scene, palette])
   return (
     <Clone
-      object={gltf.scene}
+      object={scene}
       position={position}
       rotation={[0, rotation, 0]}
       scale={scale}
@@ -44,27 +45,30 @@ function Model({ name, position = [0, 0, 0], rotation = 0, scale = 1 }: ModelPro
   )
 }
 
-function House({ prop }: { prop: Prop }) {
+type PropProps = { readonly prop: Prop; readonly palette: Palette }
+
+function House({ prop, palette }: PropProps) {
   const sideWall = pick(SIDE_WALL_MODELS, prop.variant)
   return (
     <group position={[prop.x, 0, prop.z]} rotation={[0, prop.rotation, 0]} scale={prop.scale}>
-      <Model name="wall-wood-door" rotation={-Math.PI / 2} />
-      <Model name={sideWall} rotation={0} />
-      <Model name={sideWall} rotation={Math.PI} />
-      <Model name="wall-wood" rotation={Math.PI / 2} />
-      <Model name={pick(ROOF_MODELS, prop.variant)} position={[0, 1, 0]} />
+      <Model palette={palette} name="wall-wood-door" rotation={-Math.PI / 2} />
+      <Model palette={palette} name={sideWall} rotation={0} />
+      <Model palette={palette} name={sideWall} rotation={Math.PI} />
+      <Model palette={palette} name="wall-wood" rotation={Math.PI / 2} />
+      <Model palette={palette} name={pick(ROOF_MODELS, prop.variant)} position={[0, 1, 0]} />
     </group>
   )
 }
 
-function VillageProp({ prop }: { prop: Prop }) {
+function VillageProp({ prop, palette }: PropProps) {
   const position: [number, number, number] = [prop.x, 0, prop.z]
   switch (prop.kind) {
     case 'house':
-      return <House prop={prop} />
+      return <House prop={prop} palette={palette} />
     case 'tree':
       return (
         <Model
+          palette={palette}
           name={pick(TREE_MODELS, prop.variant)}
           position={position}
           rotation={prop.rotation}
@@ -74,6 +78,7 @@ function VillageProp({ prop }: { prop: Prop }) {
     case 'rock':
       return (
         <Model
+          palette={palette}
           name={pick(ROCK_MODELS, prop.variant)}
           position={position}
           rotation={prop.rotation}
@@ -81,23 +86,50 @@ function VillageProp({ prop }: { prop: Prop }) {
         />
       )
     case 'lantern':
-      return <Model name="lantern" position={position} scale={prop.scale} />
+      return <Model palette={palette} name="lantern" position={position} scale={prop.scale} />
     case 'fence':
-      return <Model name="fence" position={position} rotation={prop.rotation} scale={prop.scale} />
+      return (
+        <Model
+          palette={palette}
+          name="fence"
+          position={position}
+          rotation={prop.rotation}
+          scale={prop.scale}
+        />
+      )
     case 'cart':
-      return <Model name="cart" position={position} rotation={prop.rotation} scale={prop.scale} />
+      return (
+        <Model
+          palette={palette}
+          name="cart"
+          position={position}
+          rotation={prop.rotation}
+          scale={prop.scale}
+        />
+      )
     case 'bench':
       return (
-        <Model name="stall-bench" position={position} rotation={prop.rotation} scale={prop.scale} />
+        <Model
+          palette={palette}
+          name="stall-bench"
+          position={position}
+          rotation={prop.rotation}
+          scale={prop.scale}
+        />
+      )
+    case 'well':
+      return (
+        <Well palette={palette} position={position} rotation={prop.rotation} scale={prop.scale} />
       )
   }
 }
 
-function ForestPiece({ prop }: { prop: ForestProp }) {
+function ForestPiece({ prop, palette }: { prop: ForestProp; palette: Palette }) {
   const gltf = useGLTF(forestModelUrl(prop.model), false, false)
+  const scene = useMemo(() => paintGothic(gltf.scene, 'forest', palette), [gltf.scene, palette])
   return (
     <Clone
-      object={gltf.scene}
+      object={scene}
       position={[prop.x, prop.y, prop.z]}
       rotation={[0, prop.rotation, 0]}
       scale={prop.scale}
@@ -107,26 +139,16 @@ function ForestPiece({ prop }: { prop: ForestProp }) {
   )
 }
 
-function keepClearOfRiver(prop: Prop): boolean {
-  return prop.kind !== 'tree' || !nearRiver(prop.x, prop.z, RIVER_TREE_MARGIN)
-}
-
 export function Village({ palette }: { palette: Palette }) {
-  const { props, forest } = useMemo(() => {
-    const village = [
-      ...villageProps(VILLAGE_SEED, VILLAGE_COUNTS),
-      ...villageExtras(VILLAGE_COUNTS.houses),
-    ].filter(keepClearOfRiver)
-    return { props: village, forest: forestProps(FOREST_SEED, village) }
-  }, [])
   return (
     <group>
-      {props.map((prop, index) => (
-        <VillageProp key={index} prop={prop} />
+      {VILLAGE_LAYOUT.map((prop, index) => (
+        <VillageProp key={index} prop={prop} palette={palette} />
       ))}
-      {forest.map((prop, index) => (
-        <ForestPiece key={index} prop={prop} />
+      {FOREST_LAYOUT.map((prop, index) => (
+        <ForestPiece key={index} prop={prop} palette={palette} />
       ))}
+      <VillageLights props={VILLAGE_LAYOUT} palette={palette} />
       <River palette={palette} />
     </group>
   )

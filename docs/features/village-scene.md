@@ -10,7 +10,10 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 
 | File                                                   | Việc                                                                                                                                                                    |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [VillageScene.tsx](../../src/scene/VillageScene.tsx)   | `<Canvas>` cố định phủ màn hình, `pointer-events: none`; mặt đất                                                                                                        |
+| [VillageScene.tsx](../../src/scene/VillageScene.tsx)   | `<Canvas>` cố định phủ màn hình, `pointer-events: none`                                                                                                                 |
+| [Ground.tsx](../../src/scene/Ground.tsx)               | Nền đất và quảng trường lát đá quanh lửa                                                                                                                                |
+| [VillageLights.tsx](../../src/scene/VillageLights.tsx) | Cửa sổ sáng đèn, bóng đèn lồng và vũng sáng dưới đất                                                                                                                    |
+| [Well.tsx](../../src/scene/Well.tsx)                   | Giếng đá dựng bằng khối                                                                                                                                                 |
 | [Daylight.tsx](../../src/scene/Daylight.tsx)           | Nền, sương, đèn trời, sao; chuyển dần giữa đêm và ngày theo `phase.kind`; chu kỳ sáng, chiều, tối, khuya ở phòng chờ và màn tải                                         |
 | [Undergrowth.tsx](../../src/scene/Undergrowth.tsx)     | Bụi cỏ (mỗi bụi 7 lá tam giác, hình học từ `grass-tuft.ts`), hoa, bụi cây, gốc cây dựng bằng khối hình học (mỗi loại một `InstancedMesh`) và đom đóm ban đêm (`Points`) |
 | [Campfire.tsx](../../src/scene/Campfire.tsx)           | Đống lửa dựng bằng khối: khúc gỗ, vòng đá, ngọn lửa và đèn điểm nhấp nháy                                                                                               |
@@ -70,17 +73,17 @@ Anh trai yêu cầu ngày 2026-12-15 và chốt: một ngày trong game bằng 4
 - Mỗi buổi dài 11,25 giây. 60% đầu giữ nguyên màu buổi đó, 40% sau chuyển mượt (smoothstep) sang buổi kế (`cycleBlend` trong [day-cycle.ts](../../src/scene/day-cycle.ts)).
 - Màu lấy từ `tokens.css`:
 
-| Buổi                 | Trời                                | Ánh sáng trên / nắng                 | Đất                    | Sao, đom đóm |
-| -------------------- | ----------------------------------- | ------------------------------------ | ---------------------- | ------------ |
-| Sáng (`morning`)     | `daylight` pha 25% `moonlight`      | `daylight` pha 35% `moonlight`       | `wood` pha 30% `moss`  | Không        |
-| Chiều (`afternoon`)  | `daylight` (như ban ngày trong ván) | `daylight` pha 15% / 20% `moonlight` | `wood` pha 30% `moss`  | Không        |
-| Tối (`evening`)      | `night-mid` pha 35% `amber`         | `amber`                              | `night` pha 40% `wood` | Có           |
-| Khuya (`late_night`) | như ban đêm trong ván               | `night-mid` / `moonlight`            | `night`                | Có           |
+| Buổi                 | Trời                                                     | Ánh sáng trên / nắng                                      | Đất                         | Sao, đom đóm |
+| -------------------- | -------------------------------------------------------- | --------------------------------------------------------- | --------------------------- | ------------ |
+| Sáng (`morning`)     | `mist` pha 50% `sunrise`                                 | `moonlight` / `sunrise` pha 30% màu kia                   | `wood` pha 30% `stone-dark` | Không        |
+| Chiều (`afternoon`)  | `mist` pha `sunrise` và `amber` (như ban ngày trong ván) | `moonlight` pha 70% `sunrise` / `sunrise` pha 25% `amber` | `wood` pha 30% `stone-dark` | Không        |
+| Tối (`evening`)      | `night-mid` pha 35% `amber`                              | `amber`                                                   | `night` pha 40% `wood`      | Có           |
+| Khuya (`late_night`) | `night` pha 35% `night-mid`, thêm chút `mist`            | `night-mid` pha 35% `moonlight` / `moonlight`             | `night` pha 30% `night-mid` | Có           |
 
 - Mức tối của mỗi buổi (`nightness`: sáng 0, chiều 0, tối 0,6, khuya 1) được ghi vào `skyState` để sao và đom đóm hiện khi từ 0,5 trở lên.
 - Không thêm đèn: chỉ đổi màu và cường độ đèn bán cầu, đèn hướng, nền và sương.
-- **Trời ban ngày vàng tươi (anh trai yêu cầu 2026-12-15):** trước đây trời ngày là `dawn` pha `sunrise` (cam đào) nên cả cảnh ngả cam. Nay thêm token `--color-daylight` (`#FFE27A`) cho trời và nắng buổi sáng, buổi chiều và ban ngày trong ván; nắng là `daylight` pha `moonlight` cho ra trắng vàng; cường độ ban ngày tăng lên 2,3 (bán cầu) và 2,1 (nắng) buổi chiều, 2 và 1,8 buổi sáng. Buổi tối và khuya giữ nguyên.
-- **Màu sương theo mức tối:** ban ngày sương trùng màu trời, nên phía xa nhạt dần về vàng; càng về đêm sương càng chuyển sang màu đã `convertSRGBToLinear()` (tối hơn, xem _Bóng đổ và hậu kỳ_), trộn theo `nightness`.
+- **Ban ngày hổ phách mờ sương (anh trai duyệt ngày 2026-12-16):** thay cho trời vàng tươi `daylight` ngày 2026-12-15, để giống nắng xuyên sương trong cutscene. Cường độ đèn bán cầu / nắng: 1,9 / 3 buổi sáng, 2 / 3,6 buổi chiều, 1,5 / 1,4 buổi khuya. Token `--color-daylight` còn dùng cho đường nối trong [cuốn phim](truth-film.md).
+- **Màu sương:** từ ngày 2026-12-16 sương luôn trùng màu trời, cả ngày lẫn đêm, nên phía xa chìm đều vào nền.
 - **Đèn lửa ban ngày còn 30%** (`DAY_FIRE_SHARE` trong [Campfire.tsx](../../src/scene/Campfire.tsx), anh trai chốt): cường độ đèn lửa nhân `0,3 + 0,7 × nightness`, nên ban ngày lửa vẫn sáng và có quầng nhưng không hắt cam lên mặt đất; ban đêm giữ nguyên.
 
 Đã xem ảnh chụp Chrome headless ngày 2026-12-15: buổi chiều sáng, buổi tối ngả đỏ cam, buổi khuya tối; màn tải thấy toàn cảnh làng và cảnh lướt vào giữa chừng, lúc tới nơi đúng góc thường. Không có lỗi console. **Chưa thử trên iPhone thật.**
@@ -101,12 +104,26 @@ Anh trai yêu cầu ngày 2026-12-15 ("kỹ xảo đổ bóng… mượt và đ�
 
 1. `Bloom` (mipmap blur, ngưỡng độ sáng 1): chỉ ngọn lửa vượt ngưỡng vì màu lửa được nhân lên 4 lần (lõi 6 lần) và đặt `toneMapped={false}`. Đèn lồng, đom đóm, trời không bị bloom.
 2. `ToneMapping` với `ToneMappingMode.ACES_FILMIC`. `EffectComposer` tắt tone mapping của renderer, nên phải thêm bước này. **Phải ghi rõ `mode`**: mã của `postprocessing` 6.39.6 mặc định là AgX (dù chú thích trong file kiểu ghi ACES), và AgX làm cảnh nhạt hẳn so với ACES mà R3F dùng trước đây.
-3. `Vignette` (offset 0,32, darkness 0,55): tối dần ở mép.
-4. `SMAA` thay cho MSAA (`multisampling={0}`).
+3. `GradeEffect` ([grade-effect.ts](../../src/scene/grade-effect.ts), thêm ngày 2026-12-16): giảm bão hòa 22%, ngả vùng tối sang xanh `night-mid` và vùng sáng sang vàng `sunrise` (30%), thêm hạt phim nhẹ. Viết bằng lớp `Effect` của `postprocessing`, được gộp chung lượt vẽ với `ToneMapping` và `Vignette`.
+4. `Vignette` (offset 0,32, darkness 0,55): tối dần ở mép.
+5. `SMAA` thay cho MSAA (`multisampling={0}`).
 
-**Màu sương:** khi vẽ thẳng ra màn hình, three trộn sương sau bước đổi sang sRGB, nên trước đây sương hiện tối hơn màu đặt. Qua `EffectComposer`, sương được trộn trong không gian tuyến tính, làm cả cảnh mờ đục. `Daylight` nay đặt `fog.color` bằng màu trời rồi gọi `convertSRGBToLinear()` để giữ sắc như cũ.
+**Màu sương:** qua `EffectComposer`, sương được trộn trong không gian tuyến tính cùng với màu nền, nên `Daylight` đặt `fog.color` đúng bằng màu trời. Bước `convertSRGBToLinear()` của bản 2026-12-15 đã bỏ ngày 2026-12-16 khi pha lại màu đêm.
 
 Đã thử bằng Chrome headless ngày 2026-12-15 (khổ 390×844, phòng 6 người): so màu điểm ảnh với ảnh chụp không hậu kỳ để tìm ra hai lỗi trên; sau khi sửa, 4 buổi sáng, chiều, tối, khuya đúng màu, lửa có quầng sáng, ban đêm thấy rõ bóng người hắt ra từ lửa; không có lỗi console. **Chưa thử trên iPhone thật**, chưa đo FPS.
+
+## Phong cách gothic của bản đồ
+
+Anh trai yêu cầu ngày 2026-12-16 để bản đồ hợp với thẻ bài tarot và cutscene. Bối cảnh bám theo [style bible của cutscene](../../../masoibipbom-BE/docs/cutscene-prompt.md). Anh trai chốt **chỉ sửa bản đồ, model nhân vật giữ như cũ**: `Avatar.tsx`, file GLB và texture nhân vật không đổi. Nhân vật chỉ khác do ánh sáng và lớp chỉnh màu phủ cả khung hình.
+
+- **Màu model làng và rừng:** [gothic-tint.ts](../../src/scene/gothic-tint.ts) đổi bảng màu của Kenney lúc chạy, không sửa file gốc. Mỗi màu được xếp theo sắc độ vào một nhóm (`stone`, `timber`, `leaf`, `thatch`, `shingle`) rồi đổi sang dải tối–sáng pha từ `tokens.css`: mái xanh dương thành mái phủ rêu, mái tím thành ván gỗ sẫm, tường cam thành gỗ cũ. [gothic-material.ts](../../src/scene/gothic-material.ts) vẽ lại `colormap.png` ở 256px một lần cho mỗi pack và dùng chung một material cho cả pack.
+- **Nền:** quảng trường lát đá bán kính 12 (`SQUARE_RADIUS`), mép mờ dần vào nền đất. Texture đá vẽ bằng Canvas 2D 512px, lặp 10 lần; vị trí viên đá do hàm thuần `cobbles(seed)` trong [cobblestone.ts](../../src/scene/cobblestone.ts) tính. Cỏ trên phần lát đá giảm còn 40 bụi, hoa chuyển ra ngoài rìa quảng trường.
+- **Giếng đá:** ở bán kính 7,8 ngay phía sau vòng ngồi, chỗ cũ của xe kéo; xe kéo dời sang bên phải (bán kính 8,4). Mọi khối gộp thành một geometry có màu theo đỉnh (`mergePainted`), nên chỉ tốn một draw call.
+- **Đèn ban đêm:** mỗi nhà hai cửa sổ có khung gỗ, đèn lồng có bóng sáng và vũng sáng dưới đất. Tất cả là `InstancedMesh` với material không nhận sáng, đổi theo `skyState.nightness`; **không thêm đèn thật** nên không tốn thêm lượt tính sáng hay bóng.
+- **Trăng:** góc camera nhìn xuống nên bầu trời không bao giờ lọt vào khung hình ở góc thường. Thay vào đó trăng tròn hiện dưới dạng bóng phản chiếu trên sông vào ban đêm ([River.tsx](../../src/scene/River.tsx)). Hình được kéo dài theo chiều sâu để nhìn từ góc gốc thì tròn; xoay camera thì thành hình bầu dục.
+- **Lửa:** cường độ đèn tăng từ 18 lên 30 để ánh hổ phách hắt rõ lên đá.
+
+Đã xem trong trình duyệt của app Claude ngày 2026-12-16 (390×844, dữ liệu phòng 8 người bơm thẳng vào store, không qua BE): ban đêm, ban ngày, buổi tối ở phòng chờ, góc xoay và góc toàn cảnh. Đo ban đêm trên máy dev (Intel Iris Xe), trước và sau: FPS 75 và 75 (có thể bị chặn bởi tần số quét), draw call mỗi khung 248 và 256, texture 71 và 58. **Chưa thử trên iPhone thật.**
 
 ## Rừng, sông, lều và chòi (Mini Forest)
 
@@ -133,8 +150,8 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 | `public/models/forest/`     | Mini Forest 1.0      | `tree`, `tree-high`, `patch-grass`, `plant`, `tent`, `fence`, `rocks-high`, `rocks-low`, `stones`, `bridge`, `flag`, `building-structure`, `building-roof`, kèm `Textures/colormap.png` gốc của pack và `License.txt` | ~0,4 MB    |
 | `public/models/characters/` | Mini Characters 2.0  | `character-female-a`…`f`, `character-male-a`…`g` (13 người thường)                                                                                                                                                    | ~3,2 MB    |
 
-- `public/models/town/Textures/colormap.png` thật ra là file **`variation-a.png`** của pack (mái xanh dương/tím), đổi tên vì GLB trỏ cứng tới `Textures/colormap.png` (anh trai chọn màu này ngày 2026-12-14).
-- `fence`, `cart`, `stall-bench`: từ 2026-12-14 đã dùng (anh trai yêu cầu cảnh bớt trống). `villageExtras` đặt 3 đoạn hàng rào (mỗi đoạn 2 tấm) ở khe giữa các nhà, bán kính 10,5; 2 ghế dài ở bán kính 6,8 và 1 xe kéo ở bán kính 8, đều nằm trong cung mở, không lấn vòng ngồi.
+- `public/models/town/Textures/colormap.png` thật ra là file **`variation-a.png`** của pack (mái xanh dương/tím), đổi tên vì GLB trỏ cứng tới `Textures/colormap.png` (anh trai chọn ngày 2026-12-14). Từ 2026-12-16 màu này được đổi lúc chạy, xem [Phong cách gothic của bản đồ](#phong-cách-gothic-của-bản-đồ).
+- `fence`, `cart`, `stall-bench`: từ 2026-12-14 đã dùng (anh trai yêu cầu cảnh bớt trống). `villageExtras` đặt 3 đoạn hàng rào (mỗi đoạn 2 tấm) ở khe giữa các nhà, bán kính 10,5; 2 ghế dài ở bán kính 6,8, 1 xe kéo ở bán kính 8,4 và giếng đá ở bán kính 7,8 (từ 2026-12-16), đều nằm trong cung mở, không lấn vòng ngồi.
 - Không dùng các nhân vật alien, robot, zombie, knight, soldier, raider, worker vì dễ bị hiểu là gợi ý vai hoặc trạng thái chết.
 - Mỗi nhân vật có 32 hoạt ảnh (`idle`, `sit`, `die`, `emote-yes`…). Đang dùng `sit`, `idle`, `die`.
 - Nhà ghép từ 4 mảnh tường 1 ô và một mái, phóng to 1.8 lần, cửa quay vào lửa.
@@ -153,6 +170,9 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 
 - `scene/layout.test.ts`: ghế đầu ở phía sau và quay vào lửa, 15 ghế không chạm nhau, camera lùi xa hơn khi màn hình dọc, vị trí làng cố định theo seed và không lấn vào vòng ngồi.
 - `scene/characters.test.ts`: 13 ghế đầu có 13 nhân vật khác nhau, vòng lại từ ghế 14.
+- `scene/gothic-tint.test.ts`: màu Kenney vào đúng nhóm vật liệu, ra màu trầm và tối hơn, giữ độ trong.
+- `scene/village-lights.test.ts`: mỗi nhà hai cửa sổ ở mặt quay vào lửa, mỗi đèn lồng một bóng sáng.
+- `scene/cobblestone.test.ts`: đá lát cố định theo seed, không chồng nhau, ghép liền khi lặp.
 - Phần render chưa có test tự động (cần WebGL).
 
 ## Giới hạn

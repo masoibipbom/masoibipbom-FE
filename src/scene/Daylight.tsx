@@ -55,21 +55,21 @@ function buildLooks(palette: Palette): Record<DayPeriod, Look> {
   const c = (key: keyof Palette) => new Color(palette[key])
   return {
     morning: look(
-      c('daylight').lerp(c('moonlight'), 0.25),
-      c('daylight').lerp(c('moonlight'), 0.35),
-      c('wood').lerp(c('moss'), 0.3),
-      c('daylight').lerp(c('moonlight'), 0.35),
-      2,
-      1.8,
+      c('mist').lerp(c('sunrise'), 0.5),
+      c('moonlight').lerp(c('sunrise'), 0.3),
+      c('wood').lerp(c('stone-dark'), 0.3),
+      c('sunrise').lerp(c('moonlight'), 0.3),
+      1.9,
+      3,
       0,
     ),
     afternoon: look(
-      c('daylight'),
-      c('daylight').lerp(c('moonlight'), 0.15),
-      c('wood').lerp(c('moss'), 0.3),
-      c('daylight').lerp(c('moonlight'), 0.2),
-      2.3,
-      2.1,
+      c('mist').lerp(c('sunrise'), 0.65).lerp(c('amber'), 0.12),
+      c('moonlight').lerp(c('sunrise'), 0.7),
+      c('wood').lerp(c('stone-dark'), 0.3),
+      c('sunrise').lerp(c('amber'), 0.25),
+      2,
+      3.6,
       0,
     ),
     evening: look(
@@ -81,7 +81,15 @@ function buildLooks(palette: Palette): Record<DayPeriod, Look> {
       0.9,
       0.6,
     ),
-    late_night: look(c('night'), c('night-mid'), c('night'), c('moonlight'), 1.2, 0.6, 1),
+    late_night: look(
+      c('night').lerp(c('night-mid'), 0.35).lerp(c('mist'), 0.04),
+      c('night-mid').lerp(c('moonlight'), 0.35),
+      c('night').lerp(c('night-mid'), 0.3),
+      c('moonlight'),
+      1.5,
+      1.4,
+      1,
+    ),
   }
 }
 
@@ -105,7 +113,6 @@ export function Daylight({ palette }: { palette: Palette }) {
     [],
   )
   const background = useMemo(() => new Color(palette.night), [palette])
-  const nightFog = useMemo(() => new Color(), [])
   const fog = useMemo(() => new Fog(palette.night, FOG_NEAR, FOG_FAR), [palette])
 
   useFrame((_, rawDelta) => {
@@ -124,8 +131,7 @@ export function Daylight({ palette }: { palette: Palette }) {
     const final = mixLook(scratch.final, scratch.phase, scratch.cycle, cycleWeight.current)
 
     background.copy(final.sky)
-    nightFog.copy(background).convertSRGBToLinear()
-    fog.color.copy(background).lerp(nightFog, final.nightness)
+    fog.color.copy(background)
     if (hemisphere.current) {
       hemisphere.current.color.copy(final.upper)
       hemisphere.current.groundColor.copy(final.ground)

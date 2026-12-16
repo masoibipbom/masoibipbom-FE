@@ -73,11 +73,12 @@ describe('villageProps', () => {
 })
 
 describe('villageExtras', () => {
-  it('có hàng rào, ghế và xe kéo, không lấn vòng ngồi và chừa phía camera', () => {
+  it('có hàng rào, ghế, xe kéo và giếng, không lấn vòng ngồi và chừa phía camera', () => {
     const extras = villageExtras(8)
     expect(extras.filter((prop) => prop.kind === 'fence')).toHaveLength(6)
     expect(extras.filter((prop) => prop.kind === 'bench')).toHaveLength(2)
     expect(extras.filter((prop) => prop.kind === 'cart')).toHaveLength(1)
+    expect(extras.filter((prop) => prop.kind === 'well')).toHaveLength(1)
     const clearing = circleRadius(15) + 1.8 + 1
     for (const prop of extras) {
       expect(Math.hypot(prop.x, prop.z)).toBeGreaterThan(clearing)

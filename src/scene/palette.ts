@@ -1,3 +1,5 @@
+import { Color } from 'three'
+
 export const PALETTE_KEYS = [
   'night',
   'night-mid',
@@ -19,6 +21,15 @@ export const PALETTE_KEYS = [
 export type PaletteKey = (typeof PALETTE_KEYS)[number]
 
 export type Palette = Readonly<Record<PaletteKey, string>>
+
+export function mixedHex(
+  palette: Palette,
+  from: PaletteKey,
+  to: PaletteKey,
+  share: number,
+): string {
+  return `#${new Color(palette[from]).lerp(new Color(palette[to]), share).getHexString()}`
+}
 
 export function readPalette(readVariable: (name: string) => string): Palette {
   const read = (key: PaletteKey) => readVariable(`--color-${key}`).trim()

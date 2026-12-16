@@ -5,10 +5,13 @@ import { Campfire } from './Campfire'
 import { Daylight } from './Daylight'
 import { Effects } from './Effects'
 import { Gathering } from './Gathering'
+import { Ground } from './Ground'
 import { Undergrowth } from './Undergrowth'
+import { MountainRange } from './MountainRange'
 import { documentPalette } from './palette'
 import { Village } from './Village'
 import { preloadVillageModels } from './village-models'
+import { Wanderers } from './Wanderers'
 import styles from './VillageScene.module.css'
 
 preloadVillageModels()
@@ -27,17 +30,18 @@ export function VillageScene() {
         camera={{ fov: 50, near: 0.1, far: 120, position: [0, 9, 14] }}
       >
         <Daylight palette={palette} />
-        <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-          <circleGeometry args={[60, 48]} />
-          <meshStandardMaterial color={palette.wood} />
-        </mesh>
+        <Ground palette={palette} />
+        <MountainRange palette={palette} />
         <Campfire palette={palette} />
         <Undergrowth palette={palette} />
         <Suspense fallback={null}>
           <Village palette={palette} />
         </Suspense>
+        <Suspense fallback={null}>
+          <Wanderers palette={palette} />
+        </Suspense>
         <Gathering />
-        <Effects />
+        <Effects palette={palette} />
       </Canvas>
     </div>
   )

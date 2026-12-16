@@ -11,14 +11,15 @@ import {
 } from 'three'
 import { tuftPositions } from './grass-tuft'
 import { type Scatter, groundScatter } from './layout'
-import type { Palette } from './palette'
+import { mixedHex, type Palette } from './palette'
 import { skyState } from './sky-state'
+import { nearPath } from './village-path'
+import { VILLAGE_PATH } from './village-plan'
 
-const NEAR_GRASS = 90
-const FAR_GRASS = 90
-const GRASS_COUNT = NEAR_GRASS + FAR_GRASS
+const NEAR_GRASS = 80
+const FAR_GRASS = 110
 const NEAR_RADIUS = 7.5
-const FLOWER_COUNT = 110
+const FLOWER_COUNT = 70
 const STUMP_COUNT = 10
 const BUSH_COUNT = 60
 const FIREFLY_COUNT = 36
@@ -32,6 +33,14 @@ type Layer = {
   readonly baseScale: [number, number, number]
   readonly tilt: number
   readonly colors: readonly [string, ...string[]]
+}
+
+function faded(palette: Palette, key: keyof Palette, share: number): string {
+  return mixedHex(palette, key, 'stone-dark', share)
+}
+
+function offPath(items: readonly Scatter[], margin: number): Scatter[] {
+  return items.filter((item) => !nearPath(VILLAGE_PATH, item.x, item.z, margin))
 }
 
 function createTuftGeometry(): BufferGeometry {
@@ -133,30 +142,41 @@ export function Undergrowth({ palette }: { palette: Palette }) {
 
   const grassLayer = useMemo<Layer>(
     () => ({
-      items: [
-        ...groundScatter(11, NEAR_GRASS, INNER_RADIUS, NEAR_RADIUS),
-        ...groundScatter(12, FAR_GRASS, NEAR_RADIUS, OUTER_RADIUS),
-      ],
+      items: offPath(
+        [
+          ...groundScatter(11, NEAR_GRASS, INNER_RADIUS, NEAR_RADIUS),
+          ...groundScatter(12, FAR_GRASS, NEAR_RADIUS, OUTER_RADIUS),
+        ],
+        0,
+      ),
       lift: 0,
       baseScale: [1.3, 1.3, 1.3],
       tilt: 0.08,
-      colors: [palette.moss, palette['moss-deep'], palette.moss],
+      colors: [
+        faded(palette, 'moss', 0.45),
+        faded(palette, 'moss-deep', 0.4),
+        faded(palette, 'moss', 0.6),
+      ],
     }),
     [palette],
   )
   const flowerLayer = useMemo<Layer>(
     () => ({
-      items: groundScatter(23, FLOWER_COUNT, INNER_RADIUS, 12),
+      items: offPath(groundScatter(23, FLOWER_COUNT, 5, OUTER_RADIUS), 0),
       lift: 0.1,
       baseScale: [1, 1, 1],
       tilt: 0,
-      colors: [palette.sunrise, palette.dawn, palette.moonlight, palette.amber],
+      colors: [
+        faded(palette, 'sunrise', 0.5),
+        faded(palette, 'mist', 0.2),
+        faded(palette, 'amber', 0.55),
+      ],
     }),
     [palette],
   )
   const stumpLayer = useMemo<Layer>(
     () => ({
-      items: groundScatter(37, STUMP_COUNT, 7, 18),
+      items: offPath(groundScatter(37, STUMP_COUNT, 7, 18), 0.3),
       lift: 0.15,
       baseScale: [1, 1, 1],
       tilt: 0.05,
@@ -169,11 +189,11 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   useInstances(flowers, flowerLayer)
   const bushLayer = useMemo<Layer>(
     () => ({
-      items: groundScatter(53, BUSH_COUNT, 4.5, OUTER_RADIUS),
+      items: offPath(groundScatter(53, BUSH_COUNT, 4.5, OUTER_RADIUS), 0.4),
       lift: 0.18,
       baseScale: [1, 0.65, 1],
       tilt: 0,
-      colors: [palette['moss-deep'], palette.moss],
+      colors: [faded(palette, 'moss-deep', 0.5), faded(palette, 'moss', 0.65)],
     }),
     [palette],
   )
@@ -183,16 +203,20 @@ export function Undergrowth({ palette }: { palette: Palette }) {
 
   return (
     <group>
-      <instancedMesh ref={grass} args={[tuft, undefined, GRASS_COUNT]} receiveShadow>
+      <instancedMesh ref={grass} args={[tuft, undefined, grassLayer.items.length]} receiveShadow>
         <meshStandardMaterial side={DoubleSide} flatShading />
       </instancedMesh>
-      <instancedMesh ref={flowers} args={[undefined, undefined, FLOWER_COUNT]} receiveShadow>
+      <instancedMesh
+        ref={flowers}
+        args={[undefined, undefined, flowerLayer.items.length]}
+        receiveShadow
+      >
         <icosahedronGeometry args={[0.08, 0]} />
         <meshStandardMaterial flatShading />
       </instancedMesh>
       <instancedMesh
         ref={stumps}
-        args={[undefined, undefined, STUMP_COUNT]}
+        args={[undefined, undefined, stumpLayer.items.length]}
         castShadow
         receiveShadow
       >
@@ -201,7 +225,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
       </instancedMesh>
       <instancedMesh
         ref={bushes}
-        args={[undefined, undefined, BUSH_COUNT]}
+        args={[undefined, undefined, bushLayer.items.length]}
         castShadow
         receiveShadow
       >

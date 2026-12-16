@@ -1,5 +1,8 @@
 import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from '@react-three/postprocessing'
 import { ToneMappingMode } from 'postprocessing'
+import { useEffect, useMemo } from 'react'
+import { GradeEffect } from './grade-effect'
+import type { Palette } from './palette'
 
 export const BLOOM_THRESHOLD = 1
 const BLOOM_SMOOTHING = 0.25
@@ -8,7 +11,9 @@ const BLOOM_RADIUS = 0.65
 const VIGNETTE_OFFSET = 0.32
 const VIGNETTE_DARKNESS = 0.55
 
-export function Effects() {
+export function Effects({ palette }: { palette: Palette }) {
+  const grade = useMemo(() => new GradeEffect(palette), [palette])
+  useEffect(() => () => grade.dispose(), [grade])
   return (
     <EffectComposer multisampling={0}>
       <Bloom
@@ -19,6 +24,7 @@ export function Effects() {
         radius={BLOOM_RADIUS}
       />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <primitive object={grade} />
       <Vignette offset={VIGNETTE_OFFSET} darkness={VIGNETTE_DARKNESS} />
       <SMAA />
     </EffectComposer>

@@ -44,7 +44,7 @@ export function cameraDistance(
   return Math.max(halfWidth / Math.tan(horizontalHalf), halfHeight / Math.tan(verticalHalf))
 }
 
-export type PropKind = 'house' | 'tree' | 'rock' | 'lantern' | 'fence' | 'cart' | 'bench'
+export type PropKind = 'house' | 'tree' | 'rock' | 'lantern' | 'fence' | 'cart' | 'bench' | 'well'
 
 export type Prop = {
   readonly kind: PropKind
@@ -151,9 +151,11 @@ export function villageExtras(houses: number): Prop[] {
     props.push(onArc(center - step / 2, FENCE_RADIUS, 'fence', FENCE_SCALE))
     props.push(onArc(center + step / 2, FENCE_RADIUS, 'fence', FENCE_SCALE))
   }
-  props.push(onArc(0.25, 6.8, 'bench', 1.8))
-  props.push(onArc(0.75, 6.8, 'bench', 1.8))
-  props.push(onArc(0.5, 8, 'cart', 1.8))
+  props.push(onArc(0.25, 9.3, 'bench', 1.8))
+  props.push(onArc(0.375, 7.3, 'bench', 1.8))
+  props.push(onArc(0.75, 9.2, 'cart', 1.8))
+  const well = onArc(0.5, 9, 'well', 1)
+  props.push({ ...well, rotation: facingCenter(well.x, well.z) })
   return props
 }
 

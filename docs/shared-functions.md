@@ -8,24 +8,24 @@
 
 10 màu đầu lấy từ bảng màu của cutscene trong tài liệu BE (`docs/cutscene-prompt.md`, mục _Bảng màu_), để giao diện cùng tông với video. 4 màu đá rêu thêm ngày 2026-12-14 cho [giao diện đá rêu](features/stone-ui.md); phần mô tả làng trong tài liệu cutscene có mái phủ rêu nên vẫn cùng tông.
 
-| Biến                 | Mã        | Vai trò                                               |
-| -------------------- | --------- | ----------------------------------------------------- |
-| `--color-night`      | `#0B1426` | Nền đêm, nền ứng dụng, `theme-color`                  |
-| `--color-night-mid`  | `#1C3A5E` | Đêm, mảng giữa                                        |
-| `--color-moonlight`  | `#C9D6E3` | Ánh trăng, màu chữ mặc định                           |
-| `--color-amber`      | `#E8A33D` | Ánh sáng ngày, đuốc, đèn lồng                         |
-| `--color-sunrise`    | `#F4C97A` | Nắng sớm                                              |
-| `--color-dawn`       | `#F2B48C` | Bình minh u ám                                        |
-| `--color-wolf`       | `#8B1E2D` | Điểm nhấn Sói                                         |
-| `--color-lovers`     | `#E57A9A` | Điểm nhấn Cặp đôi                                     |
-| `--color-pack`       | `#FF6B5E` | Tên đồng bọn Sói                                      |
-| `--color-wood`       | `#5A4632` | Gỗ, đất                                               |
-| `--color-mist`       | `#8C96A3` | Sương                                                 |
-| `--color-moss`       | `#5C7A35` | Rêu sáng trên mép nút                                 |
-| `--color-moss-deep`  | `#3F5A24` | Rêu tối                                               |
-| `--color-stone`      | `#585C54` | Mặt đá của nút, nhãn                                  |
-| `--color-stone-dark` | `#262923` | Viền, cạnh dày và rãnh của đá                         |
-| `--color-daylight`   | `#FFE27A` | Trời và nắng ban ngày trong cảnh 3D (thêm 2026-12-15) |
+| Biến                 | Mã        | Vai trò                                 |
+| -------------------- | --------- | --------------------------------------- |
+| `--color-night`      | `#0B1426` | Nền đêm, nền ứng dụng, `theme-color`    |
+| `--color-night-mid`  | `#1C3A5E` | Đêm, mảng giữa                          |
+| `--color-moonlight`  | `#C9D6E3` | Ánh trăng, màu chữ mặc định             |
+| `--color-amber`      | `#E8A33D` | Ánh sáng ngày, đuốc, đèn lồng           |
+| `--color-sunrise`    | `#F4C97A` | Nắng sớm                                |
+| `--color-dawn`       | `#F2B48C` | Bình minh u ám                          |
+| `--color-wolf`       | `#8B1E2D` | Điểm nhấn Sói                           |
+| `--color-lovers`     | `#E57A9A` | Điểm nhấn Cặp đôi                       |
+| `--color-pack`       | `#FF6B5E` | Tên đồng bọn Sói                        |
+| `--color-wood`       | `#5A4632` | Gỗ, đất                                 |
+| `--color-mist`       | `#8C96A3` | Sương                                   |
+| `--color-moss`       | `#5C7A35` | Rêu sáng trên mép nút                   |
+| `--color-moss-deep`  | `#3F5A24` | Rêu tối                                 |
+| `--color-stone`      | `#585C54` | Mặt đá của nút, nhãn                    |
+| `--color-stone-dark` | `#262923` | Viền, cạnh dày và rãnh của đá           |
+| `--color-daylight`   | `#FFE27A` | Đường nối của Bảo vệ trong cuốn phim 3D |
 
 `--font-game` là font duy nhất của app (Texturina, dự phòng Georgia/serif). `global.css` gán nó cho `body` và cho `button`, `input`, `select`, `textarea` kế thừa. Font khai báo trong [src/styles/fonts.css](../src/styles/fonts.css).
 
@@ -148,12 +148,15 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 ## Cảnh 3D — [src/scene/](../src/scene/)
 
 - **`VillageScene`**: canvas nền đặt một lần trong `App`. Chi tiết: [features/village-scene.md](features/village-scene.md).
-- **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `villageExtras(houses)` (hàng rào, ghế, xe kéo), `groundScatter(seed, count, minRadius, maxRadius)` (rải vật thấp khắp vòng tròn), `facingCenter(x, z)`.
+- **`layout.ts`**: `circleRadius(n)`, `seatPlacements(n, r)`, `standingPlacements(n, r)`, `cameraDistance(aspect, fov, halfWidth, halfHeight)`, `villageProps(seed, counts)`, `villageExtras(houses)` (hàng rào, ghế, xe kéo, giếng), `groundScatter(seed, count, minRadius, maxRadius)` (rải vật thấp khắp vòng tròn), `facingCenter(x, z)`.
 - **`characters.ts`**: `characterForSeat(seat)`, `characterUrl(model)`.
 - **`palette.ts`**: `documentPalette()` đọc 15 biến `--color-*` từ `:root` để three.js dùng cùng màu với CSS.
 - **`day-cycle.ts`**: `isDaytime(kind)`, `stepDaylight(current, target, delta)`, `DAYLIGHT_TRANSITION_SECS`; chu kỳ ngày ở phòng chờ: `DAY_CYCLE_SECS` (45), `DAY_PERIODS` (`morning`, `afternoon`, `evening`, `late_night`), `PERIOD_HOLD_SHARE` (0,6), `cycleBlend(elapsedSecs)` → `{from, to, t}`. Dùng trong `Daylight.tsx`.
-- **`sky-state.ts`**: `skyState.nightness` (0 là ngày, 1 là khuya), `Daylight` ghi mỗi khung, `Undergrowth` đọc để bật đom đóm. Biến thường, không phải store React, để đọc trong `useFrame` không gây render lại.
+- **`sky-state.ts`**: `skyState.nightness` (0 là ngày, 1 là khuya), `Daylight` ghi mỗi khung, `Undergrowth`, `Campfire`, `VillageLights`, `River` đọc để bật đom đóm và đèn đêm. Biến thường, không phải store React, để đọc trong `useFrame` không gây render lại.
 - **`forest-layout.ts`**: `forestProps(seed, occupied)` → danh sách `ForestProp` `{model, x, y, z, rotation, scale, castShadow}` (sông, cầu, chòi, lều, thông, vật thấp); `riverCenterZ(x)`, `nearRiver(x, z, margin)`, hằng `RIVER_Z`, `RIVER_HALF_WIDTH`, `RIVER_BANK`, `BRIDGE_X`. `village-models.ts` có thêm `FOREST_MODELS` và `forestModelUrl(name)`. `layout.ts` export thêm `seededRandom` và `arcAngle`. Chi tiết: [features/village-scene.md](features/village-scene.md#rừng-sông-lều-và-chòi-mini-forest).
+- **`gothic-material.ts`**: `paintGothic(scene, pack, palette)` đổi màu một model GLB của pack `town` hoặc `forest` sang bảng màu gothic và trả lại chính `scene`; gọi lại không làm gì thêm. Nó sửa scene trong bộ nhớ đệm của `useGLTF`, nên không dùng cho nhân vật. **`gothic-tint.ts`**: hàm thuần `villageRamps(palette)`, `tintFamily(hue, saturation, lightness)`, `tintColor(rgb, ramps)`, `tintPixels(pixels, ramps)`.
+- **`vertex-paint.ts`**: `mergePainted(parts)` gộp nhiều geometry thành một, màu theo đỉnh; tự `dispose()` các geometry đầu vào, người gọi `dispose()` kết quả.
+- **`village-lights.ts`**: `windowSpots(props)`, `lampSpots(props)`. **`cobblestone.ts`**: `cobbles(seed, columns?, rows?)`. **`GradeEffect`**: hiệu ứng chỉnh màu và hạt phim. Chi tiết: [features/village-scene.md](features/village-scene.md#phong-cách-gothic-của-bản-đồ).
 - **`shadows.ts`**: `FIRE_SHADOW_LAYER` (layer duy nhất mà bóng đèn lửa thấy; mesh muốn đổ bóng từ lửa phải `layers.enable` layer này), kích thước bản đồ bóng và tầm bóng. **`Effects`**: `EffectComposer` hậu kỳ của cảnh làng, `BLOOM_THRESHOLD`. Chi tiết: [features/village-scene.md](features/village-scene.md#bóng-đổ-và-hậu-kỳ).
 - **`camera-mode.ts`**: store zustand vanilla `cameraMode` `{overview}` và `setOverview(bool)`. `RoomScreen` bật `overview` khi màn tải đang hiện; `Gathering` và `Daylight` đọc.
 - **`camera-zoom.ts`**: store zustand vanilla `cameraZoom` `{level}`, `changeZoom(change)` (dừng ở hai đầu), `resetZoom()`. **`camera-spin.ts`**: đối tượng thường `cameraSpin` `{angle, velocity, dragging}`, `spinPerPixel(width)`, `isHorizontalSwipe(dx, dy)`, `coast(angle, velocity, delta)`, `driftSpeed(speed, drifting, delta)` (tốc độ tự xoay ở nấc xa nhất, tăng giảm dần), `stopSpin()`, hằng `SPIN_DAMPING`, `SPIN_START_PX`, `RESET_SECS`, `DRIFT_TURN_SECS`, `DRIFT_RAMP_SECS`. **`SceneControls`** (`screens/room/`): 3 nút phóng to, thu nhỏ, về góc gốc và gọi **`useSceneSpin()`** để vuốt ngang trên vùng cảnh trống xoay camera. Chi tiết: [features/village-scene.md](features/village-scene.md#thu-phóng-và-xoay).

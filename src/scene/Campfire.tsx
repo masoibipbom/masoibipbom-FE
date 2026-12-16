@@ -7,7 +7,7 @@ import { skyState } from './sky-state'
 
 const LOG_ANGLES = [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]
 const STONE_COUNT = 9
-const LIGHT_INTENSITY = 18
+const LIGHT_INTENSITY = 30
 export const DAY_FIRE_SHARE = 0.3
 const FLAME_GLOW = 4
 const CORE_GLOW = 6
@@ -66,7 +66,7 @@ export function Campfire({ palette }: { palette: Palette }) {
             receiveShadow
           >
             <dodecahedronGeometry args={[0.14, 0]} />
-            <meshStandardMaterial color={palette.mist} flatShading />
+            <meshStandardMaterial color={palette.stone} flatShading />
           </mesh>
         )
       })}
