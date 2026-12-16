@@ -20,6 +20,7 @@ export const GUIDE_ROLES: readonly RoleView[] = [
   'traitor',
   'half_wolf',
   'seer',
+  'detective',
   'guard',
   'witch',
   'hunter',
@@ -35,6 +36,7 @@ export const GUIDE_ROLES: readonly RoleView[] = [
 
 export const ROLES_LOSING_POWER: ReadonlySet<RoleView> = new Set([
   'seer',
+  'detective',
   'guard',
   'witch',
   'hunter',
@@ -83,6 +85,22 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Chỉ Sói mới ra Xấu. Thợ săn, Thợ săn quái thú, Gã hề, Kẻ phản bội, Kẻ thổi sáo và Thợ săn người ra Không rõ. Bán sói chưa hóa và các vai còn lại ra Tốt.',
       'Hết giờ mà chưa soi thì máy soi ngẫu nhiên một người khác người bạn vừa soi đêm trước.',
       `${ELDER_LYNCHED}, nhưng vẫn xem lại được các kết quả đã soi.`,
+    ],
+  },
+  detective: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night:
+      'Chọn hai người để biết họ Cùng phe hay Khác phe. Biết kết quả ngay khi gửi, sau lượt Tiên tri.',
+    notes: [
+      'Chỉ chọn người còn sống, không chọn chính mình. Đêm sau được chọn lại người cũ.',
+      'Phe tính theo phe thắng lúc bạn gửi: Sói, Bán sói đã hóa và Kẻ phản bội cùng một phe; Dân, các vai phe Dân và Thợ săn người đã về phe Dân cùng một phe.',
+      'Gã hề, Kẻ thổi sáo và Thợ săn người chưa về phe Dân chơi một mình nên luôn khác phe với bất kỳ ai.',
+      'Cặp đôi không tính: hai người yêu nhau vẫn có thể ra Khác phe.',
+      'Hết giờ mà chưa chọn thì máy chọn ngẫu nhiên hai người khác còn sống.',
+      `${ELDER_LYNCHED}, nhưng vẫn xem lại được các kết quả đã điều tra.`,
+      'Tiên tri soi ra Tốt.',
+      OPT_IN,
     ],
   },
   guard: {

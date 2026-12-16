@@ -6,6 +6,7 @@ export const HOST_ID = '019b1a2e-7c4d-7f00-9a1b-3c2d4e5f6a7b'
 
 export const NO_KNOWLEDGE: KnowledgeView = {
   seer_results: [],
+  detective_results: [],
   wolf_team: [],
   witch: null,
   guard_last_target: null,
@@ -43,6 +44,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
           piper: false,
           beast_hunter: false,
           headhunter: false,
+          detective: false,
         },
         roles_customized: false,
         wolves_customized: false,

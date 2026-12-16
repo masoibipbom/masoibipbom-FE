@@ -16,6 +16,8 @@ Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt 
 
 **Cập nhật ngày 2026-12-16 (lần 2):** thêm `beast_hunter.webp` (Thợ săn quái thú) theo prompt ở [cuối mục 5](#beast_hunter-thợ-săn-quái-thú), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 262 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
 
+**Cập nhật ngày 2026-12-16 (lần 3):** thêm `headhunter.webp` (Thợ săn người) theo prompt ở [cuối mục 5](#headhunter-thợ-săn-người), làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,85, 294 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ.
+
 Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng Anh chính xác nhất. Phần giải thích bằng tiếng Việt.
 
 ## 1. Quy cách file
@@ -53,7 +55,7 @@ PEOPLE: Figures wear coarse hooded cloaks; faces are always hidden in shadow or 
 Với **mặt trước** (9 vai), thêm dòng này ngay sau khối style:
 
 ```text
-LAYOUT: The lower quarter of the card is a plain, dark, empty area inside the border with no objects and no details, reserved for a title added later.
+LAYOUT: The painted scene fills the whole card inside the border from top to bottom. Toward the lower quarter it fades very gradually and smoothly into deep warm darkness, like a soft feathered vignette: clothing, furniture and ground slowly dissolve into shadow with no visible edge. The lowest part is almost black and holds no objects or details. There is no horizontal line, no hard cut, no separate black box or panel.
 ```
 
 ### Negative prompt chung
@@ -196,13 +198,25 @@ Negative prompt thêm: `gun, rifle, musket, crossbow, bow and arrow, wide-brimme
 
 ### `headhunter`: Thợ săn người
 
-Tên file: `headhunter.webp`. BE và FE đã có vai này (2026-12-16), **chưa có ảnh**: trong lúc chờ, thẻ 3D tự vẽ mặt trước kiểu cũ, còn ô trong lưới thư viện hiện biểu tượng ảnh vỡ. Nét riêng là tờ chân dung không mặt và con dao bạc; không có súng (của Thợ săn) hay bẫy (của Thợ săn quái thú).
+Tên file: `headhunter.webp`. BE và FE đã có vai này (2026-12-16). Ảnh anh trai tạo có thêm tóc trắng dài xõa ra từ mũ trùm, khớp với video `win_headhunter`; prompt dưới đây chưa ghi chi tiết này. Nét riêng là tờ chân dung không mặt và con dao bạc; không có súng (của Thợ săn) hay bẫy (của Thợ săn quái thú).
 
 ```text
 SCENE: A cunning bounty hunter in a long charcoal-black leather coat with a high collar and a deep hood, face completely lost in shadow, standing in a narrow village alley at night. In the exact center of the card, at chest height, one gloved hand holds up an old parchment bearing only a simple painted portrait of an anonymous hooded figure with no facial features, and no writing at all. The other gloved hand points a slender silver dagger at the portrait, its tip resting on the parchment. A neat coil of rope hangs from the belt and a small leather pouch of gold coins glints at the hip. Far behind, at the misty end of the alley, a crowd of small hooded villagers holding torches gathers in the village square, all turned toward one lone distant silhouette. Dark timber houses with dim lanterns and the large full moon above. Deceitful, patient, coldly calculating, quiet, not gory.
 ```
 
 Negative prompt thêm: `scroll with writing, noose, hanging body, severed head, skull, gun, rifle, bow and arrow, iron trap, wide-brimmed hat, wolf`.
+
+### `detective`: Thám tử
+
+Tên file: `detective.webp`. Chưa có ảnh (2026-12-16). Ý chính là so sánh hai người: hai tượng gỗ giống hệt nhau nhưng đổ bóng khác nhau. Nét riêng là kính lúp đồng; không có quả cầu pha lê (của Tiên tri) hay tờ chân dung (của Thợ săn người).
+
+Bản thử đầu bị lỗi (anh trai báo ngày 2026-12-16): phần dưới là hộp đen viền cứng, bóng trên tường to và lệch khỏi hai tượng. Bản dưới đây đặt đèn ngay sau hai tượng để bóng đổ về phía người xem, nằm trên mặt bàn và nối liền chân tượng; dòng `LAYOUT` chung ở mục 3 cũng đổi sang tối dần.
+
+```text
+SCENE: A sharp-minded medieval investigator in a long dark slate-blue wool cloak with a short shoulder cape and a deep hood, face completely lost in shadow, standing behind an old wooden desk in a dim timber study at night, leaning slightly forward. In the upper center, at chest height, one leather-gloved hand holds a large round brass magnifying glass, looking down through it at the desk; the other hand is hidden under the cloak. The desk top is seen from slightly above and fills the middle of the card. In the middle of the desk stand two small carved wooden figurines of hooded villagers, side by side with a gap between them, identical in shape and size. The only light in the room is one small lit lantern standing on the desk directly behind the two figurines, between them and the investigator. Because the light is behind them, each figurine casts one shadow straight forward across the desk top toward the viewer. Each shadow starts exactly at the base of its own figurine, lies flat on the wood, is about twice as long as the figurine and has soft edges. The left shadow has the shape of an ordinary hooded person. The right shadow has the shape of a standing wolf with two pointed ears and a long muzzle. The walls behind are dark and plain with no shadows on them. Through a small window in the background, the full moon and misty village rooftops in faint cold blue light. The front of the desk below the shadows fades softly into darkness. Observant, patient, quietly suspicious, calm, not gory.
+```
+
+Negative prompt thêm: `shadows on the wall, giant shadow, shadow detached from its figurine, more than two shadows, lantern in front of the figurines, second lantern, candles, hard-edged black rectangle, black bar, black panel at the bottom, horizontal dividing line, crystal orb, magic glow, parchment portrait, deerstalker hat, top hat, smoking pipe, modern detective, trench coat, gun, more than two figurines, real wolf, living animal`.
 
 ## 6. Checklist trước khi thả vào repo
 

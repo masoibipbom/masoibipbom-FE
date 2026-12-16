@@ -169,7 +169,7 @@ Anh trai yêu cầu ngày 2026-12-15: người chơi xem lại được vai củ
 
 ### Thời lượng video và BE
 
-Đo từ header MP4 ngày 2026-12-14, sau khi anh trai thay `dawn_no_death`, `lynch`, `night_falls`, `no_lynch`, `win_werewolves` cùng ngày: `cupid_pair` 15 s, `lynch`, `no_lynch` và `hunter_shot` 12 s, `dawn_deaths`, `dawn_no_death`, `night_falls`, `win_werewolves` 10 s, `lover_died`, `win_village`, `win_lovers` 8 s, `no_winner` 6 s. Ngày 2026-12-15 anh trai thêm `win_fool` dài 11,03 s (6,8 MB, cùng quy cách). Ngày 2026-12-16 anh trai thêm `win_piper` dài 10,03 s (6,1 MB, cùng quy cách). `win_headhunter` **chưa có file** (2026-12-16): tới lượt phát thì video lỗi và bị bỏ qua, BE chờ tạm 16 s; test "mỗi cutscene có file video trong public/" đỏ cho tới khi có file. Tất cả H.264 + AAC, 720×1280, có faststart. 12/14 file vượt 4 MB (lớn nhất `dawn_no_death` 7,9 MB, tổng khoảng 82 MB), lệch quy cách của BE. Thời gian server chờ từng video nằm ở bảng M3.1 của tài liệu giao thức BE.
+Đo từ header MP4 ngày 2026-12-14, sau khi anh trai thay `dawn_no_death`, `lynch`, `night_falls`, `no_lynch`, `win_werewolves` cùng ngày: `cupid_pair` 15 s, `lynch`, `no_lynch` và `hunter_shot` 12 s, `dawn_deaths`, `dawn_no_death`, `night_falls`, `win_werewolves` 10 s, `lover_died`, `win_village`, `win_lovers` 8 s, `no_winner` 6 s. Ngày 2026-12-15 anh trai thêm `win_fool` dài 11,03 s (6,8 MB, cùng quy cách). Ngày 2026-12-16 anh trai thêm `win_piper` dài 10,03 s (6,1 MB, cùng quy cách). Cùng ngày thêm `win_headhunter` dài 10,03 s (4,2 MB, cùng quy cách). Tất cả H.264 + AAC, 720×1280, có faststart. 13/15 file vượt 4 MB (lớn nhất `dawn_no_death` 7,9 MB, tổng khoảng 86 MB), lệch quy cách của BE. Thời gian server chờ từng video nằm ở bảng M3.1 của tài liệu giao thức BE.
 
 Cùng ngày, `Cutscene::secs` ở BE (`src/realtime/game.rs`) được đổi từ 10 giây chung sang thời lượng từng video làm tròn lên. **BE đang chạy phải khởi động lại** mới dùng số mới.
 
@@ -261,11 +261,11 @@ Kẻ thổi sáo, thử ngày 2026-12-16 trong trình duyệt của Claude (Chro
 
 Thợ săn và Thợ săn quái thú, thử ngày 2026-12-16 trong trình duyệt của Claude (Chromium, khổ 390×844), BE local không nối DB, 2 ván với 1 người thật + 4 bot: thẻ trong thư viện và ở màn xem vai; màn đặt bẫy, người đang có bẫy bị khóa, tự đặt lên mình; khung báo bẫy chặn bình độc và bẫy giết Sói; dòng "Đang có bẫy" ở phần Chi tiết; màn nhắm của Thợ săn, không đổi thì giữ người cũ; bị treo cổ thì người bị nhắm chết theo và có video `hunter_shot`; cảnh đặt bẫy và nhắm trong cuốn phim; công tắc ở phòng chờ. Không có lỗi console. Chưa xem: bảng của quản trò đứng ngoài, dòng "Đang nhắm" trên màn chọn ở đêm sau, cảnh bẫy nổ trong phim, tiếng và iPhone thật.
 
-Thợ săn người, thử ngày 2026-12-16 trong trình duyệt của Claude (Chromium, khổ 390×844), BE local không nối DB, 3 ván với 1 người thật + bot. Ván 1: dòng mục tiêu lúc xem vai và ở phần Chi tiết, treo đúng mục tiêu thì hết ván và chỉ Thợ săn người thắng, thiếu `win_headhunter.mp4` thì bỏ qua rồi chiếu phim. Ván 2: mục tiêu bị Sói cắn thì có khung báo về phe Dân, "Xem lại vai" đổi câu, rồi thắng cùng Dân. Ván 3: công tắc ở phòng chờ, bảng của quản trò đứng ngoài có mục tiêu và cập nhật khi mục tiêu chết. Cả ba không có lỗi console. Chưa xem: ảnh thẻ và video thật, cặp đôi với Thợ săn người, tiếng và iPhone thật.
+Thợ săn người, thử ngày 2026-12-16 trong trình duyệt của Claude (Chromium, khổ 390×844), BE local không nối DB, 3 ván với 1 người thật + bot. Ván 1: dòng mục tiêu lúc xem vai và ở phần Chi tiết, treo đúng mục tiêu thì hết ván và chỉ Thợ săn người thắng, lúc đó chưa có `win_headhunter.mp4` nên app bỏ qua rồi chiếu phim. Ván 2: mục tiêu bị Sói cắn thì có khung báo về phe Dân, "Xem lại vai" đổi câu, rồi thắng cùng Dân. Ván 3: công tắc ở phòng chờ, bảng của quản trò đứng ngoài có mục tiêu và cập nhật khi mục tiêu chết. Cả ba không có lỗi console. Chưa xem: ảnh thẻ và video thật, cặp đôi với Thợ săn người, tiếng và iPhone thật.
 
 ## Giới hạn
 
-- Tải trước 14 video (khoảng 82 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
+- Tải trước 15 video (khoảng 86 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
 - Màn xem vai và lớp "Xem lại vai" mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
 - Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.

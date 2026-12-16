@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
-import { ALIGNMENT_TEXT } from '../../../game/labels'
+import { ALIGNMENT_TEXT, sameSideText } from '../../../game/labels'
 import { playerDirectory } from '../../../game/players'
 import {
   EMPTY_SELECTION,
@@ -56,6 +56,13 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const seerResult =
     action === 'seer_check' && prompt.submitted
       ? knowledge?.seer_results.find((result) => result.target === selection.targets[0])
+      : undefined
+
+  const detectiveResult =
+    action === 'detective_check' && prompt.submitted && selection.targets.length === limit
+      ? knowledge?.detective_results.findLast((result) =>
+          selection.targets.every((target) => result.targets.includes(target)),
+        )
       : undefined
 
   return (
@@ -153,6 +160,13 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
       {seerResult && (
         <p className={styles.result} role="status">
           {directory.name(seerResult.target)} là {ALIGNMENT_TEXT[seerResult.alignment]}.
+        </p>
+      )}
+
+      {detectiveResult && (
+        <p className={styles.result} role="status">
+          {directory.name(detectiveResult.targets[0])} và{' '}
+          {directory.name(detectiveResult.targets[1])}: {sameSideText(detectiveResult.same_side)}.
         </p>
       )}
 

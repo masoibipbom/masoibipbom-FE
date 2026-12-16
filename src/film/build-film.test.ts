@@ -55,6 +55,7 @@ function night(
     witch_saved: false,
     witch_poison: null,
     seer_check: null,
+    detective_check: null,
     turned: null,
     elder_survived: null,
     bear_growl: false,
@@ -315,6 +316,47 @@ describe('buildFilm', () => {
     ])
     expect(beats[3]?.focus).toEqual(['Bình', 'An', 'Chi'])
     expect(beats[3]?.night).toBe(true)
+  })
+
+  it('kể Thám tử điều tra hai người, sau Tiên tri và trước Kẻ thổi sáo', () => {
+    const cast = [
+      ['An', 'werewolf'],
+      ['Bình', 'piper'],
+      ['Chi', 'seer'],
+      ['Dũng', 'detective'],
+      ['Em', 'villager'],
+    ] as const
+    const beats = buildFilm(
+      film(
+        [
+          night({
+            seer_check: { target: 'An', alignment: 'evil' },
+            detective_check: { targets: ['An', 'Em'], same_side: false },
+            charmed: ['Chi', 'Em'],
+          }),
+          night({ night: 2, detective_check: { targets: ['Chi', 'Em'], same_side: true } }),
+        ],
+        cast,
+      ),
+      null,
+    )
+    expect(beats.map((beat) => beat.caption)).toEqual([
+      'Sói của ván này: An.',
+      'Bầy Sói không chọn ai để cắn.',
+      'Tiên tri Chi soi An: Xấu.',
+      'Thám tử Dũng điều tra An và Em: Khác phe.',
+      'Kẻ thổi sáo Bình mê hoặc Chi, Em.',
+      'Trời sáng, không ai chết.',
+      'Bầy Sói không chọn ai để cắn.',
+      'Thám tử Dũng điều tra Chi và Em: Cùng phe.',
+      'Trời sáng, không ai chết.',
+      'Không ai thắng.',
+    ])
+    expect(beats[3]?.links).toEqual([
+      { from: 'Dũng', to: 'An', kind: 'detective' },
+      { from: 'Dũng', to: 'Em', kind: 'detective' },
+    ])
+    expect(beats[3]?.focus).toEqual(['Dũng', 'An', 'Em'])
   })
 
   describe('Thợ săn người', () => {

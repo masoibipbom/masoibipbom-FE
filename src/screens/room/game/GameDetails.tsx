@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 import { SkullIcon } from '../../../components/SkullIcon'
-import { ALIGNMENT_TEXT, roleName } from '../../../game/labels'
+import { ALIGNMENT_TEXT, roleName, sameSideText } from '../../../game/labels'
 import { COUPLE_COLOR, PACK_COLOR, nameColor } from '../../../game/name-color'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
 import { ROLES_LOSING_POWER } from '../../../game/role-guide'
+import type { DetectiveResultView } from '../../../protocol/generated/DetectiveResultView'
 import type { HeadhunterView } from '../../../protocol/generated/HeadhunterView'
 import type { ModeratorView } from '../../../protocol/generated/ModeratorView'
 import type { SeerResultView } from '../../../protocol/generated/SeerResultView'
@@ -42,6 +43,22 @@ function SeerResults({
     <>
       {results
         .map((result) => `${directory.name(result.target)}: ${ALIGNMENT_TEXT[result.alignment]}`)
+        .join(' · ')}
+    </>
+  )
+}
+
+function DetectiveResults({
+  results,
+  directory,
+}: {
+  results: readonly DetectiveResultView[]
+  directory: PlayerDirectory
+}) {
+  return (
+    <>
+      {results
+        .map((result) => `${directory.names(result.targets)}: ${sameSideText(result.same_side)}`)
         .join(' · ')}
     </>
   )
@@ -90,6 +107,11 @@ export function YouPanel({ view }: { view: StateView }) {
       {knowledge !== null && knowledge.seer_results.length > 0 && (
         <Fact label="Kết quả soi">
           <SeerResults results={knowledge.seer_results} directory={directory} />
+        </Fact>
+      )}
+      {knowledge !== null && knowledge.detective_results.length > 0 && (
+        <Fact label="Kết quả điều tra">
+          <DetectiveResults results={knowledge.detective_results} directory={directory} />
         </Fact>
       )}
       {knowledge !== null && knowledge.charmed.length > 0 && (
@@ -203,6 +225,11 @@ export function ModeratorBoard({ view }: { view: StateView }) {
         {board.seer_results.length > 0 && (
           <Fact label="Tiên tri đã soi">
             <SeerResults results={board.seer_results} directory={directory} />
+          </Fact>
+        )}
+        {board.detective_results.length > 0 && (
+          <Fact label="Thám tử đã điều tra">
+            <DetectiveResults results={board.detective_results} directory={directory} />
           </Fact>
         )}
         {board.charmed.length > 0 && (

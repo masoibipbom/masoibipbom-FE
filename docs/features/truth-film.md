@@ -19,7 +19,7 @@ Hết ván, mỗi máy tự chiếu lại diễn biến thật của ván ngay t
 `buildFilm(film, result)` biến dữ liệu thành danh sách cảnh (`FilmBeat`), mỗi cảnh có tên chương, ngày hay đêm, câu kể, đường nối, người được viền sáng và ai đã chết tới lúc đó. Thứ tự:
 
 1. Mở đầu: bầy Sói của ván, kèm Kẻ phản bội nếu có. Ván có Thợ săn người thì thêm cảnh nhận mục tiêu (`headhunter_target`), có đường nối `contract` màu hổ phách từ họ tới mục tiêu.
-2. Mỗi đêm: chat ban đêm, Cupid, Bảo vệ, Thợ săn quái thú đặt bẫy, Thợ săn nhắm ai, Sói, Phù thủy, Tiên tri, Kẻ thổi sáo, ai nghi ai, rồi kết quả lúc trời sáng (có cả Già làng bị cắn mà sống sót và gấu gầm, gấu gầm thì viền sáng Người nuôi gấu; bẫy nổ hay chặn đòn khác thì nói rõ cứu ai khỏi đòn gì).
+2. Mỗi đêm: chat ban đêm, Cupid, Bảo vệ, Thợ săn quái thú đặt bẫy, Thợ săn nhắm ai, Sói, Phù thủy, Tiên tri, Thám tử (`detective_check`, hai đường nối `detective` màu ánh trăng tới hai người bị điều tra, câu kể "Cùng phe" hoặc "Khác phe"), Kẻ thổi sáo, ai nghi ai, rồi kết quả lúc trời sáng (có cả Già làng bị cắn mà sống sót và gấu gầm, gấu gầm thì viền sáng Người nuôi gấu; bẫy nổ hay chặn đòn khác thì nói rõ cứu ai khỏi đòn gì).
 3. Mỗi ngày: chat, bỏ phiếu, người bị treo cổ (treo Già làng thì thêm câu "Làng treo nhầm Già làng, phe Dân mất năng lực tới hết ván.").
 4. Kết cục: phe thắng.
 
@@ -53,6 +53,6 @@ Các con số, màu đường nối và lời kể do Claude chọn.
 
 ## Kiểm thử
 
-- `film/build-film.test.ts`: thứ tự cảnh, lời kể, lúc chết, lúc hóa Sói, chương của câu chat, cắt bớt chat, Kẻ phản bội, Già làng sống sót, gấu gầm, treo Già làng, mục tiêu của Thợ săn người (bị treo, chết kiểu khác, bị treo khi Thợ săn người đã chết).
+- `film/build-film.test.ts`: thứ tự cảnh, lời kể, lúc chết, lúc hóa Sói, chương của câu chat, cắt bớt chat, Kẻ phản bội, Già làng sống sót, gấu gầm, treo Già làng, mục tiêu của Thợ săn người (bị treo, chết kiểu khác, bị treo khi Thợ săn người đã chết), Thám tử điều tra (sau Tiên tri, trước Kẻ thổi sáo, hai đường nối).
 - `film/film-store.test.ts`: hết phim, xem lại, bỏ qua.
 - `store/room-store.test.ts`: tự chiếu, kết nối lại, về phòng chờ.

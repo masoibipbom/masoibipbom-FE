@@ -1,5 +1,5 @@
 import { CHAT_TEXT } from '../chat/phrases'
-import { ALIGNMENT_TEXT, NO_WINNER_TEXT, WINNER_TEXT, roleName } from '../game/labels'
+import { ALIGNMENT_TEXT, NO_WINNER_TEXT, WINNER_TEXT, roleName, sameSideText } from '../game/labels'
 import { UNKNOWN_PLAYER } from '../game/players'
 import type { ChatPhrase } from '../protocol/generated/ChatPhrase'
 import type { DeathCauseView } from '../protocol/generated/DeathCauseView'
@@ -17,6 +17,7 @@ export type FilmLinkKind =
   | 'save'
   | 'poison'
   | 'seer'
+  | 'detective'
   | 'charm'
   | 'suspect'
   | 'vote'
@@ -218,6 +219,19 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     })
   }
 
+  const showDetective = (check: Entry<'night'>['detective_check']) => {
+    const detective = holder('detective')
+    if (detective === null || check === null) {
+      return
+    }
+    const [first, second] = check.targets
+    shoot({
+      caption: `Thám tử ${name(detective)} điều tra ${name(first)} và ${name(second)}: ${sameSideText(check.same_side)}.`,
+      links: check.targets.map((to) => ({ from: detective, to, kind: 'detective' })),
+      focus: [detective, first, second],
+    })
+  }
+
   const showCharm = (charmed: readonly string[]) => {
     const piper = holder('piper')
     if (piper === null || charmed.length === 0) {
@@ -338,6 +352,7 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       const verdict = ALIGNMENT_TEXT[check.alignment]
       act('seer', check.target, 'seer', `soi ${name(check.target)}: ${verdict}`)
     }
+    showDetective(entry.detective_check)
     showCharm(entry.charmed)
     showSuspicions(entry.suspicions)
     showDawn(entry)

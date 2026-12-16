@@ -47,6 +47,11 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     confirm: 'Soi',
     done: 'Đã soi. Chờ hết lượt…',
   },
+  detective_check: {
+    title: 'Chọn hai người để điều tra',
+    confirm: 'Điều tra',
+    done: 'Đã điều tra. Chờ hết lượt…',
+  },
   piper_charm: {
     title: 'Chọn người để mê hoặc',
     confirm: 'Mê hoặc',
@@ -73,6 +78,7 @@ export function isTargetAction(action: PromptActionView): action is TargetAction
 export function selectionLimit(action: TargetAction, charmCount = 1): number {
   switch (action) {
     case 'cupid_pair':
+    case 'detective_check':
       return 2
     case 'piper_charm':
       return charmCount
@@ -90,6 +96,7 @@ export function blockedTargets(
     case 'piper_charm':
       return new Set([youId, ...(knowledge?.charmed ?? [])])
     case 'hunter_aim':
+    case 'detective_check':
       return new Set([youId])
     case 'beast_hunter_trap':
       return new Set(knowledge?.trap_target ? [knowledge.trap_target] : [])
@@ -120,6 +127,10 @@ export function promptCommand(
     case 'cupid_pair':
       return first !== undefined && second !== undefined
         ? { type: 'cupid_pair', data: { a: first, b: second } }
+        : null
+    case 'detective_check':
+      return first !== undefined && second !== undefined
+        ? { type: 'detective_check', data: { targets: [first, second] } }
         : null
     case 'piper_charm':
       return selection.targets.length === limit

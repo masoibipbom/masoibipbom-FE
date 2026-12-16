@@ -61,4 +61,4 @@ Không có. Phần này chỉ đổi cách phục vụ file tĩnh; địa chỉ 
 
 ## Giới hạn
 
-- 14 video cutscene khoảng 82 MB nằm trong bản deploy và được tải trước ở phòng chờ; chưa đo băng thông Vercel tiêu tốn.
+- 15 video cutscene khoảng 86 MB nằm trong bản deploy và được tải trước ở phòng chờ; chưa đo băng thông Vercel tiêu tốn.

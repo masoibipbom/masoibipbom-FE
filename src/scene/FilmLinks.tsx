@@ -14,6 +14,7 @@ const LINK_COLORS: Readonly<Record<FilmLinkKind, PaletteKey>> = {
   save: 'moss',
   poison: 'amber',
   seer: 'moonlight',
+  detective: 'moonlight',
   charm: 'sunrise',
   suspect: 'dawn',
   vote: 'sunrise',

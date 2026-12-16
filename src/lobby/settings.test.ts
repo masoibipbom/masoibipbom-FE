@@ -52,6 +52,7 @@ describe('roleSetupText', () => {
     piper: false,
     beast_hunter: false,
     headhunter: false,
+    detective: false,
   }
 
   it('lists wolves, enabled specials and villagers', () => {
@@ -118,6 +119,15 @@ describe('roleSetupText', () => {
         { ...roles, headhunter: true },
       ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Thợ săn người · 1 Dân')
+  })
+
+  it('names Thám tử when it is enabled', () => {
+    expect(
+      roleSetupText(
+        { wolves: 1, max_wolves: 2, villagers: 1, valid: true },
+        { ...roles, detective: true },
+      ),
+    ).toBe('1 Sói · Tiên tri · Bảo vệ · Thám tử · 1 Dân')
   })
 })
 

@@ -20,6 +20,7 @@ export const ROLE_NAMES: Record<RoleView, string> = {
   piper: 'Kẻ thổi sáo',
   beast_hunter: 'Thợ săn quái thú',
   headhunter: 'Thợ săn người',
+  detective: 'Thám tử',
 }
 
 export const TURNED_ROLE_NAME = 'Bán sói (đã hóa Sói)'
@@ -55,6 +56,8 @@ export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
     'Bạn thuộc phe Dân. Mỗi đêm đặt bẫy lên một người, kể cả chính mình, để canh đêm sau. Sói cắn người có bẫy thì người đó sống và một Sói chết. Không được đặt cùng một người hai đêm liền.',
   headhunter:
     'Bạn chơi một mình, ban đêm không có hành động. Lừa cả làng treo cổ mục tiêu khi bạn còn sống: chỉ mình bạn thắng. Mục tiêu chết kiểu khác thì bạn về phe Dân.',
+  detective:
+    'Bạn thuộc phe Dân. Mỗi đêm chọn hai người khác còn sống để biết họ có cùng phe hay không. Gã hề, Kẻ thổi sáo và Thợ săn người chưa về phe Dân chơi một mình nên luôn khác phe với người khác.',
 }
 
 export const PHASE_TITLES: Record<PhaseKindView, string> = {
@@ -75,6 +78,7 @@ export const NIGHT_STEP_NAMES: Record<NightStepView, string> = {
   wolves: 'Sói',
   witch: 'Phù thủy',
   seer: 'Tiên tri',
+  detective: 'Thám tử',
   piper: 'Kẻ thổi sáo',
 }
 
@@ -101,4 +105,8 @@ export function phaseTitle(kind: PhaseKindView, night: number | null, step: Nigh
   }
   const head = night === null ? 'Đêm' : `Đêm ${night}`
   return step === null ? head : `${head} · lượt ${NIGHT_STEP_NAMES[step]}`
+}
+
+export function sameSideText(sameSide: boolean): string {
+  return sameSide ? 'Cùng phe' : 'Khác phe'
 }

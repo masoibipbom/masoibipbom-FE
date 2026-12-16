@@ -73,8 +73,18 @@ describe('promptCommand', () => {
     expect(charm(['a'], 1)).toEqual({ type: 'piper_charm', data: { targets: ['a'] } })
   })
 
+  it('Thám tử phải chọn đủ hai người và gửi cả hai trong targets', () => {
+    expect(promptCommand('detective_check', EMPTY_SELECTION)).toBeNull()
+    expect(promptCommand('detective_check', { targets: ['a'], save: false })).toBeNull()
+    expect(promptCommand('detective_check', { targets: ['a', 'b'], save: false })).toEqual({
+      type: 'detective_check',
+      data: { targets: ['a', 'b'] },
+    })
+  })
+
   it('Cupid chọn hai người, Kẻ thổi sáo theo charm_count; ready và vote không đi qua khung chọn mục tiêu', () => {
     expect(selectionLimit('cupid_pair')).toBe(2)
+    expect(selectionLimit('detective_check')).toBe(2)
     expect(selectionLimit('wolf_choose')).toBe(1)
     expect(selectionLimit('piper_charm', 2)).toBe(2)
     expect(selectionLimit('piper_charm', 1)).toBe(1)
@@ -99,6 +109,14 @@ describe('blockedTargets', () => {
     const knowledge = { ...NO_KNOWLEDGE, trap_target: 'a' }
     expect([...blockedTargets('beast_hunter_trap', 'me', knowledge)]).toEqual(['a'])
     expect(blockedTargets('beast_hunter_trap', 'me', NO_KNOWLEDGE).size).toBe(0)
+  })
+
+  it('Thám tử chỉ không chọn được chính mình', () => {
+    const knowledge = {
+      ...NO_KNOWLEDGE,
+      detective_results: [{ targets: ['a', 'b'] as [string, string], same_side: true }],
+    }
+    expect([...blockedTargets('detective_check', 'me', knowledge)]).toEqual(['me'])
   })
 
   it('vai khác không bị khóa ai', () => {
