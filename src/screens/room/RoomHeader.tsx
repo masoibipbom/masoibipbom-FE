@@ -1,5 +1,6 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useId, useState } from 'react'
 import { Button } from '../../components/Button'
+import { Collapse } from '../../components/Collapse'
 import { QrCode } from '../../components/QrCode'
 import { joinLink } from '../../lobby/validation'
 import styles from './RoomHeader.module.css'
@@ -13,6 +14,8 @@ type RoomHeaderProps = {
 }
 
 export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
+  const [open, setOpen] = useState(true)
+  const contentId = useId()
   const [share, setShare] = useState<ShareState>('idle')
   const [codeCopy, setCodeCopy] = useState<ShareState>('idle')
   const link = joinLink(window.location.origin, code)
@@ -62,47 +65,68 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
   }
 
   return (
-    <header className={invite ? `${styles.header} ${styles.withQr}` : styles.header}>
-      <div className={styles.codeBlock}>
-        <span className={styles.caption}>Mã phòng</span>
-        <span className={styles.codeRow}>
-          <span className={styles.code}>{code}</span>
-          <button
-            type="button"
-            className={codeCopy === 'copied' ? `${styles.copy} ${styles.copied}` : styles.copy}
-            aria-label={codeCopy === 'copied' ? 'Đã chép mã phòng' : `Chép mã phòng ${code}`}
-            onClick={copyCode}
-          >
-            {codeCopy === 'copied' ? <CheckIcon /> : <CopyIcon />}
-          </button>
-        </span>
-      </div>
-      <div className={styles.actions}>
-        {children}
-        {invite && (
-          <Button
-            variant="secondary"
-            size="sm"
-            className={share === 'copied' ? `${styles.invite} ${styles.copied}` : styles.invite}
-            aria-label={share === 'copied' ? 'Đã chép link mời' : 'Mời bạn vào phòng'}
-            title="Mời bạn vào phòng"
-            onClick={shareLink}
-          >
-            {share === 'copied' ? <CheckIcon /> : <InviteIcon />}
-          </Button>
-        )}
-      </div>
-      {invite && (
-        <div className={styles.qr}>
-          <QrCode value={link} label={`Mã QR vào phòng ${code}`} />
+    <header className={styles.header}>
+      <Collapse open={open} id={contentId}>
+        <div className={invite ? `${styles.content} ${styles.withQr}` : styles.content}>
+          <div className={styles.codeBlock}>
+            <span className={styles.caption}>Mã phòng</span>
+            <span className={styles.codeRow}>
+              <span className={styles.code}>{code}</span>
+              <button
+                type="button"
+                className={codeCopy === 'copied' ? `${styles.copy} ${styles.copied}` : styles.copy}
+                aria-label={codeCopy === 'copied' ? 'Đã chép mã phòng' : `Chép mã phòng ${code}`}
+                onClick={copyCode}
+              >
+                {codeCopy === 'copied' ? <CheckIcon /> : <CopyIcon />}
+              </button>
+            </span>
+          </div>
+          <div className={styles.actions}>
+            {children}
+            {invite && (
+              <Button
+                variant="secondary"
+                size="sm"
+                className={share === 'copied' ? `${styles.invite} ${styles.copied}` : styles.invite}
+                aria-label={share === 'copied' ? 'Đã chép link mời' : 'Mời bạn vào phòng'}
+                title="Mời bạn vào phòng"
+                onClick={shareLink}
+              >
+                {share === 'copied' ? <CheckIcon /> : <InviteIcon />}
+              </Button>
+            )}
+          </div>
+          {invite && (
+            <div className={styles.qr}>
+              <QrCode value={link} label={`Mã QR vào phòng ${code}`} />
+            </div>
+          )}
+          {codeCopy === 'failed' && (
+            <p className={styles.fallback}>
+              Máy không cho chép tự động. Chạm giữ mã phòng để chép tay.
+            </p>
+          )}
+          {share === 'failed' && <p className={styles.fallback}>{link}</p>}
         </div>
-      )}
-      {codeCopy === 'failed' && (
-        <p className={styles.fallback}>
-          Máy không cho chép tự động. Chạm giữ mã phòng để chép tay.
-        </p>
-      )}
-      {share === 'failed' && <p className={styles.fallback}>{link}</p>}
+      </Collapse>
+      <button
+        type="button"
+        className={open ? styles.handle : `${styles.handle} ${styles.closed}`}
+        aria-expanded={open}
+        aria-controls={contentId}
+        aria-label={open ? 'Thu bảng mã phòng lên' : `Mở bảng mã phòng ${code}`}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {!open && (
+          <span className={styles.summary}>
+            <span className={styles.caption}>Mã phòng</span>
+            <span className={styles.shortCode}>{code}</span>
+          </span>
+        )}
+        <span className={styles.grip} />
+        <span className={styles.toggle}>{open ? 'Thu lên' : 'Mở xuống'}</span>
+      </button>
     </header>
   )
 }

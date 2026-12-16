@@ -4,13 +4,14 @@
   flex-direction: column;
   gap: 0.75rem;
   max-width: none;
+  min-height: 0;
   max-height: 72dvh;
   padding: 1rem 1.3rem 1.3rem;
   transition: padding-bottom 0.28s ease;
 }
 
 .sheet[data-phase='role_reveal'] {
-  max-height: calc(100dvh - 10rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height: none;
 }
 
 .handle {

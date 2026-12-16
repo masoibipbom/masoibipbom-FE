@@ -3,7 +3,7 @@ import styles from './preload.module.css'
 
 const FONTS = [
   "600 1em 'Grenze Gotisch'",
-  "400 1em 'Kings'",
+  "500 1em 'Alegreya SC'",
   "700 1em 'Cormorant Unicase'",
   "400 1em 'Philosopher'",
   "700 1em 'Philosopher'",

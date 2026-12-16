@@ -30,13 +30,13 @@ Anh trai chọn bộ này ngày 2026-12-16, phong cách gothic và huyền bí.
 | Biến             | Font              | Dùng cho                                                                                               |
 | ---------------- | ----------------- | ------------------------------------------------------------------------------------------------------ |
 | `--font-heading` | Grenze Gotisch    | `Title`, `Heading`, tên pha trên sheet, câu hướng dẫn chọn người, mục trong luật vai, chữ trên video   |
-| `--font-label`   | Kings             | Nhãn ngắn kiểu viết tay: nhãn `Field`, "Mã phòng", tên nhóm cài đặt, dòng phụ của cuốn phim            |
+| `--font-label`   | Alegreya SC       | Nhãn ngắn: nhãn `Field`, "Mã phòng", tên nhóm cài đặt, dòng phụ của cuốn phim                          |
 | `--font-name`    | Cormorant Unicase | Nút và tên vai (thẻ bài, lưới thư viện, bảng hết ván, trên đầu nhân vật)                               |
 | `--font-body`    | Philosopher       | Mọi chữ còn lại, gồm ô nhập, mã phòng, nút `ghost` và **tên người chơi** (kể cả khi nằm trên nút chọn) |
 
 - Cormorant Unicase trộn dáng chữ hoa với chữ thường nên không dùng cho tên người chơi, để tên đọc đúng như người chơi gõ.
-- Kings là chữ viết tay, chỉ hợp với nhãn vài chữ; không dùng cho câu dài hay cỡ dưới 1rem.
-- Grenze Gotisch, Kings và Cormorant Unicase chỉ có một độ đậm trong repo, khai báo `font-weight: 400 700` để trình duyệt không tự làm đậm giả.
+- Alegreya SC là chữ hoa nhỏ, hợp với nhãn vài chữ. Anh trai chọn ngày 2026-12-16 thay cho Kings (viết tay), vì Kings khó đọc ở cỡ nhỏ.
+- Grenze Gotisch, Alegreya SC và Cormorant Unicase chỉ có một độ đậm trong repo, khai báo `font-weight: 400 700` để trình duyệt không tự làm đậm giả.
 - Không kèm bộ `latin-ext`: chữ của ngôn ngữ khác ngoài tiếng Việt và Tây Âu sẽ hiện bằng Georgia.
 
 ## Tên game
@@ -51,18 +51,18 @@ Anh trai chọn bộ này ngày 2026-12-16, phong cách gothic và huyền bí.
 
 ## Tài nguyên và giấy phép
 
-| File                                                                                           | Nguồn                                                                                                                                                     | Giấy phép                                  |
-| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `public/ui/{wood,stone,iron-frame,moss-wide,moss-small}.png`                                   | Claude vẽ bằng `node scripts/make-ui-textures.mjs`, màu lấy từ `tokens.css`                                                                               | Không dùng tài nguyên ngoài                |
-| `public/ui/panel-border.png`                                                                   | Kenney _Fantasy UI Borders_ 1.0, `panel-border-008.png`, phóng to 4 lần (192×192). **Không còn dùng** từ ngày 2026-12-16, giữ lại chờ anh trai quyết định | CC0 (`public/ui/License.txt`)              |
-| `public/ui/divider.png`                                                                        | Cùng pack, `PNG/Default/Divider Fade/divider-fade-004.png`, phóng to 4 lần (384×56)                                                                       | CC0                                        |
-| `public/game-title.webp`                                                                       | Anh trai tạo                                                                                                                                              | Của dự án                                  |
-| `public/fonts/{grenze-gotisch,kings,cormorant-unicase,philosopher}/*-{latin,vietnamese}.woff2` | Google Fonts, tải ngày 2026-12-16. Philosopher có hai độ đậm 400 và 700                                                                                   | SIL OFL 1.1 (`OFL.txt` trong từng thư mục) |
+| File                                                                                                 | Nguồn                                                                                                                                                     | Giấy phép                                  |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `public/ui/{wood,stone,iron-frame,moss-wide,moss-small}.png`                                         | Claude vẽ bằng `node scripts/make-ui-textures.mjs`, màu lấy từ `tokens.css`                                                                               | Không dùng tài nguyên ngoài                |
+| `public/ui/panel-border.png`                                                                         | Kenney _Fantasy UI Borders_ 1.0, `panel-border-008.png`, phóng to 4 lần (192×192). **Không còn dùng** từ ngày 2026-12-16, giữ lại chờ anh trai quyết định | CC0 (`public/ui/License.txt`)              |
+| `public/ui/divider.png`                                                                              | Cùng pack, `PNG/Default/Divider Fade/divider-fade-004.png`, phóng to 4 lần (384×56)                                                                       | CC0                                        |
+| `public/game-title.webp`                                                                             | Anh trai tạo                                                                                                                                              | Của dự án                                  |
+| `public/fonts/{grenze-gotisch,alegreya-sc,cormorant-unicase,philosopher}/*-{latin,vietnamese}.woff2` | Google Fonts, tải ngày 2026-12-16. Philosopher có hai độ đậm 400 và 700                                                                                   | SIL OFL 1.1 (`OFL.txt` trong từng thư mục) |
 
 - Anh trai tải pack Kenney tay ngày 2026-12-14 và chọn khung số 008 cùng thanh `divider-fade-004`. Chỉ chép 2 file này, không chép cả pack.
 - Sprite gốc chỉ 48×48 và 96×14 px. Ảnh được phóng to bằng nội suy láng giềng gần nhất để nét giữ sắc trên màn Retina. Thông số 9-slice (`32 / 12px`) tính theo ảnh đã phóng to.
 - Ảnh Kenney là nét trắng, chỉ dùng làm **mask**. Màu thật lấy từ token, nên đổi màu khung không cần sửa ảnh.
-- Tổng dung lượng font khoảng 152 KB (trước đây Texturina 99 KB), ảnh khoảng 3 KB.
+- Tổng dung lượng font khoảng 151 KB (trước đây Texturina 99 KB), ảnh khoảng 3 KB.
 
 ## Texture và độ dễ đọc
 

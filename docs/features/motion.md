@@ -2,7 +2,7 @@
 
 ## Mục đích
 
-Mọi phần mở ra hay thu lại trên giao diện đều có chuyển động, kể cả khi máy bật giảm chuyển động (`prefers-reduced-motion`). Anh trai yêu cầu ngày 2026-12-15 và chốt:
+Mọi phần mở ra hay thu lại trên giao diện đều có chuyển động, kể cả khi máy bật giảm chuyển động (`prefers-reduced-motion`). Anh trai yêu cầu ngày 2026-12-15 và chốt (bảng mã phòng trên đầu thêm ngày 2026-12-16, cũng dùng `Collapse`):
 
 - **Phạm vi:** 3 sheet và 2 lớp phủ. Sheet gồm bảng dưới của phòng chờ, sheet pha trong ván và phần "Xem chi tiết" trong sheet pha. Lớp phủ gồm lớp "Xem lại vai" và lớp QR. Lớp QR đã bỏ ngày 2026-12-15, khi mã QR chuyển lên đầu trang (xem [lobby.md](lobby.md#phòng-chờ)).
 - **Kiểu:** sheet trượt chiều cao và mờ dần; lớp phủ mờ dần, khung bên trong nhô lên.
@@ -56,10 +56,12 @@ Chưa có test tự động vì môi trường Vitest chưa có DOM. Ngày 2026-
 
 Ngày 2026-12-16, Claude thử chuyển trang chủ ↔ thư viện vai trong trình duyệt của app Claude, khổ 390×664. Cửa sổ lúc đó bị che nên nhịp GSAP được chạy bằng `setInterval` để lấy mẫu độ mờ: trang cũ mờ dần rồi đổi trang sau khoảng 0,2 giây, các khối của trang mới lần lượt lên 1, hết thuộc tính inline. Chưa xem bằng mắt độ mượt thật.
 
+Cùng ngày, bảng mã phòng ở khổ 390×844 (nhịp GSAP cũng chạy bằng `setInterval`): khi thu, chiều cao đi 213 → 195 → 149 → 106 → 92px; khi mở, đi 92 → 179 → 210 → 213px. Chưa xem bằng mắt độ mượt thật.
+
 **Chưa thử trên iPhone thật.**
 
 ## Giới hạn
 
 - Hiệu ứng chạy cả khi người dùng bật giảm chuyển động, theo yêu cầu của anh trai. Người nhạy cảm với chuyển động vẫn thấy hiệu ứng.
-- Bảng dưới chỉ mở và thu bằng chạm, chưa kéo bằng tay.
+- Bảng mã phòng và bảng dưới chỉ mở và thu bằng chạm, chưa kéo bằng tay.
 - Mỗi lần mở, GSAP đo chiều cao bằng cách đọc layout. Với các sheet hiện có thì không đáng kể; chưa đo trên iPhone.

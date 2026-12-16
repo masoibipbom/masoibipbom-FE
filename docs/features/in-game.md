@@ -23,7 +23,7 @@ FE chỉ hiển thị `state` và gửi lệnh; mọi kiểm tra luật (mục t
 | Thẻ vai                  | Tên vai + mô tả ngắn do FE viết; Sói thấy đồng đội                                                                      |
 | Người chết trong cảnh 3D | Phát hoạt ảnh `die` rồi giữ khung cuối                                                                                  |
 | Ngày/đêm                 | Đêm: `lobby`, `role_reveal`, `night`. Ngày: `dawn`, `hunter_shot`, `discussion`, `vote`, `game_over`                    |
-| Bố cục                   | Giống phòng chờ: thanh mã phòng trên cùng, cảnh 3D ở giữa, sheet đá phía dưới                                           |
+| Bố cục                   | Giống phòng chờ: thanh mã phòng trên cùng (thu lên được), cảnh 3D ở giữa, sheet đá phía dưới                            |
 | Quản trò đứng ngoài      | Thấy đủ bảng `moderator`                                                                                                |
 | Kết thúc ván             | Xác nhận 2 bước                                                                                                         |
 
