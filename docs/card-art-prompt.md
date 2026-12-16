@@ -3,7 +3,7 @@
 Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 12 vai, tổng 13 ảnh). Anh trai chốt ngày 2026-12-14:
 
 - Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
-- **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Texturina của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
+- **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Cormorant Unicase của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
 - Claude soạn prompt dưới đây. Prompt dùng cùng bảng màu và cùng thế giới với video cutscene ([../../masoibipbom-BE/docs/cutscene-prompt.md](../../masoibipbom-BE/docs/cutscene-prompt.md)), nhưng vẽ theo kiểu tranh sơn dầu cổ trên giấy da như lá bài tarot cũ, để thẻ trông cổ xưa.
 
 **Trạng thái (2026-12-14):** đủ 9 ảnh trong `public/cards/`. Anh trai tạo ảnh PNG 1664×2496. Claude thu nhỏ về 1024×1536 và nén WebP bằng bộ mã hóa canvas của trình duyệt trong app Claude (`createImageBitmap` với `resizeQuality: "high"`, rồi `toBlob("image/webp")`), bắt đầu ở chất lượng 0,85 và giảm 0,05 mỗi lần cho tới khi file dưới 300 KB. Kết quả: 0,85 cho 6 lá; 0,8 cho `werewolf`, `seer`; 0,75 cho `back`. Mỗi file 241–298 KB, tổng khoảng 2,5 MB. Bản PNG gốc được chuyển ra ngoài repo, sang thư mục `card-art-goc/` cạnh hai repo, để không bị đưa lên Vercel. Góc dưới bên phải mỗi ảnh có dấu ngôi sao 4 cánh nhỏ, có vẻ là watermark của công cụ tạo ảnh, trái với checklist ở mục 6. Ở mặt trước dấu này nằm trong dải tên nên bị phủ tối một phần; ở mặt sau dấu mờ nằm sát khung viền. Anh trai chốt ngày 2026-12-14: giữ nguyên dấu này.

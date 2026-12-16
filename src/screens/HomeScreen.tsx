@@ -4,8 +4,9 @@ import { credentialStore, roomsApi } from '../app/services'
 import { CornerSoundToggle } from '../audio/SoundToggle'
 import { Button } from '../components/Button'
 import { Field } from '../components/Field'
+import { GameTitle } from '../components/GameTitle'
 import { Panel, Screen } from '../components/Screen'
-import { Heading, Title } from '../components/Title'
+import { Heading } from '../components/Title'
 import { httpFailureText } from '../lobby/messages'
 import { checkNickname, nicknameProblemText, normalizeRoomCode } from '../lobby/validation'
 import { BookIcon } from './roles/BookIcon'
@@ -59,8 +60,7 @@ export function HomeScreen() {
     <Screen>
       <CornerSoundToggle />
       <header className={styles.brand}>
-        <img className={styles.logo} src="/logo.png" alt="" width={96} height={96} />
-        <Title>Ma Sói Bịp Bợm</Title>
+        <GameTitle />
       </header>
 
       <Panel>

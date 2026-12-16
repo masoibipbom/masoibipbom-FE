@@ -72,6 +72,7 @@
 
 .role {
   color: var(--color-mist);
+  font-family: var(--font-name);
   font-weight: 400;
 }
 

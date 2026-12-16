@@ -5,9 +5,9 @@ export const NAME_BAND = 0.26
 export const CARD_HEIGHT = 3
 export const CAMERA_FOV = 32
 export const CAMERA_DISTANCE = 6
-export const TITLE_HEIGHT = 0.11
+export const TITLE_HEIGHT = 0.12
 export const TITLE_RAISE = 0.015
-export const TITLE_FULL_SIZE_CHARS = 9.8
+export const TITLE_FULL_SIZE_CHARS = 9.2
 export const TITLE_DELAY_SECS = FLIP_SECS * 0.7
 
 export type TitleLayout = {

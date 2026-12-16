@@ -127,5 +127,7 @@
 .boardTitle {
   margin: 0;
   color: var(--color-sunrise);
+  font-family: var(--font-heading);
   font-weight: 700;
+  font-size: 1.3rem;
 }

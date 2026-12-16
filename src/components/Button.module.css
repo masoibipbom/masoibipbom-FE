@@ -25,8 +25,8 @@
     0 var(--stone-depth) 0 var(--color-stone-dark),
     0 calc(var(--stone-depth) + 3px) 12px color-mix(in srgb, var(--color-night) 70%, transparent);
   color: var(--color-moonlight);
-  font-family: inherit;
-  font-size: 1.1rem;
+  font-family: var(--font-name);
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.03em;
   line-height: 1.2;
@@ -118,7 +118,10 @@
   background: transparent;
   box-shadow: none;
   color: var(--color-moonlight);
-  font-size: 1rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  white-space: nowrap;
   text-decoration: underline dotted;
   text-underline-offset: 0.3em;
   text-shadow: none;
@@ -136,7 +139,8 @@
 .sm {
   min-height: 2.75rem;
   padding: 0.45rem 0.8rem 0.4rem;
-  font-size: 0.95rem;
+  font-family: var(--font-name);
+  font-size: 1.05rem;
 }
 
 .sm::before {

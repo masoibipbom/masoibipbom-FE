@@ -1,0 +1,49 @@
+.title {
+  position: relative;
+  width: min(100%, 22rem, max(13rem, 27svh));
+  margin: 0;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--color-night) 80%, transparent));
+}
+
+.glint {
+  position: absolute;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle,
+    white 12%,
+    color-mix(in srgb, var(--color-sunrise) 60%, white) 45%,
+    var(--color-sunrise)
+  );
+  clip-path: polygon(50% 0, 55% 45%, 100% 50%, 55% 55%, 50% 100%, 45% 55%, 0 50%, 45% 45%);
+  opacity: 0;
+  pointer-events: none;
+  translate: -50% -50%;
+  animation: glint 4.2s ease-in-out infinite;
+}
+
+@keyframes glint {
+  0%,
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+
+  14% {
+    opacity: 1;
+    transform: scale(1) rotate(40deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glint {
+    animation: none;
+    opacity: 0.8;
+  }
+}

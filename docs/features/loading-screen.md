@@ -24,7 +24,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 | Loại                                                                             | Số lượng | Cách tải                                            |
 | -------------------------------------------------------------------------------- | -------- | --------------------------------------------------- |
-| Font Texturina 400 và 700, có chữ tiếng Việt                                     | 1        | `document.fonts.load`                               |
+| Bốn font của game (5 kiểu), có chữ tiếng Việt                                    | 1        | `document.fonts.load`                               |
 | Model làng `public/models/town/*.glb` (`VILLAGE_MODELS`)                         | 15       | `fetch` rồi đọc hết thân                            |
 | Model rừng `public/models/forest/*.glb` (`FOREST_MODELS`)                        | 12       | như trên                                            |
 | Model nhân vật `public/models/characters/*.glb` (`CHARACTER_MODELS`)             | 13       | như trên                                            |

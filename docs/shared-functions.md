@@ -27,7 +27,7 @@
 | `--color-stone-dark` | `#262923` | Viền, cạnh dày và rãnh của đá           |
 | `--color-daylight`   | `#FFE27A` | Đường nối của Bảo vệ trong cuốn phim 3D |
 
-`--font-game` là font duy nhất của app (Texturina, dự phòng Georgia/serif). `global.css` gán nó cho `body` và cho `button`, `input`, `select`, `textarea` kế thừa. Font khai báo trong [src/styles/fonts.css](../src/styles/fonts.css).
+Bốn biến font: `--font-heading` (tiêu đề), `--font-label` (nhãn ngắn), `--font-name` (nút, tên vai), `--font-body` (còn lại, gồm tên người chơi). `global.css` gán `--font-body` cho `body`; `button`, `input`, `select`, `textarea` kế thừa. Font khai báo trong [src/styles/fonts.css](../src/styles/fonts.css), quy tắc chọn font ở [features/stone-ui.md](features/stone-ui.md#font-chữ).
 
 `palette.ts` của cảnh 3D đọc 10 màu đầu cùng `stone`, `stone-dark`, `moss`, `moss-deep`, `daylight`.
 
@@ -132,6 +132,7 @@ Phong cách chung và nguồn ảnh, font: [features/stone-ui.md](features/stone
 - **`Field`**: nhãn + ô nhập kiểu rãnh khắc + dòng lỗi (`aria-invalid` làm viền đỏ, `aria-describedby`). Cỡ chữ 16px để Safari iOS không tự phóng to khi chạm. **`ErrorText`**: dòng lỗi `role="alert"`, không hiện gì khi `null`.
 - **`Screen`**: khung màn hình nổi trên cảnh 3D, có lề safe area; `align` `center` | `stretch`. **`Panel`**: tấm gỗ sẫm nẹp sắt, nền đặc, đặt lại `--color-mist` sáng hơn cho nội dung bên trong. Khối khác muốn cùng kiểu thì dùng `composes: panel from '…/components/Screen.module.css'` rồi chỉnh `padding`, `max-width` (như `Lobby`, `RoomHeader`). Nội dung cần cách mép ít nhất khoảng 1.2rem để không đè lên khung.
 - **`Mascot({pose})`** ([Mascot.tsx](../src/components/Mascot.tsx)): ảnh sói `public/mascot/{lost,error,rotate}.webp`, rộng tối đa 12rem, căn giữa, `alt` rỗng.
+- **`GameTitle({className?})`** ([GameTitle.tsx](../src/components/GameTitle.tsx)): ảnh tên game kèm tia lấp lánh, là thẻ `h1`. Dùng ở `HomeScreen` và `CoverScreen`, xem [features/stone-ui.md](features/stone-ui.md#tên-game).
 - **`Title`** (`h1`) và **`Heading`** (`h2`), file [Title.tsx](../src/components/Title.tsx): tiêu đề có thanh phân cách hai bên, nhận `children` và `className`. Cả hai giữ chữ trên một dòng, thanh phân cách tự co khi màn hẹp; tiêu đề dài thì nơi dùng phải tự giảm cỡ chữ (như `EndNotice`, cỡ chữ theo bề ngang màn hình).
 - **`QrCode({value, label})`**: dùng `encode` của `uqr` (mức sửa lỗi M, viền 2 ô) rồi vẽ SVG, màu lấy từ biến CSS. Màu nền sáng đổi được qua biến `--qr-light` đặt ở phần tử cha (mặc định `--color-moonlight`).
 - **`SkullIcon`** ([SkullIcon.tsx](../src/components/SkullIcon.tsx)): icon đầu lâu màu đỏ mờ, có `aria-label` "Đã chết". Dùng thay chữ "Đã chết" trong danh sách người chơi.

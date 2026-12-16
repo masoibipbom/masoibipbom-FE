@@ -13,7 +13,7 @@ body {
   min-height: 100dvh;
   background: var(--color-night);
   color: var(--color-moonlight);
-  font-family: var(--font-game);
+  font-family: var(--font-body);
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;

@@ -1,6 +1,13 @@
 import type { AssetLoaders } from './preload'
 import styles from './preload.module.css'
 
+const FONTS = [
+  "600 1em 'Grenze Gotisch'",
+  "400 1em 'Kings'",
+  "700 1em 'Cormorant Unicase'",
+  "400 1em 'Philosopher'",
+  "700 1em 'Philosopher'",
+]
 const FONT_SAMPLE = 'Ma Sói Bịp Bợm ẮẰẲẴẶ ữựừ'
 const kept = new Map<string, HTMLVideoElement>()
 let holder: HTMLDivElement | null = null
@@ -42,11 +49,7 @@ function loadVideo(url: string): Promise<void> {
 }
 
 export const browserLoaders: AssetLoaders = {
-  fonts: () =>
-    Promise.all([
-      document.fonts.load(`400 1em Texturina`, FONT_SAMPLE),
-      document.fonts.load(`700 1em Texturina`, FONT_SAMPLE),
-    ]),
+  fonts: () => Promise.all(FONTS.map((font) => document.fonts.load(font, FONT_SAMPLE))),
   file: (url) => fetch(url).then((response) => response.arrayBuffer()),
   video: loadVideo,
 }

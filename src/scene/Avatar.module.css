@@ -48,7 +48,8 @@
   left: 50%;
   padding-top: 0.15rem;
   color: var(--color-sunrise);
-  font-size: 0.7rem;
+  font-family: var(--font-name);
+  font-size: 0.8rem;
   font-weight: 700;
   text-shadow:
     0 0 0.3em var(--color-night),

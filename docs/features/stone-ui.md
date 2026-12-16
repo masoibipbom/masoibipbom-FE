@@ -4,7 +4,7 @@
 
 ## Mục đích
 
-Cho mọi màn hình 2D dùng chung một phong cách hợp với game. Nút là phiến đá cổ phủ rêu, khối nội dung là tấm gỗ sẫm nẹp sắt (anh trai chốt ngày 2026-12-16, áp dụng toàn bộ game, nền đặc), tiêu đề có thanh phân cách hai bên. Toàn app dùng một font là Texturina. Anh trai chốt các lựa chọn này ngày 2026-12-14.
+Cho mọi màn hình 2D dùng chung một phong cách hợp với game. Nút là phiến đá cổ phủ rêu, khối nội dung là tấm gỗ sẫm nẹp sắt (anh trai chốt ngày 2026-12-16, áp dụng toàn bộ game, nền đặc), tiêu đề có thanh phân cách hai bên. Chữ dùng bốn font theo nhiệm vụ, xem [Font chữ](#font-chữ). Anh trai chốt nút và tiêu đề ngày 2026-12-14, bốn font ngày 2026-12-16 (trước đó toàn app dùng Texturina).
 
 Đây là phần thuần giao diện: không dùng message WebSocket nào và không đổi hành vi của màn hình.
 
@@ -17,25 +17,52 @@ Cách dùng chi tiết nằm ở [shared-functions.md](../shared-functions.md), 
 | `Button`                          | Phiến đá sần viền mấp mô, rêu trên mép (`::before`), chữ khắc. Vùng sau chữ được làm tối. Bấm thì lún 3px. `aria-pressed="true"` giữ trạng thái lún, chữ sáng hổ phách |
 | `Panel`                           | Ván gỗ sẫm phủ lớp tối, nẹp sắt bốn cạnh và tấm ốp góc có đinh tán (`::before` với `border-image`)                                                                     |
 | `Field`                           | Rãnh khoét lõm vào gỗ. Viền đỏ sói khi `aria-invalid`                                                                                                                  |
-| `Title`, `Heading`                | Chữ Texturina đậm, hai bên là thanh phân cách Kenney (bên phải lật ngược)                                                                                              |
+| `Title`, `Heading`                | Chữ `--font-heading`, hai bên là thanh phân cách Kenney (bên phải lật ngược)                                                                                           |
 | Sheet phòng chờ, thanh mã phòng   | Dùng lại kiểu `Panel` bằng `composes: panel from '…/Screen.module.css'`                                                                                                |
 | Công tắc, nhãn người chơi, banner | Rãnh đá, nền đá, màu lấy từ token đá rêu                                                                                                                               |
 
-Bảng màu: `--color-moss`, `--color-moss-deep`, `--color-stone` và `--color-stone-dark` thêm vào `tokens.css`. Font: `--font-game`.
+Bảng màu: `--color-moss`, `--color-moss-deep`, `--color-stone` và `--color-stone-dark` thêm vào `tokens.css`. Font: `--font-heading`, `--font-label`, `--font-name`, `--font-body`.
+
+## Font chữ
+
+Anh trai chọn bộ này ngày 2026-12-16, phong cách gothic và huyền bí.
+
+| Biến             | Font              | Dùng cho                                                                                               |
+| ---------------- | ----------------- | ------------------------------------------------------------------------------------------------------ |
+| `--font-heading` | Grenze Gotisch    | `Title`, `Heading`, tên pha trên sheet, câu hướng dẫn chọn người, mục trong luật vai, chữ trên video   |
+| `--font-label`   | Kings             | Nhãn ngắn kiểu viết tay: nhãn `Field`, "Mã phòng", tên nhóm cài đặt, dòng phụ của cuốn phim            |
+| `--font-name`    | Cormorant Unicase | Nút và tên vai (thẻ bài, lưới thư viện, bảng hết ván, trên đầu nhân vật)                               |
+| `--font-body`    | Philosopher       | Mọi chữ còn lại, gồm ô nhập, mã phòng, nút `ghost` và **tên người chơi** (kể cả khi nằm trên nút chọn) |
+
+- Cormorant Unicase trộn dáng chữ hoa với chữ thường nên không dùng cho tên người chơi, để tên đọc đúng như người chơi gõ.
+- Kings là chữ viết tay, chỉ hợp với nhãn vài chữ; không dùng cho câu dài hay cỡ dưới 1rem.
+- Grenze Gotisch, Kings và Cormorant Unicase chỉ có một độ đậm trong repo, khai báo `font-weight: 400 700` để trình duyệt không tự làm đậm giả.
+- Không kèm bộ `latin-ext`: chữ của ngôn ngữ khác ngoài tiếng Việt và Tây Âu sẽ hiện bằng Georgia.
+
+## Tên game
+
+`GameTitle` ([GameTitle.tsx](../../src/components/GameTitle.tsx)) dùng ở trang chủ và màn bìa. Tên game là **ảnh anh trai tạo** ngày 2026-12-16, kiểu huy hiệu tarot thiên văn.
+
+- **File:** `public/game-title.webp`, 900×1045, 209 KB. Bản gốc là `scripts/logo/game-title.png` (1254×1254, 2,4 MB), không đưa vào bản build.
+- **Cách chuyển:** Claude xóa các điểm gần như trong suốt (alpha dưới 24/255, trong đó có nhiễu màu đỏ quanh viền), cắt sát huy hiệu, thu nhỏ rồi nén WebP chất lượng 0,86 bằng canvas của Chrome. Chưa có script trong repo; đổi ảnh thì làm lại các bước này.
+- **Lấp lánh:** 7 tia sáng là `<span>` nằm trên ảnh, chỉ đổi `opacity` và `transform` bằng CSS. Máy bật `prefers-reduced-motion` thì tia đứng yên.
+- **Cỡ:** rộng theo chiều cao màn (`27svh`, ít nhất 13rem) để trang chủ vừa một màn ở 390×844.
+- `alt` của ảnh là "Ma Sói Bịp Bợm" nên trình đọc màn hình vẫn đọc được `h1`.
 
 ## Tài nguyên và giấy phép
 
-| File                                                                  | Nguồn                                                                                                                                                     | Giấy phép                                      |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `public/ui/{wood,stone,iron-frame,moss-wide,moss-small}.png`          | Claude vẽ bằng `node scripts/make-ui-textures.mjs`, màu lấy từ `tokens.css`                                                                               | Không dùng tài nguyên ngoài                    |
-| `public/ui/panel-border.png`                                          | Kenney _Fantasy UI Borders_ 1.0, `panel-border-008.png`, phóng to 4 lần (192×192). **Không còn dùng** từ ngày 2026-12-16, giữ lại chờ anh trai quyết định | CC0 (`public/ui/License.txt`)                  |
-| `public/ui/divider.png`                                               | Cùng pack, `PNG/Default/Divider Fade/divider-fade-004.png`, phóng to 4 lần (384×56)                                                                       | CC0                                            |
-| `public/fonts/texturina/texturina-{latin,latin-ext,vietnamese}.woff2` | Texturina (Omnibus-Type) tải từ Google Fonts, trục `wght` 400–700, chia theo `unicode-range`                                                              | SIL OFL 1.1 (`public/fonts/texturina/OFL.txt`) |
+| File                                                                                           | Nguồn                                                                                                                                                     | Giấy phép                                  |
+| ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `public/ui/{wood,stone,iron-frame,moss-wide,moss-small}.png`                                   | Claude vẽ bằng `node scripts/make-ui-textures.mjs`, màu lấy từ `tokens.css`                                                                               | Không dùng tài nguyên ngoài                |
+| `public/ui/panel-border.png`                                                                   | Kenney _Fantasy UI Borders_ 1.0, `panel-border-008.png`, phóng to 4 lần (192×192). **Không còn dùng** từ ngày 2026-12-16, giữ lại chờ anh trai quyết định | CC0 (`public/ui/License.txt`)              |
+| `public/ui/divider.png`                                                                        | Cùng pack, `PNG/Default/Divider Fade/divider-fade-004.png`, phóng to 4 lần (384×56)                                                                       | CC0                                        |
+| `public/game-title.webp`                                                                       | Anh trai tạo                                                                                                                                              | Của dự án                                  |
+| `public/fonts/{grenze-gotisch,kings,cormorant-unicase,philosopher}/*-{latin,vietnamese}.woff2` | Google Fonts, tải ngày 2026-12-16. Philosopher có hai độ đậm 400 và 700                                                                                   | SIL OFL 1.1 (`OFL.txt` trong từng thư mục) |
 
 - Anh trai tải pack Kenney tay ngày 2026-12-14 và chọn khung số 008 cùng thanh `divider-fade-004`. Chỉ chép 2 file này, không chép cả pack.
 - Sprite gốc chỉ 48×48 và 96×14 px. Ảnh được phóng to bằng nội suy láng giềng gần nhất để nét giữ sắc trên màn Retina. Thông số 9-slice (`32 / 12px`) tính theo ảnh đã phóng to.
 - Ảnh Kenney là nét trắng, chỉ dùng làm **mask**. Màu thật lấy từ token, nên đổi màu khung không cần sửa ảnh.
-- Tổng dung lượng font khoảng 99 KB, ảnh khoảng 3 KB.
+- Tổng dung lượng font khoảng 152 KB (trước đây Texturina 99 KB), ảnh khoảng 3 KB.
 
 ## Texture và độ dễ đọc
 
@@ -61,6 +88,7 @@ Bảng màu: `--color-moss`, `--color-moss-deep`, `--color-stone` và `--color-s
 
 ## Kiểm thử
 
+- Ngày 2026-12-16, sau khi đổi font và tên game, đã xem trong trình duyệt của app Claude: bìa, trang chủ, thư viện vai và chi tiết vai ở 390×844; phòng chờ (danh sách, cài đặt), xem vai, lượt Sói, bỏ phiếu, hết ván ở 360×640 với dữ liệu giả. Chưa xem lại cuốn phim, `JoinScreen`, `EndNotice` và chữ trên video với font mới. Tỉ lệ tương phản ở trên chưa đo lại.
 - Ngày 2026-12-16 đã xem: trang chủ, phòng chờ (sheet đóng và mở), lượt Sói, bỏ phiếu, hết ván, xem lại vai, thư viện vai, chat mẫu, cuốn phim, màn lỗi kết nối.
 - Thay đổi thuần giao diện nên không có unit test mới. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` đều qua.
 - Đã xem bằng Chrome trong Claude (khổ 375 và 390 px) các màn: màn chính, phòng chờ có sheet mở, bảng cài đặt (chip quản trò, nút +/−, công tắc), thanh mã phòng. Chưa xem `JoinScreen` và `EndNotice` sau khi đổi. Lớp QR làm lại theo chủ đề ngày 2026-12-14 rồi bỏ ngày 2026-12-15; mã QR nay nằm ở đầu trang phòng chờ, xem [lobby.md](lobby.md).

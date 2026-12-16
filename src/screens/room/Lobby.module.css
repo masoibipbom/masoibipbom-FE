@@ -38,6 +38,12 @@
   gap: 0.15rem;
 }
 
+.summary strong {
+  font-family: var(--font-heading);
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
 .roles {
   color: var(--color-mist);
   font-size: 0.85rem;

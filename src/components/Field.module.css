@@ -5,7 +5,8 @@
 }
 
 .label {
-  font-size: 0.85rem;
+  font-family: var(--font-label);
+  font-size: 1.1rem;
   color: var(--color-mist);
 }
 

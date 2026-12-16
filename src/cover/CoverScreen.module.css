@@ -36,12 +36,13 @@
   pointer-events: none;
 }
 
-.title {
+.cover .title {
   z-index: 1;
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 8dvh);
   right: 1rem;
+  bottom: calc(env(safe-area-inset-bottom) + 10dvh + 2.75rem);
   left: 1rem;
+  margin-inline: auto;
 }
 
 .logo {
@@ -76,7 +77,8 @@
 }
 
 .hint {
-  font-size: 1.25rem;
+  font-family: var(--font-name);
+  font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-shadow:

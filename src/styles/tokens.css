@@ -16,5 +16,8 @@
   --color-stone-dark: #262923;
   --color-daylight: #ffe27a;
 
-  --font-game: 'Texturina', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Grenze Gotisch', Georgia, 'Times New Roman', serif;
+  --font-label: 'Kings', 'Philosopher', Georgia, serif;
+  --font-name: 'Cormorant Unicase', Georgia, 'Times New Roman', serif;
+  --font-body: 'Philosopher', Georgia, 'Times New Roman', serif;
 }

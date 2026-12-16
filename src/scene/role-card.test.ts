@@ -61,6 +61,6 @@ describe('titleScale', () => {
   it('giữ nguyên tên ngắn và thu nhỏ tên dài', () => {
     expect(titleScale('Sói')).toBe(1)
     expect(titleScale('Phù thủy')).toBe(1)
-    expect(titleScale('Người nuôi gấu')).toBeCloseTo(0.7)
+    expect(titleScale('Người nuôi gấu')).toBeCloseTo(0.66)
   })
 })

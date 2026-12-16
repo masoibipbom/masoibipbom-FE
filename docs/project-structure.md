@@ -23,7 +23,8 @@
 │   ├── favicon-32.png     # icon tab, cắt sát đầu Sói và mặt nạ của logo3.png
 │   ├── favicon-192.png    # icon tab độ phân giải cao, cùng vùng cắt
 │   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, huy hiệu trên nền xanh đêm
-│   ├── fonts/texturina/   # font Texturina (OFL) tự host, xem features/stone-ui.md
+│   ├── fonts/             # 4 font OFL tự host, mỗi font một thư mục, xem features/stone-ui.md#font-chữ
+│   ├── game-title.webp    # tên game dạng huy hiệu, từ scripts/logo/game-title.png
 │   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md
 │   ├── cutscenes/         # 13 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
@@ -35,7 +36,7 @@
 │       ├── forest/        #   Mini Forest: thông, lều, chòi, cầu, cờ, đá bờ sông, thảm cỏ
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh
 ├── scripts/
-│   ├── logo/              # logo gốc anh trai tạo (logo3.png), chỉ make-icons.ps1 dùng
+│   ├── logo/              # ảnh gốc anh trai tạo: logo3.png (make-icons.ps1 dùng), game-title.png (tên game)
 │   ├── make-icons.ps1     # tạo lại logo và các icon trong public/ từ logo3.png (Windows PowerShell)
 │   ├── make-ui-textures.mjs # vẽ lại texture khung và nút trong public/ui/ (node)
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
@@ -75,7 +76,7 @@
     ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
     ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha
-    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, QrCode, SkullIcon, Mascot, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
+    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, GameTitle, QrCode, SkullIcon, Mascot, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
@@ -86,7 +87,7 @@
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)
-        ├── fonts.css      # @font-face của Texturina, chia theo unicode-range
+        ├── fonts.css      # @font-face của 4 font, chia theo unicode-range
         └── global.css     # reset tối thiểu, nền đêm, chữ màu trăng, font chung, touch-action: manipulation
 ```
 

@@ -12,7 +12,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Kết nối phòng](docs/features/room-connection.md): HTTP, WebSocket, store
   - [Vào phòng và phòng chờ](docs/features/lobby.md)
   - [Cảnh làng 3D](docs/features/village-scene.md): model Kenney CC0, bố trí, hiệu năng
-  - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, font Texturina
+  - [Giao diện đá rêu](docs/features/stone-ui.md): nút, khung, tiêu đề, tên game, bốn font chữ
   - [Ảnh bìa và chặn màn hình ngang](docs/features/cover.md): chạm để vào, bật tiếng, nhắc cầm dọc máy
   - [Màn hình tải asset khi vào phòng](docs/features/loading-screen.md): tiến độ, nút Vào luôn, tải video tới mốc phát được
   - [Màn hình trong ván và cutscene](docs/features/in-game.md)

@@ -83,7 +83,8 @@
 .caption {
   margin: 0;
   color: var(--color-mist);
-  font-size: 0.8rem;
+  font-family: var(--font-label);
+  font-size: 1.05rem;
 }
 
 .code {
@@ -133,6 +134,6 @@
   }
 
   .code {
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
   }
 }

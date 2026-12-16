@@ -4,7 +4,9 @@ Anh trai yêu cầu và duyệt plan ngày 2026-12-15.
 
 ## Ảnh bìa
 
-Bìa kín màn hiện khi mở game: ảnh `public/cover.webp`, tên game và dòng "Chạm để vào làng". Chữ do app vẽ, không nằm trong ảnh.
+Tên game nằm ở nửa dưới, ngay trên dòng "Chạm để vào làng", để không che mặt Sói trong ảnh (đổi ngày 2026-12-16; trước đó ở trên cùng). Dùng `GameTitle`, xem [stone-ui.md](stone-ui.md#tên-game).
+
+Bìa kín màn hiện khi mở game: ảnh `public/cover.webp`, tên game (ảnh riêng) và dòng "Chạm để vào làng". Cả hai đều không nằm trong ảnh bìa.
 
 `public/cover.webp` là **WebP động lặp vô hạn** (720×1280, 43 khung, 12,5 khung/giây, 2,9 MB), làm từ video 4 giây anh trai tạo. Đang chạy thử, anh trai chưa chốt bìa động hay bìa tĩnh. Nguồn ảnh, bản tĩnh và prompt: [cover-prompt.md](../cover-prompt.md).
 
