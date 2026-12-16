@@ -11,12 +11,12 @@ export type VillagePath = {
 export type PathPose = PathPoint & { readonly heading: number }
 
 export const PATH_HALF_WIDTH = 0.75
-const DOOR_DISTANCE = 1.65
+const DOOR_DISTANCE = 1.75
 const OUTWARD_SWING = 1.5
 const INWARD_RADIUS = 6.5
 const FRONT_RADII = [6.9, 10.6, 7.2, 10.3, 6.8]
 const SAMPLES = 280
-const ROUNDING_PASSES = 3
+const ROUNDING_PASSES = 14
 const ROUNDING_REACH = 2
 const CAMERA_SIDE = Math.PI / 2
 const TURN = Math.PI * 2
