@@ -21,6 +21,8 @@ export const ROLE_NAMES: Record<RoleView, string> = {
   beast_hunter: 'Thợ săn quái thú',
   headhunter: 'Thợ săn người',
   detective: 'Thám tử',
+  wolf_shaman: 'Sói Pháp Sư',
+  alpha_wolf: 'Sói Đầu Đàn',
 }
 
 export const TURNED_ROLE_NAME = 'Bán sói (đã hóa Sói)'
@@ -31,7 +33,7 @@ export function roleName(role: RoleView, turned: boolean): string {
 
 export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
   werewolf:
-    'Mỗi đêm cùng bầy Sói chọn trùng một người để cắn. Phe Sói thắng khi số Sói còn sống không ít hơn số người còn lại.',
+    'Mỗi đêm cùng bầy Sói chọn một người để cắn, ai nhiều phiếu nhất thì bị cắn. Phe Sói thắng khi số Sói còn sống không ít hơn số người còn lại.',
   villager: 'Không có hành động ban đêm. Tìm ra Sói qua thảo luận và bỏ phiếu.',
   seer: 'Mỗi đêm soi một người để biết người đó Tốt, Xấu hay Không rõ. Không soi được chính mình.',
   guard:
@@ -58,6 +60,10 @@ export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
     'Bạn chơi một mình, ban đêm không có hành động. Lừa cả làng treo cổ mục tiêu khi bạn còn sống: chỉ mình bạn thắng. Mục tiêu chết kiểu khác thì bạn về phe Dân.',
   detective:
     'Bạn thuộc phe Dân. Mỗi đêm chọn hai người khác còn sống để biết họ có cùng phe hay không. Gã hề, Kẻ thổi sáo và Thợ săn người chưa về phe Dân chơi một mình nên luôn khác phe với người khác.',
+  wolf_shaman:
+    'Bạn là Sói, đi cắn cùng bầy. Mỗi ngày lúc thảo luận được yểm một người không phải Sói: đêm đó Tiên tri soi người này ra Xấu.',
+  alpha_wolf:
+    'Bạn là Sói, đi cắn cùng bầy. Lựa chọn cắn của bạn tính 2 phiếu, và Tiên tri soi bạn ra Không rõ. Ban ngày bỏ phiếu như mọi người.',
 }
 
 export const PHASE_TITLES: Record<PhaseKindView, string> = {

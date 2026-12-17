@@ -17,6 +17,8 @@ export const CAMP_NAMES: Record<Camp, string> = {
 
 export const GUIDE_ROLES: readonly RoleView[] = [
   'werewolf',
+  'alpha_wolf',
+  'wolf_shaman',
   'traitor',
   'half_wolf',
   'seer',
@@ -34,6 +36,12 @@ export const GUIDE_ROLES: readonly RoleView[] = [
   'headhunter',
 ]
 
+const WOLF_ROLES: ReadonlySet<RoleView> = new Set(['werewolf', 'alpha_wolf', 'wolf_shaman'])
+
+export function isWolfRole(role: RoleView): boolean {
+  return WOLF_ROLES.has(role)
+}
+
 export const ROLES_LOSING_POWER: ReadonlySet<RoleView> = new Set([
   'seer',
   'detective',
@@ -48,20 +56,52 @@ const VILLAGE_WIN = 'Không còn Sói nào sống. Cả phe cùng thắng, kể 
 const NO_NIGHT_ACTION =
   'Không có hành động riêng. Bạn vẫn chọn một người mình nghi trên điện thoại để không ai đoán được vai.'
 const ELDER_LYNCHED = 'Làng treo cổ Già làng thì bạn mất năng lực tới hết ván'
+const PACK_WIN = 'Số Sói còn sống bằng hoặc nhiều hơn số người còn lại.'
+const COUNTS_AS_WOLF = 'Tính vào số Sói của ván, thay chỗ một Sói thường.'
 const OPT_IN = 'Không có trong bộ vai gợi ý, chủ phòng phải tự bật.'
 
 export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
   werewolf: {
     camp: 'werewolves',
-    win: 'Số Sói còn sống bằng hoặc nhiều hơn số người còn lại.',
-    night: 'Cả bầy cùng chọn một người để cắn, và phải chọn giống nhau.',
+    win: PACK_WIN,
+    night: 'Cả bầy cùng chọn một người để cắn. Ai nhiều phiếu nhất thì bị cắn.',
     notes: [
       'Các Sói biết nhau: tên đồng bọn hiện màu đỏ, và thấy được lựa chọn của nhau.',
-      'Hết giờ mà chưa chọn giống nhau thì đêm đó không ai bị cắn.',
+      'Cả bầy chọn giống nhau thì chốt ngay. Hết giờ mà còn lệch thì đếm phiếu, hòa thì máy chọn ngẫu nhiên trong những người hòa. Không Sói nào chọn thì không ai bị cắn.',
+      'Bầy biết ai là Sói Đầu Đàn, ai là Sói Pháp Sư và ai đang bị yểm.',
       'Được cắn cả đồng bọn, kể cả chính mình.',
       'Kẻ phản bội cùng phe với bầy, biết bầy là ai, nhưng bầy không biết Kẻ phản bội là ai.',
       'Mặc định 5–6 người có 1 Sói, 7–10 người có 2, 11–15 người có 3.',
       'Chủ phòng có thể đổi số Sói, nhưng luôn phải ít hơn một nửa số người chơi.',
+    ],
+  },
+  alpha_wolf: {
+    camp: 'werewolves',
+    win: PACK_WIN,
+    night: 'Cắn cùng bầy, lựa chọn của bạn tính 2 phiếu.',
+    notes: [
+      'Hết giờ mà bầy chọn lệch thì đếm phiếu: bạn 2, mỗi Sói khác 1. Hòa thì máy chọn ngẫu nhiên trong những người hòa.',
+      'Ban ngày bỏ phiếu treo cổ vẫn tính 1 phiếu.',
+      'Tiên tri soi ra Không rõ.',
+      'Bạn chết thì không Sói nào được thừa kế 2 phiếu.',
+      COUNTS_AS_WOLF,
+      OPT_IN,
+    ],
+  },
+  wolf_shaman: {
+    camp: 'werewolves',
+    win: PACK_WIN,
+    night: 'Cắn cùng bầy như Sói thường. Việc yểm làm vào ban ngày, lúc thảo luận.',
+    notes: [
+      'Mỗi ngày yểm một người còn sống không phải Sói, gửi rồi không đổi được. Ngày sau được yểm lại người cũ.',
+      'Đêm đó Tiên tri soi người bị yểm ra Xấu. Hết đêm thì bùa mất, nhưng kết quả đã soi vẫn giữ nguyên.',
+      'Hết giờ thảo luận mà chưa yểm thì mất lượt ngày đó, máy không chọn thay.',
+      'Bùa chỉ lừa Tiên tri, không lừa được Thám tử hay gấu.',
+      'Bạn yểm xong rồi chết trong ngày thì bùa vẫn còn đêm đó.',
+      'Chỉ bầy Sói biết ai bị yểm. Cả làng biết khi xem cuốn phim sự thật.',
+      'Tiên tri soi bạn ra Xấu.',
+      COUNTS_AS_WOLF,
+      OPT_IN,
     ],
   },
   half_wolf: {
@@ -82,7 +122,8 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     night: 'Soi một người để biết người đó Tốt, Xấu hay Không rõ. Biết kết quả ngay khi gửi.',
     notes: [
       'Không soi được chính mình.',
-      'Chỉ Sói mới ra Xấu. Thợ săn, Thợ săn quái thú, Gã hề, Kẻ phản bội, Kẻ thổi sáo và Thợ săn người ra Không rõ. Bán sói chưa hóa và các vai còn lại ra Tốt.',
+      'Sói, Sói Pháp Sư và Bán sói đã hóa ra Xấu. Sói Đầu Đàn, Thợ săn, Thợ săn quái thú, Gã hề, Kẻ phản bội, Kẻ thổi sáo và Thợ săn người ra Không rõ. Bán sói chưa hóa và các vai còn lại ra Tốt.',
+      'Người bị Sói Pháp Sư yểm luôn ra Xấu đêm đó, dù không phải Sói. Bạn không được báo.',
       'Hết giờ mà chưa soi thì máy soi ngẫu nhiên một người khác người bạn vừa soi đêm trước.',
       `${ELDER_LYNCHED}, nhưng vẫn xem lại được các kết quả đã soi.`,
     ],
@@ -163,6 +204,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     night: NO_NIGHT_ACTION,
     notes: [
       'Bạn biết ai là Sói: tên họ hiện màu đỏ. Bán sói hóa Sói thì bạn biết ngay từ sáng hôm đó.',
+      'Bạn không biết ai trong bầy là Sói Đầu Đàn hay Sói Pháp Sư, cũng không biết ai bị yểm.',
       'Bạn không thức dậy cùng bầy và không được cắn. Bầy không biết bạn là ai nên có thể cắn nhầm bạn.',
       'Khi đếm số Sói, bạn tính vào bên người còn lại: còn 1 Sói và bạn thì phe Sói thắng.',
       'Hết Sói thì Dân thắng và bạn thua, dù còn sống.',

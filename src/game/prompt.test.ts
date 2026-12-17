@@ -48,6 +48,11 @@ describe('promptCommand', () => {
       type: 'beast_hunter_trap',
       data: { target: 'x' },
     })
+    expect(promptCommand('shaman_hex', EMPTY_SELECTION)).toBeNull()
+    expect(promptCommand('shaman_hex', { targets: ['x'], save: false })).toEqual({
+      type: 'shaman_hex',
+      data: { target: 'x' },
+    })
   })
 
   it('Phù thủy gửi được cả khi không dùng bình nào', () => {
@@ -131,5 +136,9 @@ describe('awaitsAction', () => {
     expect(awaitsAction(null)).toBe(false)
     expect(awaitsAction({ action: 'vote', targets: ['p2'], submitted: false })).toBe(true)
     expect(awaitsAction({ action: 'decoy', targets: ['p2'], submitted: true })).toBe(false)
+  })
+
+  it('không báo khi chờ yểm, vì ban ngày chỉ Sói Pháp Sư có prompt', () => {
+    expect(awaitsAction({ action: 'shaman_hex', targets: ['p2'], submitted: false })).toBe(false)
   })
 })

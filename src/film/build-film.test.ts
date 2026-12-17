@@ -32,6 +32,14 @@ const HEADHUNTER_CAST: readonly (readonly [string, RoleView])[] = [
   ['Em', 'villager'],
 ]
 
+const PACK_CAST: readonly (readonly [string, RoleView])[] = [
+  ['An', 'alpha_wolf'],
+  ['Bình', 'wolf_shaman'],
+  ['Chi', 'seer'],
+  ['Dũng', 'villager'],
+  ['Em', 'villager'],
+]
+
 const CONTRACT: FilmEntry = { kind: 'headhunter_target', target: 'Chi' }
 
 function film(entries: FilmEntry[], cast = CAST): FilmView {
@@ -54,6 +62,7 @@ function night(
     bitten: null,
     witch_saved: false,
     witch_poison: null,
+    hexed: null,
     seer_check: null,
     detective_check: null,
     turned: null,
@@ -129,10 +138,44 @@ describe('buildFilm', () => {
       'Bảo vệ đã đỡ cho Lan. Trời sáng, không ai chết.',
     )
     expect(captions([night({ ...bite, witch_saved: true })])).toContain('Phù thủy Em cứu Lan.')
-    expect(captions([night({ wolf_choices: { An: 'Lan', Bình: 'Chi' } })])).toContain(
-      'Bầy Sói không chọn trùng một người nên không cắn được ai.',
-    )
     expect(captions([night()])).toContain('Bầy Sói không chọn ai để cắn.')
+  })
+
+  it('bầy chọn lệch thì chỉ nêu Sói chọn đúng người bị cắn', () => {
+    const beats = buildFilm(
+      film([night({ wolf_choices: { An: 'Lan', Bình: 'Chi' }, bitten: 'Lan' })]),
+      null,
+    )
+    const bite = beats.find((beat) => beat.links.some((link) => link.kind === 'bite'))
+    expect(bite?.caption).toBe('Bầy Sói chọn lệch nhau. Sói An cắn Lan (Dân).')
+    expect(bite?.links).toHaveLength(2)
+    expect(bite?.focus).toEqual(['An', 'Lan'])
+  })
+
+  it('kể vai trong bầy, chuyện yểm và vì sao Tiên tri soi ra Xấu', () => {
+    const beats = buildFilm(
+      film(
+        [
+          night({
+            night: 2,
+            hexed: 'Dũng',
+            wolf_choices: { An: 'Em', Bình: 'Em' },
+            bitten: 'Em',
+            seer_check: { target: 'Dũng', alignment: 'evil' },
+          }),
+        ],
+        PACK_CAST,
+      ),
+      null,
+    )
+    const told = beats.map((beat) => beat.caption)
+    expect(told.slice(0, 4)).toEqual([
+      'Sói của ván này: An (Sói Đầu Đàn), Bình (Sói Pháp Sư).',
+      'Sói Pháp Sư Bình đã yểm Dũng (Dân) lúc ban ngày.',
+      'Sói An, Bình cắn Em (Dân).',
+      'Tiên tri Chi soi Dũng: Xấu vì người này đang bị yểm.',
+    ])
+    expect(beats[1]?.links).toEqual([{ from: 'Bình', to: 'Dũng', kind: 'hex' }])
   })
 
   it('Bán sói chỉ mang tên đã hóa Sói từ lúc trời sáng', () => {

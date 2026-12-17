@@ -33,9 +33,9 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     done: 'Đã chọn mục tiêu. Chờ hết lượt…',
   },
   wolf_choose: {
-    title: 'Chọn người để cắn. Cả bầy phải chọn trùng một người',
+    title: 'Chọn người để cắn',
     confirm: 'Chọn',
-    done: 'Cả bầy đã thống nhất. Vẫn đổi được tới khi hết giờ',
+    done: 'Bạn đã chọn. Vẫn đổi được tới khi hết giờ',
   },
   witch_act: {
     title: 'Dùng bình thuốc',
@@ -61,6 +61,11 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     title: 'Chọn người bạn nghi ngờ',
     confirm: 'Xác nhận',
     done: 'Đã chọn. Chờ hết lượt…',
+  },
+  shaman_hex: {
+    title: 'Chọn người để yểm',
+    confirm: 'Yểm',
+    done: 'Đã yểm',
   },
 }
 
@@ -144,10 +149,11 @@ export function promptCommand(
     case 'wolf_choose':
     case 'seer_check':
     case 'decoy':
+    case 'shaman_hex':
       return first === undefined ? null : { type: action, data: { target: first } }
   }
 }
 
 export function awaitsAction(prompt: PromptView | null): boolean {
-  return prompt !== null && !prompt.submitted
+  return prompt !== null && !prompt.submitted && prompt.action !== 'shaman_hex'
 }

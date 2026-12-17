@@ -10,6 +10,7 @@ import { RoleLibraryButton } from '../roles/RoleLibraryButton'
 import { PlayerList } from './PlayerList'
 import { QuickChat } from './QuickChat'
 import { SceneControls } from './SceneControls'
+import { RolePicker } from './RolePicker'
 import { RoomHeader } from './RoomHeader'
 import { SettingsPanel } from './SettingsPanel'
 import { useCommand } from './room-commands'
@@ -17,6 +18,7 @@ import styles from './Lobby.module.css'
 
 export function Lobby({ view }: { view: StateView }) {
   const [expanded, setExpanded] = useState(false)
+  const [picking, setPicking] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const start = useCommand()
   const leave = useCommand()
@@ -24,7 +26,7 @@ export function Lobby({ view }: { view: StateView }) {
   const host = view.players.find((player) => player.is_host)
   const playerCount = countPlayers(view.players)
   const { settings, role_setup: roleSetup } = view.room
-  const setupWarning = roleSetupWarning(roleSetup)
+  const setupWarning = roleSetupWarning(roleSetup, settings.roles)
 
   return (
     <Screen align="stretch">
@@ -83,15 +85,26 @@ export function Lobby({ view }: { view: StateView }) {
 
         <div className={styles.footer}>
           {youAreHost ? (
-            <Button busy={start.pending} onClick={() => void start.send({ type: 'start_game' })}>
-              Bắt đầu ván
-            </Button>
+            <div className={styles.actions}>
+              <Button variant="secondary" aria-haspopup="dialog" onClick={() => setPicking(true)}>
+                Chọn vai
+              </Button>
+              <Button busy={start.pending} onClick={() => void start.send({ type: 'start_game' })}>
+                Bắt đầu ván
+              </Button>
+            </div>
           ) : (
             <p className={styles.waiting}>Chờ {host?.nickname ?? 'chủ phòng'} bắt đầu ván…</p>
           )}
           <ErrorText>{start.error}</ErrorText>
         </div>
       </section>
+      <RolePicker
+        open={picking && youAreHost}
+        settings={settings}
+        roleSetup={roleSetup}
+        onClose={() => setPicking(false)}
+      />
     </Screen>
   )
 }

@@ -1,0 +1,16 @@
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.art {
+  position: absolute;
+  top: -34%;
+  left: -19%;
+  display: block;
+  width: 138%;
+  max-width: none;
+  height: auto;
+}

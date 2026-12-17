@@ -11,6 +11,7 @@ import {
   WINNER_TEXT,
   roleName,
 } from '../../../game/labels'
+import { packNames } from '../../../game/pack'
 import { bySeat, playerDirectory } from '../../../game/players'
 import { isTargetAction } from '../../../game/prompt'
 import { knowsWolfTeam } from '../../../game/role-review'
@@ -27,6 +28,7 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
   const { turned, knowledge } = view.you
   const contract = knowledge?.headhunter ?? null
   const team = knowledge?.wolf_team ?? []
+  const hexed = knowledge?.hexed ?? null
   const directory = playerDirectory(view.players)
   return (
     <div className={styles.stack} role="status">
@@ -36,9 +38,12 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
       )}
       {knowsWolfTeam(role, turned) && (
         <p className={styles.highlight}>
-          {team.length === 0 ? 'Bạn là Sói duy nhất.' : `Đồng đội Sói: ${directory.names(team)}.`}
+          {team.length === 0
+            ? 'Bạn là Sói duy nhất.'
+            : `Đồng đội Sói: ${packNames(team, knowledge?.wolf_roles ?? {}, directory)}.`}
         </p>
       )}
+      {hexed !== null && <p className={styles.highlight}>Đang bị yểm: {directory.name(hexed)}.</p>}
       {role === 'traitor' && team.length > 0 && (
         <p className={styles.highlight}>Sói trong làng: {directory.names(team)}.</p>
       )}
@@ -190,6 +195,7 @@ export function DawnPanel({ view }: { view: StateView }) {
 }
 
 export function DiscussionPanel({ view }: { view: StateView }) {
+  const hex = view.prompt?.action === 'shaman_hex' ? view.prompt : null
   return (
     <div className={styles.stack}>
       <p className={styles.text}>
@@ -199,6 +205,7 @@ export function DiscussionPanel({ view }: { view: StateView }) {
       <BearGrowl view={view} />
       <VillageHunch view={view} />
       <IdleText view={view} />
+      {hex !== null && <TargetPrompt view={view} prompt={hex} action="shaman_hex" />}
     </div>
   )
 }
@@ -259,7 +266,9 @@ export function TurnedNotice({ view }: { view: StateView }) {
       <p className={styles.noticeText}>
         Đêm qua bạn bị Sói cắn và đã <strong>hóa Sói</strong>. Từ đêm nay bạn thức dậy cùng bầy Sói
         và thuộc phe Sói.
-        {team.length > 0 && <> Đồng đội: {directory.names(team)}.</>}
+        {team.length > 0 && (
+          <> Đồng đội: {packNames(team, knowledge?.wolf_roles ?? {}, directory)}.</>
+        )}
       </p>
       <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
         Đã hiểu

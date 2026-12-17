@@ -7,16 +7,13 @@ import {
   NUMBER_LIMITS,
   type NumberLimit,
   type NumberSettingKey,
-  ROLE_LABELS,
-  ROLE_ORDER,
-  type RoleKey,
   formatSeconds,
   stepNumber,
-  wolfLimit,
 } from '../../lobby/settings'
 import type { RoleSetupView } from '../../protocol/generated/RoleSetupView'
 import type { SettingsData } from '../../protocol/generated/SettingsData'
 import type { SettingsView } from '../../protocol/generated/SettingsView'
+import { RoleStrip } from './RoleStrip'
 import { useCommand } from './room-commands'
 import styles from './SettingsPanel.module.css'
 
@@ -36,13 +33,10 @@ const NUMBER_ROWS: readonly { key: NumberSettingKey; label: string }[] = [
 export function SettingsPanel({ settings, roleSetup, editable }: SettingsPanelProps) {
   const { send, pending, error } = useCommand()
   const locked = !editable || pending
+  const rolesId = useId()
 
   function update(data: SettingsData) {
     void send({ type: 'update_settings', data })
-  }
-
-  function toggleRole(key: RoleKey) {
-    update({ roles: { [key]: !settings.roles[key] } })
   }
 
   return (
@@ -64,30 +58,12 @@ export function SettingsPanel({ settings, roleSetup, editable }: SettingsPanelPr
         </div>
       </fieldset>
 
-      <fieldset className={styles.group} disabled={locked}>
-        <legend className={styles.legend}>Sói và vai đặc biệt</legend>
-        <Stepper
-          label={settings.wolves_customized ? 'Số Sói' : 'Số Sói (tự động)'}
-          value={roleSetup.wolves}
-          text={`${roleSetup.wolves} Sói`}
-          limit={wolfLimit(roleSetup)}
-          editable={editable}
-          onChange={(wolves) => update({ wolves })}
-        />
-        {ROLE_ORDER.map((key) => (
-          <Switch
-            key={key}
-            label={ROLE_LABELS[key]}
-            checked={settings.roles[key]}
-            onChange={() => toggleRole(key)}
-          />
-        ))}
-        {(settings.roles_customized || settings.wolves_customized) && editable && (
-          <Button variant="ghost" onClick={() => update({ roles: 'suggested' })}>
-            Dùng bộ vai gợi ý
-          </Button>
-        )}
-      </fieldset>
+      <section className={styles.group} aria-labelledby={rolesId}>
+        <h3 id={rolesId} className={styles.legend}>
+          Bộ vai trong ván
+        </h3>
+        <RoleStrip roles={settings.roles} roleSetup={roleSetup} />
+      </section>
 
       <fieldset className={styles.group} disabled={locked}>
         <legend className={styles.legend}>Thời gian và số người</legend>

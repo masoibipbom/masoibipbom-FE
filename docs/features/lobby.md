@@ -42,26 +42,37 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
 - **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút icon **chép** ngay cạnh mã phòng (SVG vẽ trong `RoomHeader.tsx`, vùng chạm 44px) chép 6 chữ số vào clipboard và đổi sang icon dấu tích màu nắng sớm trong 2 giây; chép lỗi (ví dụ trang mở qua `http://` bằng IP LAN, không phải secure context nên không có `navigator.clipboard`) thì báo để người chơi chạm giữ mã và chép tay, mã đặt `user-select: all` cho dễ chọn; **mã QR** chứa `<origin>/join/{code}` luôn hiện ở ô bên phải đầu trang, cạnh mã phòng (xem _Ô QR trên đầu trang_ bên dưới); nút **Mời** chỉ có icon người kèm dấu cộng (anh trai yêu cầu 2026-12-15, `aria-label` "Mời bạn vào phòng") dùng Web Share API, máy không hỗ trợ thì chép link và icon đổi sang dấu tích trong 2 giây, chép cũng lỗi thì hiện link để tự chép.
   - **Thu lên, mở xuống** (anh trai yêu cầu ngày 2026-12-16): chạm thanh ở đáy bảng. Thu lên thì QR và các nút trượt lên rồi ẩn, chỉ còn một thanh mỏng có mã phòng (209px còn 92px ở khổ 360×640). Vào phòng thì bảng mở sẵn; trong ván cũng có thanh này. Trạng thái không lưu lại: đổi từ phòng chờ sang ván hoặc tải lại trang thì bảng mở.
 - **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay). Phần mở thêm trượt chiều cao và mờ dần trong 280ms bằng `Collapse`: [motion.md](motion.md).
-  - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false` (quá nhiều Sói hoặc không còn Dân), nút **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
+  - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false` (quá nhiều Sói, bật nhiều vai Sói hơn số Sói, hoặc không còn Dân), nút **Chọn vai** và **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
 - **Nút thư viện vai trò** (icon quyển sách) trên đầu trang, cạnh nút loa, có cả trong ván: [role-library.md](role-library.md).
 - **Nút chat mẫu** nổi trên mép bảng dưới: [quick-chat.md](quick-chat.md).
 - **Nút thu phóng, về góc gốc và vuốt xoay camera** (cũng có trong ván), xếp dọc ngay trên nút chat: [village-scene.md](village-scene.md#thu-phóng-và-xoay).
 - **Danh sách người chơi** ([PlayerList.tsx](../../src/screens/room/PlayerList.tsx)): theo `seat`, tên của mình màu vàng, chấm sáng khi đang kết nối, nhãn _Bạn_, _Chủ phòng_, _Đứng ngoài_. Chủ phòng thấy nút **Nhượng** (tắt khi người kia mất kết nối, vì BE trả `invalid_target`) và **Mời ra**, cả hai có bước xác nhận.
-- **Cài đặt** ([SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx)): người thường chỉ xem. Chủ phòng chỉnh:
+- **Cài đặt** ([SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx)): người thường chỉ xem. Mục _Bộ vai trong ván_ là dải tranh nhỏ ([RoleStrip.tsx](../../src/screens/room/RoleStrip.tsx)) gồm Sói thường, các vai đang bật và Dân, ai cũng chạm được để xem luật vai. Số Sói và vai đặc biệt chỉnh ở [bảng chọn vai](#bảng-chọn-vai). Phần còn lại chủ phòng chỉnh ngay tại đây:
   - Chế độ quản trò (3 lựa chọn).
-  - **Số Sói** (từ 2026-12-15): nút −/+ từ 1 tới `role_setup.max_wolves` (ít hơn một nửa số người). Chưa chỉnh thì ghi "tự động" và đi theo số người; bấm là gửi `wolves` và giữ nguyên số đó. Nếu sau đó có người rời làm số Sói vượt mức thì hiện cảnh báo và server không cho bắt đầu.
-  - 14 vai đặc biệt bật/tắt (Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Cupid, Bán sói, Gã hề, Kẻ phản bội, Người nuôi gấu, Già làng, Kẻ thổi sáo, Thợ săn quái thú, Thợ săn người, Thám tử; chín vai từ Bán sói trở đi không có trong bộ gợi ý nên chủ phòng tự bật); khi `roles_customized` hoặc `wolves_customized` thì có nút _Dùng bộ vai gợi ý_ (gửi `roles: "suggested"`, số Sói cũng về tự động).
   - `max_players` (bước 1), `night_step_secs` (bước 5 giây), `discussion_secs` (bước 30 giây), `vote_secs` (bước 5 giây). Nút +/− dừng ở giới hạn ghi trong tài liệu BE; server vẫn là nơi kiểm tra. Bước nhảy do Claude chọn.
   - `reveal_role_on_death`, `witch_sees_bite_after_save`, `announce_suspects` (nhãn "Linh cảm của làng").
 
-Mỗi thao tác gửi một lệnh rồi **chờ `state` mới**, không cập nhật lạc quan. Trong lúc chờ `ack`, nhóm nút liên quan bị khóa.
+Mỗi thao tác gửi một lệnh rồi **chờ `state` mới**, không cập nhật lạc quan. Trong lúc chờ `ack`, nhóm nút liên quan bị khóa; riêng bảng chọn vai chỉ khóa lá vừa chạm.
+
+### Bảng chọn vai
+
+Từ ngày 2026-12-17, thay danh sách 14 công tắc xếp dọc trong cài đặt (anh trai yêu cầu tối ưu khi có nhiều vai; bố cục do Claude chọn). Mã: [RolePicker.tsx](../../src/screens/room/RolePicker.tsx). Chỉ chủ phòng mở được, bằng nút **Chọn vai** luôn hiện cạnh **Bắt đầu ván**. Đang mở mà bị chuyển quyền chủ phòng thì bảng tự đóng.
+
+- **Lưới thẻ** 3 cột, chia theo phe của thư viện vai (`ROLE_GROUPS`): Phe Sói, Phe Dân, Chơi một mình. Đầu mỗi nhóm ghi số vai đang bật.
+- **Chạm lá** để bật hoặc tắt: bật thì tranh có màu, viền hổ phách và dấu tích; tắt thì tranh xám tối. Nút **i** ở góc lá mở luật của vai (`RoleDetail`, dùng chung với [thư viện vai trò](role-library.md)).
+- **Ô Sói** có nút −/+ từ 1 tới `role_setup.max_wolves` (ít hơn một nửa số người). Chưa chỉnh thì ghi "Theo số người"; bấm là gửi `wolves` và giữ nguyên số đó, ghi "Tự chọn". Sau đó có người rời làm số Sói vượt mức thì hiện cảnh báo và server không cho bắt đầu.
+- **Sói Đầu Đàn và Sói Pháp Sư** (từ 2026-12-17) nằm trong số Sói, không cộng thêm người. Đang bật thì ô Sói ghi "Gồm N lá Sói đang bật", dòng đếm không tính vào vai đặc biệt, và dòng bộ vai ghi dạng "3 Sói (có Sói Đầu Đàn)". Bật nhiều hơn số Sói thì cảnh báo và server không cho bắt đầu. Dải tranh hiện số Sói **thường** còn lại.
+- **Ô Dân** chỉ để xem, lấy từ `role_setup.villagers`.
+- **Chân bảng** đứng yên khi cuộn: thanh màu tỉ lệ Sói / vai đặc biệt / Dân, dòng đếm kèm số người mà bộ vai đang chia (dưới 5 người thì server tính cho 5), hoặc câu cảnh báo khi `role_setup.valid = false`. Nút **Về gợi ý** gửi `roles: "suggested"` (số Sói cũng về tự động); đang theo gợi ý thì nút bị khóa và ghi "Đang gợi ý".
+- **Bật liền nhiều vai:** mỗi lần chạm gửi `update_settings` chỉ có vai đó. BE giữ nguyên trường không gửi, nên các lệnh gửi gần nhau không ghi đè nhau. Lá đang chờ server thì mờ nhịp nhàng và bỏ qua lần chạm thêm.
+- Sói Đầu Đàn, Sói Pháp Sư và chín vai từ Bán sói trở đi trong `ROLE_ORDER` không có trong bộ gợi ý nên chủ phòng tự bật.
 
 ## Lệnh WebSocket dùng tới
 
 | Lệnh              | Gửi từ                                              |
 | ----------------- | --------------------------------------------------- |
-| `update_settings` | Cài đặt, chỉ gửi phần thay đổi                      |
+| `update_settings` | Cài đặt, bảng chọn vai; chỉ gửi phần thay đổi       |
 | `kick`            | Danh sách người chơi                                |
 | `transfer_host`   | Danh sách người chơi                                |
 | `start_game`      | Nút Bắt đầu ván                                     |
@@ -103,7 +114,7 @@ Chạy `pnpm test`, môi trường Node, không cần BE:
 
 - `lobby/validation.test.ts`: tên (trim, đếm Unicode, quá dài), mã phòng (giữ số 0, chặn chữ số không phải ASCII), link QR.
 - `lobby/messages.test.ts`: ánh xạ lỗi HTTP theo `code`, lỗi mạng, hành động của từng `ConnectionEnd`.
-- `lobby/settings.test.ts`: bước +/− dừng ở giới hạn, định dạng thời gian, đếm người chơi bỏ quản trò đứng ngoài, chuỗi bộ vai.
+- `lobby/settings.test.ts`: bước +/− dừng ở giới hạn, định dạng thời gian, đếm người chơi bỏ quản trò đứng ngoài, chuỗi bộ vai, chia vai theo phe và dòng đếm của bảng chọn vai.
 
 Component React chưa có test vì môi trường test chưa có DOM; thêm thư viện test DOM thì cần anh trai duyệt.
 
@@ -122,6 +133,16 @@ Component React chưa có test vì môi trường test chưa có DOM; thêm thư
 - Dòng báo lỗi chép mã hay hiện link nằm dưới, trải hết bề ngang đầu trang.
 
 Đã chụp trong Chrome headless ngày 2026-12-15 ở khổ 375, 390 và 430px: QR nằm gọn bên phải, không đè lên mã phòng hay nút, không có lỗi console. **Chưa quét thử bằng camera iPhone** ở kích thước nhỏ này.
+
+**Bảng chọn vai** (2026-12-17): đã thử trong trình duyệt của app Claude (Chromium, 390×844 và 360×640) với BE thật chạy local, phòng 8 người tạo qua HTTP:
+
+- Chạm ba vai liền nhau không chờ, cả ba đều bật. Bật đủ 14 vai, đổi số Sói, về gợi ý đều đúng theo `state`.
+- Cảnh báo hiện khi hết chỗ cho Dân và mất khi bớt vai.
+- Mở và đóng luật vai từ nút **i** thì bảng chọn vai vẫn mở.
+- Không tràn ngang, mọi nút trong bảng từ 44px trở lên.
+- Người thường không có nút **Chọn vai**, vẫn chạm được dải tranh để xem luật.
+
+**Chưa thử trên iPhone thật**, chưa thử lúc rớt mạng và lúc bị chuyển quyền khi bảng đang mở.
 
 Lỗi tìm thấy khi thử và đã sửa: lớp QR bị bảng dưới đè; nhà phía trước che đống lửa; nhân vật của phòng đã mất vẫn ngồi quanh lửa khi phiên kết thúc.
 

@@ -20,6 +20,7 @@ const LINK_COLORS: Readonly<Record<FilmLinkKind, PaletteKey>> = {
   vote: 'sunrise',
   shot: 'wolf',
   contract: 'amber',
+  hex: 'wolf',
 }
 
 const LINK_HEIGHT = 0.75

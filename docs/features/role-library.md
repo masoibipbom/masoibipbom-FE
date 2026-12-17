@@ -4,7 +4,7 @@
 
 ## Mục đích
 
-Người chơi tra được cả 16 vai (thêm Kẻ phản bội, Người nuôi gấu, Già làng ngày 2026-12-15, Kẻ thổi sáo, Thợ săn quái thú, Thợ săn người và Thám tử ngày 2026-12-16): thuộc phe nào, khi nào thắng, ban đêm làm gì và các điều cần nhớ. Anh trai yêu cầu ngày 2026-12-15 và chốt:
+Người chơi tra được cả 18 vai (thêm Kẻ phản bội, Người nuôi gấu, Già làng ngày 2026-12-15, Kẻ thổi sáo, Thợ săn quái thú, Thợ săn người và Thám tử ngày 2026-12-16, Sói Đầu Đàn và Sói Pháp Sư ngày 2026-12-17): thuộc phe nào, khi nào thắng, ban đêm làm gì và các điều cần nhớ. Anh trai yêu cầu ngày 2026-12-15 và chốt:
 
 - **Bố cục:** lưới thẻ 3 cột, chạm một lá thì mở thẻ 3D lật ra kèm luật của vai.
 - **Lối vào:** nút icon quyển sách ở cuối màn hình chính (từ 2026-12-15 thay nút chữ, anh trai yêu cầu) mở trang `/roles`; trong phòng chờ và trong ván thì mở dạng lớp phủ để không rời `/room/:code` (rời trang là đóng kết nối).
@@ -12,12 +12,13 @@ Người chơi tra được cả 16 vai (thêm Kẻ phản bội, Người nuôi
 
 ## Thành phần
 
-| Phần             | Mã                                                                           | Ghi chú                                                                                        |
-| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Nội dung         | [game/role-guide.ts](../../src/game/role-guide.ts)                           | `ROLE_GUIDE`, `GUIDE_ROLES` (thứ tự trong lưới), `CAMP_NAMES`                                  |
-| Lưới và chi tiết | [roles/RoleLibrary.tsx](../../src/screens/roles/RoleLibrary.tsx)             | Dùng chung cho trang và lớp phủ. Chi tiết là lớp phủ riêng (`createPortal` vào `body`)         |
-| Trang `/roles`   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx)             | Nút đá có mũi tên "Về màn hình chính", nút loa, lưới thẻ. Nhạc nền là bài `menu`               |
-| Nút trong phòng  | [roles/RoleLibraryButton.tsx](../../src/screens/roles/RoleLibraryButton.tsx) | Icon quyển sách trên thanh mã phòng, `aria-label` "Thư viện vai trò", mở lớp phủ chứa lưới thẻ |
+| Phần             | Mã                                                                           | Ghi chú                                                                                                             |
+| ---------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Nội dung         | [game/role-guide.ts](../../src/game/role-guide.ts)                           | `ROLE_GUIDE`, `GUIDE_ROLES` (thứ tự trong lưới), `CAMP_NAMES`                                                       |
+| Lưới và chi tiết | [roles/RoleLibrary.tsx](../../src/screens/roles/RoleLibrary.tsx)             | Dùng chung cho trang và lớp phủ                                                                                     |
+| Chi tiết vai     | [roles/RoleDetail.tsx](../../src/screens/roles/RoleDetail.tsx)               | Lớp phủ luật của một vai. Dùng chung cho thư viện, [bảng chọn vai và dải vai](lobby.md#bảng-chọn-vai) của phòng chờ |
+| Trang `/roles`   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx)             | Nút đá có mũi tên "Về màn hình chính", nút loa, lưới thẻ. Nhạc nền là bài `menu`                                    |
+| Nút trong phòng  | [roles/RoleLibraryButton.tsx](../../src/screens/roles/RoleLibraryButton.tsx) | Icon quyển sách trên thanh mã phòng, `aria-label` "Thư viện vai trò", mở lớp phủ chứa lưới thẻ                      |
 
 - Ảnh lưới lấy từ `public/cards/*.webp` như thẻ vai trong ván. Thẻ chi tiết là `RoleCard3D`, tự lật sau 250ms; chạm vào thẻ thì lật qua lại. Mỗi lúc chỉ vẽ một thẻ 3D.
 - **Thẻ chi tiết phóng to** (anh trai yêu cầu 2026-12-16 để nhìn hình trên điện thoại): khung vẽ cao `clamp(14rem, 64svh, 29rem)`, đặt qua biến `--role-card-height` của `.detail`. Hình thẻ khoảng 270×405px ở khổ 390×844 và 247×371px ở khổ 390×664, trước đó là 130×195px. Phần luật phải cuộn nhiều hơn. Tên dài (trên 9 ký tự) tự thu nhỏ bằng `titleScale` để không tràn khỏi thẻ, áp dụng cho mọi nơi dùng `RoleCard3D`.
@@ -36,5 +37,5 @@ Không dùng message WebSocket nào và không gọi BE.
 
 ## Kiểm thử
 
-- `src/game/role-guide.test.ts`: đủ mọi vai và mỗi vai một lần, phe Sói chỉ có Sói và Kẻ phản bội, chỉ Gã hề, Kẻ thổi sáo và Thợ săn người chơi một mình, lưu ý không trùng nhau, `ROLES_LOSING_POWER` chỉ gồm vai phe Dân.
+- `src/game/role-guide.test.ts`: đủ mọi vai và mỗi vai một lần, phe Sói chỉ có ba vai Sói và Kẻ phản bội, chỉ Gã hề, Kẻ thổi sáo và Thợ săn người chơi một mình, lưu ý không trùng nhau, `ROLES_LOSING_POWER` chỉ gồm vai phe Dân.
 - Đã xem ngày 2026-12-15 với 1 người thật và 4 bot: nút ở màn hình chính, trang `/roles`, chi tiết vài vai, nút và lớp phủ ở phòng chờ và trong ván, câu nhắc khi đang tới lượt, đóng chi tiết rồi đóng lưới. Thanh mã phòng có đủ ba nút vẫn nằm một hàng ở bề ngang 360, 375 và 390px (dưới 390px thì thu khoảng cách giữa các nút và giữa các chữ số).

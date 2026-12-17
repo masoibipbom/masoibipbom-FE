@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { SkullIcon } from '../../../components/SkullIcon'
-import { ALIGNMENT_TEXT, roleName, sameSideText } from '../../../game/labels'
+import { ALIGNMENT_TEXT, ROLE_NAMES, roleName, sameSideText } from '../../../game/labels'
 import { COUPLE_COLOR, PACK_COLOR, nameColor } from '../../../game/name-color'
+import { biterNames, packNames } from '../../../game/pack'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
 import { ROLES_LOSING_POWER } from '../../../game/role-guide'
 import type { DetectiveResultView } from '../../../protocol/generated/DetectiveResultView'
@@ -96,9 +97,12 @@ export function YouPanel({ view }: { view: StateView }) {
       )}
       {knowledge !== null && knowledge.wolf_team.length > 0 && (
         <Fact label={role === 'traitor' ? 'Sói trong làng' : 'Đồng đội Sói'}>
-          <span style={{ color: PACK_COLOR }}>{directory.names(knowledge.wolf_team)}</span>
+          <span style={{ color: PACK_COLOR }}>
+            {packNames(knowledge.wolf_team, knowledge.wolf_roles, directory)}
+          </span>
         </Fact>
       )}
+      {knowledge?.hexed && <Fact label="Đang bị yểm">{directory.name(knowledge.hexed)}</Fact>}
       {knowledge?.cupid_pair && (
         <Fact label="Cặp đôi">
           <span style={{ color: COUPLE_COLOR }}>{directory.names(knowledge.cupid_pair)}</span>
@@ -145,6 +149,8 @@ export function GamePlayerList({ view }: { view: StateView }) {
   const youId = view.you.player_id
   const loverId = view.you.lover_id
   const team = new Set(view.you.knowledge?.wolf_team ?? [])
+  const wolfRoles = view.you.knowledge?.wolf_roles ?? {}
+  const hexed = view.you.knowledge?.hexed ?? null
   const couple = new Set(view.you.knowledge?.cupid_pair ?? [])
   const players = [...view.players].sort(bySeat)
   return (
@@ -169,7 +175,10 @@ export function GamePlayerList({ view }: { view: StateView }) {
           {player.id === youId && <span className={styles.tag}>Bạn</span>}
           {player.id === loverId && <span className={styles.lover}>Người yêu</span>}
           {couple.has(player.id) && <span className={styles.lover}>Cặp đôi</span>}
-          {team.has(player.id) && <span className={styles.wolf}>Sói</span>}
+          {team.has(player.id) && (
+            <span className={styles.wolf}>{ROLE_NAMES[wolfRoles[player.id] ?? 'werewolf']}</span>
+          )}
+          {player.id === hexed && <span className={styles.tag}>Bị yểm</span>}
           {player.is_host && <span className={styles.host}>Chủ phòng</span>}
           {player.is_spectator && <span className={styles.tag}>Đứng ngoài</span>}
         </li>
@@ -183,8 +192,16 @@ function NightFacts({ board, directory }: { board: ModeratorView; directory: Pla
   if (night === null) {
     return null
   }
+  const wolfRoles = Object.fromEntries(
+    Object.keys(night.wolf_choices).flatMap((wolf) => {
+      const role = directory.get(wolf)?.role
+      return role ? [[wolf, role] as const] : []
+    }),
+  )
   const wolfChoices = Object.entries(night.wolf_choices)
-    .map(([wolf, target]) => `${directory.name(wolf)} → ${directory.name(target)}`)
+    .map(
+      ([wolf, target]) => `${biterNames([wolf], wolfRoles, directory)} → ${directory.name(target)}`,
+    )
     .join(' · ')
   return (
     <>
@@ -241,6 +258,7 @@ export function ModeratorBoard({ view }: { view: StateView }) {
         {board.trap_target && (
           <Fact label="Bẫy đang canh">{directory.name(board.trap_target)}</Fact>
         )}
+        {board.hexed && <Fact label="Đang bị yểm">{directory.name(board.hexed)}</Fact>}
         {board.headhunter && (
           <Fact label="Mục tiêu của Thợ săn người">
             {contractText(board.headhunter, directory)}
