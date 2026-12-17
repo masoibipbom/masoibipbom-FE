@@ -20,7 +20,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 ## Danh sách asset
 
-[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 81 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest và texture của bộ đó, rồi ảnh thẻ và video của Gã hề, rồi ảnh thẻ của Kẻ phản bội, Người nuôi gấu và Già làng; ngày 2026-12-16 thêm 5 texture giao diện, bỏ `panel-border.png`, rồi thêm ảnh thẻ và video của Thợ săn người, rồi ảnh thẻ của Thám tử):
+[src/loading/assets.ts](../../src/loading/assets.ts) `roomAssets()` gồm 85 mục (54 mục trước ngày 2026-12-15, thêm 13 model Mini Forest và texture của bộ đó, rồi ảnh thẻ và video của Gã hề, rồi ảnh thẻ của Kẻ phản bội, Người nuôi gấu và Già làng; ngày 2026-12-16 thêm 5 texture giao diện, bỏ `panel-border.png`, rồi thêm ảnh thẻ và video của Thợ săn người, rồi ảnh thẻ của Thám tử; ngày 2026-12-17 thêm ảnh thẻ của Sói Đầu Đàn và Sói Pháp Sư, rồi ảnh thẻ và video của Mục Sư):
 
 | Loại                                                                             | Số lượng | Cách tải                                            |
 | -------------------------------------------------------------------------------- | -------- | --------------------------------------------------- |
@@ -29,8 +29,8 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 | Model rừng `public/models/forest/*.glb` (`FOREST_MODELS`)                        | 12       | như trên                                            |
 | Model nhân vật `public/models/characters/*.glb` (`CHARACTER_MODELS`)             | 13       | như trên                                            |
 | Texture `colormap.png` của ba bộ model, `ui/divider.png` và 5 texture khung, nút | 9        | như trên                                            |
-| Ảnh thẻ `public/cards/*.webp` (`CARD_FACES`: mặt sau + 16 vai)                   | 17       | như trên                                            |
-| Video `public/cutscenes/*.mp4` (`CUTSCENE_IDS`)                                  | 15       | thẻ `<video>` ẩn, chờ `canplaythrough` hoặc `error` |
+| Ảnh thẻ `public/cards/*.webp` (`CARD_FACES`: mặt sau + 19 vai)                   | 20       | như trên                                            |
+| Video `public/cutscenes/*.mp4` (`CUTSCENE_IDS`)                                  | 16       | thẻ `<video>` ẩn, chờ `canplaythrough` hoặc `error` |
 
 - `fetch` chỉ làm nóng bộ nhớ đệm HTTP. Lúc cảnh 3D hay thẻ cần thì file được lấy lại từ bộ nhớ đệm, hoặc chỉ hỏi lại server và nhận 304.
 - Thêm model, ảnh hay video mới thì thêm vào danh sách gốc tương ứng (`VILLAGE_MODELS`, `FOREST_MODELS`, `CHARACTER_MODELS`, `ROLE_NAMES`, `CUTSCENE_IDS`); `roomAssets()` tự lấy theo.
@@ -69,5 +69,5 @@ Không dùng message mới. Kết nối phòng vẫn theo [room-connection.md](r
 ## Giới hạn
 
 - **Chưa thử trên iPhone thật.** Safari iOS có thể bỏ qua `preload="auto"` và không bắn `canplaythrough` cho video chưa phát. Khi đó thanh tiến độ sẽ dừng ở mục video và người chơi phải chờ 10 giây để bấm Vào luôn. Nếu xảy ra thì cần đổi điều kiện xong của video (ví dụ `loadeddata`); hỏi anh trai trước khi đổi.
-- Chưa đo trên mạng 4G thật. Với 13/15 video vượt 4 MB (tổng khoảng 86 MB), dù chỉ tải tới mốc phát được vẫn có thể lâu, và tải nền vẫn tốn dữ liệu di động.
+- Chưa đo trên mạng 4G thật. Với 15/16 video vượt 4 MB (tổng khoảng 97 MB), dù chỉ tải tới mốc phát được vẫn có thể lâu, và tải nền vẫn tốn dữ liệu di động.
 - Tiến độ đếm theo số mục, không theo dung lượng: một video 8 MB và một model 50 KB cùng nặng một nấc.

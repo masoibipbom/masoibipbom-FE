@@ -1,3 +1,4 @@
+import { type Camp, ROLE_GUIDE, isWolfRole } from '../game/role-guide'
 import type { ModeratorModeView } from '../protocol/generated/ModeratorModeView'
 import type { PlayerView } from '../protocol/generated/PlayerView'
 import type { RoleSetupView } from '../protocol/generated/RoleSetupView'
@@ -22,6 +23,8 @@ export const NUMBER_LIMITS: Record<NumberSettingKey, NumberLimit> = {
 export type RoleKey = keyof RolesView
 
 export const ROLE_ORDER: readonly RoleKey[] = [
+  'alpha_wolf',
+  'wolf_shaman',
   'seer',
   'guard',
   'witch',
@@ -36,6 +39,7 @@ export const ROLE_ORDER: readonly RoleKey[] = [
   'beast_hunter',
   'headhunter',
   'detective',
+  'priest',
 ]
 
 export const ROLE_LABELS: Record<RoleKey, string> = {
@@ -53,6 +57,40 @@ export const ROLE_LABELS: Record<RoleKey, string> = {
   beast_hunter: 'Thợ săn quái thú',
   headhunter: 'Thợ săn người',
   detective: 'Thám tử',
+  wolf_shaman: 'Sói Pháp Sư',
+  alpha_wolf: 'Sói Đầu Đàn',
+  priest: 'Mục Sư',
+}
+
+export type RoleGroup = {
+  readonly camp: Camp
+  readonly keys: readonly RoleKey[]
+}
+
+const CAMP_ORDER: readonly Camp[] = ['werewolves', 'village', 'solo']
+
+export const ROLE_GROUPS: readonly RoleGroup[] = CAMP_ORDER.map((camp) => ({
+  camp,
+  keys: ROLE_ORDER.filter((key) => ROLE_GUIDE[key].camp === camp),
+}))
+
+export function enabledRoles(
+  roles: SettingsView['roles'],
+  keys: readonly RoleKey[] = ROLE_ORDER,
+): readonly RoleKey[] {
+  return keys.filter((key) => roles[key])
+}
+
+export function enabledWolfRoles(roles: SettingsView['roles']): readonly RoleKey[] {
+  return enabledRoles(roles).filter(isWolfRole)
+}
+
+export function enabledSpecials(roles: SettingsView['roles']): readonly RoleKey[] {
+  return enabledRoles(roles).filter((key) => !isWolfRole(key))
+}
+
+export function plainWolves(setup: RoleSetupView, roles: SettingsView['roles']): number {
+  return Math.max(0, setup.wolves - enabledWolfRoles(roles).length)
 }
 
 export const MODERATOR_MODES: readonly ModeratorModeView[] = [
@@ -89,21 +127,42 @@ export function wolfLimit(setup: RoleSetupView): NumberLimit {
   return { min: 1, max: setup.max_wolves, step: 1 }
 }
 
-export function roleSetupWarning(setup: RoleSetupView): string | null {
+export function roleSetupWarning(
+  setup: RoleSetupView,
+  roles: SettingsView['roles'],
+): string | null {
   if (setup.valid) {
     return null
   }
   if (setup.wolves > setup.max_wolves) {
     return `Quá nhiều Sói: số người này tối đa ${setup.max_wolves} Sói.`
   }
+  const wolfRoles = enabledWolfRoles(roles)
+  if (wolfRoles.length > setup.wolves) {
+    const names = wolfRoles.map((key) => ROLE_LABELS[key]).join(' và ')
+    return `Bật ${names} thì cần ít nhất ${wolfRoles.length} Sói: tăng số Sói hoặc tắt bớt.`
+  }
   return 'Bộ vai không chừa được Dân nào: bớt Sói hoặc vai đặc biệt.'
 }
 
 export function roleSetupText(setup: RoleSetupView, roles: SettingsView['roles']): string {
-  const specials = ROLE_ORDER.filter((key) => roles[key]).map((key) => ROLE_LABELS[key])
-  const parts = [`${setup.wolves} Sói`, ...specials]
+  const label = (key: RoleKey) => ROLE_LABELS[key]
+  const wolfRoles = enabledWolfRoles(roles).map(label)
+  const wolves =
+    wolfRoles.length === 0
+      ? `${setup.wolves} Sói`
+      : `${setup.wolves} Sói (có ${wolfRoles.join(', ')})`
+  const parts = [wolves, ...enabledSpecials(roles).map(label)]
   if (setup.valid) {
     parts.push(`${setup.villagers} Dân`)
   }
   return parts.join(' · ')
+}
+
+export function roleTallyText(setup: RoleSetupView, roles: SettingsView['roles']): string {
+  return `${setup.wolves} Sói · ${enabledSpecials(roles).length} vai đặc biệt · ${setup.villagers} Dân`
+}
+
+export function seatsCovered(setup: RoleSetupView, roles: SettingsView['roles']): number {
+  return setup.wolves + enabledSpecials(roles).length + setup.villagers
 }

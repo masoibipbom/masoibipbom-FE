@@ -36,7 +36,7 @@ Sau đó anh trai cho phép Claude tự quyết theo phương án đề xuất. 
 [GameScreen.tsx](../../src/screens/room/game/GameScreen.tsx) thay cho câu chờ cũ trong `RoomScreen` khi `room.status` khác `lobby`.
 
 - **Thanh trên:** mã phòng, nút "Xem lại vai" (icon thẻ bài, xem _Xem lại vai_ bên dưới) và nút loa (bật/tắt tiếng). Ẩn mã QR và nút Mời vì người mới không vào được khi đang chơi.
-- **Đầu sheet:** tên pha (`Đêm 2 · lượt Bảo vệ`…) và đồng hồ. Chạm để **thu xuống** hoặc **mở lên** (anh trai yêu cầu, vì có máy bị sheet che mất cảnh 3D). Thu xuống thì chỉ còn thanh này ở đáy màn (khoảng 112px ở khổ 375×812, so với khoảng 585px khi mở), nhãn "Thu xuống"/"Mở lên", `aria-expanded`. Khi đang thu mà có `prompt` chưa gửi thì hiện nhãn "Cần thao tác" (`awaitsAction`). Ban đêm mọi người đều có `prompt` (kể cả thao tác giả) nên nhãn này không làm lộ vai. Sheet mặc định mở; không tự mở lại khi sang pha (Claude chọn). Thân sheet chỉ bị ẩn bằng `hidden`, không gỡ khỏi cây, nên lựa chọn đang dở không mất.
+- **Đầu sheet:** tên pha (`Đêm 2 · lượt Bảo vệ`…) và đồng hồ. Chạm để **thu xuống** hoặc **mở lên** (anh trai yêu cầu, vì có máy bị sheet che mất cảnh 3D). Thu xuống thì chỉ còn thanh này ở đáy màn (khoảng 112px ở khổ 375×812, so với khoảng 585px khi mở), nhãn "Thu xuống"/"Mở lên", `aria-expanded`. Khi đang thu mà có `prompt` chưa gửi thì hiện nhãn "Cần thao tác" (`awaitsAction`). Ban đêm mọi người đều có `prompt` (kể cả thao tác giả) nên nhãn này không làm lộ vai. Riêng `shaman_hex` **không** hiện nhãn: ban ngày chỉ Sói Pháp Sư có `prompt`, hiện nhãn là người ngồi cạnh đoán ra vai. Sheet mặc định mở; không tự mở lại khi sang pha (Claude chọn). Thân sheet chỉ bị ẩn bằng `hidden`, không gỡ khỏi cây, nên lựa chọn đang dở không mất.
 - **Nút chat mẫu** nổi trên mép sheet; người chết và quản trò đứng ngoài không có nút trong ván: [quick-chat.md](quick-chat.md).
 - **Thân sheet**, theo thứ tự: bảng tạm dừng (nếu có), thông báo cặp đôi (nếu có), nội dung pha, bảng quản trò đứng ngoài (nếu có), nút quản trò (nếu có), nút "Xem chi tiết"/"Ẩn chi tiết" và phần chi tiết khi mở. Thu/mở sheet và phần chi tiết đều trượt chiều cao, mờ dần trong 280ms; lớp "Xem lại vai" mờ vào và nhô lên khi mở. Xem [motion.md](motion.md).
 
@@ -53,25 +53,40 @@ Sau đó anh trai cho phép Claude tự quyết theo phương án đề xuất. 
 
 [TargetPrompt.tsx](../../src/screens/room/game/TargetPrompt.tsx), câu chữ ở `PROMPT_COPY` trong [game/prompt.ts](../../src/game/prompt.ts).
 
-| `prompt.action`     | Lệnh gửi                     | Riêng                                                                                                                                                                                        |
-| ------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cupid_pair`        | `cupid_pair {a, b}`          | Chọn 2 người, chọn thêm thì bỏ người chọn sớm nhất                                                                                                                                           |
-| `guard_protect`     | `guard_protect {target}`     | Nhắc người đã bảo vệ đêm trước (`knowledge.guard_last_target`)                                                                                                                               |
-| `beast_hunter_trap` | `beast_hunter_trap {target}` | Nhắc bẫy canh từ đêm sau. Khóa nút của người đang có bẫy (`knowledge.trap_target`), kèm chữ "Đang có bẫy". Được chọn chính mình                                                              |
-| `hunter_aim`        | `hunter_aim {target}`        | Hiện đang nhắm ai (`knowledge.hunter_target`) hoặc nhắc là chưa nhắm ai, kèm chữ "Đang nhắm" cạnh tên. Khóa nút của chính mình                                                               |
-| `wolf_choose`       | `wolf_choose {target}`       | Cạnh mỗi tên ghi Sói nào đang chọn (`prompt.wolf_choices`). Gửi lại được để đổi                                                                                                              |
-| `witch_act`         | `witch_act {save, poison}`   | Hiện người bị cắn (`prompt.bitten_id`). Nút "Dùng bình cứu" khóa khi đã dùng hoặc không thấy ai bị cắn. Chọn một người trong danh sách là dùng bình độc. Gửi được cả khi không dùng bình nào |
-| `seer_check`        | `seer_check {target}`        | Gửi xong hiện "X là Tốt/Xấu/Không rõ" lấy từ `knowledge.seer_results`                                                                                                                        |
-| `detective_check`   | `detective_check {targets}`  | Chọn đúng 2 người, khóa nút của chính mình. Gửi xong hiện "X và Y: Cùng phe/Khác phe" lấy từ kết quả mới nhất của đúng cặp đó trong `knowledge.detective_results`                            |
-| `piper_charm`       | `piper_charm {targets}`      | Chọn đúng `prompt.charm_count` người (2, hoặc 1 khi chỉ còn 1). Khóa nút của chính mình và người đã bị mê hoặc (`knowledge.charmed`), kèm chữ "Đã bị mê hoặc" (`blockedTargets`)             |
-| `decoy`             | `decoy {target}`             | "Chọn người bạn nghi ngờ"                                                                                                                                                                    |
+| `prompt.action`     | Lệnh gửi                     | Riêng                                                                                                                                                                                                          |
+| ------------------- | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cupid_pair`        | `cupid_pair {a, b}`          | Chọn 2 người, chọn thêm thì bỏ người chọn sớm nhất                                                                                                                                                             |
+| `guard_protect`     | `guard_protect {target}`     | Nhắc người đã bảo vệ đêm trước (`knowledge.guard_last_target`)                                                                                                                                                 |
+| `beast_hunter_trap` | `beast_hunter_trap {target}` | Nhắc bẫy canh từ đêm sau. Khóa nút của người đang có bẫy (`knowledge.trap_target`), kèm chữ "Đang có bẫy". Được chọn chính mình                                                                                |
+| `hunter_aim`        | `hunter_aim {target}`        | Hiện đang nhắm ai (`knowledge.hunter_target`) hoặc nhắc là chưa nhắm ai, kèm chữ "Đang nhắm" cạnh tên. Khóa nút của chính mình                                                                                 |
+| `wolf_choose`       | `wolf_choose {target}`       | Cạnh mỗi tên ghi Sói nào đang chọn (`prompt.wolf_choices`), Sói Đầu Đàn thêm "(x2)" (`knowledge.wolf_roles`), và "Đang bị yểm" cạnh người bị yểm (`knowledge.hexed`). Nhắc luật đếm phiếu. Gửi lại được để đổi |
+| `witch_act`         | `witch_act {save, poison}`   | Hiện người bị cắn (`prompt.bitten_id`). Nút "Dùng bình cứu" khóa khi đã dùng hoặc không thấy ai bị cắn. Chọn một người trong danh sách là dùng bình độc. Gửi được cả khi không dùng bình nào                   |
+| `seer_check`        | `seer_check {target}`        | Gửi xong hiện "X là Tốt/Xấu/Không rõ" lấy từ `knowledge.seer_results`                                                                                                                                          |
+| `detective_check`   | `detective_check {targets}`  | Chọn đúng 2 người, khóa nút của chính mình. Gửi xong hiện "X và Y: Cùng phe/Khác phe" lấy từ kết quả mới nhất của đúng cặp đó trong `knowledge.detective_results`                                              |
+| `piper_charm`       | `piper_charm {targets}`      | Chọn đúng `prompt.charm_count` người (2, hoặc 1 khi chỉ còn 1). Khóa nút của chính mình và người đã bị mê hoặc (`knowledge.charmed`), kèm chữ "Đã bị mê hoặc" (`blockedTargets`)                               |
+| `decoy`             | `decoy {target}`             | "Chọn người bạn nghi ngờ"                                                                                                                                                                                      |
 
 Sau khi gửi (`prompt.submitted`) thì danh sách khóa và hiện câu chờ, trừ Sói. Lựa chọn trên màn được xóa khi sang bước mới (component có `key` theo đêm, bước, hành động).
 
+### Sói Pháp Sư yểm
+
+Thêm ngày 2026-12-17 (luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md#sói-pháp-sư-yểm)). Pha `discussion`, máy của Sói Pháp Sư còn sống nhận `prompt.action = shaman_hex`; `DiscussionPanel` đặt khung `TargetPrompt` dưới phần thảo luận chung. `targets` do server lọc sẵn (không có Sói). Gửi xong thì danh sách biến mất, chỉ còn một dòng "Đã yểm …". Máy khác không hiện gì.
+
+Chỉ bầy Sói thấy người đang bị yểm: ở màn cắn, dòng "Đang bị yểm" trong Chi tiết và thẻ vai, nhãn "Bị yểm" trong danh sách người chơi. Không có thông báo nào cho người bị yểm hay Tiên tri.
+
+### Mục Sư vẩy nước thánh
+
+Thêm ngày 2026-12-17 (luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md#nước-thánh-của-mục-sư)). Pha `discussion`, máy của Mục Sư còn lượt nhận `prompt.action = priest_splash`; `DiscussionPanel` đặt khung `TargetPrompt` cùng chỗ với khung yểm, ghi rõ vẩy trúng người không phải Sói thì Mục Sư chết. Chọn tên rồi bấm **Vẩy** là gửi luôn, không hỏi lại (anh trai chốt). Vẩy xong server bỏ `prompt` nên khung biến mất.
+
+- **Không lộ Mục Sư:** như khung yểm, thu sheet xuống không có nhãn "Cần thao tác" (`isDaytimeAction`). Máy khác không hiện gì.
+- **Công bố:** server phát `holy_water`, rồi màn thảo luận và bỏ phiếu hiện "Nước thánh đã lấy mạng: …" từ `phase.holy_water_deaths` (`HolyWaterDeaths`), tách với "Người vừa chết" của đêm qua. Danh sách gồm cả người chết theo. Vai chỉ hiện khi phòng bật lộ vai.
+- **Chi tiết:** Mục Sư có dòng "Nước thánh: Chưa dùng" hoặc "Đã vẩy lên …" (`knowledge.holy_water_target`); quản trò đứng ngoài có dòng "Mục Sư đã vẩy nước thánh" (`moderator.holy_water_target`).
+- **Người đang chọn chết giữa chừng:** từ khi có nước thánh, người mà Sói Pháp Sư đang chọn có thể chết ngay trong pha thảo luận. `withoutGoneTargets` bỏ người không còn trong `prompt.targets` nên nút gửi tự khóa lại.
+
 ### Chi tiết
 
-- **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói (Kẻ phản bội thấy nhãn "Sói trong làng"), kết quả soi, kết quả điều tra của Thám tử (`you.knowledge.detective_results`, mỗi cặp ghi "Cùng phe" hoặc "Khác phe"), bình thuốc, người đã bảo vệ đêm trước. Thợ săn có dòng "Đang nhắm" (`you.knowledge.hunter_target`), Thợ săn quái thú có dòng "Đang có bẫy" (`you.knowledge.trap_target`). Thợ săn người có dòng "Mục tiêu của bạn" (`you.knowledge.headhunter`), thêm "đã chết, về phe Dân" khi `joined_village`. Già làng có dòng "Bị Sói cắn trúng" (`you.knowledge.elder_bitten`). Kẻ thổi sáo và người đã bị mê hoặc có dòng "Đã bị mê hoặc" liệt kê mọi người trong `you.knowledge.charmed`. Khi `phase.powers_lost` là `true` và vai nằm trong `ROLES_LOSING_POWER` (Tiên tri, Thám tử, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú) thì có dòng "Năng lực: Đã mất tới hết ván…". Danh sách vai này lặp lại `Role::loses_power_when_elder_lynched` của BE chỉ để hiển thị; ván vẫn do server quyết, người mất năng lực nhận `decoy` như mọi người.
-- **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì in đậm, gạch ngang, opacity 25%, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, Sói (đồng đội), Chủ phòng, Đứng ngoài.
+- **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói kèm "(Sói Đầu Đàn)" hoặc "(Sói Pháp Sư)" nếu có (Kẻ phản bội thấy nhãn "Sói trong làng", không kèm vai vì server không gửi), người đang bị yểm (chỉ bầy Sói), kết quả soi, kết quả điều tra của Thám tử (`you.knowledge.detective_results`, mỗi cặp ghi "Cùng phe" hoặc "Khác phe"), bình thuốc, người đã bảo vệ đêm trước. Thợ săn có dòng "Đang nhắm" (`you.knowledge.hunter_target`), Thợ săn quái thú có dòng "Đang có bẫy" (`you.knowledge.trap_target`). Thợ săn người có dòng "Mục tiêu của bạn" (`you.knowledge.headhunter`), thêm "đã chết, về phe Dân" khi `joined_village`. Già làng có dòng "Bị Sói cắn trúng" (`you.knowledge.elder_bitten`). Kẻ thổi sáo và người đã bị mê hoặc có dòng "Đã bị mê hoặc" liệt kê mọi người trong `you.knowledge.charmed`. Khi `phase.powers_lost` là `true` và vai nằm trong `ROLES_LOSING_POWER` (Tiên tri, Thám tử, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú, Mục Sư) thì có dòng "Năng lực: Đã mất tới hết ván…". Danh sách vai này lặp lại `Role::loses_power_when_elder_lynched` của BE chỉ để hiển thị; ván vẫn do server quyết, người mất năng lực nhận `decoy` như mọi người.
+- **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì in đậm, gạch ngang, opacity 25%, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, vai trong bầy (đồng đội: Sói, Sói Đầu Đàn hoặc Sói Pháp Sư), Bị yểm (chỉ bầy Sói thấy), Chủ phòng, Đứng ngoài.
 
 ### Quản trò
 
@@ -81,7 +96,7 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 - `auto`: chỉ Bỏ qua và +30 giây ở `discussion`, `vote`; Kết thúc ván.
 - "Kết thúc ván": từ 2026-12-14 anh trai đổi bước xác nhận thành **nhấn giữ 5 giây** (`END_GAME_HOLD_MS`) vì nút dễ bị bấm nhầm. Nút "Giữ 5 giây để kết thúc ván" nằm riêng một hàng dưới các nút quản trò; khi giữ thì có lớp tối chạy từ trái sang và chữ "Giữ thêm N giây…". Thả tay, kéo ngón tay làm mất pointer capture hoặc rời focus thì hủy; giữ đủ 5 giây thì gửi `end_game`. Bàn phím: giữ phím cách hoặc Enter. Nút đặt `touch-action: none` để kéo nhẹ ngón tay không thành cuộn trang và tự hủy.
 - **Tạm dừng** (`room.paused`): sheet hiện người mất kết nối. Chủ phòng có "Chơi tiếp" (`mod_resume`). Khi chủ phòng đang mất kết nối, người khác có "Đồng ý chơi tiếp" (`vote_resume`, `aria-pressed` khi đã đồng ý) và số người đã đồng ý trên số người đang kết nối.
-- **Quản trò đứng ngoài** (`view.moderator` khác `null`): bảng cặp đôi, bình thuốc, người Bảo vệ đêm trước, kết quả soi, kết quả điều tra của Thám tử (`moderator.detective_results`), người đã bị mê hoặc, mục tiêu của Thợ săn, bẫy đang canh, mục tiêu của Thợ săn người (`moderator.headhunter`, có từ lúc xem vai), và trong đêm: ai đã gửi, lựa chọn của Cupid, Bảo vệ, Thợ săn quái thú, Sói, Phù thủy, Kẻ thổi sáo.
+- **Quản trò đứng ngoài** (`view.moderator` khác `null`): bảng cặp đôi, bình thuốc, người Bảo vệ đêm trước, kết quả soi, kết quả điều tra của Thám tử (`moderator.detective_results`), người đã bị mê hoặc, mục tiêu của Thợ săn, bẫy đang canh, mục tiêu của Thợ săn người (`moderator.headhunter`, có từ lúc xem vai), người đang bị yểm (`moderator.hexed`), và trong đêm: ai đã gửi, lựa chọn của Cupid, Bảo vệ, Thợ săn quái thú, Sói, Phù thủy, Kẻ thổi sáo.
 
 ### Thông báo cặp đôi
 
@@ -95,7 +110,7 @@ Thêm ngày 2026-12-15 cùng ba vai mới (luật: [game-rules.md](../../../maso
 
 - **Gấu gầm** (`phase.bear_growl`): màn trời sáng và thảo luận hiện dòng "Gấu gầm! Có Sói đang ngồi sát bên Người nuôi gấu." (`BEAR_GROWL_TEXT` trong `PhasePanels.tsx`), không kèm tên ai. Không gầm thì không hiện gì. Chưa có tiếng gấu gầm.
 - **Già làng sống sót** (`you.knowledge.elder_bitten = true`): khi Già làng còn sống và ván đang chạy, đầu sheet hiện "Bạn đã bị Sói cắn trúng nhưng vẫn sống sót…" (`ElderNotice`), nút "Đã hiểu" để ẩn, tải lại trang thì hiện lại. Chỉ máy của Già làng nhận cờ này.
-- **Mất năng lực** (`phase.powers_lost`): từ khi làng treo cổ Già làng, mọi máy thấy khung "Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu và Thợ săn quái thú mất năng lực tới hết ván." (`PowersLostNotice`, `POWERS_LOST_TEXT`), nút "Đã hiểu" để ẩn. Không có cutscene riêng.
+- **Mất năng lực** (`phase.powers_lost`): từ khi làng treo cổ Già làng, mọi máy thấy khung "Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú, Thám tử và Mục Sư mất năng lực tới hết ván." (`PowersLostNotice`, `POWERS_LOST_TEXT`), nút "Đã hiểu" để ẩn. Không có cutscene riêng.
 - **Kẻ phản bội**: thẻ xem vai và "Xem lại vai" có thêm dòng "Sói trong làng: …" lấy từ `you.knowledge.wolf_team` (gồm cả Sói đã chết). Tên Sói hiện màu đỏ như với Sói (mục dưới).
 
 ### Bị mê hoặc
@@ -143,7 +158,7 @@ Anh trai yêu cầu ngày 2026-12-15: người chơi xem lại được vai củ
 - **Lớp phủ:** nền tối gần kín, khung đá rộng tối đa 21rem đặt gần đầu màn để thẻ không xê dịch khi chữ bên dưới đổi. Thẻ vai 3D (`RoleCard3D`, khung vẽ cao `clamp(14rem, 100svh - 21rem, 29rem)`) **luôn úp**, chỉ lật khi **nhấn giữ** thẻ; buông tay là thẻ úp lại. Trong lúc giữ, dưới thẻ hiện đồng đội Sói rồi tới mô tả vai (`RoleFacts`, dùng chung với màn xem vai); khi không giữ thì hiện câu nhắc "Che màn hình rồi nhấn giữ thẻ để xem vai…". Nút "Đóng" hoặc chạm ra ngoài khung để đóng. Lớp phủ tự gỡ khi sang pha không còn nút (ví dụ hết ván).
 - **Cỡ thẻ (anh trai yêu cầu phóng to 2026-12-16):** chiều cao trừ sẵn 21rem cho phần chữ, vì tay đang giữ thẻ thì không cuộn được. Hình thẻ khoảng 270×405px ở khổ 390×844 và 191×286px ở khổ 390×664. Trường hợp chữ dài nhất đã xem (Bán sói đã hóa) vẫn hiện đủ chữ ở cả hai khổ. Thẻ to hơn nên người ngồi cạnh dễ nhìn thấy hơn.
 - **Nhả thẻ:** thẻ úp lại khi `pointerup`, `pointercancel`, mất pointer capture, nút mất focus, cửa sổ mất focus (`blur`) hoặc trang bị ẩn (`visibilitychange`). Bàn phím: giữ phím cách hoặc Enter. Vùng thẻ đặt `touch-action: none`, `user-select: none`, `-webkit-touch-callout: none` và chặn `contextmenu` để nhấn giữ trên iPhone không bật menu hay bôi chọn chữ (chưa thử trên iPhone thật).
-- **Bán sói đã hóa** (`turned = true`, anh trai chốt): mặt thẻ vẫn là ảnh và tên "Bán sói"; bên dưới thêm dòng "Bạn đã hóa Sói và thuộc phe Sói." và đồng đội Sói từ `you.knowledge.wolf_team`. `knowsWolfTeam(role, turned)` quyết định có hiện dòng đồng đội: Sói, hoặc Bán sói đã hóa. Kẻ phản bội có dòng riêng "Sói trong làng". Tên dài "Bán sói (đã hóa Sói)" không đặt lên mặt thẻ vì dải tên trên thẻ hẹp; trình đọc màn hình vẫn nghe "Vai của bạn: Bán sói (đã hóa Sói)".
+- **Bán sói đã hóa** (`turned = true`, anh trai chốt): mặt thẻ vẫn là ảnh và tên "Bán sói"; bên dưới thêm dòng "Bạn đã hóa Sói và thuộc phe Sói." và đồng đội Sói từ `you.knowledge.wolf_team`. `knowsWolfTeam(role, turned)` quyết định có hiện dòng đồng đội: ba vai Sói, hoặc Bán sói đã hóa. Kẻ phản bội có dòng riêng "Sói trong làng". Tên dài "Bán sói (đã hóa Sói)" không đặt lên mặt thẻ vì dải tên trên thẻ hẹp; trình đọc màn hình vẫn nghe "Vai của bạn: Bán sói (đã hóa Sói)".
 - Thả tay sinh sự kiện `click` nên có tiếng bấm `tap` khi bật tiếng (như mọi nút không phải `Button`).
 
 ### Đồng hồ
@@ -214,7 +229,7 @@ Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp
 ## Message WebSocket dùng tới
 
 - Nhận: `state`, `cutscene`, `film` (khi hết ván, xem [truth-film.md](truth-film.md)).
-- Gửi: `ready`, `cupid_pair`, `guard_protect`, `beast_hunter_trap`, `hunter_aim`, `wolf_choose`, `witch_act`, `seer_check`, `detective_check`, `piper_charm`, `decoy`, `vote`, `vote_resume`, `mod_skip`, `mod_extend`, `mod_pause`, `mod_resume`, `end_game`, `return_to_lobby`. Định nghĩa: mục _Lệnh client gửi lên_ của tài liệu giao thức BE.
+- Gửi: `ready`, `cupid_pair`, `guard_protect`, `beast_hunter_trap`, `hunter_aim`, `wolf_choose`, `witch_act`, `seer_check`, `detective_check`, `piper_charm`, `shaman_hex`, `priest_splash`, `decoy`, `vote`, `vote_resume`, `mod_skip`, `mod_extend`, `mod_pause`, `mod_resume`, `end_game`, `return_to_lobby`. Định nghĩa: mục _Lệnh client gửi lên_ của tài liệu giao thức BE.
 
 ## Lỗi và rớt mạng
 
@@ -229,7 +244,8 @@ Unit test (Vitest, môi trường Node, không có DOM):
 - `components/hold.test.ts`: tiến độ giữ, số giây còn lại, phím giữ.
 - `audio/audio-engine.test.ts`: tắt rồi bật tiếng thì nhạc phát tiếp, đổi bài thì phát từ đầu (dùng `Audio` và `AudioContext` giả).
 - `audio/sounds.test.ts`: chọn tiếng theo kiểu nút, tiếng ngắn và nhỏ, độ lớn nhạc theo ngày/đêm, tắt tiếng và lúc chiếu cutscene.
-- `game/prompt.test.ts`: chọn 1 hay 2 người, Kẻ thổi sáo theo `charm_count`, người bị khóa của Kẻ thổi sáo, Thợ săn và Thợ săn quái thú, bỏ chọn, lệnh gửi lên cho từng `prompt.action`, Phù thủy gửi khi không dùng bình, `awaitsAction`.
+- `game/prompt.test.ts`: chọn 1 hay 2 người, Kẻ thổi sáo theo `charm_count`, người bị khóa của Kẻ thổi sáo, Thợ săn và Thợ săn quái thú, bỏ chọn, lệnh gửi lên cho từng `prompt.action`, Phù thủy gửi khi không dùng bình, `awaitsAction` (không báo cho `shaman_hex`, `priest_splash`), `withoutGoneTargets`.
+- `game/pack.test.ts`: ghi vai và "x2" cạnh tên trong bầy.
 - `game/votes.test.ts`: gom phiếu theo mục tiêu, xếp theo ghế, phiếu trắng.
 - `game/moderator.test.ts`: nút quản trò theo chế độ, pha, tạm dừng; `canVoteResume`.
 - `game/players.test.ts`: tra tên, ghế; định dạng đồng hồ.
@@ -238,7 +254,7 @@ Unit test (Vitest, môi trường Node, không có DOM):
 - `store/room-store.test.ts`: `cutsceneSeq`.
 - `scene/day-cycle.test.ts`: pha ngày/đêm, bước chuyển ánh sáng.
 - `scene/role-card.test.ts`: tiến độ lật, góc xoay và độ nhấc, thu nhỏ cỡ chữ theo độ rộng.
-- `cutscene/cutscenes.test.ts`: đủ 14 cutscene và mỗi cái có file trong `public/cutscenes/`; chữ "Đêm thứ N" chỉ có ở `night_falls` khi `state` đã sang đêm.
+- `cutscene/cutscenes.test.ts`: đủ 16 cutscene và mỗi cái có file trong `public/cutscenes/`; chữ "Đêm thứ N" chỉ có ở `night_falls` khi `state` đã sang đêm.
 
 Đã thử bằng tay trong trình duyệt của Claude (Chromium, khổ 375×812) với BE local, 1 người thật làm chủ phòng ở `host_plays` + 4 bot bằng script Node:
 
@@ -266,10 +282,14 @@ Thợ săn người, thử ngày 2026-12-16 trong trình duyệt của Claude (C
 
 Thám tử, thêm ngày 2026-12-16: **chưa thử trong trình duyệt** và chưa thử trên iPhone. Mới kiểm bằng `pnpm typecheck`, `pnpm lint`, `pnpm test` (lệnh gửi, số người phải chọn, khóa chính mình, cảnh trong cuốn phim, bộ tài nguyên) và `pnpm build`. Ảnh thẻ `detective.webp` có từ 2026-12-16.
 
+Mục Sư, thử ngày 2026-12-17 trong trình duyệt của Claude (Chromium, khổ 390×844), BE tạm không nối DB, 2 ván 8 người (1 màn hình thật, còn lại là bot). Ván 1: bảng chọn vai, khung vẩy, thu sheet xuống không có "Cần thao tác", vẩy trúng Sói thì đồng hồ dừng ("Chờ video") rồi chạy tiếp phần còn lại, dòng "Nước thánh đã lấy mạng" ở thảo luận và bỏ phiếu, phần Chi tiết, hai cảnh trong cuốn phim. Ván 2: vẩy trượt, phòng bật lộ vai, bảng của quản trò đứng ngoài, màn của Mục Sư đã chết, thư viện vai. Không có lỗi console. Lúc thử chưa có video và ảnh thẻ nên app bỏ qua video, thẻ chỉ có khung và tên. Chưa xem: người yêu và Thợ săn chết theo (có test ở BE), người Sói Pháp Sư đang chọn bị chết giữa chừng (có unit test), tiếng và iPhone thật.
+
 ## Giới hạn
 
-- Tải trước 15 video (khoảng 86 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
+- Tải trước 16 video (khoảng 97 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
 - Màn xem vai và lớp "Xem lại vai" mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
 - Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.
 - Nút trong danh sách mục tiêu không có `aria-label` riêng; tên đọc ra là chữ trong nút.
+
+Sói Pháp Sư và Sói Đầu Đàn, thử ngày 2026-12-17 trong trình duyệt của Claude (Chromium, khổ 390×844), BE tạm không nối DB, 1 ván 9 người (1 màn hình thật lần lượt vào vai chủ phòng, Sói Đầu Đàn, Sói Pháp Sư, còn lại là bot): bảng chọn vai và cảnh báo khi số vai Sói nhiều hơn số Sói; thẻ, lưới thư viện và màn xem vai khi chưa có ảnh; màn cắn lúc bầy chọn lệch (`x2`, "Đang bị yểm"), người có 2 phiếu của Sói Đầu Đàn chết; khung yểm lúc thảo luận, gửi xong khung đóng, thu sheet xuống không có "Cần thao tác", hôm sau yểm được người khác; Tiên tri soi người bị yểm ra Xấu (kiểm ở `state` của bot); các câu trong cuốn phim. Không có lỗi console. Chưa xem: bốc ngẫu nhiên khi hòa phiếu (có test ở BE), bảng của quản trò đứng ngoài, màn của Tiên tri, tiếng và iPhone thật. Ảnh hai lá được thêm sau ván thử này, đã xem trong thư viện vai (lưới và thẻ 3D).

@@ -1,0 +1,43 @@
+.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-amber) 55%, var(--color-stone-dark));
+  border-radius: 0.4rem;
+  background: var(--color-night);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+.count {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-width: 1.35rem;
+  padding: 0.1rem 0.25rem;
+  border-top-left-radius: 0.4rem;
+  background: color-mix(in srgb, var(--color-night) 88%, transparent);
+  color: var(--color-sunrise);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}

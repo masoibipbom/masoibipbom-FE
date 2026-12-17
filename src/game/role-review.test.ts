@@ -52,6 +52,9 @@ describe('reviewableRole', () => {
 describe('knowsWolfTeam', () => {
   it('Sói và Bán sói đã hóa thấy đồng đội, Bán sói chưa hóa thì không', () => {
     expect(knowsWolfTeam('werewolf', false)).toBe(true)
+    expect(knowsWolfTeam('wolf_shaman', false)).toBe(true)
+    expect(knowsWolfTeam('alpha_wolf', false)).toBe(true)
+    expect(knowsWolfTeam('traitor', false)).toBe(false)
     expect(knowsWolfTeam('half_wolf', true)).toBe(true)
     expect(knowsWolfTeam('half_wolf', false)).toBe(false)
     expect(knowsWolfTeam('villager', false)).toBe(false)

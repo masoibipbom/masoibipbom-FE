@@ -10,6 +10,7 @@ const CUTSCENE_SET: Record<Cutscene, true> = {
   hunter_shot: true,
   cupid_pair: true,
   lover_died: true,
+  holy_water: true,
   win_werewolves: true,
   win_village: true,
   win_lovers: true,

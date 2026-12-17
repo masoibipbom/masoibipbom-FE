@@ -11,8 +11,9 @@ import {
   WINNER_TEXT,
   roleName,
 } from '../../../game/labels'
+import { packNames } from '../../../game/pack'
 import { bySeat, playerDirectory } from '../../../game/players'
-import { isTargetAction } from '../../../game/prompt'
+import { isDaytimeAction, isTargetAction } from '../../../game/prompt'
 import { knowsWolfTeam } from '../../../game/role-review'
 import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -27,6 +28,7 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
   const { turned, knowledge } = view.you
   const contract = knowledge?.headhunter ?? null
   const team = knowledge?.wolf_team ?? []
+  const hexed = knowledge?.hexed ?? null
   const directory = playerDirectory(view.players)
   return (
     <div className={styles.stack} role="status">
@@ -36,9 +38,12 @@ export function RoleFacts({ view, role }: { view: StateView; role: RoleView }) {
       )}
       {knowsWolfTeam(role, turned) && (
         <p className={styles.highlight}>
-          {team.length === 0 ? 'Bạn là Sói duy nhất.' : `Đồng đội Sói: ${directory.names(team)}.`}
+          {team.length === 0
+            ? 'Bạn là Sói duy nhất.'
+            : `Đồng đội Sói: ${packNames(team, knowledge?.wolf_roles ?? {}, directory)}.`}
         </p>
       )}
+      {hexed !== null && <p className={styles.highlight}>Đang bị yểm: {directory.name(hexed)}.</p>}
       {role === 'traitor' && team.length > 0 && (
         <p className={styles.highlight}>Sói trong làng: {directory.names(team)}.</p>
       )}
@@ -133,15 +138,17 @@ export function NightPanel({ view }: { view: StateView }) {
   return <p className={styles.text}>{idleText(view) ?? 'Chờ tới lượt tiếp theo…'}</p>
 }
 
-export function Deaths({ view, empty }: { view: StateView; empty: string | null }) {
+type DeathListProps = {
+  readonly view: StateView
+  readonly title: string
+  readonly deaths: readonly string[]
+}
+
+function DeathList({ view, title, deaths }: DeathListProps) {
   const directory = playerDirectory(view.players)
-  const deaths = view.phase.last_deaths
-  if (deaths.length === 0) {
-    return empty === null ? null : <p className={styles.text}>{empty}</p>
-  }
   return (
     <div className={styles.stack}>
-      <p className={styles.text}>Người vừa chết:</p>
+      <p className={styles.text}>{title}</p>
       <ul className={styles.deaths}>
         {deaths.map((id) => {
           const player = directory.get(id)
@@ -157,6 +164,21 @@ export function Deaths({ view, empty }: { view: StateView; empty: string | null 
         })}
       </ul>
     </div>
+  )
+}
+
+export function Deaths({ view, empty }: { view: StateView; empty: string | null }) {
+  const deaths = view.phase.last_deaths
+  if (deaths.length === 0) {
+    return empty === null ? null : <p className={styles.text}>{empty}</p>
+  }
+  return <DeathList view={view} title="Người vừa chết:" deaths={deaths} />
+}
+
+export function HolyWaterDeaths({ view }: { view: StateView }) {
+  const deaths = view.phase.holy_water_deaths
+  return deaths.length === 0 ? null : (
+    <DeathList view={view} title="Nước thánh đã lấy mạng:" deaths={deaths} />
   )
 }
 
@@ -190,15 +212,20 @@ export function DawnPanel({ view }: { view: StateView }) {
 }
 
 export function DiscussionPanel({ view }: { view: StateView }) {
+  const prompt = view.prompt
   return (
     <div className={styles.stack}>
       <p className={styles.text}>
         Mọi người thảo luận trực tiếp, tìm ra Sói rồi chuẩn bị bỏ phiếu.
       </p>
+      <HolyWaterDeaths view={view} />
       <Deaths view={view} empty={null} />
       <BearGrowl view={view} />
       <VillageHunch view={view} />
       <IdleText view={view} />
+      {prompt !== null && isDaytimeAction(prompt.action) && isTargetAction(prompt.action) && (
+        <TargetPrompt key={prompt.action} view={view} prompt={prompt} action={prompt.action} />
+      )}
     </div>
   )
 }
@@ -259,7 +286,9 @@ export function TurnedNotice({ view }: { view: StateView }) {
       <p className={styles.noticeText}>
         Đêm qua bạn bị Sói cắn và đã <strong>hóa Sói</strong>. Từ đêm nay bạn thức dậy cùng bầy Sói
         và thuộc phe Sói.
-        {team.length > 0 && <> Đồng đội: {directory.names(team)}.</>}
+        {team.length > 0 && (
+          <> Đồng đội: {packNames(team, knowledge?.wolf_roles ?? {}, directory)}.</>
+        )}
       </p>
       <Button variant="secondary" size="sm" onClick={() => setDismissed(true)}>
         Đã hiểu
@@ -364,7 +393,7 @@ export function HeadhunterNotice({ view }: { view: StateView }) {
 }
 
 export const POWERS_LOST_TEXT =
-  'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu và Thợ săn quái thú mất năng lực tới hết ván.'
+  'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú, Thám tử và Mục Sư mất năng lực tới hết ván.'
 
 export function PowersLostNotice({ view }: { view: StateView }) {
   const [dismissed, setDismissed] = useState(false)

@@ -5,6 +5,7 @@ import { tallyVotes } from '../../../game/votes'
 import type { StateView } from '../../../protocol/generated/StateView'
 import { useCommand } from '../room-commands'
 import { KnownName } from './KnownName'
+import { HolyWaterDeaths } from './PhasePanels'
 import styles from './VotePanel.module.css'
 
 export function VotePanel({ view }: { view: StateView }) {
@@ -22,6 +23,7 @@ export function VotePanel({ view }: { view: StateView }) {
 
   return (
     <div className={styles.vote}>
+      <HolyWaterDeaths view={view} />
       <p className={styles.title}>
         {prompt ? 'Chạm vào tên để bỏ phiếu. Đổi được tới khi hết giờ' : 'Mọi người đang bỏ phiếu'}
       </p>

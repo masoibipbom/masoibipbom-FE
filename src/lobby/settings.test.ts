@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { lobbyPlayer } from '../test/fixtures'
+import { lobbyPlayer, lobbyState } from '../test/fixtures'
 import {
   NUMBER_LIMITS,
+  ROLE_GROUPS,
+  ROLE_ORDER,
   countPlayers,
+  enabledRoles,
   formatSeconds,
+  plainWolves,
   roleSetupText,
   roleSetupWarning,
+  roleTallyText,
+  seatsCovered,
   stepNumber,
   wolfLimit,
 } from './settings'
@@ -53,6 +59,9 @@ describe('roleSetupText', () => {
     beast_hunter: false,
     headhunter: false,
     detective: false,
+    wolf_shaman: false,
+    alpha_wolf: false,
+    priest: false,
   }
 
   it('lists wolves, enabled specials and villagers', () => {
@@ -129,9 +138,19 @@ describe('roleSetupText', () => {
       ),
     ).toBe('1 Sói · Tiên tri · Bảo vệ · Thám tử · 1 Dân')
   })
+
+  it('ghi hai vai Sói đặc biệt trong số Sói, không cộng thêm', () => {
+    expect(
+      roleSetupText(
+        { wolves: 3, max_wolves: 4, villagers: 4, valid: true },
+        { ...roles, wolf_shaman: true, alpha_wolf: true },
+      ),
+    ).toBe('3 Sói (có Sói Đầu Đàn, Sói Pháp Sư) · Tiên tri · Bảo vệ · 4 Dân')
+  })
 })
 
 describe('số Sói', () => {
+  const { roles } = lobbyState(1).room.settings
   const setup = { wolves: 2, max_wolves: 2, villagers: 1, valid: true }
 
   it('chỉnh trong khoảng 1 tới mức tối đa server gửi', () => {
@@ -142,8 +161,45 @@ describe('số Sói', () => {
   })
 
   it('cảnh báo đúng lý do bộ vai không hợp lệ', () => {
-    expect(roleSetupWarning(setup)).toBeNull()
-    expect(roleSetupWarning({ ...setup, wolves: 3, valid: false })).toContain('tối đa 2 Sói')
-    expect(roleSetupWarning({ ...setup, villagers: 0, valid: false })).toContain('Dân')
+    expect(roleSetupWarning(setup, roles)).toBeNull()
+    expect(roleSetupWarning({ ...setup, wolves: 3, valid: false }, roles)).toContain('tối đa 2 Sói')
+    expect(roleSetupWarning({ ...setup, villagers: 0, valid: false }, roles)).toContain('Dân')
+  })
+
+  it('cảnh báo khi bật nhiều vai Sói hơn số Sói', () => {
+    const both = { ...roles, wolf_shaman: true, alpha_wolf: true }
+    expect(roleSetupWarning({ ...setup, wolves: 1, valid: false }, both)).toBe(
+      'Bật Sói Đầu Đàn và Sói Pháp Sư thì cần ít nhất 2 Sói: tăng số Sói hoặc tắt bớt.',
+    )
+    expect(roleSetupWarning(setup, both)).toBeNull()
+  })
+})
+
+describe('bảng chọn vai', () => {
+  const { roles } = lobbyState(1).room.settings
+
+  it('xếp mỗi vai vào đúng một phe, không sót vai nào', () => {
+    const grouped = ROLE_GROUPS.flatMap((group) => group.keys)
+    expect([...grouped].sort()).toEqual([...ROLE_ORDER].sort())
+  })
+
+  it('chỉ liệt kê vai đang bật trong nhóm được hỏi', () => {
+    expect(enabledRoles(roles)).toEqual(['seer', 'guard'])
+    expect(enabledRoles({ ...roles, fool: true }, ['fool', 'piper'])).toEqual(['fool'])
+  })
+
+  it('đếm Sói, vai đặc biệt, Dân và tổng số người', () => {
+    const setup = { wolves: 1, max_wolves: 2, villagers: 2, valid: true }
+    expect(roleTallyText(setup, roles)).toBe('1 Sói · 2 vai đặc biệt · 2 Dân')
+    expect(seatsCovered(setup, roles)).toBe(5)
+  })
+
+  it('vai Sói đặc biệt thay chỗ Sói thường nên không làm tăng tổng số người', () => {
+    const setup = { wolves: 2, max_wolves: 3, villagers: 3, valid: true }
+    const alpha = { ...roles, alpha_wolf: true }
+    expect(roleTallyText(setup, alpha)).toBe('2 Sói · 2 vai đặc biệt · 3 Dân')
+    expect(seatsCovered(setup, alpha)).toBe(7)
+    expect(plainWolves(setup, alpha)).toBe(1)
+    expect(plainWolves({ ...setup, wolves: 1 }, { ...alpha, wolf_shaman: true })).toBe(0)
   })
 })

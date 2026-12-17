@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
 import { ALIGNMENT_TEXT, sameSideText } from '../../../game/labels'
+import { biterNames } from '../../../game/pack'
 import { playerDirectory } from '../../../game/players'
 import {
   EMPTY_SELECTION,
@@ -12,6 +13,7 @@ import {
   promptCommand,
   selectionLimit,
   toggleTarget,
+  withoutGoneTargets,
 } from '../../../game/prompt'
 import type { PromptView } from '../../../protocol/generated/PromptView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -39,9 +41,11 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const locked = prompt.submitted && !canChange
   const charmed = action === 'piper_charm' ? (knowledge?.charmed ?? []) : []
   const blocked = blockedTargets(action, youId, knowledge)
-  const command = promptCommand(action, selection, limit)
+  const command = promptCommand(action, withoutGoneTargets(selection, prompt.targets), limit)
   const aimed = action === 'hunter_aim' ? (knowledge?.hunter_target ?? null) : null
   const trapped = action === 'beast_hunter_trap' ? (knowledge?.trap_target ?? null) : null
+  const hexed = wolfChoices === null ? null : (knowledge?.hexed ?? null)
+  const wolfRoles = knowledge?.wolf_roles ?? {}
   const poisonLocked = witch !== null && witch.poison_used
   const bitten = prompt.bitten_id ?? null
 
@@ -65,9 +69,39 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
         )
       : undefined
 
+  if (action === 'shaman_hex' && prompt.submitted) {
+    return (
+      <p className={styles.done} role="status">
+        Đã yểm {directory.name(knowledge?.hexed)}. Đêm nay Tiên tri soi người này ra Xấu.
+      </p>
+    )
+  }
+
   return (
     <div className={styles.prompt}>
       <p className={styles.title}>{copy.title}</p>
+
+      {action === 'wolf_choose' && (
+        <p className={styles.note}>
+          Cả bầy chọn giống nhau thì chốt ngay. Hết giờ mà còn lệch thì ai nhiều phiếu nhất bị cắn,
+          hòa thì máy chọn ngẫu nhiên.
+          {wolfRoles[youId] === 'alpha_wolf' && ' Lựa chọn của bạn tính 2 phiếu.'}
+        </p>
+      )}
+
+      {action === 'shaman_hex' && (
+        <p className={styles.note}>
+          Đêm nay Tiên tri soi người này ra Xấu. Mỗi ngày yểm một người, gửi rồi không đổi được. Hết
+          giờ thảo luận mà chưa yểm thì bỏ qua.
+        </p>
+      )}
+
+      {action === 'priest_splash' && (
+        <p className={styles.note}>
+          Người này là Sói thì họ chết. <strong>Không phải Sói thì bạn chết.</strong> Cả ván chỉ vẩy
+          một lần, gửi rồi không rút lại được. Chưa muốn dùng thì để dành cho ngày sau.
+        </p>
+      )}
 
       {action === 'guard_protect' && knowledge?.guard_last_target && (
         <p className={styles.note}>
@@ -148,8 +182,11 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                 {charmed.includes(id) && <span className={styles.badge}>Đã bị mê hoặc</span>}
                 {id === aimed && <span className={styles.badge}>Đang nhắm</span>}
                 {id === trapped && <span className={styles.badge}>Đang có bẫy</span>}
+                {id === hexed && <span className={styles.badge}>Đang bị yểm</span>}
                 {wolves.length > 0 && (
-                  <span className={styles.badge}>Sói chọn: {directory.names(wolves)}</span>
+                  <span className={styles.badge}>
+                    Sói chọn: {biterNames(wolves, wolfRoles, directory)}
+                  </span>
                 )}
               </Button>
             </li>

@@ -33,9 +33,9 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     done: 'Đã chọn mục tiêu. Chờ hết lượt…',
   },
   wolf_choose: {
-    title: 'Chọn người để cắn. Cả bầy phải chọn trùng một người',
+    title: 'Chọn người để cắn',
     confirm: 'Chọn',
-    done: 'Cả bầy đã thống nhất. Vẫn đổi được tới khi hết giờ',
+    done: 'Bạn đã chọn. Vẫn đổi được tới khi hết giờ',
   },
   witch_act: {
     title: 'Dùng bình thuốc',
@@ -61,6 +61,16 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     title: 'Chọn người bạn nghi ngờ',
     confirm: 'Xác nhận',
     done: 'Đã chọn. Chờ hết lượt…',
+  },
+  shaman_hex: {
+    title: 'Chọn người để yểm',
+    confirm: 'Yểm',
+    done: 'Đã yểm',
+  },
+  priest_splash: {
+    title: 'Chọn người để vẩy nước thánh',
+    confirm: 'Vẩy',
+    done: 'Đã vẩy nước thánh',
   },
 }
 
@@ -144,10 +154,22 @@ export function promptCommand(
     case 'wolf_choose':
     case 'seer_check':
     case 'decoy':
+    case 'shaman_hex':
+    case 'priest_splash':
       return first === undefined ? null : { type: action, data: { target: first } }
   }
 }
 
+const DAYTIME_ACTIONS: ReadonlySet<PromptActionView> = new Set(['shaman_hex', 'priest_splash'])
+
+export function isDaytimeAction(action: PromptActionView): boolean {
+  return DAYTIME_ACTIONS.has(action)
+}
+
 export function awaitsAction(prompt: PromptView | null): boolean {
-  return prompt !== null && !prompt.submitted
+  return prompt !== null && !prompt.submitted && !isDaytimeAction(prompt.action)
+}
+
+export function withoutGoneTargets(selection: Selection, targets: readonly string[]): Selection {
+  return { ...selection, targets: selection.targets.filter((id) => targets.includes(id)) }
 }

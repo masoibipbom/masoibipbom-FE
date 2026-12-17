@@ -32,6 +32,22 @@ const HEADHUNTER_CAST: readonly (readonly [string, RoleView])[] = [
   ['Em', 'villager'],
 ]
 
+const PACK_CAST: readonly (readonly [string, RoleView])[] = [
+  ['An', 'alpha_wolf'],
+  ['Bình', 'wolf_shaman'],
+  ['Chi', 'seer'],
+  ['Dũng', 'villager'],
+  ['Em', 'villager'],
+]
+
+const PRIEST_CAST: readonly (readonly [string, RoleView])[] = [
+  ['An', 'werewolf'],
+  ['Bình', 'priest'],
+  ['Chi', 'hunter'],
+  ['Dũng', 'headhunter'],
+  ['Em', 'villager'],
+]
+
 const CONTRACT: FilmEntry = { kind: 'headhunter_target', target: 'Chi' }
 
 function film(entries: FilmEntry[], cast = CAST): FilmView {
@@ -54,6 +70,7 @@ function night(
     bitten: null,
     witch_saved: false,
     witch_poison: null,
+    hexed: null,
     seer_check: null,
     detective_check: null,
     turned: null,
@@ -129,10 +146,44 @@ describe('buildFilm', () => {
       'Bảo vệ đã đỡ cho Lan. Trời sáng, không ai chết.',
     )
     expect(captions([night({ ...bite, witch_saved: true })])).toContain('Phù thủy Em cứu Lan.')
-    expect(captions([night({ wolf_choices: { An: 'Lan', Bình: 'Chi' } })])).toContain(
-      'Bầy Sói không chọn trùng một người nên không cắn được ai.',
-    )
     expect(captions([night()])).toContain('Bầy Sói không chọn ai để cắn.')
+  })
+
+  it('bầy chọn lệch thì chỉ nêu Sói chọn đúng người bị cắn', () => {
+    const beats = buildFilm(
+      film([night({ wolf_choices: { An: 'Lan', Bình: 'Chi' }, bitten: 'Lan' })]),
+      null,
+    )
+    const bite = beats.find((beat) => beat.links.some((link) => link.kind === 'bite'))
+    expect(bite?.caption).toBe('Bầy Sói chọn lệch nhau. Sói An cắn Lan (Dân).')
+    expect(bite?.links).toHaveLength(2)
+    expect(bite?.focus).toEqual(['An', 'Lan'])
+  })
+
+  it('kể vai trong bầy, chuyện yểm và vì sao Tiên tri soi ra Xấu', () => {
+    const beats = buildFilm(
+      film(
+        [
+          night({
+            night: 2,
+            hexed: 'Dũng',
+            wolf_choices: { An: 'Em', Bình: 'Em' },
+            bitten: 'Em',
+            seer_check: { target: 'Dũng', alignment: 'evil' },
+          }),
+        ],
+        PACK_CAST,
+      ),
+      null,
+    )
+    const told = beats.map((beat) => beat.caption)
+    expect(told.slice(0, 4)).toEqual([
+      'Sói của ván này: An (Sói Đầu Đàn), Bình (Sói Pháp Sư).',
+      'Sói Pháp Sư Bình đã yểm Dũng (Dân) lúc ban ngày.',
+      'Sói An, Bình cắn Em (Dân).',
+      'Tiên tri Chi soi Dũng: Xấu vì người này đang bị yểm.',
+    ])
+    expect(beats[1]?.links).toEqual([{ from: 'Bình', to: 'Dũng', kind: 'hex' }])
   })
 
   it('Bán sói chỉ mang tên đã hóa Sói từ lúc trời sáng', () => {
@@ -280,6 +331,72 @@ describe('buildFilm', () => {
         }),
       ),
     ).toContain('Bẫy cứu Em khỏi phát súng của Thợ săn. Trời sáng: Dũng (Thợ săn) bị Sói cắn chết.')
+  })
+
+  it('kể Mục Sư vẩy ai rồi ai chết, giữa trời sáng và lúc bỏ phiếu', () => {
+    const vote: FilmEntry = {
+      kind: 'vote',
+      day: 1,
+      votes: {},
+      lynched: null,
+      powers_lost: false,
+      deaths: [],
+    }
+    const hit = buildFilm(
+      film(
+        [
+          night(),
+          {
+            kind: 'holy_water',
+            day: 1,
+            priest: 'Bình',
+            target: 'An',
+            deaths: [{ player: 'An', cause: 'holy_water' }],
+          },
+          vote,
+        ],
+        PRIEST_CAST,
+      ),
+      null,
+    )
+    const splash = hit.findIndex((beat) => beat.caption.startsWith('Mục Sư'))
+    expect(hit[splash]).toMatchObject({
+      chapter: 'Ngày 1',
+      night: false,
+      caption: 'Mục Sư Bình vẩy nước thánh lên An (Sói).',
+      links: [{ from: 'Bình', to: 'An', kind: 'holy_water' }],
+    })
+    expect(hit[splash]?.dead.has('An')).toBe(false)
+    expect(hit[splash + 1]?.caption).toBe('An (Sói) chết vì nước thánh.')
+    expect(hit[splash + 2]?.caption).toBe('Không ai bỏ phiếu treo ai.')
+    expect(hit[splash + 2]?.dead.has('An')).toBe(true)
+
+    const missed = buildFilm(
+      film(
+        [
+          { kind: 'headhunter_target', target: 'Bình' },
+          night(),
+          {
+            kind: 'holy_water',
+            day: 1,
+            priest: 'Bình',
+            target: 'Em',
+            deaths: [
+              { player: 'Bình', cause: 'holy_water' },
+              { player: 'Chi', cause: 'heartbreak' },
+              { player: 'An', cause: 'shot' },
+            ],
+          },
+        ],
+        PRIEST_CAST,
+      ),
+      null,
+    )
+    const outcome = missed.find((beat) => beat.caption.includes('chết vì nước thánh'))
+    expect(outcome?.caption).toBe(
+      'Bình (Mục Sư) chết vì nước thánh, Chi (Thợ săn) chết theo người yêu, An (Sói) bị Thợ săn kéo chết theo. Mục tiêu không bị treo cổ nên Thợ săn người Dũng về phe Dân.',
+    )
+    expect(outcome?.links).toEqual([{ from: 'Chi', to: 'An', kind: 'shot' }])
   })
 
   it('kể Kẻ thổi sáo mê hoặc ai, sau Tiên tri và trước khi trời sáng', () => {

@@ -1,6 +1,7 @@
 import { CHAT_TEXT } from '../chat/phrases'
 import { ALIGNMENT_TEXT, NO_WINNER_TEXT, WINNER_TEXT, roleName, sameSideText } from '../game/labels'
 import { UNKNOWN_PLAYER } from '../game/players'
+import { isWolfRole } from '../game/role-guide'
 import type { ChatPhrase } from '../protocol/generated/ChatPhrase'
 import type { DeathCauseView } from '../protocol/generated/DeathCauseView'
 import type { FilmDeath } from '../protocol/generated/FilmDeath'
@@ -23,6 +24,8 @@ export type FilmLinkKind =
   | 'vote'
   | 'shot'
   | 'contract'
+  | 'hex'
+  | 'holy_water'
 
 export type FilmLink = {
   readonly from: string
@@ -55,6 +58,7 @@ const DEATH_TEXT: Readonly<Record<DeathCauseView, string>> = {
   shot: 'bị Thợ săn kéo chết theo',
   lynched: 'bị treo cổ',
   trapped: 'dính bẫy chết',
+  holy_water: 'chết vì nước thánh',
 }
 
 type Entry<K extends FilmEntry['kind']> = Extract<FilmEntry, { kind: K }>
@@ -204,18 +208,17 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
   }
 
   const showWolves = ({ bitten, wolf_choices: choices }: Entry<'night'>) => {
-    const wolves = Object.keys(choices)
-    if (wolves.length === 0) {
+    if (bitten === null) {
       shoot({ caption: 'Bầy Sói không chọn ai để cắn.' })
       return
     }
+    const wolves = Object.keys(choices)
+    const biters = wolves.filter((wolf) => choices[wolf] === bitten)
+    const deed = `Sói ${names(biters)} cắn ${withRole(bitten)}.`
     shoot({
-      caption:
-        bitten === null
-          ? 'Bầy Sói không chọn trùng một người nên không cắn được ai.'
-          : `Sói ${names(wolves)} cắn ${withRole(bitten)}.`,
+      caption: biters.length === wolves.length ? deed : `Bầy Sói chọn lệch nhau. ${deed}`,
       links: linksTo(choices, 'bite'),
-      focus: bitten === null ? wolves : [...wolves, bitten],
+      focus: [...biters, bitten],
     })
   }
 
@@ -323,7 +326,11 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       bitten,
       witch_poison: poisoned,
       seer_check: check,
+      hexed,
     } = entry
+    if (hexed !== null) {
+      act('wolf_shaman', hexed, 'hex', `đã yểm ${withRole(hexed)} lúc ban ngày`)
+    }
     if (guarded !== null) {
       const own = guarded === holder('guard')
       act('guard', guarded, 'guard', own ? 'tự bảo vệ mình' : `bảo vệ ${name(guarded)}`)
@@ -350,12 +357,26 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     }
     if (check !== null) {
       const verdict = ALIGNMENT_TEXT[check.alignment]
-      act('seer', check.target, 'seer', `soi ${name(check.target)}: ${verdict}`)
+      const fooled = check.target === hexed ? ' vì người này đang bị yểm' : ''
+      act('seer', check.target, 'seer', `soi ${name(check.target)}: ${verdict}${fooled}`)
     }
     showDetective(entry.detective_check)
     showCharm(entry.charmed)
     showSuspicions(entry.suspicions)
     showDawn(entry)
+  }
+
+  const showHolyWater = (entry: Entry<'holy_water'>) => {
+    act('priest', entry.target, 'holy_water', `vẩy nước thánh lên ${withRole(entry.target)}`)
+    const contract = contractText(entry.deaths)
+    const outcome = `${deathText(entry.deaths)}.`
+    bury(entry.deaths)
+    shoot({
+      caption: contract === null ? outcome : `${outcome} ${contract}`,
+      links: dragLinks(entry.deaths),
+      focus: entry.deaths.map((death) => death.player),
+      ms: RESULT_MS,
+    })
   }
 
   const showVote = (entry: Entry<'vote'>) => {
@@ -383,13 +404,18 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     })
   }
 
-  const wolves = film.players.filter((player) => player.role === 'werewolf').map(({ id }) => id)
+  const pack = film.players.filter((player) => isWolfRole(player.role))
+  const wolves = pack.map(({ id }) => id)
+  const packText = [...pack]
+    .sort((a, b) => a.seat - b.seat)
+    .map(({ id, role, nickname }) => (role === 'werewolf' ? nickname : withRole(id)))
+    .join(', ')
   const traitor = holder('traitor')
   shoot({
     caption:
       traitor === null
-        ? `Sói của ván này: ${names(wolves)}.`
-        : `Sói của ván này: ${names(wolves)}. Kẻ phản bội: ${name(traitor)}.`,
+        ? `Sói của ván này: ${packText}.`
+        : `Sói của ván này: ${packText}. Kẻ phản bội: ${name(traitor)}.`,
     focus: traitor === null ? wolves : [...wolves, traitor],
     ms: RESULT_MS,
   })
@@ -407,6 +433,9 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
         break
       case 'night':
         showNight(entry)
+        break
+      case 'holy_water':
+        showHolyWater(entry)
         break
       case 'vote':
         showVote(entry)
