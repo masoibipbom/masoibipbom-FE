@@ -3,6 +3,7 @@ import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from '@react-three
 import { ToneMappingMode } from 'postprocessing'
 import { useEffect, useMemo } from 'react'
 import { GradeEffect } from './grade-effect'
+import { useQualityProfile } from './graphics-quality'
 import type { Palette } from './palette'
 import { skyState } from './sky-state'
 
@@ -16,20 +17,23 @@ const VIGNETTE_DARKNESS = 0.55
 export function Effects({ palette }: { palette: Palette }) {
   const grade = useMemo(() => new GradeEffect(palette), [palette])
   useEffect(() => () => grade.dispose(), [grade])
+  const { bloom, smaa } = useQualityProfile()
   useFrame(() => grade.followSky(skyState.nightness))
   return (
     <EffectComposer multisampling={0}>
-      <Bloom
-        mipmapBlur
-        luminanceThreshold={BLOOM_THRESHOLD}
-        luminanceSmoothing={BLOOM_SMOOTHING}
-        intensity={BLOOM_INTENSITY}
-        radius={BLOOM_RADIUS}
-      />
+      {bloom && (
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={BLOOM_THRESHOLD}
+          luminanceSmoothing={BLOOM_SMOOTHING}
+          intensity={BLOOM_INTENSITY}
+          radius={BLOOM_RADIUS}
+        />
+      )}
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
       <primitive object={grade} />
       <Vignette offset={VIGNETTE_OFFSET} darkness={VIGNETTE_DARKNESS} />
-      <SMAA />
+      {smaa && <SMAA />}
     </EffectComposer>
   )
 }

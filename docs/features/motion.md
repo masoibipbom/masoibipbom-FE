@@ -37,6 +37,14 @@ Anh trai yêu cầu ngày 2026-12-16. Thời lượng và kiểu do Claude chọ
 - Vào phòng chậm thêm 0,18 giây, vì trang phòng chỉ gắn vào DOM (và mở WebSocket) sau khi trang cũ đóng xong.
 - Trang bị ẩn hoặc cửa sổ bị che thì trình duyệt ngừng vẽ, hiệu ứng chờ và chạy tiếp khi trang hiện lại.
 
+## Vuốt tay nắm
+
+Anh trai chọn ngày 2026-12-17: tay nắm của bảng mã phòng (trên), bảng dưới phòng chờ và bảng dưới trong ván mở/thu được bằng vuốt, ngoài chạm như cũ. `useSwipeToggle` ([swipe-toggle.ts](../../src/components/swipe-toggle.ts)) ghi vị trí lúc đặt ngón (`pointerdown`, có `setPointerCapture`) và lúc nhấc (`pointerup`):
+
+- Dịch dưới 24px (`SWIPE_PX`) là chạm, `click` đảo trạng thái như trước.
+- Vuốt về hướng mở (bảng dưới: lên; bảng trên: xuống) thì mở, ngược lại thì thu; hiệu ứng GSAP của `Collapse` chạy như khi chạm. Vuốt về phía trạng thái đang có thì không đổi gì. Sau một lần vuốt, `click` theo sau bị bỏ qua để không đảo ngược lại.
+- Tay nắm có `touch-action: none` để trình duyệt không cuộn trang khi vuốt trên nó.
+
 ## Message WebSocket
 
 Không dùng. Đây là phần giao diện thuần.
@@ -63,5 +71,5 @@ Cùng ngày, bảng mã phòng ở khổ 390×844 (nhịp GSAP cũng chạy bằ
 ## Giới hạn
 
 - Hiệu ứng chạy cả khi người dùng bật giảm chuyển động, theo yêu cầu của anh trai. Người nhạy cảm với chuyển động vẫn thấy hiệu ứng.
-- Bảng mã phòng và bảng dưới chỉ mở và thu bằng chạm, chưa kéo bằng tay.
+- Bảng mã phòng và bảng dưới không bám theo ngón tay khi kéo: vuốt chỉ kích hoạt hiệu ứng mở/thu như chạm (xem _Vuốt tay nắm_).
 - Mỗi lần mở, GSAP đo chiều cao bằng cách đọc layout. Với các sheet hiện có thì không đáng kể; chưa đo trên iPhone.

@@ -21,6 +21,7 @@ const SILENT_ENGINE: AudioEngine = {
   playSfx: () => undefined,
   attachVideo: () => undefined,
   setVideoLevel: () => undefined,
+  setVolumes: () => undefined,
   dispose: () => undefined,
 }
 

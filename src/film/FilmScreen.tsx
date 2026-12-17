@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { SoundToggle } from '../audio/SoundToggle'
+import { SettingsButton } from '../app/SettingsButton'
 import { Button } from '../components/Button'
 import { Screen } from '../components/Screen'
 import { useSceneSpin } from '../screens/room/use-scene-spin'
@@ -24,7 +25,10 @@ export function FilmScreen({ beat }: { beat: FilmBeat }) {
           <span className={styles.kicker}>Cuốn phim sự thật</span>
           <h2 className={styles.chapter}>{beat.chapter}</h2>
         </div>
-        <SoundToggle />
+        <div className={styles.toggles}>
+          <SoundToggle />
+          <SettingsButton />
+        </div>
       </header>
 
       <section className={styles.sheet} aria-label="Cuốn phim sự thật">

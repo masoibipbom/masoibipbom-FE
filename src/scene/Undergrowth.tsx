@@ -12,6 +12,7 @@ import {
 } from 'three'
 import { createFlowerGeometry, flowerPatches } from './flowers'
 import { nearRiver } from './forest-layout'
+import { thinned, useQualityProfile } from './graphics-quality'
 import { tuftPositions } from './grass-tuft'
 import { nearHerd } from './herd'
 import { type Scatter, groundScatter } from './layout'
@@ -193,6 +194,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   const [leaf] = useState(createLeafGeometry)
 
   const flower = useMemo(() => createFlowerGeometry(palette), [palette])
+  const { undergrowthShare } = useQualityProfile()
 
   useEffect(() => () => tuft.dispose(), [tuft])
   useEffect(() => () => leaf.dispose(), [leaf])
@@ -200,12 +202,15 @@ export function Undergrowth({ palette }: { palette: Palette }) {
 
   const grassLayer = useMemo<Layer>(
     () => ({
-      items: offPath(
-        [
-          ...groundScatter(11, NEAR_GRASS, INNER_RADIUS, NEAR_RADIUS),
-          ...groundScatter(12, FAR_GRASS, NEAR_RADIUS, OUTER_RADIUS),
-        ],
-        0,
+      items: thinned(
+        offPath(
+          [
+            ...groundScatter(11, NEAR_GRASS, INNER_RADIUS, NEAR_RADIUS),
+            ...groundScatter(12, FAR_GRASS, NEAR_RADIUS, OUTER_RADIUS),
+          ],
+          0,
+        ),
+        undergrowthShare,
       ),
       lift: 0,
       baseScale: [1.3, 1.3, 1.3],
@@ -216,7 +221,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
         faded(palette, 'moss', 0.6),
       ],
     }),
-    [palette],
+    [palette, undergrowthShare],
   )
   const clumpLayer = useMemo<Layer>(
     () => ({
@@ -249,7 +254,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   )
   const flowerLayer = useMemo<Layer>(
     () => ({
-      items: offPath(flowerPatches(), 0),
+      items: thinned(offPath(flowerPatches(), 0), undergrowthShare),
       lift: 0,
       baseScale: [1.15, 1.15, 1.15],
       tilt: 0.12,
@@ -260,7 +265,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
         faded(palette, 'dawn', 0.15),
       ],
     }),
-    [palette],
+    [palette, undergrowthShare],
   )
   const stumpLayer = useMemo<Layer>(
     () => ({

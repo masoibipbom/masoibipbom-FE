@@ -147,7 +147,7 @@ Anh trai yêu cầu ngày 2026-12-15. Màu chỉ hiện trên máy của ngườ
 
 ### Chân dung người chơi
 
-Anh trai chọn làm ngày 2026-12-17, để khung chọn và bỏ phiếu không chỉ có chữ khi bảng che cảnh 3D. Component [Portrait.tsx](../../src/components/Portrait.tsx), ảnh chụp từ chính nhân vật của ghế đó: [village-scene.md](village-scene.md#chân-dung-người-chơi).
+Anh trai chọn làm ngày 2026-12-17, để khung chọn và bỏ phiếu không chỉ có chữ khi bảng che cảnh 3D. Component [Portrait.tsx](../../src/components/Portrait.tsx), ảnh chụp từ chính nhân vật của ghế đó: [village-scene.md](village-scene.md#chân-dung-người-chơi). Người có ảnh mặt thì chân dung là ảnh mặt đó: [player-faces.md](player-faces.md).
 
 - **Khung chọn mục tiêu:** lưới 3 cột, chân dung nằm trên tên. Ô đang chọn có viền hổ phách. Thao tác giả dùng chung khung này nên trông giống hệt thao tác thật.
 - **Bỏ phiếu:** chân dung nằm trong nút, bên trái tên. Cột người bầu vẫn là chữ.
@@ -206,6 +206,8 @@ Cùng ngày, `Cutscene::secs` ở BE (`src/realtime/game.rs`) được đổi t�
 ## Âm thanh
 
 Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp cho mọi nút; nhạc nền do anh trai gửi file, đổi theo ngày/đêm; cả hai đi theo nút loa, mặc định tắt. Từ 2026-12-15, chạm ảnh bìa khi mở game thì bật tiếng luôn ([cover.md](cover.md)). Ngày 2026-12-15 anh trai gửi thêm nhạc màn hình chính, phòng chờ và chiến thắng (xem bảng dưới).
+
+Từ 2026-12-17 có thêm thanh âm lượng Nhạc (nhạc nền và tiếng cutscene) và Hiệu ứng trong [bảng cài đặt](settings.md), lưu trên từng máy. Nút loa vẫn là công tắc tổng.
 
 - [AudioProvider.tsx](../../src/audio/AudioProvider.tsx) bọc mọi route trong `App.tsx` và giữ **một** engine cho cả app ([audio-engine.ts](../../src/audio/audio-engine.ts)), nên nhạc chạy tiếp khi đi từ màn hình chính vào phòng. Provider chọn bản nhạc, nghe tiếng bấm và cung cấp `SoundContext`. `CutsceneStage` lấy engine qua `AudioEngineContext` để nối tiếng video, và bọc lại `SoundContext` để thêm việc mở khóa video.
 - Engine tạo một `AudioContext` lần đầu khi bật tiếng (trong thao tác chạm). Tạo khi bật tiếng chứ không tạo sẵn, vì trình duyệt chỉ cho chạy âm thanh sau thao tác của người dùng.
@@ -303,7 +305,6 @@ Mục Sư, thử ngày 2026-12-17 trong trình duyệt của Claude (Chromium, k
 - Tải trước 16 video (khoảng 40,6 MB sau khi nén) vẫn tốn dữ liệu di động; chưa đo trên 4G thật.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
 - Màn xem vai và lớp "Xem lại vai" mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
-- Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.
 - Nút trong danh sách mục tiêu không có `aria-label` riêng; tên đọc ra là chữ trong nút.
 
 Sói Pháp Sư và Sói Đầu Đàn, thử ngày 2026-12-17 trong trình duyệt của Claude (Chromium, khổ 390×844), BE tạm không nối DB, 1 ván 9 người (1 màn hình thật lần lượt vào vai chủ phòng, Sói Đầu Đàn, Sói Pháp Sư, còn lại là bot): bảng chọn vai và cảnh báo khi số vai Sói nhiều hơn số Sói; thẻ, lưới thư viện và màn xem vai khi chưa có ảnh; màn cắn lúc bầy chọn lệch (`x2`, "Đang bị yểm"), người có 2 phiếu của Sói Đầu Đàn chết; khung yểm lúc thảo luận, gửi xong khung đóng, thu sheet xuống không có "Cần thao tác", hôm sau yểm được người khác; Tiên tri soi người bị yểm ra Xấu (kiểm ở `state` của bot); các câu trong cuốn phim. Không có lỗi console. Chưa xem: bốc ngẫu nhiên khi hòa phiếu (có test ở BE), bảng của quản trò đứng ngoài, màn của Tiên tri, tiếng và iPhone thật. Ảnh hai lá được thêm sau ván thử này, đã xem trong thư viện vai (lưới và thẻ 3D).

@@ -75,6 +75,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
         is_spectator: false,
         role: null,
         turned: false,
+        face: null,
       },
     ],
     you: {
@@ -132,6 +133,7 @@ export function lobbyPlayer(seat: number, overrides: Partial<PlayerView> = {}): 
     is_spectator: false,
     role: null,
     turned: false,
+    face: null,
     ...overrides,
   }
 }

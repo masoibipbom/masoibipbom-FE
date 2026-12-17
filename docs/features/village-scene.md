@@ -120,6 +120,7 @@ Anh trai duyệt ngày 2026-12-17. Khi `phase.kind` là `game_over` và server �
 
 - Từ 2026-12-17 các thẻ tên tự né nhau: cứ 0,1 giây, `arrangeLabels` đo vị trí thẻ trên màn hình rồi `spreadLabels` ([label-spread.ts](../../src/scene/label-spread.ts)) đẩy thẻ đè nhau ra, mỗi thẻ lệch tối đa 30px mỗi chiều. Camera lùi xa thì thẻ nhỏ dần, tối thiểu 82%.
 - Người chết: icon đầu lâu ([SkullIcon](../../src/components/SkullIcon.tsx)) nằm trên thẻ tên, tên gạch ngang màu `mist`, không còn mờ 25% vì khó đọc. Đã thử bia mộ và nến, anh trai yêu cầu bỏ cùng ngày.
+- Ngày 2026-12-17 đã thử đổi thẻ tên sang bảng đá viền sắt (thẻ của mình viền hổ phách); anh trai xem trong phòng thật thấy không đẹp nên trả về kiểu cũ cùng ngày: nền đêm trong mờ bo tròn, thẻ của mình nền hổ phách.
 
 ## Bóng đổ và hậu kỳ
 
@@ -222,12 +223,16 @@ Thêm ngày 2026-12-17 cho khung chọn, bỏ phiếu và màn hết ván ([in-g
 - three.js không đổi màu sang sRGB khi vẽ vào render target, nên material chụp ảnh tự đổi trong shader. `uprightPixels` ([portraits.ts](../../src/scene/portraits.ts)) lật ảnh cho đúng chiều và trả lại màu cho viền bán trong suốt, rồi ảnh thành data URL.
 - `portraitStore` giữ ảnh theo model suốt phiên, mỗi model chỉ chụp một lần. 14 chân dung ở phòng 15 người tổng khoảng 255 KB.
 - Cảnh ngừng vẽ khi chiếu cutscene, nên vào phòng đúng lúc đang chiếu thì chiếu xong mới có chân dung.
+- Người chơi có ảnh mặt thì chân dung dùng ảnh mặt thay ảnh chụp model, và nhân vật đeo mặt nạ ảnh trước đầu: [player-faces.md](player-faces.md).
 
 ## Tài nguyên và hiệu năng
 
 - Model nạp bằng `useGLTF` của drei với `useDraco = false`, `useMeshopt = false` để không tải bộ giải nén từ CDN. Model làng được nạp trước lúc tải trang; nhân vật chỉ nạp khi có người ngồi ghế tương ứng.
 - Model nằm trong bộ nhớ đệm của `useGLTF` suốt phiên chơi, không giải phóng. Mỗi `Avatar` clone khung xương (`SkeletonUtils.clone`) và clone material để chỉnh độ trong riêng; material clone được `dispose()` khi avatar bị gỡ, texture dùng chung không bị giải phóng.
-- `dpr` tối đa 2. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng; từ 2026-12-15 đèn lửa và đèn hướng đổ bóng, xem [Bóng đổ và hậu kỳ](#bóng-đổ-và-hậu-kỳ). Chuyển ngày/đêm chỉ đổi màu và cường độ của các đèn này, không thêm đèn.
+- Từ 2026-12-17 có bốn mức đồ họa (Rất thấp, Thấp, Vừa, Cao) do người chơi kéo trong [bảng cài đặt](settings.md#mức-đồ-họa): các mức thấp hạ `dpr`, tắt dần bóng đèn lửa, SMAA, bloom, bớt cỏ hoa; Rất thấp tắt cả bóng nắng và toàn bộ hậu kỳ.
+- Từ 2026-12-17 nhà, cây, đá, đèn lồng, hàng rào, ghế, xe kéo của làng và mọi model Mini Forest được vẽ bằng `InstancedMesh` ([model-instances.ts](../../src/scene/model-instances.ts) tính ma trận, `ModelBatch` trong [Village.tsx](../../src/scene/Village.tsx) dựng mesh): mỗi mesh của một model, cùng kiểu tô và cùng cờ đổ bóng, là một lượt vẽ. Mỗi nhà vẫn ghép từ 4 tường và 1 mái như trước. Shader tường ([wall-cover.ts](../../src/scene/wall-cover.ts)) lấy vị trí nhà từ `modelMatrix * instanceMatrix` để mỗi nhà giữ độ cũ, rêu riêng; shader gió và ánh đuốc đã tính `instanceMatrix` từ trước. Giếng vẫn là component riêng. Đo ở màn hình chính (Chromium, khổ 390×844): khoảng 240 lệnh vẽ mỗi khung trước khi gộp, 173 sau khi gộp (mức Cao). Không gộp thành một mesh duy nhất vì shader gió và tường cần vị trí riêng từng vật.
+- Không "nướng" bóng tĩnh (`BakeShadows`): mặt trời đi theo chu kỳ ngày và nhân vật cử động nên bóng phải vẽ lại mỗi khung (anh trai đồng ý bỏ ngày 2026-12-17).
+- `dpr` tối đa 2 ở mức Cao. Một đèn điểm (lửa), một đèn bán cầu, một đèn hướng; từ 2026-12-15 đèn lửa và đèn hướng đổ bóng, xem [Bóng đổ và hậu kỳ](#bóng-đổ-và-hậu-kỳ). Chuyển ngày/đêm chỉ đổi màu và cường độ của các đèn này, không thêm đèn.
 - Khi hàng đợi cutscene khác rỗng, `<Canvas frameloop="never">`: video phủ toàn màn nên không cần vẽ cảnh.
 - Ước tính draw call: làng khoảng 80, mỗi nhân vật 2. Từ 2026-12-14 thêm khoảng 15 (hàng rào, ghế, xe kéo) và 5 cho lớp cỏ cây (4 `InstancedMesh`: 180 bụi cỏ, 110 bông hoa, 60 bụi cây khi đó, 10 gốc cây; 1 `Points` 36 đom đóm). Chưa đo trên iPhone.
 - Cũng ngày 2026-12-14, anh trai thấy cảnh nhiều đá quá nên Claude đổi như sau. Cỏ trước đây là 440 khối chóp xanh đậm, nhìn như hòn đá; nay là 180 bụi, mỗi bụi 7 lá mảnh, cao 0,32–0,55 (trước khi nhân `baseScale` 1,3), nghiêng ra ngoài, vẽ hai mặt (`DoubleSide`). Đá Kenney giảm từ 6 còn 2. Đá được sinh sau cùng trong `villageProps` nên vị trí nhà, cây, đèn lồng không đổi. Bụi cây đổi sang `icosahedronGeometry` chi tiết 1 cho tròn mềm hơn.
@@ -260,4 +265,3 @@ Thêm ngày 2026-12-17 cho khung chọn, bỏ phiếu và màn hết ván ([in-g
 - Mới xem qua ảnh chụp headless; màu và độ sáng trên màn iPhone có thể khác.
 - Ở góc toàn cảnh camera thấy nhiều nhà, cây hơn cùng lúc; chưa đo FPS của màn tải trên iPhone.
 - Chưa đo FPS, nhiệt độ máy trên iPhone. Từ 2026-12-15 mỗi khung có thêm 7 lượt vẽ bóng (1 đèn hướng, 6 mặt đèn lửa chỉ với nhân vật) và các lượt hậu kỳ (bloom nhiều mức, SMAA 3 lượt) ở độ phân giải tới `dpr` 2; nếu iPhone nóng hay giật thì cần hạ `dpr` hoặc tắt bớt, hỏi anh trai trước. Từ F4 cảnh ngừng vẽ trong lúc phát cutscene.
-- Nhà chưa gộp mesh hay instancing; làm khi đo thấy chậm.

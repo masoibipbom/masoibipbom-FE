@@ -1,9 +1,11 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router'
+import { incomingChatSeq } from '../chat/quick-chat'
 import { useRoom } from '../store/room-store'
 import { createAudioEngine } from './audio-engine'
 import { AudioEngineContext, type Sound, SoundContext } from './sound-context'
 import { musicTrackFor, sfxKindFor } from './sounds'
+import { useVolumes } from './volume'
 
 export function AudioProvider({ children }: { children: ReactNode }) {
   const [engine] = useState(createAudioEngine)
@@ -13,6 +15,8 @@ export function AudioProvider({ children }: { children: ReactNode }) {
     musicTrackFor(state.view?.phase.kind, state.view?.phase.result?.winner),
   )
   const cutscenePlaying = useRoom((state) => state.cutscenes.length > 0)
+  const incomingChat = useRoom((state) => incomingChatSeq(state, state.view?.you.player_id))
+  const volumes = useVolumes((state) => state.volumes)
   const track = inRoom ? roomTrack : 'menu'
   const ducked = inRoom && cutscenePlaying
 
@@ -21,6 +25,16 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     engine.setMusic(track, ducked)
   }, [engine, track, ducked])
+
+  useEffect(() => {
+    engine.setVolumes(volumes)
+  }, [engine, volumes])
+
+  useEffect(() => {
+    if (inRoom && incomingChat !== null) {
+      engine.playSfx('chat')
+    }
+  }, [engine, inRoom, incomingChat])
 
   useEffect(() => {
     const onClick = (event: MouseEvent) => {

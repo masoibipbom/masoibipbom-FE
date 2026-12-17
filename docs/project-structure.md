@@ -43,15 +43,16 @@
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 └── src/
     ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục, gọi blockZoom() và blockSwipeNavigation()
-    ├── App.tsx            # router + HistoryGuard + cảnh 3D nền + ảnh bìa + RotateNotice; báo lỗi khi thiếu VITE_API_URL
+    ├── App.tsx            # router + HistoryGuard + cảnh 3D nền (nạp lazy, three.js nằm ở chunk riêng) + ảnh bìa + RotateNotice; báo lỗi khi thiếu VITE_API_URL
     ├── vite-env.d.ts      # khai kiểu cho import.meta.env.VITE_API_URL
+    ├── css-vars.d.ts      # thêm biến CSS --fill vào CSSProperties của React (thanh âm lượng)
     ├── config.ts          # resolveEndpoints: URL HTTP và WebSocket của BE
     ├── protocol/
     │   ├── generated/     # kiểu sinh bởi ts-rs từ BE, không sửa tay, không lint/format
     │   ├── constants.ts   # PROTOCOL_VERSION, mã đóng, heartbeat, backoff, hạn chờ lệnh
     │   └── guards.ts      # kiểm tra nông message và response nhận từ mạng
     ├── net/
-    │   ├── http.ts        # tạo phòng, vào phòng, xem phòng
+    │   ├── http.ts        # tạo phòng, vào phòng, xem phòng, gửi/xóa/tải ảnh mặt
     │   ├── credentials.ts # lưu token theo mã phòng trong localStorage
     │   ├── connection.ts  # WebSocket: auth, ping, req_id, mã đóng, kết nối lại, resume
     │   ├── wake.ts        # nghe trang hiện lại / có mạng để gọi resume
@@ -66,24 +67,26 @@
     │   ├── history-guard.ts # đẩy mục lịch sử trùng URL để Back không rời trang, xem features/swipe-lock.md
     │   ├── orientation.ts # nhận biết điện thoại nằm ngang, thử khóa hướng dọc, xem features/cover.md
     │   ├── RotateNotice.tsx # lớp phủ nhắc cầm dọc máy
+    │   ├── SettingsButton.tsx # nút bánh răng và lớp phủ Cài đặt: âm lượng Nhạc/Hiệu ứng, thanh kéo đồ họa 4 nấc, xem features/settings.md
     │   ├── HistoryGuard.tsx # gắn history-guard theo location của react-router
     │   └── PageTransition.tsx # giữ trang cũ tới khi hiệu ứng đóng xong, xem features/motion.md
     ├── cover/             # ảnh bìa khi mở game: khi nào hiện, màn bìa chạm để vào, xem features/cover.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
+    ├── faces/             # ảnh mặt người chơi: crop, nén JPEG, tải ảnh theo state, mặt nạ trên đầu nhân vật, nút ở lobby, xem features/player-faces.md
     ├── chat/              # chat mẫu: chữ của 12 câu, quyền gửi, vị trí bảng và bong bóng, hẹn giờ xóa, xem features/quick-chat.md
     ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
-    ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), Web Audio: tiếng bấm tự tạo, nhạc nền theo màn và pha
-    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, GameTitle, QrCode, Portrait (chân dung), SkullIcon, Mascot, Collapse và hook hiệu ứng GSAP trong motion.ts (giao diện đá rêu)
+    ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), âm lượng lưu trên máy (volume.ts), Web Audio: tiếng bấm và âm báo chat tự tạo, nhạc nền theo màn và pha
+    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, GameTitle, QrCode, Portrait (chân dung), SkullIcon, Mascot, Collapse, hook hiệu ứng GSAP trong motion.ts và hook vuốt tay nắm sheet swipe-toggle.ts (giao diện đá rêu)
     ├── screens/
     │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
     │   ├── roles/         #   /roles: thư viện vai trò, và nút mở thư viện dạng lớp phủ trong phòng, xem features/role-library.md
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, bảng chọn vai (RolePicker) và dải vai (RoleStrip), đầu trang có mã QR mời vào phòng, nút thu phóng/xoay cảnh (SceneControls), thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
-    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, chụp chân dung, bố trí, camera (toàn cảnh lúc tải rồi lướt vào, thu phóng, vuốt xoay), bóng đổ và hậu kỳ, rừng và sông, đường gạch, giếng, cầu, cổng và hàng rào, đèn đêm, NPC cầm đuốc, lính canh, gia súc, gió và sương, núi và đổi màu gothic cho model làng, ngày/đêm và chu kỳ ngày ở phòng chờ, không khí khi hết ván, thẻ vai lật 3D
+    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, chụp chân dung, bố trí, camera (toàn cảnh lúc tải rồi lướt vào, thu phóng, vuốt xoay), bóng đổ và hậu kỳ, rừng và sông, đường gạch, giếng, cầu, cổng và hàng rào, đèn đêm, NPC cầm đuốc, lính canh, gia súc, gió và sương, núi và đổi màu gothic cho model làng, ngày/đêm và chu kỳ ngày ở phòng chờ, không khí khi hết ván, thẻ vai lật 3D (nạp lazy qua LazyRoleCard3D), 4 mức đồ họa (graphics-quality.ts), gom model thành InstancedMesh (model-instances.ts), né bong bóng chat (chat-bubbles.ts)
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)

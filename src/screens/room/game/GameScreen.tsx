@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { Collapse } from '../../../components/Collapse'
 import { Screen } from '../../../components/Screen'
+import { useSwipeToggle } from '../../../components/swipe-toggle'
 import { SoundToggle } from '../../../audio/SoundToggle'
+import { SettingsButton } from '../../../app/SettingsButton'
 import { phaseTitle } from '../../../game/labels'
 import { formatClock } from '../../../game/players'
 import { awaitsAction } from '../../../game/prompt'
@@ -75,6 +77,7 @@ function PhaseBody({ view }: { view: StateView }) {
 
 export function GameScreen({ view }: { view: StateView }) {
   const [open, setOpen] = useState(true)
+  const sheetSwipe = useSwipeToggle(open, setOpen, 'up')
   const [expanded, setExpanded] = useState(false)
   const { kind, night, step } = view.phase
   const reviewRole = reviewableRole(view)
@@ -87,6 +90,7 @@ export function GameScreen({ view }: { view: StateView }) {
           notice={awaitsAction(view.prompt) ? 'Ván đang chờ bạn thao tác.' : null}
         />
         <SoundToggle />
+        <SettingsButton />
       </RoomHeader>
 
       <section
@@ -101,7 +105,7 @@ export function GameScreen({ view }: { view: StateView }) {
           className={styles.handle}
           aria-expanded={open}
           aria-controls="game-sheet-content"
-          onClick={() => setOpen((value) => !value)}
+          {...sheetSwipe}
         >
           <span className={styles.grip} />
           <span className={styles.summary}>

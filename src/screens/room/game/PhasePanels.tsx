@@ -21,7 +21,7 @@ import type { StateView } from '../../../protocol/generated/StateView'
 import type { TrapOutcomeView } from '../../../protocol/generated/TrapOutcomeView'
 import { useRoom } from '../../../store/room-store'
 import { useCommand } from '../room-commands'
-import { RoleCard3D } from '../../../scene/RoleCard3D'
+import { LazyRoleCard3D } from '../../../scene/LazyRoleCard3D'
 import { TargetPrompt } from './TargetPrompt'
 import styles from './PhasePanels.module.css'
 
@@ -73,7 +73,7 @@ export function RoleReveal({ view }: { view: StateView }) {
   return (
     <div className={styles.stack}>
       <div className={styles.card}>
-        <RoleCard3D
+        <LazyRoleCard3D
           role={role}
           title={ROLE_NAMES[role]}
           revealed={revealed}
@@ -249,7 +249,7 @@ export function GameOverPanel({ view }: { view: StateView }) {
             key={player.id}
             className={winners.has(player.id) ? `${styles.result} ${styles.winner}` : styles.result}
           >
-            <Portrait seat={player.seat} dead={!player.alive} />
+            <Portrait seat={player.seat} playerId={player.id} dead={!player.alive} />
             <span className={styles.person}>
               <span className={player.alive ? undefined : styles.dead}>{player.nickname}</span>
               {player.role !== null && (

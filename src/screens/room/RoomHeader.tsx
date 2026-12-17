@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useId, useState } from 'react'
 import { Button } from '../../components/Button'
 import { Collapse } from '../../components/Collapse'
+import { useSwipeToggle } from '../../components/swipe-toggle'
 import { QrCode } from '../../components/QrCode'
 import { joinLink } from '../../lobby/validation'
 import styles from './RoomHeader.module.css'
@@ -15,6 +16,7 @@ type RoomHeaderProps = {
 
 export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
   const [open, setOpen] = useState(true)
+  const headerSwipe = useSwipeToggle(open, setOpen, 'down')
   const contentId = useId()
   const [share, setShare] = useState<ShareState>('idle')
   const [codeCopy, setCodeCopy] = useState<ShareState>('idle')
@@ -116,7 +118,7 @@ export function RoomHeader({ code, invite = true, children }: RoomHeaderProps) {
         aria-expanded={open}
         aria-controls={contentId}
         aria-label={open ? 'Thu bảng mã phòng lên' : `Mở bảng mã phòng ${code}`}
-        onClick={() => setOpen((value) => !value)}
+        {...headerSwipe}
       >
         {!open && (
           <span className={styles.summary}>

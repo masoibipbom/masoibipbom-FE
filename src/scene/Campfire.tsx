@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import type { PointLight } from 'three'
 import { createFireEffects } from './fire-effects'
+import { useQualityProfile } from './graphics-quality'
 import type { Palette } from './palette'
 import { FIRE_SHADOW_FAR, FIRE_SHADOW_LAYER, FIRE_SHADOW_MAP } from './shadows'
 import { fireShare } from './fire-share'
@@ -15,6 +16,7 @@ export function Campfire({ palette }: { palette: Palette }) {
   const light = useRef<PointLight>(null)
   const elapsed = useRef(0)
   const effects = useMemo(() => createFireEffects(palette), [palette])
+  const { fireShadow } = useQualityProfile()
 
   useEffect(() => () => effects.dispose(), [effects])
 
@@ -74,7 +76,7 @@ export function Campfire({ palette }: { palette: Palette }) {
         intensity={LIGHT_INTENSITY}
         distance={16}
         decay={1.6}
-        castShadow
+        castShadow={fireShadow}
         shadow-mapSize={[FIRE_SHADOW_MAP, FIRE_SHADOW_MAP]}
         shadow-camera-near={0.2}
         shadow-camera-far={FIRE_SHADOW_FAR}

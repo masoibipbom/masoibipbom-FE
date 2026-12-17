@@ -39,6 +39,7 @@ import {
   standingPlacements,
 } from './layout'
 import { arrangeLabels } from './name-labels'
+import { arrangeBubbles } from './chat-bubbles'
 import type { Palette } from './palette'
 import { skyState } from './sky-state'
 import { Victory } from './Victory'
@@ -165,6 +166,7 @@ function CameraRig({ radius }: { radius: number }) {
       sinceLabels.current = 0
       camera.updateMatrixWorld()
       arrangeLabels(camera, state.size, zoom.current.value)
+      arrangeBubbles()
     }
   })
   return null

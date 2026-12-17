@@ -27,6 +27,7 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
+  touch-action: none;
 }
 
 .grip {

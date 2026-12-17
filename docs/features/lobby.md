@@ -41,6 +41,7 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
 
 - **Đầu trang** ([RoomHeader.tsx](../../src/screens/room/RoomHeader.tsx)): mã phòng; nút icon **chép** ngay cạnh mã phòng (SVG vẽ trong `RoomHeader.tsx`, vùng chạm 44px) chép 6 chữ số vào clipboard và đổi sang icon dấu tích màu nắng sớm trong 2 giây; chép lỗi (ví dụ trang mở qua `http://` bằng IP LAN, không phải secure context nên không có `navigator.clipboard`) thì báo để người chơi chạm giữ mã và chép tay, mã đặt `user-select: all` cho dễ chọn; **mã QR** chứa `<origin>/join/{code}` luôn hiện ở ô bên phải đầu trang, cạnh mã phòng (xem _Ô QR trên đầu trang_ bên dưới); nút **Mời** chỉ có icon người kèm dấu cộng (anh trai yêu cầu 2026-12-15, `aria-label` "Mời bạn vào phòng") dùng Web Share API, máy không hỗ trợ thì chép link và icon đổi sang dấu tích trong 2 giây, chép cũng lỗi thì hiện link để tự chép.
   - **Thu lên, mở xuống** (anh trai yêu cầu ngày 2026-12-16): chạm thanh ở đáy bảng. Thu lên thì QR và các nút trượt lên rồi ẩn, chỉ còn một thanh mỏng có mã phòng (192px còn 83px ở khổ 360×640; ngày 2026-12-17 anh trai yêu cầu hạ vạch kéo sát viền dưới và làm mỏng đáy bảng, trước đó là 209px và 92px). Vùng chạm của thanh vẫn cao khoảng 44px nhờ `::after` phủ xuống viền bảng. Lề bảng đặt bằng `header.header` để không bị lề của `Panel` đè. Vào phòng thì bảng mở sẵn; trong ván cũng có thanh này. Trạng thái không lưu lại: đổi từ phòng chờ sang ván hoặc tải lại trang thì bảng mở.
+- **Ảnh mặt**: nút đầu tiên trong hàng nút của đầu trang mở hộp thoại chọn và crop ảnh mặt cho nhân vật của mình; chỉ có ở phòng chờ. Chi tiết: [player-faces.md](player-faces.md).
 - **Bảng dưới** ([Lobby.tsx](../../src/screens/room/Lobby.tsx)): chạm thanh trên cùng để mở hoặc thu gọn (chưa có kéo bằng tay). Phần mở thêm trượt chiều cao và mờ dần trong 280ms bằng `Collapse`: [motion.md](motion.md).
   - Luôn hiện: số người chơi / `max_players` (không tính quản trò đứng ngoài), bộ vai từ `room.role_setup` (FE không tự tính số Sói), cảnh báo khi `role_setup.valid = false` (quá nhiều Sói, bật nhiều vai Sói hơn số Sói, hoặc không còn Dân), nút **Chọn vai** và **Bắt đầu ván** cho chủ phòng hoặc dòng "Chờ … bắt đầu ván" cho người khác.
   - Khi mở: danh sách người chơi, cài đặt, nút **Rời phòng** có bước xác nhận.
@@ -153,7 +154,7 @@ Thử trên iPhone qua LAN cần thêm origin LAN vào `CORS_ALLOWED_ORIGINS` c�
 ## Giới hạn
 
 - Chưa thử trên iPhone thật (Safari, safe area, bàn phím ảo, Web Share).
-- Bảng mã phòng và bảng dưới chỉ mở/thu gọn bằng chạm, chưa kéo.
+- Bảng mã phòng và bảng dưới mở/thu bằng chạm hoặc vuốt trên tay nắm (từ 2026-12-17, xem [motion.md](motion.md)); bảng không bám theo ngón tay. Vuốt chưa thử trên iPhone thật.
 - Khi bảng mã phòng đang thu thì phải mở ra mới bấm được các nút trên đó (thư viện vai, loa, mời, xem lại vai).
 - Kiểm tra "đủ người" ở `/join` dựa trên `player_count`/`max_players` lúc tải trang; server vẫn quyết định khi vào.
-- Bundle JS khoảng 1,3 MB (gzip ~370 KB), phần lớn là three.js; chưa tách chunk.
+- Bundle: từ 2026-12-17 cảnh 3D và thẻ vai 3D nạp lazy. Đo ngày 2026-12-17: trước khi tách là một file 1.844 KB (gzip 573 KB); sau khi tách, file chính 495 KB (gzip 162 KB), three.js và R3F nằm trong chunk dùng chung khoảng 920 KB (gzip 244 KB, Rolldown tự đặt tên theo `palette`), cảnh làng 432 KB (gzip 169 KB). Giao diện 2D hiện trước, cảnh 3D hiện sau khi chunk tải xong.

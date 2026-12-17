@@ -23,7 +23,19 @@ type Route = {
 
 type Graph = {
   readonly context: AudioContext
+  readonly music: GainNode
+  readonly sfx: GainNode
   readonly decks: readonly [Deck, Deck]
+}
+
+export type Volumes = {
+  readonly music: number
+  readonly sfx: number
+}
+
+export function volumeGain(volume: number): number {
+  const clamped = Math.min(1, Math.max(0, volume))
+  return clamped * clamped
 }
 
 export type AudioEngine = {
@@ -32,14 +44,15 @@ export type AudioEngine = {
   playSfx(kind: SfxKind): void
   attachVideo(element: HTMLVideoElement | null): void
   setVideoLevel(level: number, fadeSecs: number): void
+  setVolumes(volumes: Volumes): void
   dispose(): void
 }
 
-function routeVideo(context: AudioContext, element: HTMLVideoElement): Route | null {
+function routeVideo(context: AudioContext, element: HTMLVideoElement, bus: GainNode): Route | null {
   try {
     const source = context.createMediaElementSource(element)
     const gain = context.createGain()
-    source.connect(gain).connect(context.destination)
+    source.connect(gain).connect(bus)
     return { source, gain }
   } catch {
     return null
@@ -72,7 +85,7 @@ function silentWavUrl(): string {
   return `data:audio/wav;base64,${btoa(String.fromCharCode(...bytes))}`
 }
 
-function createDeck(context: AudioContext): Deck {
+function createDeck(context: AudioContext, bus: GainNode): Deck {
   const element = new Audio()
   element.loop = true
   element.preload = 'auto'
@@ -80,7 +93,7 @@ function createDeck(context: AudioContext): Deck {
   const source = context.createMediaElementSource(element)
   const gain = context.createGain()
   gain.gain.value = 0
-  source.connect(gain).connect(context.destination)
+  source.connect(gain).connect(bus)
   return { element, source, gain, track: null, pauseTimer: null }
 }
 
@@ -143,6 +156,14 @@ export function createAudioEngine(): AudioEngine {
   let video: HTMLVideoElement | null = null
   let videoRoute: Route | null = null
   let silent: string | null = null
+  let volumes: Volumes = { music: 1, sfx: 1 }
+
+  function busFor(context: AudioContext, volume: number): GainNode {
+    const bus = context.createGain()
+    bus.gain.value = volumeGain(volume)
+    bus.connect(context.destination)
+    return bus
+  }
 
   function ensureGraph(): Graph | null {
     if (graph !== null) {
@@ -152,12 +173,16 @@ export function createAudioEngine(): AudioEngine {
       return null
     }
     const context = new AudioContext()
+    const music = busFor(context, volumes.music)
+    const sfx = busFor(context, volumes.sfx)
     graph = {
       context,
-      decks: [createDeck(context), createDeck(context)],
+      music,
+      sfx,
+      decks: [createDeck(context, music), createDeck(context, music)],
     }
     if (video !== null) {
-      videoRoute = routeVideo(context, video)
+      videoRoute = routeVideo(context, video, music)
     }
     return graph
   }
@@ -226,10 +251,10 @@ export function createAudioEngine(): AudioEngine {
       applyMix()
     },
     playSfx(kind) {
-      if (!enabled || graph === null) {
+      if (!enabled || graph === null || volumes.sfx <= 0) {
         return
       }
-      const { context } = graph
+      const { context, sfx } = graph
       let at = context.currentTime
       for (const tone of SFX_TONES[kind]) {
         const oscillator = context.createOscillator()
@@ -239,7 +264,7 @@ export function createAudioEngine(): AudioEngine {
         oscillator.frequency.exponentialRampToValueAtTime(tone.toHz, at + tone.durationSecs)
         gain.gain.setValueAtTime(tone.gain, at)
         gain.gain.exponentialRampToValueAtTime(0.0001, at + tone.durationSecs)
-        oscillator.connect(gain).connect(context.destination)
+        oscillator.connect(gain).connect(sfx)
         oscillator.addEventListener('ended', () => {
           oscillator.disconnect()
           gain.disconnect()
@@ -258,7 +283,7 @@ export function createAudioEngine(): AudioEngine {
       videoRoute = null
       video = element
       if (graph !== null && element !== null) {
-        videoRoute = routeVideo(graph.context, element)
+        videoRoute = routeVideo(graph.context, element, graph.music)
       }
     },
     setVideoLevel(level, fadeSecs) {
@@ -277,6 +302,15 @@ export function createAudioEngine(): AudioEngine {
         param.setTargetAtTime(level, now, fadeSecs / 3)
       }
     },
+    setVolumes(next) {
+      volumes = next
+      if (graph === null) {
+        return
+      }
+      const now = graph.context.currentTime
+      graph.music.gain.setValueAtTime(volumeGain(next.music), now)
+      graph.sfx.gain.setValueAtTime(volumeGain(next.sfx), now)
+    },
     dispose() {
       enabled = false
       videoRoute?.source.disconnect()
@@ -294,6 +328,8 @@ export function createAudioEngine(): AudioEngine {
         deck.source.disconnect()
         deck.gain.disconnect()
       }
+      graph.music.disconnect()
+      graph.sfx.disconnect()
       void graph.context.close().catch(() => undefined)
       graph = null
     },

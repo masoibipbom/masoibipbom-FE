@@ -16,15 +16,15 @@ const ROUNDS = 14
 const SHRINK_PER_ZOOM = 0.15
 const SMALLEST_LABEL = 0.82
 
-function limited(value: number): number {
-  return Math.min(MAX_SHIFT, Math.max(-MAX_SHIFT, value))
+function limited(value: number, maxShift: number): number {
+  return Math.min(maxShift, Math.max(-maxShift, value))
 }
 
 export function labelScale(zoom: number): number {
   return Math.min(1, Math.max(SMALLEST_LABEL, 1 - (zoom - 1) * SHRINK_PER_ZOOM))
 }
 
-export function spreadLabels(boxes: readonly LabelBox[]): Shift[] {
+export function spreadLabels(boxes: readonly LabelBox[], maxShift = MAX_SHIFT): Shift[] {
   const spots = boxes.map((box) => ({ box, x: 0, y: 0 }))
   for (let round = 0; round < ROUNDS; round += 1) {
     let touched = false
@@ -40,12 +40,12 @@ export function spreadLabels(boxes: readonly LabelBox[]): Shift[] {
         touched = true
         if (overX < overY) {
           const push = (apartX < 0 ? -overX : overX) / 2
-          a.x = limited(a.x - push)
-          b.x = limited(b.x + push)
+          a.x = limited(a.x - push, maxShift)
+          b.x = limited(b.x + push, maxShift)
         } else {
           const push = (apartY < 0 ? -overY : overY) / 2
-          a.y = limited(a.y - push)
-          b.y = limited(b.y + push)
+          a.y = limited(a.y - push, maxShift)
+          b.y = limited(b.y + push, maxShift)
         }
       }
     }

@@ -1,8 +1,18 @@
 import { Html, useAnimations, useGLTF } from '@react-three/drei'
-import { useEffect, useMemo, useRef } from 'react'
-import { type AnimationAction, LoopOnce, type Material, Mesh, type Object3D } from 'three'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  type AnimationAction,
+  type BufferGeometry,
+  LoopOnce,
+  type Material,
+  Mesh,
+  type Object3D,
+  TextureLoader,
+} from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { SkullIcon } from '../components/SkullIcon'
+import { attachFaceMask } from '../faces/face-mask'
+import { useFaceUrl } from '../faces/face-store'
 import { ChatBubble } from './ChatBubble'
 import { type CharacterModel, characterUrl } from './characters'
 import type { Placement } from './layout'
@@ -36,6 +46,7 @@ type CharacterInstance = {
   readonly root: Object3D
   readonly materials: readonly Material[]
   readonly meshes: readonly Mesh[]
+  readonly head: BufferGeometry | null
 }
 
 function instantiate(scene: Object3D): CharacterInstance {
@@ -56,7 +67,8 @@ function instantiate(scene: Object3D): CharacterInstance {
       materials.push(...(Array.isArray(own) ? own : [own]))
     }
   })
-  return { root, materials, meshes }
+  const headMesh = root.getObjectByName('head-mesh')
+  return { root, materials, meshes, head: headMesh instanceof Mesh ? headMesh.geometry : null }
 }
 
 function holdLastFrame(action: AnimationAction, skipToEnd: boolean): void {
@@ -67,11 +79,15 @@ function holdLastFrame(action: AnimationAction, skipToEnd: boolean): void {
   }
 }
 
-function applyPresence(instance: CharacterInstance, connected: boolean): void {
+function applyPresence(
+  instance: CharacterInstance,
+  connected: boolean,
+  face: Material | null,
+): void {
   for (const mesh of instance.meshes) {
     mesh.castShadow = connected
   }
-  for (const material of instance.materials) {
+  for (const material of face ? [...instance.materials, face] : instance.materials) {
     material.transparent = !connected
     material.opacity = connected ? 1 : OFFLINE_OPACITY
     material.needsUpdate = true
@@ -118,9 +134,37 @@ export function Avatar({
     }
   }, [actions, pose, alive])
 
+  const faceUrl = useFaceUrl(playerId)
+  const [faceMaterial, setFaceMaterial] = useState<Material | null>(null)
+
   useEffect(() => {
-    applyPresence(instance, connected)
-  }, [instance, connected])
+    const headGeometry = instance.head
+    if (faceUrl === null || headGeometry === null) {
+      return
+    }
+    let cancelled = false
+    let detach: (() => void) | null = null
+    const texture = new TextureLoader().load(faceUrl, (loaded) => {
+      if (cancelled) {
+        return
+      }
+      const mask = attachFaceMask(instance.root, gltf.scene, headGeometry, loaded)
+      if (mask) {
+        detach = mask.detach
+        setFaceMaterial(mask.material)
+      }
+    })
+    return () => {
+      cancelled = true
+      detach?.()
+      texture.dispose()
+      setFaceMaterial(null)
+    }
+  }, [faceUrl, instance, gltf.scene])
+
+  useEffect(() => {
+    applyPresence(instance, connected, faceMaterial)
+  }, [instance, connected, faceMaterial])
 
   useEffect(
     () => () => {
@@ -164,7 +208,7 @@ export function Avatar({
           )}
         </NameTag>
       </Html>
-      <ChatBubble playerId={playerId} height={labelHeight} />
+      <ChatBubble playerId={playerId} speaker={nickname} height={labelHeight} />
     </group>
   )
 }

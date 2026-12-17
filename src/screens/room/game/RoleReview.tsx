@@ -5,7 +5,7 @@ import { useOverlayMotion, usePresence } from '../../../components/motion'
 import { ROLE_NAMES } from '../../../game/labels'
 import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
-import { RoleCard3D } from '../../../scene/RoleCard3D'
+import { LazyRoleCard3D } from '../../../scene/LazyRoleCard3D'
 import { RoleFacts } from './PhasePanels'
 import styles from './RoleReview.module.css'
 
@@ -112,7 +112,7 @@ function RoleReviewOverlay({ view, role, closing, onClose, onExited }: OverlayPr
           onBlur={release}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <RoleCard3D role={role} title={ROLE_NAMES[role]} revealed={held} />
+          <LazyRoleCard3D role={role} title={ROLE_NAMES[role]} revealed={held} />
         </button>
         <div className={styles.facts}>
           {held ? (

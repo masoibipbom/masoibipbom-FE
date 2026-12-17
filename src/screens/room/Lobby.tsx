@@ -3,7 +3,10 @@ import { Button } from '../../components/Button'
 import { Collapse } from '../../components/Collapse'
 import { ErrorText } from '../../components/Field'
 import { Screen } from '../../components/Screen'
+import { useSwipeToggle } from '../../components/swipe-toggle'
 import { SoundToggle } from '../../audio/SoundToggle'
+import { SettingsButton } from '../../app/SettingsButton'
+import { FaceButton } from '../../faces/FaceButton'
 import { countPlayers, roleSetupText, roleSetupWarning } from '../../lobby/settings'
 import type { StateView } from '../../protocol/generated/StateView'
 import { RoleLibraryButton } from '../roles/RoleLibraryButton'
@@ -18,6 +21,7 @@ import styles from './Lobby.module.css'
 
 export function Lobby({ view }: { view: StateView }) {
   const [expanded, setExpanded] = useState(false)
+  const sheetSwipe = useSwipeToggle(expanded, setExpanded, 'up')
   const [picking, setPicking] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const start = useCommand()
@@ -31,19 +35,16 @@ export function Lobby({ view }: { view: StateView }) {
   return (
     <Screen align="stretch">
       <RoomHeader code={view.room.code}>
+        <FaceButton code={view.room.code} youId={view.you.player_id} />
         <RoleLibraryButton />
         <SoundToggle />
+        <SettingsButton />
       </RoomHeader>
 
       <section className={styles.sheet} aria-label="Phòng chờ">
         <QuickChat view={view} hidden={expanded} />
         <SceneControls hidden={expanded} />
-        <button
-          type="button"
-          className={styles.handle}
-          aria-expanded={expanded}
-          onClick={() => setExpanded((value) => !value)}
-        >
+        <button type="button" className={styles.handle} aria-expanded={expanded} {...sheetSwipe}>
           <span className={styles.grip} />
           <span className={styles.summary}>
             <strong>

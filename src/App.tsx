@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { lazy, Suspense, useCallback, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { Panel, Screen } from './components/Screen'
 import { HistoryGuard } from './app/HistoryGuard'
@@ -10,11 +10,14 @@ import { useSound } from './audio/sound-context'
 import { endpoints } from './config'
 import { markCoverSeen, shouldShowCover, tabStorage } from './cover/cover'
 import { CoverScreen } from './cover/CoverScreen'
-import { VillageScene } from './scene/VillageScene'
 import { HomeScreen } from './screens/HomeScreen'
 import { JoinScreen } from './screens/JoinScreen'
 import { RolesScreen } from './screens/roles/RolesScreen'
 import { RoomScreen } from './screens/room/RoomScreen'
+
+const VillageScene = lazy(() =>
+  import('./scene/VillageScene').then((module) => ({ default: module.VillageScene })),
+)
 
 type CoverStage = 'open' | 'closing' | 'gone'
 
@@ -58,7 +61,9 @@ export function App() {
   return (
     <BrowserRouter>
       <HistoryGuard />
-      <VillageScene />
+      <Suspense fallback={null}>
+        <VillageScene />
+      </Suspense>
       {endpoints ? (
         <AudioProvider>
           <Game />
