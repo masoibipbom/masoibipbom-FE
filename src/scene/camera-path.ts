@@ -6,6 +6,7 @@ export const ORBIT_SECS = 80
 export const FLY_SECS = 2.5
 export const FOG_NEAR = 16
 export const FOG_FAR = 40
+export const DAY_FOG_RETREAT = 5
 
 export type CameraPose = {
   readonly angle: number
@@ -51,8 +52,12 @@ export function orbitStep(angle: number, deltaSecs: number): number {
   return angle + (2 * Math.PI * deltaSecs) / ORBIT_SECS
 }
 
-export function fogRange(distance: number, gatheringDistance: number): [number, number] {
-  const extra = Math.max(0, distance - gatheringDistance)
+export function fogRange(
+  distance: number,
+  gatheringDistance: number,
+  nightness: number,
+): [number, number] {
+  const extra = Math.max(0, distance - gatheringDistance) + DAY_FOG_RETREAT * (1 - nightness)
   return [FOG_NEAR + extra, FOG_FAR + extra]
 }
 

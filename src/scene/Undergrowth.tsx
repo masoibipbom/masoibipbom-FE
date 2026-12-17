@@ -8,6 +8,7 @@ import {
   type InstancedMesh,
   Object3D,
   type Points,
+  type PointsMaterial,
 } from 'three'
 import { createFlowerGeometry, flowerPatches } from './flowers'
 import { nearRiver } from './forest-layout'
@@ -15,7 +16,7 @@ import { tuftPositions } from './grass-tuft'
 import { nearHerd } from './herd'
 import { type Scatter, groundScatter } from './layout'
 import { mixedHex, type Palette } from './palette'
-import { skyState } from './sky-state'
+import { nightShare, skyState } from './sky-state'
 import { fallenLeaves, mossClumps } from './soil-cover'
 import { createLeafGeometry } from './fallen-leaf'
 import { surfaceDetail } from './surface-detail'
@@ -31,12 +32,24 @@ const STUMP_COUNT = 10
 const BUSH_COUNT = 60
 const HERD_CLEARANCE = 1.3
 const FIREFLY_COUNT = 36
-const FIREFLY_NIGHTNESS = 0.5
+const FIREFLIES_FROM = 0.35
+const FIREFLIES_FULL = 0.75
+const FIREFLY_OPACITY = 0.9
 const BUSH_DETAIL = joinHooks(
   surfaceDetail('leaf', { roof: 1, leaf: 1.5 }),
   swayHooks({ reach: 0.04, height: 0.6 }),
 )
 const GRASS_SWAY = swayHooks({ reach: 0.16, height: 0.85 })
+const UPRIGHT_NORMALS: ShaderHooks = {
+  onBeforeCompile: (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <normal_fragment_begin>',
+      '#include <normal_fragment_begin>\nnormal = normalize(vNormal);',
+    )
+  },
+  customProgramCacheKey: () => 'upright-normals',
+}
+const GRASS_HOOKS = joinHooks(GRASS_SWAY, UPRIGHT_NORMALS)
 const FLOWER_SWAY = swayHooks({ reach: 0.07, height: 0.32 })
 const ROUND_POINT: ShaderHooks = {
   onBeforeCompile: (shader) => {
@@ -73,9 +86,11 @@ function offPath(items: readonly Scatter[], margin: number): Scatter[] {
 }
 
 function createTuftGeometry(): BufferGeometry {
+  const positions = tuftPositions()
+  const normals = positions.map((_, index) => (index % 3 === 1 ? 1 : 0))
   const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new BufferAttribute(tuftPositions(), 3))
-  geometry.computeVertexNormals()
+  geometry.setAttribute('position', new BufferAttribute(positions, 3))
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3))
   return geometry
 }
 
@@ -113,6 +128,7 @@ function fillInstances(target: InstancedMesh, layer: Layer): void {
 
 function Fireflies({ palette }: { palette: Palette }) {
   const points = useRef<Points>(null)
+  const glow = useRef<PointsMaterial>(null)
   const seeds = useMemo(() => groundScatter(41, FIREFLY_COUNT, INNER_RADIUS, 16), [])
   const positions = useMemo(() => new Float32Array(FIREFLY_COUNT * 3), [])
 
@@ -121,7 +137,11 @@ function Fireflies({ palette }: { palette: Palette }) {
     if (!cloud) {
       return
     }
-    cloud.visible = skyState.nightness >= FIREFLY_NIGHTNESS
+    const share = nightShare(skyState.nightness, FIREFLIES_FROM, FIREFLIES_FULL)
+    cloud.visible = share > 0
+    if (glow.current) {
+      glow.current.opacity = FIREFLY_OPACITY * share
+    }
     if (!cloud.visible) {
       return
     }
@@ -148,11 +168,12 @@ function Fireflies({ palette }: { palette: Palette }) {
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
+        ref={glow}
         color={palette.sunrise}
         size={0.14}
         sizeAttenuation
         transparent
-        opacity={0.9}
+        opacity={0}
         depthWrite={false}
         toneMapped={false}
         {...ROUND_POINT}
@@ -277,10 +298,10 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   return (
     <group>
       <instancedMesh ref={grass} args={[tuft, undefined, grassLayer.items.length]} receiveShadow>
-        <meshStandardMaterial side={DoubleSide} flatShading {...GRASS_SWAY} />
+        <meshStandardMaterial side={DoubleSide} {...GRASS_HOOKS} />
       </instancedMesh>
       <instancedMesh ref={clumps} args={[tuft, undefined, clumpLayer.items.length]} receiveShadow>
-        <meshStandardMaterial side={DoubleSide} flatShading {...GRASS_SWAY} />
+        <meshStandardMaterial side={DoubleSide} {...GRASS_HOOKS} />
       </instancedMesh>
       <instancedMesh ref={leaves} args={[leaf, undefined, leafLayer.items.length]} receiveShadow>
         <meshStandardMaterial side={DoubleSide} flatShading />

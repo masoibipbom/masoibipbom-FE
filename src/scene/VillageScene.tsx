@@ -12,6 +12,7 @@ import { Undergrowth } from './Undergrowth'
 import { Mist } from './Mist'
 import { MountainRange } from './MountainRange'
 import { documentPalette } from './palette'
+import { PortraitBooth } from './PortraitBooth'
 import { Village } from './Village'
 import { preloadVillageModels } from './village-models'
 import { VillageWall } from './VillageWall'
@@ -48,7 +49,8 @@ export function VillageScene() {
           <Wanderers palette={palette} />
           <GateGuards palette={palette} />
         </Suspense>
-        <Gathering />
+        <Gathering palette={palette} />
+        <PortraitBooth palette={palette} />
         <Effects palette={palette} />
       </Canvas>
     </div>

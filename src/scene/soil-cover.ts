@@ -9,16 +9,19 @@ const MOSS_PATCH = 24
 const MOSS_DETAIL = 7
 const MOSS_FROM = 0.5
 const MOSS_FULL = 0.64
+const LUSH = 0.17
+const LUSH_FADES = 9
+const LUSH_ENDS = 13
 const TURF_SIZE = 256
 const TURF_BLADES = 1500
 const TURF_SEED = 20261225
 const TURF_TILE = 2.6
 const CLUMP_SEED = 20261226
-const CLUMP_TRIES = 900
+const CLUMP_TRIES = 1300
 const CLUMP_MOSS = 0.55
 const CLUMP_RADIUS = 20
 const LEAF_SEED = 20261227
-const LEAVES = 260
+const LEAVES = 420
 const LEAF_RADIUS = 18
 
 function rampUp(from: number, to: number, value: number): number {
@@ -29,8 +32,10 @@ function rampUp(from: number, to: number, value: number): number {
 export function mossiness(x: number, z: number): number {
   const broad = noiseAt(x / MOSS_PATCH, z / MOSS_PATCH)
   const fine = noiseAt(x / MOSS_DETAIL, z / MOSS_DETAIL)
-  const open = rampUp(CLEARING_RADIUS, CLEARING_RADIUS + 1.6, Math.hypot(x, z))
-  return rampUp(MOSS_FROM, MOSS_FULL, broad * 0.68 + fine * 0.32) * open
+  const away = Math.hypot(x, z)
+  const open = rampUp(CLEARING_RADIUS, CLEARING_RADIUS + 1.6, away)
+  const lush = LUSH * (1 - rampUp(LUSH_FADES, LUSH_ENDS, away))
+  return rampUp(MOSS_FROM, MOSS_FULL, broad * 0.68 + fine * 0.32 + lush) * open
 }
 
 export function mossClumps(): Scatter[] {
@@ -87,7 +92,8 @@ const COVER = `
   float turf = texture2D(uTurf, vSoil / ${TURF_TILE.toFixed(1)}).r;
   float away = length(vSoil);
   float open = smoothstep(${CLEARING_RADIUS.toFixed(1)}, ${(CLEARING_RADIUS + 1.6).toFixed(1)}, away + (fine - 0.5) * 1.2);
-  float cover = broad * 0.68 + fine * 0.32 + (grain - 0.5) * 0.08 + (turf - 0.35) * 0.08;
+  float cover = broad * 0.68 + fine * 0.32 + (grain - 0.5) * 0.08 + (turf - 0.35) * 0.08
+    + ${LUSH.toFixed(2)} * (1.0 - smoothstep(${LUSH_FADES.toFixed(1)}, ${LUSH_ENDS.toFixed(1)}, away));
   float moss = smoothstep(${MOSS_FROM.toFixed(2)}, ${MOSS_FULL.toFixed(2)}, cover) * open;
   float straw = smoothstep(0.56, 0.7, texture2D(uNoise, vSoil / 19.0 + 0.53).r * 0.7 + fine * 0.3
     + (turf - 0.35) * 0.1) * open * (1.0 - moss);
@@ -107,7 +113,7 @@ export function soilCoverHooks(palette: Palette, turf: CanvasTexture): ShaderHoo
     uTurf: { value: turf },
     uMoss: { value: new Color(mixedHex(palette, 'moss', 'stone-dark', 0.3)) },
     uStraw: { value: new Color(mixedHex(palette, 'sunrise', 'wood', 0.72)) },
-    uWorn: { value: new Color(mixedHex(palette, 'wood', 'mist', 0.2)) },
+    uWorn: { value: new Color(mixedHex(palette, 'wood', 'dawn', 0.16)) },
     uAsh: { value: new Color(mixedHex(palette, 'stone-dark', 'mist', 0.12)) },
   }
   return {

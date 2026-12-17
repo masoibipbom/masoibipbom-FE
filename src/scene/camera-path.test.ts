@@ -3,6 +3,7 @@ import {
   ORBIT_SECS,
   blendPose,
   fogRange,
+  DAY_FOG_RETREAT,
   FOG_FAR,
   FOG_NEAR,
   orbitStep,
@@ -51,8 +52,12 @@ describe('wrapAngle và orbitStep', () => {
 
 describe('fogRange', () => {
   it('đẩy sương ra xa đúng bằng khoảng camera lùi thêm', () => {
-    expect(fogRange(18, 18)).toEqual([FOG_NEAR, FOG_FAR])
-    expect(fogRange(60, 18)).toEqual([FOG_NEAR + 42, FOG_FAR + 42])
-    expect(fogRange(10, 18)).toEqual([FOG_NEAR, FOG_FAR])
+    expect(fogRange(18, 18, 1)).toEqual([FOG_NEAR, FOG_FAR])
+    expect(fogRange(60, 18, 1)).toEqual([FOG_NEAR + 42, FOG_FAR + 42])
+    expect(fogRange(10, 18, 1)).toEqual([FOG_NEAR, FOG_FAR])
+  })
+
+  it('ban ngày sương lùi ra xa hơn ban đêm', () => {
+    expect(fogRange(18, 18, 0)).toEqual([FOG_NEAR + DAY_FOG_RETREAT, FOG_FAR + DAY_FOG_RETREAT])
   })
 })

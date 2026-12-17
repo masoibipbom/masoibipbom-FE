@@ -1,5 +1,6 @@
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
+import { Portrait } from '../../../components/Portrait'
 import { bySeat, playerDirectory } from '../../../game/players'
 import { tallyVotes } from '../../../game/votes'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -40,8 +41,11 @@ export function VotePanel({ view }: { view: StateView }) {
                 disabled={!prompt || !targets.has(player.id) || pending}
                 onClick={() => void send({ type: 'vote', data: { target: player.id } })}
               >
-                <KnownName you={view.you} playerId={player.id} name={player.nickname} />
-                {player.id === youId && <span className={styles.you}> (bạn)</span>}
+                <Portrait seat={player.seat} />
+                <span className={styles.name}>
+                  <KnownName you={view.you} playerId={player.id} name={player.nickname} />
+                  {player.id === youId && <span className={styles.you}> (bạn)</span>}
+                </span>
               </Button>
               <span className={styles.count} aria-label={`${voters.length} phiếu`}>
                 {voters.length}

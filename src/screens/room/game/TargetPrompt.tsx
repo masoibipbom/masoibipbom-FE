@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
+import { Portrait } from '../../../components/Portrait'
 import { ALIGNMENT_TEXT, sameSideText } from '../../../game/labels'
 import { biterNames } from '../../../game/pack'
 import { playerDirectory } from '../../../game/players'
@@ -175,6 +176,7 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
                   }))
                 }
               >
+                <Portrait seat={directory.seat(id)} size="md" />
                 <span className={styles.name}>
                   <KnownName you={view.you} playerId={id} name={directory.name(id)} />
                   {id === youId && <span className={styles.you}> (bạn)</span>}

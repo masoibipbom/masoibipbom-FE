@@ -10,7 +10,7 @@ const INNER_RADIUS = 4.5
 const OUTER_RADIUS = 30
 const HEIGHT = 0.5
 const MIST_ORDER = 2
-const DAY_OPACITY = 0.45
+const DAY_OPACITY = 0.3
 const NIGHT_OPACITY = 0.5
 const LIFT = 0.22
 

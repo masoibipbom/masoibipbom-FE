@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../../components/Button'
 import { ErrorText } from '../../../components/Field'
+import { Portrait } from '../../../components/Portrait'
 import { Heading } from '../../../components/Title'
 import { hasFilm } from '../../../film/build-film'
 import { playFilm } from '../../../film/film-store'
@@ -248,9 +249,12 @@ export function GameOverPanel({ view }: { view: StateView }) {
             key={player.id}
             className={winners.has(player.id) ? `${styles.result} ${styles.winner}` : styles.result}
           >
-            <span className={player.alive ? undefined : styles.dead}>{player.nickname}</span>
-            <span className={styles.role}>
-              {player.role ? roleName(player.role, player.turned) : ''}
+            <Portrait seat={player.seat} dead={!player.alive} />
+            <span className={styles.person}>
+              <span className={player.alive ? undefined : styles.dead}>{player.nickname}</span>
+              {player.role !== null && (
+                <span className={styles.role}>{roleName(player.role, player.turned)}</span>
+              )}
             </span>
             <span className={styles.mark}>{winners.has(player.id) ? 'Thắng' : ''}</span>
           </li>

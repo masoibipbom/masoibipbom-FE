@@ -262,6 +262,18 @@
   mask: linear-gradient(to right, black 55%, transparent);
 }
 
+.wolves > span:first-child {
+  -webkit-mask: linear-gradient(to right, black 55%, transparent 82%);
+  mask: linear-gradient(to right, black 55%, transparent 82%);
+}
+
+.wolves img {
+  top: 50%;
+  left: 35%;
+  width: 122%;
+  transform: translate(-43.5%, -52%);
+}
+
 .wideBody {
   position: absolute;
   inset: 0 0 0 auto;

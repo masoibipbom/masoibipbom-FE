@@ -2,17 +2,22 @@ import { Html, useAnimations, useGLTF } from '@react-three/drei'
 import { useEffect, useMemo, useRef } from 'react'
 import { type AnimationAction, LoopOnce, type Material, Mesh, type Object3D } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import { SkullIcon } from '../components/SkullIcon'
 import { ChatBubble } from './ChatBubble'
 import { type CharacterModel, characterUrl } from './characters'
 import type { Placement } from './layout'
+import { NameTag } from './NameTag'
+import { requestPortrait } from './portrait-studio'
 import { FIRE_SHADOW_LAYER } from './shadows'
 import styles from './Avatar.module.css'
+
+export type AvatarPose = 'sit' | 'idle' | 'emote-yes'
 
 export type AvatarProps = {
   readonly playerId: string
   readonly placement: Placement
   readonly model: CharacterModel
-  readonly pose: 'sit' | 'idle'
+  readonly pose: AvatarPose
   readonly nickname: string
   readonly nameColor?: string | undefined
   readonly isYou: boolean
@@ -24,7 +29,7 @@ export type AvatarProps = {
 }
 
 const CHARACTER_SCALE = 1.6
-const LABEL_HEIGHT = { sit: 1.05, idle: 1.3, die: 0.55 }
+const LABEL_HEIGHT = { sit: 1.05, idle: 1.3, 'emote-yes': 1.4, die: 0.55 }
 const OFFLINE_OPACITY = 0.35
 
 type CharacterInstance = {
@@ -91,6 +96,10 @@ export function Avatar({
   const instance = useMemo(() => instantiate(gltf.scene), [gltf.scene])
   const { actions } = useAnimations(gltf.animations, instance.root)
 
+  useEffect(() => {
+    requestPortrait(model, gltf.scene, gltf.animations)
+  }, [model, gltf])
+
   const deadOnMount = useRef(!alive)
 
   useEffect(() => {
@@ -122,6 +131,7 @@ export function Avatar({
     [instance],
   )
 
+  const labelHeight = LABEL_HEIGHT[alive ? pose : 'die']
   const labelClass = [
     styles.label,
     isYou && styles.you,
@@ -137,18 +147,24 @@ export function Avatar({
   return (
     <group position={[placement.x, 0, placement.z]} rotation={[0, placement.facing, 0]}>
       <primitive object={instance.root} scale={CHARACTER_SCALE} />
-      <Html
-        position={[0, LABEL_HEIGHT[alive ? pose : 'die'], 0]}
-        center
-        pointerEvents="none"
-        zIndexRange={[10, 0]}
-      >
-        <span className={labelClass} style={nameColor ? { color: nameColor } : undefined}>
-          {nickname}
-        </span>
-        {role !== null && <span className={styles.role}>{role}</span>}
+      <Html position={[0, labelHeight, 0]} center pointerEvents="none" zIndexRange={[10, 0]}>
+        <NameTag placement={placement} height={labelHeight}>
+          {!alive && (
+            <span className={styles.skull}>
+              <SkullIcon />
+            </span>
+          )}
+          <span className={labelClass} style={nameColor ? { color: nameColor } : undefined}>
+            {nickname}
+          </span>
+          {role !== null && (
+            <span className={styles.role} data-role>
+              {role}
+            </span>
+          )}
+        </NameTag>
       </Html>
-      <ChatBubble playerId={playerId} height={LABEL_HEIGHT[alive ? pose : 'die']} />
+      <ChatBubble playerId={playerId} height={labelHeight} />
     </group>
   )
 }
