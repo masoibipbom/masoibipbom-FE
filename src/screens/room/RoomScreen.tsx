@@ -4,6 +4,7 @@ import { credentialStore, roomsApi } from '../../app/services'
 import { watchChatExpiry } from '../../chat/chat-expiry'
 import { endpoints } from '../../config'
 import { CutsceneStage } from '../../cutscene/CutsceneStage'
+import { faceStore, watchFaces } from '../../faces/face-store'
 import { FilmScreen } from '../../film/FilmScreen'
 import { useFilmBeat } from '../../film/film-store'
 import { useFilmDirector } from '../../film/use-film-director'
@@ -16,7 +17,7 @@ import { connectRoom } from '../../net/room-session'
 import { watchWake } from '../../net/wake'
 import { setOverview } from '../../scene/camera-mode'
 import { stopSpin } from '../../scene/camera-spin'
-import { resetZoom } from '../../scene/camera-zoom'
+import { resetCameraView } from '../../scene/camera-view'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
 import { GameScreen } from './game/GameScreen'
@@ -68,7 +69,7 @@ function Room({ code }: { code: string }) {
   useEffect(
     () => () => {
       setOverview(false)
-      resetZoom()
+      resetCameraView()
       stopSpin()
     },
     [],
@@ -89,9 +90,19 @@ function Room({ code }: { code: string }) {
     connection.current = opened
     const stopWatching = watchWake(() => opened.resume())
     const stopExpiring = watchChatExpiry(roomStore)
+    const api = roomsApi
+    const stopFaces = watchFaces(roomStore, faceStore, {
+      fetchFace: async (playerId) => {
+        const result = await api.getFace(code, credentials.token, playerId)
+        return result.ok ? result.data : null
+      },
+      createUrl: (photo) => URL.createObjectURL(photo),
+      revokeUrl: (url) => URL.revokeObjectURL(url),
+    })
     return () => {
       stopWatching()
       stopExpiring()
+      stopFaces()
       opened.stop()
       connection.current = null
       roomStore.getState().reset()

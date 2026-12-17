@@ -52,3 +52,15 @@ export function clampBubbleX(x: number, width: number, halfBubble: number): numb
   }
   return Math.min(Math.max(x, halfBubble), width - halfBubble)
 }
+
+export function incomingChatSeq(
+  snapshot: Pick<RoomSnapshot, 'chats' | 'chatSeq'>,
+  youId: string | undefined,
+): number | null {
+  for (const [playerId, chat] of Object.entries(snapshot.chats)) {
+    if (chat?.seq === snapshot.chatSeq) {
+      return playerId === youId ? null : chat.seq
+    }
+  }
+  return null
+}

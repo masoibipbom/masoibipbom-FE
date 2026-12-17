@@ -2,7 +2,7 @@ import type { PhaseKindView } from '../protocol/generated/PhaseKindView'
 import type { WinnerView } from '../protocol/generated/WinnerView'
 import { isDaytime } from '../scene/day-cycle'
 
-export type SfxKind = 'tap' | 'confirm' | 'danger'
+export type SfxKind = 'tap' | 'confirm' | 'danger' | 'chat'
 
 export type Tone = {
   readonly wave: OscillatorType
@@ -19,6 +19,10 @@ export const SFX_TONES: Readonly<Record<SfxKind, readonly Tone[]>> = {
     { wave: 'triangle', fromHz: 780, toHz: 780, durationSecs: 0.12, gain: 0.14 },
   ],
   danger: [{ wave: 'sawtooth', fromHz: 220, toHz: 110, durationSecs: 0.18, gain: 0.1 }],
+  chat: [
+    { wave: 'sine', fromHz: 1320, toHz: 1320, durationSecs: 0.06, gain: 0.08 },
+    { wave: 'sine', fromHz: 1760, toHz: 1700, durationSecs: 0.12, gain: 0.07 },
+  ],
 }
 
 export function sfxKindFor(variant: string | undefined): SfxKind {

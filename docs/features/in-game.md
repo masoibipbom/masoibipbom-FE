@@ -147,7 +147,7 @@ Anh trai yêu cầu ngày 2026-12-15. Màu chỉ hiện trên máy của ngườ
 
 ### Chân dung người chơi
 
-Anh trai chọn làm ngày 2026-12-17, để khung chọn và bỏ phiếu không chỉ có chữ khi bảng che cảnh 3D. Component [Portrait.tsx](../../src/components/Portrait.tsx), ảnh chụp từ chính nhân vật của ghế đó: [village-scene.md](village-scene.md#chân-dung-người-chơi).
+Anh trai chọn làm ngày 2026-12-17, để khung chọn và bỏ phiếu không chỉ có chữ khi bảng che cảnh 3D. Component [Portrait.tsx](../../src/components/Portrait.tsx), ảnh chụp từ chính nhân vật của ghế đó: [village-scene.md](village-scene.md#chân-dung-người-chơi). Người có ảnh mặt thì chân dung là ảnh mặt đó: [player-faces.md](player-faces.md).
 
 - **Khung chọn mục tiêu:** lưới 3 cột, chân dung nằm trên tên. Ô đang chọn có viền hổ phách. Thao tác giả dùng chung khung này nên trông giống hệt thao tác thật.
 - **Bỏ phiếu:** chân dung nằm trong nút, bên trái tên. Cột người bầu vẫn là chữ.
@@ -160,7 +160,7 @@ Anh trai chọn làm ngày 2026-12-17, để khung chọn và bỏ phiếu khôn
 
 ### Thư viện vai trò
 
-Icon quyển sách trên thanh trên mở lớp phủ tra luật của mọi vai, ai cũng có ở mọi pha: [role-library.md](role-library.md).
+Icon quyển sách ở cột nút bên phải cảnh làng (trên nút Về góc nhìn gốc, từ 2026-12-17; trước đó nằm trên thanh trên) mở lớp phủ tra luật của mọi vai, ai cũng có ở mọi pha. Bảng dưới mở rộng thì nút ẩn cùng cột: [role-library.md](role-library.md).
 
 ### Xem lại vai
 
@@ -195,6 +195,7 @@ Anh trai yêu cầu ngày 2026-12-15: người chơi xem lại được vai củ
 - **Nút loa** ([SoundToggle.tsx](../../src/audio/SoundToggle.tsx)) có ở thanh trên của phòng chờ, màn trong ván, góc lớp phủ khi đang chiếu, và từ 2026-12-15 ở góc trên bên phải màn hình chính và màn nhập tên (`CornerSoundToggle`). Từ 2026-12-14 nút chỉ có icon (anh trai yêu cầu): loa có sóng khi đang bật, loa gạch chéo khi đang tắt, vẽ bằng SVG trong mã như các icon khác của repo. Nút có `aria-pressed` và `aria-label`/`title` "Bật tiếng" hoặc "Tắt tiếng". Nút này điều khiển chung tiếng video, tiếng bấm và nhạc nền (xem _Âm thanh_). Khi bật lúc không có video, FE gọi `play()` rồi `pause()` ngay trong thao tác chạm để trình duyệt cho phép thẻ video đó phát có tiếng về sau. Nếu tiếng được bật từ màn hình chính (lúc đó chưa có thẻ video), lần chạm đầu tiên trong phòng sẽ làm việc mở khóa này. Video không phát có tiếng được thì FE tắt tiếng chung (cả nhạc) và phát video không tiếng. Trạng thái tiếng giữ nguyên khi đi từ màn hình chính vào phòng nhưng không lưu: tải lại trang thì trở về tắt tiếng. Chạm [ảnh bìa](cover.md) cũng bật tiếng.
 - **Tải trước:** từ 2026-12-14 do màn tải lo ([loading-screen.md](loading-screen.md)): 15 thẻ `<video preload="auto" muted>` ẩn được giữ trong `body` suốt thời gian trang mở. `CutsceneStage` không còn tự gắn thẻ tải trước.
 - Video tĩnh nằm ở `public/cutscenes/<cutscene.id>.mp4`, chép từ `assets/` ngày 2026-12-14 (anh trai đồng ý). Cùng ngày, anh trai đồng ý bỏ thư mục `assets/` vì 12 video ở đó giống hệt từng byte bản trong `public/cutscenes/`; `public/cutscenes/` giờ là bản duy nhất. Đổi video thì thay file ở đó và cập nhật thời lượng ở BE (`Cutscene::secs`).
+- **Nén (2026-12-17, anh trai đồng ý):** cả 16 video được xuất lại bằng ffmpeg 9.0.2 theo đúng lệnh ở mục 6 của [cutscene-prompt.md](../../../masoibipbom-BE/docs/cutscene-prompt.md) (720×1280, 30 fps, H.264 High CRF 23, `maxrate 2800k`, AAC 128 kbps stereo, faststart). Tổng từ khoảng 97 MB còn khoảng 40,6 MB, file lớn nhất `dawn_no_death` 3,4 MB, tất cả dưới 4 MB. Độ dài `ffprobe` đọc được giữ nguyên từng mili giây nên không phải sửa `Cutscene::secs`. SSIM so với bản gốc khoảng 0,98. Bản gốc còn trong lịch sử git (commit trước ngày 2026-12-17).
 
 ### Thời lượng video và BE
 
@@ -205,6 +206,8 @@ Cùng ngày, `Cutscene::secs` ở BE (`src/realtime/game.rs`) được đổi t�
 ## Âm thanh
 
 Anh trai chốt ngày 2026-12-14: tiếng bấm tự tạo bằng Web Audio, áp cho mọi nút; nhạc nền do anh trai gửi file, đổi theo ngày/đêm; cả hai đi theo nút loa, mặc định tắt. Từ 2026-12-15, chạm ảnh bìa khi mở game thì bật tiếng luôn ([cover.md](cover.md)). Ngày 2026-12-15 anh trai gửi thêm nhạc màn hình chính, phòng chờ và chiến thắng (xem bảng dưới).
+
+Từ 2026-12-17 có thêm thanh âm lượng Nhạc (nhạc nền và tiếng cutscene) và Hiệu ứng trong [bảng cài đặt](settings.md), lưu trên từng máy. Nút loa vẫn là công tắc tổng.
 
 - [AudioProvider.tsx](../../src/audio/AudioProvider.tsx) bọc mọi route trong `App.tsx` và giữ **một** engine cho cả app ([audio-engine.ts](../../src/audio/audio-engine.ts)), nên nhạc chạy tiếp khi đi từ màn hình chính vào phòng. Provider chọn bản nhạc, nghe tiếng bấm và cung cấp `SoundContext`. `CutsceneStage` lấy engine qua `AudioEngineContext` để nối tiếng video, và bọc lại `SoundContext` để thêm việc mở khóa video.
 - Engine tạo một `AudioContext` lần đầu khi bật tiếng (trong thao tác chạm). Tạo khi bật tiếng chứ không tạo sẵn, vì trình duyệt chỉ cho chạy âm thanh sau thao tác của người dùng.
@@ -299,10 +302,9 @@ Mục Sư, thử ngày 2026-12-17 trong trình duyệt của Claude (Chromium, k
 
 ## Giới hạn
 
-- Tải trước 16 video (khoảng 97 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
+- Tải trước 16 video (khoảng 40,6 MB sau khi nén) vẫn tốn dữ liệu di động; chưa đo trên 4G thật.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
 - Màn xem vai và lớp "Xem lại vai" mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
-- Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.
 - Nút trong danh sách mục tiêu không có `aria-label` riêng; tên đọc ra là chữ trong nút.
 
 Sói Pháp Sư và Sói Đầu Đàn, thử ngày 2026-12-17 trong trình duyệt của Claude (Chromium, khổ 390×844), BE tạm không nối DB, 1 ván 9 người (1 màn hình thật lần lượt vào vai chủ phòng, Sói Đầu Đàn, Sói Pháp Sư, còn lại là bot): bảng chọn vai và cảnh báo khi số vai Sói nhiều hơn số Sói; thẻ, lưới thư viện và màn xem vai khi chưa có ảnh; màn cắn lúc bầy chọn lệch (`x2`, "Đang bị yểm"), người có 2 phiếu của Sói Đầu Đàn chết; khung yểm lúc thảo luận, gửi xong khung đóng, thu sheet xuống không có "Cần thao tác", hôm sau yểm được người khác; Tiên tri soi người bị yểm ra Xấu (kiểm ở `state` của bot); các câu trong cuốn phim. Không có lỗi console. Chưa xem: bốc ngẫu nhiên khi hòa phiếu (có test ở BE), bảng của quản trò đứng ngoài, màn của Tiên tri, tiếng và iPhone thật. Ảnh hai lá được thêm sau ván thử này, đã xem trong thư viện vai (lưới và thẻ 3D).

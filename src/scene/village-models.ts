@@ -1,5 +1,3 @@
-import { useGLTF } from '@react-three/drei'
-
 export const TREE_MODELS = ['tree', 'tree-high', 'tree-crooked', 'tree-high-round'] as const
 export const ROCK_MODELS = ['rock-large', 'rock-small'] as const
 export const ROOF_MODELS = ['roof-point', 'roof-high-point'] as const
@@ -42,13 +40,4 @@ export type ForestModel = (typeof FOREST_MODELS)[number]
 
 export function forestModelUrl(name: ForestModel): string {
   return `/models/forest/${name}.glb`
-}
-
-export function preloadVillageModels(): void {
-  for (const name of VILLAGE_MODELS) {
-    useGLTF.preload(villageModelUrl(name), false, false)
-  }
-  for (const name of FOREST_MODELS) {
-    useGLTF.preload(forestModelUrl(name), false, false)
-  }
 }

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import { SoundToggle } from '../../audio/SoundToggle'
+import { SettingsButton } from '../../app/SettingsButton'
 import { Button } from '../../components/Button'
 import { Panel, Screen } from '../../components/Screen'
 import { Title } from '../../components/Title'
@@ -15,7 +16,10 @@ export function RolesScreen() {
           <BackIcon />
           Về màn hình chính
         </Button>
-        <SoundToggle />
+        <div className={styles.toggles}>
+          <SoundToggle />
+          <SettingsButton />
+        </div>
       </nav>
       <Title>Thư viện vai trò</Title>
       <Panel className={styles.library}>

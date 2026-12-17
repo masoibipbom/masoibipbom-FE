@@ -27,6 +27,6 @@ textarea {
   font-family: inherit;
 }
 
-html[data-scene-spin] main {
-  touch-action: pan-y;
+html[data-scene-gestures] main {
+  touch-action: none;
 }

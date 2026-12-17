@@ -28,6 +28,9 @@ function apiWithRoom(result: HttpResult<never> | 'exists'): RoomsApi {
       result === 'exists'
         ? { ok: true, data: { code: '012345', status: 'lobby', player_count: 1, max_players: 15 } }
         : result,
+    uploadFace: async () => failure,
+    deleteFace: async () => failure,
+    getFace: async () => failure,
   }
 }
 

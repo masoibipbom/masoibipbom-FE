@@ -38,8 +38,12 @@ export function wallCover(palette: Palette, boards: Texture, piece: 'wall' | 'do
           '#include <begin_vertex>',
           `#include <begin_vertex>
           vWall = position;
-          vHouse = fract(sin(dot(modelMatrix[3].xz, vec2(12.99, 78.23))) * 437.58);
-          vec3 placed = (modelMatrix * vec4(position, 1.0)).xyz;
+          mat4 wallPlace = modelMatrix;
+          #ifdef USE_INSTANCING
+            wallPlace = modelMatrix * instanceMatrix;
+          #endif
+          vHouse = fract(sin(dot(wallPlace[3].xz, vec2(12.99, 78.23))) * 437.58);
+          vec3 placed = (wallPlace * vec4(position, 1.0)).xyz;
           vPlace = vec2(placed.x + placed.z, placed.y);`,
         )
       shader.fragmentShader = shader.fragmentShader

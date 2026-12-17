@@ -41,7 +41,7 @@ export function VotePanel({ view }: { view: StateView }) {
                 disabled={!prompt || !targets.has(player.id) || pending}
                 onClick={() => void send({ type: 'vote', data: { target: player.id } })}
               >
-                <Portrait seat={player.seat} />
+                <Portrait seat={player.seat} playerId={player.id} />
                 <span className={styles.name}>
                   <KnownName you={view.you} playerId={player.id} name={player.nickname} />
                   {player.id === youId && <span className={styles.you}> (bạn)</span>}

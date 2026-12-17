@@ -34,7 +34,7 @@ header.header {
   font: inherit;
   text-align: left;
   cursor: pointer;
-  touch-action: manipulation;
+  touch-action: none;
   transition: min-height 0.28s ease;
 }
 

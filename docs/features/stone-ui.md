@@ -37,6 +37,7 @@ Anh trai chọn bộ này ngày 2026-12-16, phong cách gothic và huyền bí.
 - Cormorant Unicase trộn dáng chữ hoa với chữ thường nên không dùng cho tên người chơi, để tên đọc đúng như người chơi gõ.
 - Alegreya SC là chữ hoa nhỏ, hợp với nhãn vài chữ. Anh trai chọn ngày 2026-12-16 thay cho Kings (viết tay), vì Kings khó đọc ở cỡ nhỏ.
 - Grenze Gotisch, Alegreya SC và Cormorant Unicase chỉ có một độ đậm trong repo, khai báo `font-weight: 400 700` để trình duyệt không tự làm đậm giả.
+- Từ 2026-12-17 (anh trai chọn), `index.html` tải sẵn (`<link rel="preload" as="font" crossorigin>`) hai file Philosopher tiếng Việt 400 và 700, tổng khoảng 13 KB. Lý do: file font chỉ tải khi trang có chữ cần đến nó, mà màn hình chính chưa có chữ Philosopher có dấu, nên lúc mở bảng cài đặt mà file chưa về (mạng chậm, mất mạng) thì chữ hai dấu như "ấ" bị tách dấu. Các font khác vẫn tải khi cần. Xem [settings.md](settings.md#lỗi).
 - Không kèm bộ `latin-ext`: chữ của ngôn ngữ khác ngoài tiếng Việt và Tây Âu sẽ hiện bằng Georgia.
 
 ## Tên game
@@ -97,5 +98,5 @@ Anh trai chọn bộ này ngày 2026-12-16, phong cách gothic và huyền bí.
 ## Giới hạn
 
 - Thanh kéo của sheet phòng chờ (`Lobby.tsx`, nút `handle`) vẫn là `<button>` riêng, vì đó là tay nắm mở sheet chứ không phải nút hành động.
-- Nhãn tên trên đầu nhân vật trong cảnh 3D (`scene/Avatar.module.css`) mới đổi theo font, chưa đổi kiểu dáng.
+- Nhãn tên trên đầu nhân vật trong cảnh 3D (`scene/Avatar.module.css`) mới đổi theo font, chưa đổi kiểu dáng. Kiểu bảng đá viền sắt đã thử ngày 2026-12-17 nhưng anh trai không chọn (xem [village-scene.md](village-scene.md#thẻ-tên)).
 - Trên màn hẹp, thanh phân cách của `Title` co lại và chỉ còn phần hoa văn để tên game giữ trên một dòng.

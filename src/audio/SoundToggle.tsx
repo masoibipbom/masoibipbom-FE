@@ -1,4 +1,5 @@
 import { Button } from '../components/Button'
+import { SettingsButton } from '../app/SettingsButton'
 import { useSound } from './sound-context'
 import styles from './SoundToggle.module.css'
 
@@ -23,6 +24,7 @@ export function CornerSoundToggle() {
   return (
     <div className={styles.corner}>
       <SoundToggle />
+      <SettingsButton />
     </div>
   )
 }

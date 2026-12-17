@@ -16,6 +16,8 @@
 }
 
 .corner {
+  display: flex;
+  gap: 0.5rem;
   position: fixed;
   top: calc(env(safe-area-inset-top) + 0.75rem);
   right: calc(env(safe-area-inset-right) + 0.75rem);

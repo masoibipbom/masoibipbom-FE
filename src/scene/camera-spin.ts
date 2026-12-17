@@ -20,8 +20,13 @@ export function spinPerPixel(width: number): number {
   return Math.PI / Math.max(1, width)
 }
 
-export function isHorizontalSwipe(dx: number, dy: number): boolean {
-  return Math.abs(dx) >= SPIN_START_PX && Math.abs(dx) > Math.abs(dy)
+export type DragAxis = 'spin' | 'tilt'
+
+export function dragAxis(dx: number, dy: number): DragAxis | null {
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < SPIN_START_PX) {
+    return null
+  }
+  return Math.abs(dx) > Math.abs(dy) ? 'spin' : 'tilt'
 }
 
 export function coast(

@@ -71,6 +71,67 @@ describe('rooms api', () => {
   })
 })
 
+describe('ảnh mặt qua HTTP', () => {
+  function rawFetch(response: () => Response): { fetch: FetchLike; calls: Call[] } {
+    const calls: Call[] = []
+    return {
+      calls,
+      fetch: async (url, init) => {
+        calls.push({ url, init })
+        return response()
+      },
+    }
+  }
+
+  it('tải ảnh lên bằng PUT JPEG kèm token ở header, không đưa token lên URL', async () => {
+    const server = rawFetch(() => new Response(null, { status: 204 }))
+    const photo = new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' })
+    const result = await createRoomsApi('http://h', server.fetch).uploadFace('012345', 'tk', photo)
+    expect(result).toEqual({ ok: true, data: null })
+    const call = server.calls[0]
+    expect(call?.url).toBe('http://h/api/v1/rooms/012345/face')
+    expect(call?.url).not.toContain('tk')
+    expect(call?.init?.method).toBe('PUT')
+    expect(call?.init?.headers).toEqual({
+      authorization: 'Bearer tk',
+      'content-type': 'image/jpeg',
+    })
+    expect(call?.init?.body).toBe(photo)
+  })
+
+  it('xóa ảnh bằng DELETE và báo lỗi khi phòng không còn ở lobby', async () => {
+    const server = rawFetch(
+      () =>
+        new Response(JSON.stringify({ error: { code: 'not_in_lobby', message: 'đang chơi' } }), {
+          status: 409,
+        }),
+    )
+    const result = await createRoomsApi('http://h', server.fetch).deleteFace('012345', 'tk')
+    expect(server.calls[0]?.init?.method).toBe('DELETE')
+    expect(result).toEqual({
+      ok: false,
+      failure: { kind: 'server', status: 409, code: 'not_in_lobby', message: 'đang chơi' },
+    })
+  })
+
+  it('tải ảnh của người khác về dạng Blob', async () => {
+    const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9])
+    const server = rawFetch(
+      () => new Response(bytes, { status: 200, headers: { 'content-type': 'image/jpeg' } }),
+    )
+    const result = await createRoomsApi('http://h', server.fetch).getFace('012345', 'tk', 'p 1')
+    expect(server.calls[0]?.url).toBe('http://h/api/v1/rooms/012345/players/p%201/face')
+    expect(server.calls[0]?.init?.headers).toEqual({ authorization: 'Bearer tk' })
+    expect(result.ok && result.data.size).toBe(4)
+
+    const empty = rawFetch(() => new Response(null, { status: 200 }))
+    expect(await createRoomsApi('http://h', empty.fetch).getFace('012345', 'tk', 'p')).toEqual({
+      ok: false,
+      failure: { kind: 'unexpected', status: 200 },
+    })
+  })
+})
+
 describe('roomSocketUrl', () => {
   it('ghép đường dẫn WebSocket của phòng', () => {
     expect(roomSocketUrl('wss://api.example.com', '012345')).toBe(

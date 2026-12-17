@@ -11,6 +11,8 @@ const HTTP_ERROR_TEXT: Record<HttpErrorCode, string> = {
   room_full: 'Phòng đã đủ người.',
   nickname_taken: 'Tên này đã có người dùng trong phòng.',
   game_in_progress: 'Phòng đang chơi, người mới chưa vào được.',
+  unauthorized: 'Phiên vào phòng đã hết hiệu lực.',
+  not_in_lobby: 'Chỉ làm được việc này khi phòng đang chờ.',
   internal_error: 'Server gặp lỗi, thử lại sau.',
 }
 

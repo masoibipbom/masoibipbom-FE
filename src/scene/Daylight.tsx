@@ -15,8 +15,9 @@ import { useRoom } from '../store/room-store'
 import { cameraMode } from './camera-mode'
 import { FOG_FAR, FOG_NEAR } from './camera-path'
 import { type DayPeriod, cycleBlend, isDaytime, skyArc, stepDaylight } from './day-cycle'
+import { useQualityProfile } from './graphics-quality'
 import type { Palette } from './palette'
-import { SUN_SHADOW_EXTENT, SUN_SHADOW_MAP } from './shadows'
+import { SUN_SHADOW_EXTENT } from './shadows'
 import { type Look, dayLooks, emptyLook, mixLook, victoryLooks } from './sky-look'
 import { nightShare, skyState } from './sky-state'
 import { type VictoryMood, useVictoryMood } from './victory-mood'
@@ -51,6 +52,7 @@ export function Daylight({ palette }: { palette: Palette }) {
   const cycling = inLobby || loading
   const hemisphere = useRef<HemisphereLight>(null)
   const sun = useRef<DirectionalLight>(null)
+  const { sunShadow, sunShadowMap } = useQualityProfile()
   const stars = useRef<Points>(null)
   const progress = useRef(day ? 1 : 0)
   const cycleWeight = useRef(cycling ? 1 : 0)
@@ -126,12 +128,13 @@ export function Daylight({ palette }: { palette: Palette }) {
         args={[palette['night-mid'], palette.night, looks.late_night.hemisphere]}
       />
       <directionalLight
+        key={sunShadowMap}
         ref={sun}
         position={NIGHT_LIGHT}
         intensity={looks.late_night.sunIntensity}
         color={palette.moonlight}
-        castShadow
-        shadow-mapSize={[SUN_SHADOW_MAP, SUN_SHADOW_MAP]}
+        castShadow={sunShadow}
+        shadow-mapSize={[sunShadowMap, sunShadowMap]}
         shadow-camera-left={-SUN_SHADOW_EXTENT}
         shadow-camera-right={SUN_SHADOW_EXTENT}
         shadow-camera-top={SUN_SHADOW_EXTENT}

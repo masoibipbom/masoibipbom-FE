@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { lobbyPlayer, lobbyState } from '../test/fixtures'
 import type { PlayerView } from '../protocol/generated/PlayerView'
 import type { RoomStatusView } from '../protocol/generated/RoomStatusView'
-import { canChat, clampBubbleX, coversGathering, latestChats, panelTop } from './quick-chat'
+import {
+  canChat,
+  clampBubbleX,
+  coversGathering,
+  incomingChatSeq,
+  latestChats,
+  panelTop,
+} from './quick-chat'
 
 function viewAs(status: RoomStatusView, overrides: Partial<PlayerView>) {
   const base = lobbyState(1)
@@ -71,5 +78,21 @@ describe('clampBubbleX', () => {
     expect(clampBubbleX(20, 390, 72)).toBe(72)
     expect(clampBubbleX(380, 390, 72)).toBe(318)
     expect(clampBubbleX(20, 100, 72)).toBe(50)
+  })
+})
+
+describe('incomingChatSeq', () => {
+  const chats = {
+    you: { phrase: 'agree', seq: 2 },
+    other: { phrase: 'liar', seq: 3 },
+  } as const
+
+  it('trả seq khi câu mới nhất là của người khác', () => {
+    expect(incomingChatSeq({ chats, chatSeq: 3 }, 'you')).toBe(3)
+  })
+
+  it('không báo khi câu mới nhất là của mình hoặc đã hết giờ', () => {
+    expect(incomingChatSeq({ chats, chatSeq: 2 }, 'you')).toBeNull()
+    expect(incomingChatSeq({ chats, chatSeq: 4 }, 'you')).toBeNull()
   })
 })

@@ -14,6 +14,8 @@ Người chơi bấm một trong 12 câu có sẵn để cả phòng cùng thấ
 - **Bảng 12 câu**: mở phía trên nút. Không đủ chỗ phía trên thì bảng tụt xuống, đè tạm lên bảng dưới (`panelTop`). Gửi được thì tự đóng (anh trai chốt); bị từ chối thì giữ mở và hiện lỗi. Chạm ra ngoài hoặc nhấn Escape để đóng. Mở và đóng dùng hiệu ứng lớp phủ trong [motion.md](motion.md). `z-index` 15: dưới lớp "Xem lại vai" (20) và cutscene (50).
 - **Câu chat hiện trong 4 giây** (`BUBBLE_MS`, Claude chọn), ở một trong hai chỗ:
   - **Bong bóng trên đầu nhân vật** ([ChatBubble.tsx](../../src/scene/ChatBubble.tsx)) khi nhìn thấy nhân vật. Bong bóng được giữ trong mép trái và phải màn hình (`clampBubbleX`).
+  - Từ 2026-12-17 (anh trai chọn): đầu bong bóng có tên người nói (chữ nhỏ màu `wood`, dài quá 7rem thì cắt bằng dấu ba chấm), và các bong bóng tự né nhau: cùng nhịp 0,1 giây với thẻ tên, `arrangeBubbles` ([chat-bubbles.ts](../../src/scene/chat-bubbles.ts)) đo bong bóng đang hiện rồi dùng `spreadLabels` đẩy cái đè nhau ra, tối đa 64px mỗi chiều (`BUBBLE_MAX_SHIFT`).
+  - **Âm báo** (2026-12-17): người khác gửi câu mới thì phát tiếng `chat` hai nốt cao, nhỏ, tự tạo bằng Web Audio ([sounds.ts](../../src/audio/sounds.ts)); câu của chính mình không kêu. `incomingChatSeq` trong [quick-chat.ts](../../src/chat/quick-chat.ts) quyết định; âm lượng theo thanh Hiệu ứng trong [bảng cài đặt](settings.md).
   - **Dòng "Tên: câu"** cạnh nút chat ([ChatFeed.tsx](../../src/screens/room/ChatFeed.tsx)) khi bảng dưới cao quá nửa màn hình và che nhân vật (`coversGathering`, đo bằng `ResizeObserver`). Hiện tối đa 2 câu mới nhất. Lúc này bong bóng 3D được ẩn qua [avatar-cover.ts](../../src/scene/avatar-cover.ts) để không hiện trùng. Cách hiện này do Claude thêm, vì lúc bảng che nhân vật thì không ai thấy bong bóng.
 
 ## Dữ liệu
@@ -38,5 +40,5 @@ Người chơi bấm một trong 12 câu có sẵn để cả phòng cùng thấ
 ## Giới hạn
 
 - Câu gửi lúc đang chiếu cutscene bị video che và có thể hết 4 giây trước khi video xong.
-- Phòng 15 người: bong bóng che mất tên của người ngồi cạnh nên có lúc khó biết ai nói; cả phòng cùng chat thì các bong bóng đè lên nhau. Phòng 6 người không bị.
-- Chưa có âm thanh riêng khi nhận tin.
+- Bong bóng chỉ né nhau tối đa 64px mỗi chiều; phòng 15 người mà cả phòng cùng chat thì vẫn có thể còn chồng một phần. Né nhau, tên người nói và âm báo **chưa thử trong phòng thật** (BE không chạy lúc làm, ngày 2026-12-17); mới có test logic.
+- Âm báo phát cả khi câu bị video cutscene che.

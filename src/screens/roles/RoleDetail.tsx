@@ -5,7 +5,7 @@ import { useOverlayMotion, usePresence } from '../../components/motion'
 import { ROLE_NAMES } from '../../game/labels'
 import { CAMP_NAMES, ROLE_GUIDE } from '../../game/role-guide'
 import type { RoleView } from '../../protocol/generated/RoleView'
-import { RoleCard3D } from '../../scene/RoleCard3D'
+import { LazyRoleCard3D } from '../../scene/LazyRoleCard3D'
 import styles from './RoleLibrary.module.css'
 
 const FLIP_DELAY_MS = 250
@@ -80,7 +80,7 @@ function RoleDetailOverlay({ role, notice, closing, onClose, onExited }: RoleDet
               {notice}
             </p>
           )}
-          <RoleCard3D
+          <LazyRoleCard3D
             role={role}
             title={name}
             revealed={revealed}

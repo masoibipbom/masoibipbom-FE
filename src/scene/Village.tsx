@@ -1,159 +1,79 @@
-import { Clone, useGLTF } from '@react-three/drei'
-import { useMemo } from 'react'
-import type { ForestProp } from './forest-layout'
+import { useGLTF } from '@react-three/drei'
+import { useEffect, useMemo } from 'react'
+import { InstancedMesh, Matrix4, Mesh } from 'three'
 import { Bridge } from './Bridge'
 import { HouseIvy } from './HouseIvy'
 import { paintGothic } from './gothic-material'
-import type { Prop } from './layout'
+import {
+  batchPlacements,
+  forestPlacements,
+  type InstanceBatch,
+  villagePlacements,
+} from './model-instances'
 import type { Palette } from './palette'
 import { River } from './River'
-import {
-  type ForestModel,
-  forestModelUrl,
-  ROCK_MODELS,
-  ROOF_MODELS,
-  SIDE_WALL_MODELS,
-  TREE_MODELS,
-  type VillageModel,
-  villageModelUrl,
-} from './village-models'
 import { FOREST_LAYOUT, VILLAGE_LAYOUT } from './village-plan'
 import { VillageLights } from './VillageLights'
 import { Well } from './Well'
 
-function pick<T>(items: readonly [T, ...T[]], variant: number): T {
-  return items[variant % items.length] ?? items[0]
-}
+const BATCHES = batchPlacements([
+  ...villagePlacements(VILLAGE_LAYOUT),
+  ...forestPlacements(FOREST_LAYOUT),
+])
 
-type ModelProps = {
-  readonly name: VillageModel
-  readonly position?: [number, number, number]
-  readonly rotation?: number
-  readonly scale?: number
-  readonly palette: Palette
-}
+const WELLS = VILLAGE_LAYOUT.filter((prop) => prop.kind === 'well')
 
-function Model({ name, position = [0, 0, 0], rotation = 0, scale = 1, palette }: ModelProps) {
-  const gltf = useGLTF(villageModelUrl(name), false, false)
-  const pack = name.startsWith('wall-') ? 'town-wall' : 'town'
-  const scene = useMemo(() => paintGothic(gltf.scene, pack, palette), [gltf.scene, pack, palette])
+function ModelBatch({ batch, palette }: { batch: InstanceBatch; palette: Palette }) {
+  const gltf = useGLTF(batch.url, false, false)
+  const meshes = useMemo(() => {
+    const scene = paintGothic(gltf.scene, batch.pack, palette)
+    scene.updateMatrixWorld(true)
+    const toRoot = scene.matrixWorld.clone().invert()
+    const placed = new Matrix4()
+    const made: InstancedMesh[] = []
+    scene.traverse((object) => {
+      if (!(object instanceof Mesh)) {
+        return
+      }
+      const local = toRoot.clone().multiply(object.matrixWorld)
+      const mesh = new InstancedMesh(object.geometry, object.material, batch.matrices.length)
+      batch.matrices.forEach((matrix, index) => {
+        mesh.setMatrixAt(index, placed.multiplyMatrices(matrix, local))
+      })
+      mesh.instanceMatrix.needsUpdate = true
+      mesh.castShadow = batch.castShadow
+      mesh.receiveShadow = true
+      mesh.computeBoundingSphere()
+      made.push(mesh)
+    })
+    return made
+  }, [gltf.scene, batch, palette])
+
+  useEffect(() => () => meshes.forEach((mesh) => mesh.dispose()), [meshes])
+
   return (
-    <Clone
-      object={scene}
-      position={position}
-      rotation={[0, rotation, 0]}
-      scale={scale}
-      castShadow
-      receiveShadow
-    />
-  )
-}
-
-type PropProps = { readonly prop: Prop; readonly palette: Palette }
-
-function House({ prop, palette }: PropProps) {
-  const sideWall = pick(SIDE_WALL_MODELS, prop.variant)
-  return (
-    <group position={[prop.x, 0, prop.z]} rotation={[0, prop.rotation, 0]} scale={prop.scale}>
-      <Model palette={palette} name="wall-wood-door" rotation={-Math.PI / 2} />
-      <Model palette={palette} name={sideWall} rotation={0} />
-      <Model palette={palette} name={sideWall} rotation={Math.PI} />
-      <Model palette={palette} name="wall-wood" rotation={Math.PI / 2} />
-      <Model palette={palette} name={pick(ROOF_MODELS, prop.variant)} position={[0, 1, 0]} />
-    </group>
-  )
-}
-
-function VillageProp({ prop, palette }: PropProps) {
-  const position: [number, number, number] = [prop.x, 0, prop.z]
-  switch (prop.kind) {
-    case 'house':
-      return <House prop={prop} palette={palette} />
-    case 'tree':
-      return (
-        <Model
-          palette={palette}
-          name={pick(TREE_MODELS, prop.variant)}
-          position={position}
-          rotation={prop.rotation}
-          scale={prop.scale}
-        />
-      )
-    case 'rock':
-      return (
-        <Model
-          palette={palette}
-          name={pick(ROCK_MODELS, prop.variant)}
-          position={position}
-          rotation={prop.rotation}
-          scale={prop.scale}
-        />
-      )
-    case 'lantern':
-      return <Model palette={palette} name="lantern" position={position} scale={prop.scale} />
-    case 'fence':
-      return (
-        <Model
-          palette={palette}
-          name="fence"
-          position={position}
-          rotation={prop.rotation}
-          scale={prop.scale}
-        />
-      )
-    case 'cart':
-      return (
-        <Model
-          palette={palette}
-          name="cart"
-          position={position}
-          rotation={prop.rotation}
-          scale={prop.scale}
-        />
-      )
-    case 'bench':
-      return (
-        <Model
-          palette={palette}
-          name="stall-bench"
-          position={position}
-          rotation={prop.rotation}
-          scale={prop.scale}
-        />
-      )
-    case 'well':
-      return (
-        <Well palette={palette} position={position} rotation={prop.rotation} scale={prop.scale} />
-      )
-  }
-}
-
-const SHELTERS: ReadonlySet<ForestModel> = new Set<ForestModel>(['tent', 'building-roof'])
-
-function ForestPiece({ prop, palette }: { prop: ForestProp; palette: Palette }) {
-  const gltf = useGLTF(forestModelUrl(prop.model), false, false)
-  const pack = SHELTERS.has(prop.model) ? 'forest-shelter' : 'forest'
-  const scene = useMemo(() => paintGothic(gltf.scene, pack, palette), [gltf.scene, pack, palette])
-  return (
-    <Clone
-      object={scene}
-      position={[prop.x, prop.y, prop.z]}
-      rotation={[0, prop.rotation, 0]}
-      scale={prop.scale}
-      castShadow={prop.castShadow}
-      receiveShadow
-    />
+    <>
+      {meshes.map((mesh) => (
+        <primitive key={mesh.uuid} object={mesh} />
+      ))}
+    </>
   )
 }
 
 export function Village({ palette }: { palette: Palette }) {
   return (
     <group>
-      {VILLAGE_LAYOUT.map((prop, index) => (
-        <VillageProp key={index} prop={prop} palette={palette} />
+      {BATCHES.map((batch) => (
+        <ModelBatch key={batch.key} batch={batch} palette={palette} />
       ))}
-      {FOREST_LAYOUT.map((prop, index) => (
-        <ForestPiece key={index} prop={prop} palette={palette} />
+      {WELLS.map((prop, index) => (
+        <Well
+          key={index}
+          palette={palette}
+          position={[prop.x, 0, prop.z]}
+          rotation={prop.rotation}
+          scale={prop.scale}
+        />
       ))}
       <VillageLights props={VILLAGE_LAYOUT} palette={palette} />
       <HouseIvy props={VILLAGE_LAYOUT} palette={palette} />
