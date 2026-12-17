@@ -1,22 +1,22 @@
 import gsap from 'gsap'
-import { useStore } from 'zustand'
 import { Button } from '../../components/Button'
-import { isFarthestZoom, wrapAngle } from '../../scene/camera-path'
+import { wrapAngle } from '../../scene/camera-path'
 import { cameraSpin, RESET_SECS } from '../../scene/camera-spin'
-import { cameraZoom, changeZoom } from '../../scene/camera-zoom'
+import { cameraView, DEFAULT_ZOOM } from '../../scene/camera-view'
 import styles from './SceneControls.module.css'
-import { useSceneSpin } from './use-scene-spin'
+import { useSceneGestures } from './use-scene-gestures'
 
 function resetView(): void {
   gsap.killTweensOf(cameraSpin)
+  gsap.killTweensOf(cameraView)
   cameraSpin.velocity = 0
   cameraSpin.angle = wrapAngle(cameraSpin.angle)
   gsap.to(cameraSpin, { angle: 0, duration: RESET_SECS, ease: 'power2.inOut' })
+  gsap.to(cameraView, { zoom: DEFAULT_ZOOM, tilt: 0, duration: RESET_SECS, ease: 'power2.inOut' })
 }
 
 export function SceneControls({ hidden }: { hidden: boolean }) {
-  const level = useStore(cameraZoom, (state) => state.level)
-  useSceneSpin()
+  useSceneGestures()
   return (
     <div className={styles.edge}>
       <div
@@ -30,28 +30,6 @@ export function SceneControls({ hidden }: { hidden: boolean }) {
           variant="secondary"
           size="sm"
           className={styles.button}
-          aria-label="Phóng to"
-          title="Phóng to"
-          disabled={level === 0}
-          onClick={() => changeZoom(-1)}
-        >
-          <ZoomIcon plus />
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          className={styles.button}
-          aria-label="Thu nhỏ"
-          title="Thu nhỏ"
-          disabled={isFarthestZoom(level)}
-          onClick={() => changeZoom(1)}
-        >
-          <ZoomIcon plus={false} />
-        </Button>
-        <Button
-          variant="secondary"
-          size="sm"
-          className={styles.button}
           aria-label="Về góc nhìn gốc"
           title="Về góc nhìn gốc"
           onClick={resetView}
@@ -60,15 +38,6 @@ export function SceneControls({ hidden }: { hidden: boolean }) {
         </Button>
       </div>
     </div>
-  )
-}
-
-function ZoomIcon({ plus }: { plus: boolean }) {
-  return (
-    <svg className={styles.icon} viewBox="0 0 24 24" aria-hidden>
-      <path d="M5 12h14" />
-      {plus && <path d="M12 5v14" />}
-    </svg>
   )
 }
 

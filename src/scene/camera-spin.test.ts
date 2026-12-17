@@ -5,18 +5,19 @@ import {
   DRIFT_RAMP_SECS,
   DRIFT_TURN_SECS,
   driftSpeed,
-  isHorizontalSwipe,
+  dragAxis,
   SPIN_DAMPING,
   SPIN_START_PX,
   spinPerPixel,
 } from './camera-spin'
 
-describe('isHorizontalSwipe', () => {
-  it('chỉ nhận vuốt ngang đủ xa', () => {
-    expect(isHorizontalSwipe(SPIN_START_PX, 2)).toBe(true)
-    expect(isHorizontalSwipe(-SPIN_START_PX - 4, 3)).toBe(true)
-    expect(isHorizontalSwipe(SPIN_START_PX - 1, 0)).toBe(false)
-    expect(isHorizontalSwipe(10, 20)).toBe(false)
+describe('dragAxis', () => {
+  it('kéo ngang thì xoay, kéo dọc thì nghiêng, chưa đủ xa thì chưa làm gì', () => {
+    expect(dragAxis(SPIN_START_PX, 2)).toBe('spin')
+    expect(dragAxis(-SPIN_START_PX - 4, 3)).toBe('spin')
+    expect(dragAxis(3, -SPIN_START_PX)).toBe('tilt')
+    expect(dragAxis(10, 20)).toBe('tilt')
+    expect(dragAxis(SPIN_START_PX - 1, 0)).toBeNull()
   })
 })
 

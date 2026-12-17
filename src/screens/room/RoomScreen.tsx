@@ -17,7 +17,7 @@ import { connectRoom } from '../../net/room-session'
 import { watchWake } from '../../net/wake'
 import { setOverview } from '../../scene/camera-mode'
 import { stopSpin } from '../../scene/camera-spin'
-import { resetZoom } from '../../scene/camera-zoom'
+import { resetCameraView } from '../../scene/camera-view'
 import { roomStore, useRoom } from '../../store/room-store'
 import { EndNotice } from './EndNotice'
 import { GameScreen } from './game/GameScreen'
@@ -69,7 +69,7 @@ function Room({ code }: { code: string }) {
   useEffect(
     () => () => {
       setOverview(false)
-      resetZoom()
+      resetCameraView()
       stopSpin()
     },
     [],

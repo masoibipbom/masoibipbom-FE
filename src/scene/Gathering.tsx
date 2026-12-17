@@ -14,7 +14,7 @@ import { Avatar, type AvatarPose } from './Avatar'
 import { characterForSeat } from './characters'
 import { cameraMode } from './camera-mode'
 import { cameraSpin, coast, driftSpeed } from './camera-spin'
-import { cameraZoom } from './camera-zoom'
+import { cameraView, isZoomedOut } from './camera-view'
 import {
   FLY_SECS,
   GATHERING_ELEVATION,
@@ -23,12 +23,9 @@ import {
   OVERVIEW_HALF_WIDTH,
   blendPose,
   fogRange,
-  isZoomedOut,
   orbitStep,
   posePosition,
   wrapAngle,
-  ZOOM_SECS,
-  zoomFactor,
 } from './camera-path'
 import { FilmLinks } from './FilmLinks'
 import {
@@ -48,6 +45,7 @@ import { useVictoryMood } from './victory-mood'
 const CAMERA_EASE = 4
 const SHEET_SHIFT = 0.55
 const MAX_DRIFT_DELTA = 0.1
+const ZOOM_EASE = 10
 const LABEL_EVERY_SECS = 0.1
 const NO_WINNERS: readonly string[] = []
 
@@ -58,23 +56,7 @@ function CameraRig({ radius }: { radius: number }) {
   const frames = useRef(0)
   const drift = useRef(0)
   const sinceLabels = useRef(LABEL_EVERY_SECS)
-  const zoom = useRef({ value: zoomFactor(cameraZoom.getState().level) })
-
-  useEffect(() => {
-    let tween: ReturnType<typeof gsap.to> | null = null
-    const unsubscribe = cameraZoom.subscribe(({ level }) => {
-      tween?.kill()
-      tween = gsap.to(zoom.current, {
-        value: zoomFactor(level),
-        duration: ZOOM_SECS,
-        ease: 'power2.inOut',
-      })
-    })
-    return () => {
-      unsubscribe()
-      tween?.kill()
-    }
-  }, [])
+  const zoom = useRef(cameraView.zoom)
 
   useEffect(() => {
     if (frames.current === 0) {
@@ -124,7 +106,7 @@ function CameraRig({ radius }: { radius: number }) {
     if (cameraSpin.dragging || cameraSpin.velocity !== 0 || gsap.isTweening(cameraSpin)) {
       drift.current = 0
     } else {
-      const drifting = isZoomedOut(cameraZoom.getState().level)
+      const drifting = isZoomedOut(cameraView.zoom)
       const step = Math.min(delta, MAX_DRIFT_DELTA)
       drift.current = driftSpeed(drift.current, drifting, step)
       cameraSpin.angle += drift.current * step
@@ -135,14 +117,15 @@ function CameraRig({ radius }: { radius: number }) {
     const aspect = state.size.width / Math.max(1, state.size.height)
     const target = cameraDistance(aspect, camera.fov, radius + 1.6, radius + 1)
     const ease = Math.min(1, delta * CAMERA_EASE)
+    zoom.current += (cameraView.zoom - zoom.current) * Math.min(1, delta * ZOOM_EASE)
     const previous = gatherDistance.current
     const gathered = previous === null ? target : previous + (target - previous) * ease
     gatherDistance.current = gathered
     const pose = blendPose(
       {
         angle: cameraSpin.angle,
-        elevation: GATHERING_ELEVATION,
-        distance: gathered * zoom.current.value,
+        elevation: GATHERING_ELEVATION + cameraView.tilt,
+        distance: gathered * zoom.current,
         lookY: GATHERING_LOOK_LIFT - radius * SHEET_SHIFT,
       },
       {
@@ -165,7 +148,7 @@ function CameraRig({ radius }: { radius: number }) {
     if (sinceLabels.current >= LABEL_EVERY_SECS) {
       sinceLabels.current = 0
       camera.updateMatrixWorld()
-      arrangeLabels(camera, state.size, zoom.current.value)
+      arrangeLabels(camera, state.size, zoom.current)
       arrangeBubbles()
     }
   })

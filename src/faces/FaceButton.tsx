@@ -17,6 +17,7 @@ import { Heading } from '../components/Title'
 import {
   type CropView,
   FACE_ASPECT,
+  FACE_CORNER_CSS,
   MAX_ZOOM,
   type Size,
   clampView,
@@ -262,7 +263,10 @@ function FaceDialog({ code, face, closing, onClose, onExited }: DialogProps) {
           </>
         ) : (
           <>
-            <div className={styles.current}>
+            <div
+              className={styles.current}
+              style={{ aspectRatio: `${FACE_ASPECT}`, borderRadius: FACE_CORNER_CSS }}
+            >
               {face === null ? (
                 <span className={styles.empty}>
                   <FaceIcon />
@@ -420,7 +424,7 @@ function CropStage({ picked, view, frame, onFrame, onView }: StageProps) {
       <div
         ref={frameRef}
         className={styles.frame}
-        style={{ aspectRatio: `${FACE_ASPECT}` }}
+        style={{ aspectRatio: `${FACE_ASPECT}`, borderRadius: FACE_CORNER_CSS }}
         aria-hidden="true"
       />
     </div>

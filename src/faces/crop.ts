@@ -1,6 +1,8 @@
-export const FACE_WIDTH_PX = 216
-export const FACE_HEIGHT_PX = 240
+export const FACE_WIDTH_PX = 288
+export const FACE_HEIGHT_PX = 216
 export const FACE_ASPECT = FACE_WIDTH_PX / FACE_HEIGHT_PX
+export const FACE_CORNER = 0.035 / 0.3
+export const FACE_CORNER_CSS = `${FACE_CORNER * 100}% / ${FACE_CORNER * FACE_ASPECT * 100}%`
 export const MAX_FACE_BYTES = 32 * 1024
 export const MAX_ZOOM = 4
 

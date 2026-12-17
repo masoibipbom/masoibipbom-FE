@@ -4,7 +4,7 @@
 
 ## Mục đích
 
-Người chơi tải một ảnh, crop khuôn mặt vào khung oval. Ảnh đó thành mặt nhân vật 3D của người đó trong làng, và thành chân dung tròn ở khung chọn mục tiêu, bỏ phiếu và màn hết ván.
+Người chơi tải một ảnh, crop khuôn mặt vào khung chữ nhật bo góc, cùng hình với mặt trước đầu nhân vật. Ảnh đó thành mặt nhân vật 3D của người đó trong làng, và thành chân dung tròn ở khung chọn mục tiêu, bỏ phiếu và màn hết ván.
 
 Anh trai chốt ngày 2026-12-17:
 
@@ -19,17 +19,19 @@ Hợp đồng với server (endpoint, giới hạn 32 KiB, mã lỗi, `players[]
 
 1. Ở lobby, header có nút **Ảnh mặt** ([FaceButton.tsx](../../src/faces/FaceButton.tsx)), đặt đầu tiên, trước nút Thư viện vai. Nút hiện ảnh của mình nếu đã có, chưa có thì hiện icon mặt. Vị trí này do Claude chọn.
 2. Hộp thoại khi chưa chọn ảnh: hiện ảnh hiện tại (nếu có), nút **Chọn ảnh** hoặc **Đổi ảnh**, và **Xóa ảnh** nếu đã có ảnh. Ô chọn file dùng `accept="image/*"`, nên iPhone sẽ hỏi chụp mới hay lấy trong thư viện (chưa thử trên máy thật).
-3. Màn crop: khung oval tỉ lệ 9:10 (`FACE_ASPECT`), phần ngoài oval tối lại. Kéo một ngón để dời ảnh, chụm hai ngón hoặc lăn chuột để phóng to quanh điểm chạm, hoặc dùng thanh **Phóng to**. Ảnh luôn phủ kín khung; phóng to tối đa 4 lần (`MAX_ZOOM`).
-4. **Lưu ảnh**: vẽ phần nằm trong khung ra canvas 216×240 (`FACE_WIDTH_PX`, `FACE_HEIGHT_PX`), nén JPEG lần lượt ở chất lượng 0,86 → 0,36 tới khi dưới 32 KiB (`smallestFittingJpeg`), rồi `PUT` lên server. Thành công thì đóng hộp thoại. Ảnh mới về tới mọi máy qua `state`.
+3. Màn crop: khung chữ nhật bo góc tỉ lệ 4:3 (`FACE_ASPECT`, góc bo `FACE_CORNER_CSS`), đúng hình mặt nạ trên nhân vật; phần ngoài khung tối lại. Kéo một ngón để dời ảnh, chụm hai ngón hoặc lăn chuột để phóng to quanh điểm chạm, hoặc dùng thanh **Phóng to**. Ảnh luôn phủ kín khung; phóng to tối đa 4 lần (`MAX_ZOOM`).
+4. **Lưu ảnh**: vẽ phần nằm trong khung ra canvas 288×216 (`FACE_WIDTH_PX`, `FACE_HEIGHT_PX`), nén JPEG lần lượt ở chất lượng 0,86 → 0,36 tới khi dưới 32 KiB (`smallestFittingJpeg`), rồi `PUT` lên server. Thành công thì đóng hộp thoại. Ảnh mới về tới mọi máy qua `state`.
 5. Mọi máy đều thấy `players[].face` đổi số, nên tự tải ảnh về ([face-store.ts](../../src/faces/face-store.ts)) và cập nhật nhân vật cùng chân dung.
 
 ## Hiển thị
 
-- **Nhân vật 3D** ([face-mask.ts](../../src/faces/face-mask.ts), gọi từ [Avatar.tsx](../../src/scene/Avatar.tsx)): một hình oval rộng 0,279 × cao 0,31 (đơn vị model, trước khi nhân `CHARACTER_SCALE`), tâm ở độ cao 0,49, hai bên cong ra sau theo `z = -0,9·x²`. Mặt nạ là con của xương `head` nên cúi, ngồi, chết đều theo đầu.
-  - Đã dò cả 13 model: da mặt là mặt phẳng `z = 0,158`, nhưng tóc mái, râu (male-b, male-g) và kính nhô ra tới `z ≈ 0,23`. Vì vậy độ sâu đặt mặt nạ được tính riêng cho từng model bằng raycast trong vùng oval (`probeDepth`), cộng thêm 0,006 để không bị lẫn vào mặt đầu. Kết quả lưu theo geometry nên mỗi model chỉ tính một lần.
+- **Nhân vật 3D** ([face-mask.ts](../../src/faces/face-mask.ts), gọi từ [Avatar.tsx](../../src/scene/Avatar.tsx)): một tấm chữ nhật bo góc rộng 0,30 × cao 0,225, góc bo 0,035 (đơn vị model, trước khi nhân `CHARACTER_SCALE`), từ cằm (độ cao 0,35) tới chân tóc (0,575), phủ cả mặt trước vuông của đầu. Mặt nạ là con của xương `head` nên cúi, ngồi, chết đều theo đầu.
+  - Đã dò cả 13 model: da mặt là mặt phẳng `z = 0,158`; mắt, lông mày, ria nhô thêm tới 0,019; tóc mái nhô tới 0,208, râu (male-b, male-g) tới 0,227; hai bên đầu vát vào trong.
+  - Mặt nạ ôm theo đầu (`faceDepths`, raycast tại từng đỉnh của lưới 12 vòng × 72 điểm theo đường viền bo góc): lấy độ sâu phổ biến nhất làm mặt da, nhích ra vừa đủ che các chi tiết nhô dưới 0,02 (`FEATURE_RELIEF`), cộng 0,006 (`MASK_GAP`). Chỗ nào nhô hơn (tóc mái, râu) thì mặt nạ nằm sau, nên tóc và râu che lên ảnh. Ở mép, mặt nạ uốn theo phần vát. Kết quả lưu theo geometry nên mỗi model chỉ tính một lần.
+  - Lịch sử ngày 2026-12-17: bản đầu là oval đặt trước điểm nhô nhất nên nổi ra như cái đĩa; anh trai yêu cầu để sát model, rồi thấy oval không hợp với đầu vuông của model và yêu cầu làm cho khớp, nên đổi sang tấm bo góc phủ mặt trước như hiện tại. Ảnh tải lên trước khi đổi có tỉ lệ 9:10 sẽ bị kéo giãn ngang; tải lại ảnh để sửa.
   - Vị trí xương được lấy từ scene gốc chưa chạy hoạt ảnh, nên gắn lúc nhân vật đang ngồi vẫn đúng.
   - Vật liệu `MeshStandardMaterial` (roughness 1) nên chịu ánh sáng và lớp chỉnh màu của cảnh như phần còn lại của nhân vật. Mặt nạ nhận bóng, không đổ bóng. Mất kết nối thì mờ đi cùng nhân vật.
-  - Đã xem cả 13 model, nhìn thẳng và nghiêng, trên một trang thử dựng tạm (đã xóa): mặt nạ phủ vùng mặt, tóc lộ phía trên, râu và kính bị che.
+  - Đã xem 13 model, nhìn thẳng và từ trên chéo xuống, trên một trang thử dựng tạm (đã xóa): tấm ảnh phủ mặt trước, uốn theo hai cạnh vát, tóc mái và mũ che trán ảnh, râu che cằm ảnh ở male-b và male-g.
 - **Chân dung** ([Portrait.tsx](../../src/components/Portrait.tsx)): nhận thêm `playerId`; người đó có ảnh thì dùng ảnh thật, không thì dùng ảnh chụp model như cũ.
 
 ## Dữ liệu và vòng đời
@@ -55,13 +57,14 @@ Hợp đồng với server (endpoint, giới hạn 32 KiB, mã lỗi, `players[]
 - `faces/crop.test.ts`: ảnh vừa phủ khung khi mở, không kéo hở mép, giới hạn phóng, phóng quanh điểm chạm, vùng cắt khớp và nằm trong ảnh.
 - `faces/encode.test.ts`: hạ chất lượng tới khi vừa giới hạn; trả `null` khi quá lớn hoặc trình duyệt không ra JPEG.
 - `faces/face-store.test.ts`: chỉ lấy người có `face`, giữ ảnh cũ tới khi ảnh mới về, bỏ ảnh khi xóa hoặc rời phòng, dọn hết khi dừng, bỏ kết quả về muộn hoặc lỗi.
-- `faces/face-mask.test.ts`: độ sâu theo mặt trước của đầu, độ sâu mặc định khi không chạm, kích thước và độ cong oval, gắn vào xương đầu đúng chỗ dù xương đang lệch tư thế, gỡ sạch.
+- `faces/face-mask.test.ts`: tấm bo góc đúng kích thước, góc bo, uv và hướng; nằm sát da phẳng; che mắt nhô nhẹ nhưng nằm sau tóc mái và râu; uốn theo phần vát; độ sâu mặc định khi không chạm; gắn vào xương đầu đúng chỗ dù xương đang lệch tư thế, gỡ sạch.
 - `net/http.test.ts`: `PUT` JPEG kèm token ở header (không lên URL), `DELETE`, báo lỗi `not_in_lobby`, `GET` về `Blob`.
 
 ## Giới hạn
 
 - Chưa thử trên iPhone thật. Chưa kiểm chứng: ảnh HEIC từ thư viện có được Safari chuyển sang dạng vẽ được không; ảnh rất lớn (48 MP) có tốn bộ nhớ quá không; xoay ảnh theo EXIF (Safari mới tự xoay khi vẽ `<img>` lên canvas, nhưng chưa thử).
-- Mỗi người có ảnh thêm 1 texture 216×240 và 1 draw call. Chưa đo FPS trên iPhone.
+- Mỗi người có ảnh thêm 1 texture 288×216 và 1 draw call. Chưa đo FPS trên iPhone.
 - Ảnh thật trên nhân vật chibi low-poly có thể lệch phong cách; anh trai chọn giữ màu thật.
+- Model có râu (male-b, male-g) che mất miệng và cằm trong ảnh; tóc mái che phần trán.
 - Trong ván không đổi được ảnh (theo luật của BE). Ai vào phòng khi chưa có ảnh thì cả ván dùng mặt gốc.
 - Chưa thử với nhiều máy cùng lúc; luồng nhiều người được kiểm tra bằng test của `watchFaces`.
