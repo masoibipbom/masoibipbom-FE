@@ -195,6 +195,7 @@ Anh trai yêu cầu ngày 2026-12-15: người chơi xem lại được vai củ
 - **Nút loa** ([SoundToggle.tsx](../../src/audio/SoundToggle.tsx)) có ở thanh trên của phòng chờ, màn trong ván, góc lớp phủ khi đang chiếu, và từ 2026-12-15 ở góc trên bên phải màn hình chính và màn nhập tên (`CornerSoundToggle`). Từ 2026-12-14 nút chỉ có icon (anh trai yêu cầu): loa có sóng khi đang bật, loa gạch chéo khi đang tắt, vẽ bằng SVG trong mã như các icon khác của repo. Nút có `aria-pressed` và `aria-label`/`title` "Bật tiếng" hoặc "Tắt tiếng". Nút này điều khiển chung tiếng video, tiếng bấm và nhạc nền (xem _Âm thanh_). Khi bật lúc không có video, FE gọi `play()` rồi `pause()` ngay trong thao tác chạm để trình duyệt cho phép thẻ video đó phát có tiếng về sau. Nếu tiếng được bật từ màn hình chính (lúc đó chưa có thẻ video), lần chạm đầu tiên trong phòng sẽ làm việc mở khóa này. Video không phát có tiếng được thì FE tắt tiếng chung (cả nhạc) và phát video không tiếng. Trạng thái tiếng giữ nguyên khi đi từ màn hình chính vào phòng nhưng không lưu: tải lại trang thì trở về tắt tiếng. Chạm [ảnh bìa](cover.md) cũng bật tiếng.
 - **Tải trước:** từ 2026-12-14 do màn tải lo ([loading-screen.md](loading-screen.md)): 15 thẻ `<video preload="auto" muted>` ẩn được giữ trong `body` suốt thời gian trang mở. `CutsceneStage` không còn tự gắn thẻ tải trước.
 - Video tĩnh nằm ở `public/cutscenes/<cutscene.id>.mp4`, chép từ `assets/` ngày 2026-12-14 (anh trai đồng ý). Cùng ngày, anh trai đồng ý bỏ thư mục `assets/` vì 12 video ở đó giống hệt từng byte bản trong `public/cutscenes/`; `public/cutscenes/` giờ là bản duy nhất. Đổi video thì thay file ở đó và cập nhật thời lượng ở BE (`Cutscene::secs`).
+- **Nén (2026-12-17, anh trai đồng ý):** cả 16 video được xuất lại bằng ffmpeg 9.0.2 theo đúng lệnh ở mục 6 của [cutscene-prompt.md](../../../masoibipbom-BE/docs/cutscene-prompt.md) (720×1280, 30 fps, H.264 High CRF 23, `maxrate 2800k`, AAC 128 kbps stereo, faststart). Tổng từ khoảng 97 MB còn khoảng 40,6 MB, file lớn nhất `dawn_no_death` 3,4 MB, tất cả dưới 4 MB. Độ dài `ffprobe` đọc được giữ nguyên từng mili giây nên không phải sửa `Cutscene::secs`. SSIM so với bản gốc khoảng 0,98. Bản gốc còn trong lịch sử git (commit trước ngày 2026-12-17).
 
 ### Thời lượng video và BE
 
@@ -299,7 +300,7 @@ Mục Sư, thử ngày 2026-12-17 trong trình duyệt của Claude (Chromium, k
 
 ## Giới hạn
 
-- Tải trước 16 video (khoảng 97 MB) có thể tốn nhiều dữ liệu di động; chưa đo trên 4G thật.
+- Tải trước 16 video (khoảng 40,6 MB sau khi nén) vẫn tốn dữ liệu di động; chưa đo trên 4G thật.
 - Video phát trên mỗi máy theo lúc nhận message, nên các máy có thể lệch nhau tùy tốc độ tải.
 - Màn xem vai và lớp "Xem lại vai" mở thêm một WebGL context cho thẻ; Safari iOS giới hạn số context, nhưng chỉ có hai context nên chưa chạm giới hạn đó (chưa thử trên máy thật).
 - Mặt thẻ chỉ có chữ, chưa có hình minh họa vai.

@@ -4,7 +4,7 @@
 
 Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người chơi mở trang phòng, để vào phòng rồi thì cảnh làng, thẻ vai và video hiện ngay, không phải chờ giữa ván. Anh trai yêu cầu ngày 2026-12-14 và chốt ba điểm:
 
-- **Video:** mỗi video chỉ cần tải tới lúc trình duyệt báo phát được liền mạch (`canplaythrough`). Phần còn lại tải tiếp ở nền. Không chờ tải trọn 86 MB video.
+- **Video:** mỗi video chỉ cần tải tới lúc trình duyệt báo phát được liền mạch (`canplaythrough`). Phần còn lại tải tiếp ở nền. Không chờ tải trọn khoảng 40,6 MB video.
 - **Bỏ qua:** có thanh tiến độ. File lỗi vẫn tính là xong để màn tải không kẹt. Sau 10 giây hiện nút **Vào luôn**, phần còn lại tải tiếp ở nền.
 - **Lúc hiện:** mỗi lần mở trang phòng, gồm cả lần đầu vào `/room/<mã>` và khi tải lại trang. Trong cùng một lần mở trang, vào phòng khác sau đó không tải lại, vì asset đã có sẵn.
 
@@ -69,5 +69,5 @@ Không dùng message mới. Kết nối phòng vẫn theo [room-connection.md](r
 ## Giới hạn
 
 - **Chưa thử trên iPhone thật.** Safari iOS có thể bỏ qua `preload="auto"` và không bắn `canplaythrough` cho video chưa phát. Khi đó thanh tiến độ sẽ dừng ở mục video và người chơi phải chờ 10 giây để bấm Vào luôn. Nếu xảy ra thì cần đổi điều kiện xong của video (ví dụ `loadeddata`); hỏi anh trai trước khi đổi.
-- Chưa đo trên mạng 4G thật. Với 15/16 video vượt 4 MB (tổng khoảng 97 MB), dù chỉ tải tới mốc phát được vẫn có thể lâu, và tải nền vẫn tốn dữ liệu di động.
-- Tiến độ đếm theo số mục, không theo dung lượng: một video 8 MB và một model 50 KB cùng nặng một nấc.
+- Chưa đo trên mạng 4G thật. Từ 2026-12-17 cả 16 video dưới 4 MB (tổng khoảng 40,6 MB), nhưng tải nền vẫn tốn dữ liệu di động.
+- Tiến độ đếm theo số mục, không theo dung lượng: một video 3 MB và một model 50 KB cùng nặng một nấc.
