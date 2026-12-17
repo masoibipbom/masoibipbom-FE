@@ -1,5 +1,5 @@
 import { FACE_MIME } from '../net/http'
-import { FACE_HEIGHT_PX, FACE_WIDTH_PX, MAX_FACE_BYTES, type SourceRect } from './crop'
+import { type CanvasMatrix, FACE_HEIGHT_PX, FACE_WIDTH_PX, MAX_FACE_BYTES } from './crop'
 
 export const JPEG_QUALITIES = [0.86, 0.76, 0.66, 0.56, 0.46, 0.36] as const
 
@@ -18,7 +18,7 @@ export async function smallestFittingJpeg(
   return null
 }
 
-export function encodeFace(source: CanvasImageSource, rect: SourceRect): Promise<Blob | null> {
+export function encodeFace(source: CanvasImageSource, matrix: CanvasMatrix): Promise<Blob | null> {
   const canvas = document.createElement('canvas')
   canvas.width = FACE_WIDTH_PX
   canvas.height = FACE_HEIGHT_PX
@@ -27,17 +27,8 @@ export function encodeFace(source: CanvasImageSource, rect: SourceRect): Promise
     return Promise.resolve(null)
   }
   context.imageSmoothingQuality = 'high'
-  context.drawImage(
-    source,
-    rect.x,
-    rect.y,
-    rect.width,
-    rect.height,
-    0,
-    0,
-    FACE_WIDTH_PX,
-    FACE_HEIGHT_PX,
-  )
+  context.setTransform(matrix.a, matrix.b, matrix.c, matrix.d, matrix.e, matrix.f)
+  context.drawImage(source, 0, 0)
   const encode: JpegEncoder = (quality) =>
     new Promise((resolve) => {
       canvas.toBlob(resolve, FACE_MIME, quality)

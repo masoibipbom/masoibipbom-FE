@@ -160,7 +160,7 @@ Anh trai chọn làm ngày 2026-12-17, để khung chọn và bỏ phiếu khôn
 
 ### Thư viện vai trò
 
-Icon quyển sách trên thanh trên mở lớp phủ tra luật của mọi vai, ai cũng có ở mọi pha: [role-library.md](role-library.md).
+Icon quyển sách ở cột nút bên phải cảnh làng (trên nút Về góc nhìn gốc, từ 2026-12-17; trước đó nằm trên thanh trên) mở lớp phủ tra luật của mọi vai, ai cũng có ở mọi pha. Bảng dưới mở rộng thì nút ẩn cùng cột: [role-library.md](role-library.md).
 
 ### Xem lại vai
 

@@ -17,10 +17,11 @@ Hợp đồng với server (endpoint, giới hạn 32 KiB, mã lỗi, `players[]
 
 ## Màn hình và luồng chính
 
-1. Ở lobby, header có nút **Ảnh mặt** ([FaceButton.tsx](../../src/faces/FaceButton.tsx)), đặt đầu tiên, trước nút Thư viện vai. Nút hiện ảnh của mình nếu đã có, chưa có thì hiện icon mặt. Vị trí này do Claude chọn.
+1. Ở lobby, header có nút **Ảnh mặt** ([FaceButton.tsx](../../src/faces/FaceButton.tsx)), đặt đầu tiên, trước nút loa. Nút hiện ảnh của mình nếu đã có, chưa có thì hiện icon mặt. Vị trí này do Claude chọn.
 2. Hộp thoại khi chưa chọn ảnh: hiện ảnh hiện tại (nếu có), nút **Chọn ảnh** hoặc **Đổi ảnh**, và **Xóa ảnh** nếu đã có ảnh. Ô chọn file dùng `accept="image/*"`, nên iPhone sẽ hỏi chụp mới hay lấy trong thư viện (chưa thử trên máy thật).
-3. Màn crop: khung chữ nhật bo góc tỉ lệ 4:3 (`FACE_ASPECT`, góc bo `FACE_CORNER_CSS`), đúng hình mặt nạ trên nhân vật; phần ngoài khung tối lại. Kéo một ngón để dời ảnh, chụm hai ngón hoặc lăn chuột để phóng to quanh điểm chạm, hoặc dùng thanh **Phóng to**. Ảnh luôn phủ kín khung; phóng to tối đa 4 lần (`MAX_ZOOM`).
-4. **Lưu ảnh**: vẽ phần nằm trong khung ra canvas 288×216 (`FACE_WIDTH_PX`, `FACE_HEIGHT_PX`), nén JPEG lần lượt ở chất lượng 0,86 → 0,36 tới khi dưới 32 KiB (`smallestFittingJpeg`), rồi `PUT` lên server. Thành công thì đóng hộp thoại. Ảnh mới về tới mọi máy qua `state`.
+3. Màn crop: khung chữ nhật bo góc tỉ lệ 4:3 (`FACE_ASPECT`, góc bo `FACE_CORNER_CSS`), đúng hình mặt nạ trên nhân vật; phần ngoài khung tối lại. Kéo một ngón để dời ảnh, chụm hai ngón hoặc lăn chuột để phóng to quanh điểm chạm, hoặc dùng thanh **Phóng to** (hiện mức phóng, ví dụ `1.5×`). Vặn hai ngón để xoay quanh điểm chạm, hoặc dùng thanh **Xoay** từ −180° tới 180°, bước 1°, có hiện số độ (anh trai yêu cầu ngày 2026-12-17: xoay tự do bằng hai ngón và thanh trượt). Ảnh luôn phủ kín khung: khi xoay nghiêng, ảnh tự phóng lên vừa đủ (`coverScale` tính theo góc xoay) và không kéo được tới mức hở góc khung. Mức phóng tối đa là 4 lần mức phủ ở góc xoay hiện tại (`MAX_ZOOM`). Xoay nghiêng làm ảnh bị phóng lên, xoay về thẳng thì ảnh không tự thu nhỏ lại.
+   Dưới hai thanh trượt là hai nút chỉ có icon (anh trai yêu cầu ngày 2026-12-17, trước đó là nút chữ): **Chọn ảnh khác** (icon khung ảnh, nút đá phụ) và **Lưu ảnh** (icon dấu tích, nút chính). Cả hai có `aria-label` và `title` bằng chữ.
+4. **Lưu ảnh**: vẽ ảnh lên canvas 288×216 bằng ma trận `faceTransform` (dời, phóng, xoay giống hệt khung xem trước) (`FACE_WIDTH_PX`, `FACE_HEIGHT_PX`), nén JPEG lần lượt ở chất lượng 0,86 → 0,36 tới khi dưới 32 KiB (`smallestFittingJpeg`), rồi `PUT` lên server. Thành công thì đóng hộp thoại. Ảnh mới về tới mọi máy qua `state`.
 5. Mọi máy đều thấy `players[].face` đổi số, nên tự tải ảnh về ([face-store.ts](../../src/faces/face-store.ts)) và cập nhật nhân vật cùng chân dung.
 
 ## Hiển thị
@@ -54,7 +55,7 @@ Hợp đồng với server (endpoint, giới hạn 32 KiB, mã lỗi, `players[]
 
 ## Kiểm thử
 
-- `faces/crop.test.ts`: ảnh vừa phủ khung khi mở, không kéo hở mép, giới hạn phóng, phóng quanh điểm chạm, vùng cắt khớp và nằm trong ảnh.
+- `faces/crop.test.ts`: ảnh vừa phủ khung khi mở, không kéo hở mép, giới hạn phóng, phóng quanh điểm chạm; xoay nghiêng thì tự phóng vừa phủ khung, kéo xa ở nhiều góc xoay vẫn không hở góc khung, vặn quanh điểm chạm thì điểm đó đứng yên, góc xoay đưa về −180°…180°; ma trận vẽ khớp phần ảnh trong khung khi không xoay và đặt tâm ảnh đúng chỗ khi xoay.
 - `faces/encode.test.ts`: hạ chất lượng tới khi vừa giới hạn; trả `null` khi quá lớn hoặc trình duyệt không ra JPEG.
 - `faces/face-store.test.ts`: chỉ lấy người có `face`, giữ ảnh cũ tới khi ảnh mới về, bỏ ảnh khi xóa hoặc rời phòng, dọn hết khi dừng, bỏ kết quả về muộn hoặc lỗi.
 - `faces/face-mask.test.ts`: tấm bo góc đúng kích thước, góc bo, uv và hướng; nằm sát da phẳng; che mắt nhô nhẹ nhưng nằm sau tóc mái và râu; uốn theo phần vát; độ sâu mặc định khi không chạm; gắn vào xương đầu đúng chỗ dù xương đang lệch tư thế, gỡ sạch.

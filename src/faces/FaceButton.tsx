@@ -18,12 +18,18 @@ import {
   type CropView,
   FACE_ASPECT,
   FACE_CORNER_CSS,
+  FACE_HEIGHT_PX,
+  FACE_WIDTH_PX,
   MAX_ZOOM,
+  type Point,
   type Size,
   clampView,
   coverScale,
+  faceTransform,
   initialView,
-  sourceRect,
+  pivotView,
+  rotateView,
+  wrapRotation,
   zoomView,
 } from './crop'
 import { encodeFace } from './encode'
@@ -95,6 +101,7 @@ function FaceDialog({ code, face, closing, onClose, onExited }: DialogProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const zoomId = useId()
+  const rotateId = useId()
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -153,7 +160,10 @@ function FaceDialog({ code, face, closing, onClose, onExited }: DialogProps) {
     }
     setBusy(true)
     setError(null)
-    const photo = await encodeFace(picked.image, sourceRect(view, picked.size, frame))
+    const photo = await encodeFace(
+      picked.image,
+      faceTransform(view, picked.size, frame, { width: FACE_WIDTH_PX, height: FACE_HEIGHT_PX }),
+    )
     if (!photo) {
       setBusy(false)
       setError(FACE_TEXT.tooLarge)
@@ -183,7 +193,8 @@ function FaceDialog({ code, face, closing, onClose, onExited }: DialogProps) {
     }
   }
 
-  const least = picked && frame ? coverScale(picked.size, frame) : 1
+  const least = picked && frame ? coverScale(picked.size, frame, view?.rotation ?? 0) : 1
+  const degrees = view ? Math.round((view.rotation * 180) / Math.PI) : 0
 
   return (
     <div
@@ -199,7 +210,7 @@ function FaceDialog({ code, face, closing, onClose, onExited }: DialogProps) {
         <Heading>Ảnh mặt</Heading>
         <p className={styles.hint}>
           {picked
-            ? 'Kéo và chụm hai ngón để đưa khuôn mặt vào giữa khung.'
+            ? 'Kéo, chụm hoặc vặn hai ngón để đưa khuôn mặt vào giữa khung.'
             : 'Mặt nhân vật của bạn trong làng sẽ là ảnh này. Ảnh chỉ lưu tạm trên server tới khi phòng đóng.'}
         </p>
 
@@ -228,7 +239,7 @@ function FaceDialog({ code, face, closing, onClose, onExited }: DialogProps) {
               frame={frame}
             />
             {view && frame && (
-              <div className={styles.zoom}>
+              <div className={styles.sliders}>
                 <label htmlFor={zoomId}>Phóng to</label>
                 <input
                   id={zoomId}
@@ -250,14 +261,56 @@ function FaceDialog({ code, face, closing, onClose, onExited }: DialogProps) {
                     )
                   }
                 />
+                <span className={styles.value} aria-hidden="true">
+                  {(view.scale / least).toFixed(1)}×
+                </span>
+                <label htmlFor={rotateId}>Xoay</label>
+                <input
+                  id={rotateId}
+                  className={styles.range}
+                  type="range"
+                  min={-180}
+                  max={180}
+                  step={1}
+                  value={degrees}
+                  aria-valuetext={`${degrees} độ`}
+                  onChange={(event) =>
+                    setView(
+                      rotateView(
+                        view,
+                        (event.currentTarget.valueAsNumber * Math.PI) / 180,
+                        { x: 0, y: 0 },
+                        picked.size,
+                        frame,
+                      ),
+                    )
+                  }
+                />
+                <span className={styles.value} aria-hidden="true">
+                  {degrees}°
+                </span>
               </div>
             )}
             <div className={styles.actions}>
-              <Button variant="ghost" disabled={busy} onClick={chooseFile}>
-                Chọn ảnh khác
+              <Button
+                variant="secondary"
+                className={styles.iconAction}
+                aria-label="Chọn ảnh khác"
+                title="Chọn ảnh khác"
+                disabled={busy}
+                onClick={chooseFile}
+              >
+                <PhotoIcon />
               </Button>
-              <Button busy={busy} disabled={!view} onClick={() => void save()}>
-                Lưu ảnh
+              <Button
+                className={styles.iconAction}
+                aria-label="Lưu ảnh"
+                title="Lưu ảnh"
+                busy={busy}
+                disabled={!view}
+                onClick={() => void save()}
+              >
+                <SaveIcon />
               </Button>
             </div>
           </>
@@ -305,7 +358,7 @@ type StageProps = {
   readonly onView: (view: CropView) => void
 }
 
-type Touch = { readonly x: number; readonly y: number }
+type Touch = Point
 
 function center(points: readonly Touch[]): Touch {
   const sum = points.reduce((total, point) => ({ x: total.x + point.x, y: total.y + point.y }), {
@@ -318,6 +371,11 @@ function center(points: readonly Touch[]): Touch {
 function spread(points: readonly Touch[]): number {
   const [first, second] = points
   return first && second ? Math.hypot(first.x - second.x, first.y - second.y) : 0
+}
+
+function heading(points: readonly Touch[]): number | null {
+  const [first, second] = points
+  return first && second ? Math.atan2(second.y - first.y, second.x - first.x) : null
 }
 
 function CropStage({ picked, view, frame, onFrame, onView }: StageProps) {
@@ -377,7 +435,17 @@ function CropStage({ picked, view, frame, onFrame, onView }: StageProps) {
     const to = center(after)
     const panned = { ...current, x: current.x + to.x - from.x, y: current.y + to.y - from.y }
     const ratio = after.length > 1 && spread(before) > 0 ? spread(after) / spread(before) : 1
-    const next = zoomView(panned, panned.scale * ratio, to, picked.size, frame)
+    const start = heading(before)
+    const end = heading(after)
+    const turn = start === null || end === null ? 0 : wrapRotation(end - start)
+    const next = pivotView(
+      panned,
+      panned.scale * ratio,
+      panned.rotation + turn,
+      to,
+      picked.size,
+      frame,
+    )
     latest.current = next
     onView(next)
   }
@@ -406,7 +474,7 @@ function CropStage({ picked, view, frame, onFrame, onView }: StageProps) {
     ? {
         width: `${picked.size.width * view.scale}px`,
         height: `${picked.size.height * view.scale}px`,
-        transform: `translate(-50%, -50%) translate(${view.x}px, ${view.y}px)`,
+        transform: `translate(-50%, -50%) translate(${view.x}px, ${view.y}px) rotate(${view.rotation}rad)`,
       }
     : { visibility: 'hidden' as const }
 
@@ -428,6 +496,24 @@ function CropStage({ picked, view, frame, onFrame, onView }: StageProps) {
         aria-hidden="true"
       />
     </div>
+  )
+}
+
+function PhotoIcon() {
+  return (
+    <svg className={styles.actionIcon} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <circle cx="9" cy="10" r="1.6" />
+      <path d="M3.5 17.5l5-5 4 4 2.5-2.5 5.5 5" />
+    </svg>
+  )
+}
+
+function SaveIcon() {
+  return (
+    <svg className={styles.actionIcon} viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
   )
 }
 

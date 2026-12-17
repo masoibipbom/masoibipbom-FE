@@ -36,14 +36,15 @@ export function Lobby({ view }: { view: StateView }) {
     <Screen align="stretch">
       <RoomHeader code={view.room.code}>
         <FaceButton code={view.room.code} youId={view.you.player_id} />
-        <RoleLibraryButton />
         <SoundToggle />
-        <SettingsButton />
       </RoomHeader>
 
       <section className={styles.sheet} aria-label="Phòng chờ">
         <QuickChat view={view} hidden={expanded} />
-        <SceneControls hidden={expanded} />
+        <SceneControls hidden={expanded}>
+          <RoleLibraryButton />
+          <SettingsButton />
+        </SceneControls>
         <button type="button" className={styles.handle} aria-expanded={expanded} {...sheetSwipe}>
           <span className={styles.grip} />
           <span className={styles.summary}>

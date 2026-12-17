@@ -86,11 +86,7 @@ export function GameScreen({ view }: { view: StateView }) {
     <Screen align="stretch">
       <RoomHeader code={view.room.code} invite={false}>
         {reviewRole !== null && <RoleReview view={view} role={reviewRole} />}
-        <RoleLibraryButton
-          notice={awaitsAction(view.prompt) ? 'Ván đang chờ bạn thao tác.' : null}
-        />
         <SoundToggle />
-        <SettingsButton />
       </RoomHeader>
 
       <section
@@ -99,7 +95,12 @@ export function GameScreen({ view }: { view: StateView }) {
         data-phase={kind}
       >
         <QuickChat view={view} hidden={open} />
-        <SceneControls hidden={open} />
+        <SceneControls hidden={open}>
+          <RoleLibraryButton
+            notice={awaitsAction(view.prompt) ? 'Ván đang chờ bạn thao tác.' : null}
+          />
+          <SettingsButton />
+        </SceneControls>
         <button
           type="button"
           className={styles.handle}

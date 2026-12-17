@@ -1,4 +1,5 @@
 import gsap from 'gsap'
+import type { ReactNode } from 'react'
 import { Button } from '../../components/Button'
 import { wrapAngle } from '../../scene/camera-path'
 import { cameraSpin, RESET_SECS } from '../../scene/camera-spin'
@@ -15,17 +16,17 @@ function resetView(): void {
   gsap.to(cameraView, { zoom: DEFAULT_ZOOM, tilt: 0, duration: RESET_SECS, ease: 'power2.inOut' })
 }
 
-export function SceneControls({ hidden }: { hidden: boolean }) {
+type SceneControlsProps = {
+  readonly hidden: boolean
+  readonly children?: ReactNode
+}
+
+export function SceneControls({ hidden, children }: SceneControlsProps) {
   useSceneGestures()
   return (
     <div className={styles.edge}>
-      <div
-        className={styles.column}
-        role="group"
-        aria-label="Góc nhìn cảnh làng"
-        data-hidden={hidden}
-        inert={hidden}
-      >
+      <div className={styles.column} data-hidden={hidden} inert={hidden}>
+        {children}
         <Button
           variant="secondary"
           size="sm"
