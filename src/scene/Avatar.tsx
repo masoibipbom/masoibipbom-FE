@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { ChatBubble } from './ChatBubble'
 import { type CharacterModel, characterUrl } from './characters'
 import type { Placement } from './layout'
+import { requestPortrait } from './portrait-studio'
 import { FIRE_SHADOW_LAYER } from './shadows'
 import styles from './Avatar.module.css'
 
@@ -90,6 +91,10 @@ export function Avatar({
   const gltf = useGLTF(characterUrl(model), false, false)
   const instance = useMemo(() => instantiate(gltf.scene), [gltf.scene])
   const { actions } = useAnimations(gltf.animations, instance.root)
+
+  useEffect(() => {
+    requestPortrait(model, gltf.scene, gltf.animations)
+  }, [model, gltf])
 
   const deadOnMount = useRef(!alive)
 

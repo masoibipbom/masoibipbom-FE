@@ -1,18 +1,21 @@
 import { Stars } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { Color, type DirectionalLight, Fog, type Group, type HemisphereLight } from 'three'
+import { Color, type DirectionalLight, Fog, type Group, type HemisphereLight, Vector3 } from 'three'
 import { useStore } from 'zustand'
 import { useFilmBeat } from '../film/film-store'
 import { useRoom } from '../store/room-store'
 import { cameraMode } from './camera-mode'
 import { FOG_FAR, FOG_NEAR } from './camera-path'
-import { type DayPeriod, cycleBlend, isDaytime, stepDaylight } from './day-cycle'
+import { type DayPeriod, cycleBlend, isDaytime, skyArc, stepDaylight } from './day-cycle'
 import type { Palette } from './palette'
 import { SUN_SHADOW_EXTENT, SUN_SHADOW_MAP } from './shadows'
 import { skyState } from './sky-state'
 
 const MAX_DELTA = 0.1
+const NIGHT_LIGHT = new Vector3(-6, 12, -4)
+const DAY_LIGHT = new Vector3(-15, 12, -5)
+const ARC_DEPTH = -5
 
 type Look = {
   readonly sky: Color
@@ -51,25 +54,38 @@ function mixLook(out: Look, a: Look, b: Look, t: number): Look {
   return out
 }
 
+function passDay(
+  out: Look,
+  place: Vector3,
+  looks: Record<DayPeriod, Look>,
+  elapsedSecs: number,
+): void {
+  const { from, to, t } = cycleBlend(elapsedSecs)
+  const { x, y, strength } = skyArc(elapsedSecs)
+  mixLook(out, looks[from], looks[to], t)
+  out.sunIntensity *= strength
+  place.set(x, y, ARC_DEPTH)
+}
+
 function buildLooks(palette: Palette): Record<DayPeriod, Look> {
   const c = (key: keyof Palette) => new Color(palette[key])
   return {
     morning: look(
       c('mist').lerp(c('sunrise'), 0.5),
-      c('moonlight').lerp(c('sunrise'), 0.3),
-      c('wood').lerp(c('stone-dark'), 0.3),
-      c('sunrise').lerp(c('moonlight'), 0.3),
-      1.9,
-      3,
+      c('moonlight').lerp(c('sunrise'), 0.15),
+      c('wood').lerp(c('night-mid'), 0.25),
+      c('sunrise').lerp(c('moonlight'), 0.25),
+      1.8,
+      5.4,
       0,
     ),
     afternoon: look(
       c('mist').lerp(c('sunrise'), 0.65).lerp(c('amber'), 0.12),
-      c('moonlight').lerp(c('sunrise'), 0.7),
-      c('wood').lerp(c('stone-dark'), 0.3),
+      c('moonlight').lerp(c('sunrise'), 0.35),
+      c('wood').lerp(c('night-mid'), 0.25),
       c('sunrise').lerp(c('amber'), 0.25),
-      2,
-      3.6,
+      1.5,
+      5.4,
       0,
     ),
     evening: look(
@@ -109,7 +125,7 @@ export function Daylight({ palette }: { palette: Palette }) {
 
   const looks = useMemo(() => buildLooks(palette), [palette])
   const scratch = useMemo(
-    () => ({ phase: emptyLook(), cycle: emptyLook(), final: emptyLook() }),
+    () => ({ phase: emptyLook(), cycle: emptyLook(), final: emptyLook(), arc: new Vector3() }),
     [],
   )
   const background = useMemo(() => new Color(palette.night), [palette])
@@ -126,8 +142,7 @@ export function Daylight({ palette }: { palette: Palette }) {
     }
 
     mixLook(scratch.phase, looks.late_night, looks.afternoon, progress.current)
-    const blend = cycleBlend(cycleClock.current ?? 0)
-    mixLook(scratch.cycle, looks[blend.from], looks[blend.to], blend.t)
+    passDay(scratch.cycle, scratch.arc, looks, cycleClock.current ?? 0)
     const final = mixLook(scratch.final, scratch.phase, scratch.cycle, cycleWeight.current)
 
     background.copy(final.sky)
@@ -140,6 +155,9 @@ export function Daylight({ palette }: { palette: Palette }) {
     if (sun.current) {
       sun.current.color.copy(final.sun)
       sun.current.intensity = final.sunIntensity
+      sun.current.position
+        .lerpVectors(NIGHT_LIGHT, DAY_LIGHT, progress.current)
+        .lerp(scratch.arc, cycleWeight.current)
     }
     if (stars.current) {
       stars.current.visible = final.nightness > 0.5
@@ -157,7 +175,7 @@ export function Daylight({ palette }: { palette: Palette }) {
       />
       <directionalLight
         ref={sun}
-        position={[-6, 12, -4]}
+        position={NIGHT_LIGHT}
         intensity={looks.late_night.sunIntensity}
         color={palette.moonlight}
         castShadow

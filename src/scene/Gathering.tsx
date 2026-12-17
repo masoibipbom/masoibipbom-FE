@@ -32,6 +32,7 @@ import {
 } from './camera-path'
 import { FilmLinks } from './FilmLinks'
 import { cameraDistance, circleRadius, seatPlacements, standingPlacements } from './layout'
+import { skyState } from './sky-state'
 
 const CAMERA_EASE = 4
 const SHEET_SHIFT = 0.55
@@ -142,7 +143,7 @@ function CameraRig({ radius }: { radius: number }) {
     camera.lookAt(0, pose.lookY, 0)
     const fog = state.scene.fog
     if (fog instanceof Fog) {
-      const [near, far] = fogRange(pose.distance, gathered)
+      const [near, far] = fogRange(pose.distance, gathered, skyState.nightness)
       fog.near = near
       fog.far = far
     }

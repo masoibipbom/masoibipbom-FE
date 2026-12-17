@@ -145,6 +145,19 @@ Anh trai yêu cầu ngày 2026-12-15. Màu chỉ hiện trên máy của ngườ
 - **Hai người yêu** thấy tên của nhau **màu hồng** (`lover_id`), tên của chính mình không đổi màu. Người yêu cũng là đồng bọn Sói thì hiện màu hồng (Claude chọn); nhãn "Sói" ở phần Chi tiết vẫn còn.
 - Giới hạn: người ngồi cạnh liếc vào máy có thể thấy tên màu đỏ hoặc hồng.
 
+### Chân dung người chơi
+
+Anh trai chọn làm ngày 2026-12-17, để khung chọn và bỏ phiếu không chỉ có chữ khi bảng che cảnh 3D. Component [Portrait.tsx](../../src/components/Portrait.tsx), ảnh chụp từ chính nhân vật của ghế đó: [village-scene.md](village-scene.md#chân-dung-người-chơi).
+
+- **Khung chọn mục tiêu:** lưới 3 cột, chân dung nằm trên tên. Ô đang chọn có viền hổ phách. Thao tác giả dùng chung khung này nên trông giống hệt thao tác thật.
+- **Bỏ phiếu:** chân dung nằm trong nút, bên trái tên. Cột người bầu vẫn là chữ.
+- **Hết ván:** chân dung đứng đầu hàng, vai nằm dưới tên; người chết thì chân dung xám, tên vẫn gạch ngang mờ 25% như cũ.
+- Tên dài thì xuống dòng, không cắt.
+- Chân dung chỉ phụ thuộc số ghế (công khai), không nói gì về vai. Phòng trên 13 người thì ghế 14, 15 trùng nhân vật với ghế 1, 2, nên vẫn phải nhìn tên.
+- Chân dung để trang trí (`aria-hidden`). Chưa chụp xong hoặc không chụp được thì chỉ thấy khung tròn trống, tên và nút vẫn dùng bình thường.
+
+Đã xem ngày 2026-12-17 trong trình duyệt của app Claude với dữ liệu giả, không qua BE: 8 người ở 390×844, 15 người có tên 10 ký tự ở 360×640; không cắt tên, không tràn ngang, không có lỗi WebGL. **Chưa thử trên iPhone thật.**
+
 ### Thư viện vai trò
 
 Icon quyển sách trên thanh trên mở lớp phủ tra luật của mọi vai, ai cũng có ở mọi pha: [role-library.md](role-library.md).

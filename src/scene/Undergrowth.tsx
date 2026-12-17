@@ -37,6 +37,16 @@ const BUSH_DETAIL = joinHooks(
   swayHooks({ reach: 0.04, height: 0.6 }),
 )
 const GRASS_SWAY = swayHooks({ reach: 0.16, height: 0.85 })
+const UPRIGHT_NORMALS: ShaderHooks = {
+  onBeforeCompile: (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <normal_fragment_begin>',
+      '#include <normal_fragment_begin>\nnormal = normalize(vNormal);',
+    )
+  },
+  customProgramCacheKey: () => 'upright-normals',
+}
+const GRASS_HOOKS = joinHooks(GRASS_SWAY, UPRIGHT_NORMALS)
 const FLOWER_SWAY = swayHooks({ reach: 0.07, height: 0.32 })
 const ROUND_POINT: ShaderHooks = {
   onBeforeCompile: (shader) => {
@@ -73,9 +83,11 @@ function offPath(items: readonly Scatter[], margin: number): Scatter[] {
 }
 
 function createTuftGeometry(): BufferGeometry {
+  const positions = tuftPositions()
+  const normals = positions.map((_, index) => (index % 3 === 1 ? 1 : 0))
   const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new BufferAttribute(tuftPositions(), 3))
-  geometry.computeVertexNormals()
+  geometry.setAttribute('position', new BufferAttribute(positions, 3))
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3))
   return geometry
 }
 
@@ -277,10 +289,10 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   return (
     <group>
       <instancedMesh ref={grass} args={[tuft, undefined, grassLayer.items.length]} receiveShadow>
-        <meshStandardMaterial side={DoubleSide} flatShading {...GRASS_SWAY} />
+        <meshStandardMaterial side={DoubleSide} {...GRASS_HOOKS} />
       </instancedMesh>
       <instancedMesh ref={clumps} args={[tuft, undefined, clumpLayer.items.length]} receiveShadow>
-        <meshStandardMaterial side={DoubleSide} flatShading {...GRASS_SWAY} />
+        <meshStandardMaterial side={DoubleSide} {...GRASS_HOOKS} />
       </instancedMesh>
       <instancedMesh ref={leaves} args={[leaf, undefined, leafLayer.items.length]} receiveShadow>
         <meshStandardMaterial side={DoubleSide} flatShading />

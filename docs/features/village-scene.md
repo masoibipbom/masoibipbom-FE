@@ -55,7 +55,7 @@ Anh trai yêu cầu ngày 2026-12-15 và chốt: lúc màn tải đang hiện th
 - Góc toàn cảnh: góc ngẩng 0,9 rad (khoảng 52°), khoảng cách đủ để khung hình chứa vùng rộng 24 đơn vị (`OVERVIEW_HALF_WIDTH` 12) quanh lửa, nhìn thẳng vào tâm làng, xoay một vòng trong 80 giây (`ORBIT_SECS`).
 - Chuyển giữa hai góc: GSAP tween một hệ số trộn từ 0 tới 1 (hoặc ngược lại) trong `FLY_SECS` (2,5 giây), ease `power2.inOut`. Mỗi khung, `blendPose` trộn hướng, góc ngẩng, khoảng cách và độ cao điểm nhìn của hai góc theo hệ số đó. Hướng xoay được đưa về khoảng (−π, π] trước khi lướt về, để camera không quay thêm nhiều vòng.
 - Nếu cờ đổi trước khung đầu tiên thì camera đặt thẳng vào góc đích, không lướt.
-- Sương lùi xa thêm đúng bằng phần camera lùi ra (`fogRange`), để làng không chìm trong sương khi nhìn toàn cảnh.
+- Sương lùi xa thêm đúng bằng phần camera lùi ra, ban ngày lùi thêm chút nữa (`fogRange`), để làng không chìm trong sương khi nhìn toàn cảnh.
 
 Hàm thuần nằm ở [camera-path.ts](../../src/scene/camera-path.ts), có test ở `camera-path.test.ts`.
 
@@ -75,22 +75,25 @@ Anh trai yêu cầu ngày 2026-12-15 để ngắm cảnh làng, và chốt: có 
 
 ## Chu kỳ ngày ở phòng chờ
 
-Anh trai yêu cầu ngày 2026-12-15 và chốt: một ngày trong game bằng 45 giây ngoài đời, lặp liên tục tới khi vào ván; bốn buổi dài bằng nhau, màu theo buổi, bắt đầu từ buổi sáng; chạy ở cả phòng chờ và màn tải.
+Anh trai yêu cầu ngày 2026-12-15 (45 giây, bốn buổi dừng lại từng đoạn) và đổi ngày 2026-12-17: **một ngày trong game bằng 60 giây ngoài đời, thời gian trôi liên tục, không còn chia buổi**. Vòng lặp bắt đầu từ sáng, chạy ở cả phòng chờ và màn tải tới khi vào ván. Trong ván, ngày và đêm vẫn theo pha của server.
 
 - Chu kỳ bật khi `room.status` là `lobby` hoặc màn tải đang hiện. Khi bật hay tắt, cảnh chuyển dần trong 3 giây giữa chu kỳ và ánh sáng theo pha (`DAYLIGHT_TRANSITION_SECS`). Đồng hồ chu kỳ chỉ đặt lại về buổi sáng khi chu kỳ đã tắt hẳn.
-- Mỗi buổi dài 11,25 giây. 60% đầu giữ nguyên màu buổi đó, 40% sau chuyển mượt (smoothstep) sang buổi kế (`cycleBlend` trong [day-cycle.ts](../../src/scene/day-cycle.ts)).
+- Trời đi qua bốn mốc màu cách nhau 15 giây và pha đều giữa hai mốc liền nhau, không có đoạn đứng yên (`cycleBlend` trong [day-cycle.ts](../../src/scene/day-cycle.ts)). Tên mốc trong bảng dưới chỉ là mốc màu.
+- Mặt trời rồi mặt trăng lần lượt đi một vòng cung từ phải sang trái, mỗi bên nửa ngày (`skyArc`), nên bóng đổ xoay và dài ngắn theo giờ. Cả hai dùng chung một đèn hướng: gần đường chân trời đèn tắt dần về 0 rồi mới đổi từ mặt trời sang mặt trăng, nhờ vậy bóng không nhảy.
 - Màu lấy từ `tokens.css`:
 
-| Buổi                 | Trời                                                     | Ánh sáng trên / nắng                                      | Đất                         | Sao, đom đóm |
-| -------------------- | -------------------------------------------------------- | --------------------------------------------------------- | --------------------------- | ------------ |
-| Sáng (`morning`)     | `mist` pha 50% `sunrise`                                 | `moonlight` / `sunrise` pha 30% màu kia                   | `wood` pha 30% `stone-dark` | Không        |
-| Chiều (`afternoon`)  | `mist` pha `sunrise` và `amber` (như ban ngày trong ván) | `moonlight` pha 70% `sunrise` / `sunrise` pha 25% `amber` | `wood` pha 30% `stone-dark` | Không        |
-| Tối (`evening`)      | `night-mid` pha 35% `amber`                              | `amber`                                                   | `night` pha 40% `wood`      | Có           |
-| Khuya (`late_night`) | `night` pha 35% `night-mid`, thêm chút `mist`            | `night-mid` pha 35% `moonlight` / `moonlight`             | `night` pha 30% `night-mid` | Có           |
+| Mốc màu              | Trời                                                     | Ánh sáng trên / nắng                                          | Đất                         | Sao, đom đóm |
+| -------------------- | -------------------------------------------------------- | ------------------------------------------------------------- | --------------------------- | ------------ |
+| Sáng (`morning`)     | `mist` pha 50% `sunrise`                                 | `moonlight` pha 15% `sunrise` / `sunrise` pha 25% `moonlight` | `wood` pha 25% `night-mid`  | Không        |
+| Chiều (`afternoon`)  | `mist` pha `sunrise` và `amber` (như ban ngày trong ván) | `moonlight` pha 35% `sunrise` / `sunrise` pha 25% `amber`     | `wood` pha 25% `night-mid`  | Không        |
+| Tối (`evening`)      | `night-mid` pha 35% `amber`                              | `amber`                                                       | `night` pha 40% `wood`      | Có           |
+| Khuya (`late_night`) | `night` pha 35% `night-mid`, thêm chút `mist`            | `night-mid` pha 35% `moonlight` / `moonlight`                 | `night` pha 30% `night-mid` | Có           |
 
-- Mức tối của mỗi buổi (`nightness`: sáng 0, chiều 0, tối 0,6, khuya 1) được ghi vào `skyState` để sao và đom đóm hiện khi từ 0,5 trở lên.
+- Mức tối ở mỗi mốc (`nightness`: sáng 0, chiều 0, tối 0,6, khuya 1) được ghi vào `skyState` để sao và đom đóm hiện khi từ 0,5 trở lên.
 - Không thêm đèn: chỉ đổi màu và cường độ đèn bán cầu, đèn hướng, nền và sương.
-- **Ban ngày hổ phách mờ sương (anh trai duyệt ngày 2026-12-16):** thay cho trời vàng tươi `daylight` ngày 2026-12-15, để giống nắng xuyên sương trong cutscene. Cường độ đèn bán cầu / nắng: 1,9 / 3 buổi sáng, 2 / 3,6 buổi chiều, 1,5 / 1,4 buổi khuya. Token `--color-daylight` còn dùng cho đường nối trong [cuốn phim](truth-film.md).
+- **Ban ngày hổ phách mờ sương (anh trai duyệt ngày 2026-12-16):** thay cho trời vàng tươi `daylight` ngày 2026-12-15, để giống nắng xuyên sương trong cutscene. Token `--color-daylight` còn dùng cho đường nối trong [cuốn phim](truth-film.md).
+- **Tăng tương phản ban ngày (anh trai yêu cầu ngày 2026-12-17):** giữ tông hổ phách, sửa chỗ đất, sương và nhà gần như cùng màu. Đèn bán cầu / nắng: 1,8 / 5,4 ở mốc sáng (trước là 1,9 / 3), 1,5 / 5,4 ở mốc chiều và ban ngày trong ván (trước là 2 / 3,6); khuya giữ 1,5 / 1,4. Ban ngày trong ván, nắng chiếu xiên từ bên trái (`DAY_LIGHT`). Sương ban ngày lùi xa thêm 5 đơn vị (`DAY_FOG_RETREAT`), sương sát đất còn độ đục 0,3 (trước là 0,45), giảm bão hòa còn 6%. Các mức này đi theo `nightness`, nên khi `nightness` bằng 1 ánh sáng, sương và màu phim ban đêm như cũ.
+- Đã thử tia nắng xiên trong cùng ngày, anh trai yêu cầu bỏ.
 - **Màu sương:** từ ngày 2026-12-16 sương luôn trùng màu trời, cả ngày lẫn đêm, nên phía xa chìm đều vào nền.
 - **Đèn lửa ban ngày còn 30%** (`DAY_FIRE_SHARE` trong [fire-share.ts](../../src/scene/fire-share.ts), anh trai chốt): cường độ đèn lửa nhân `0,3 + 0,7 × nightness`. Từ 2026-12-16, theo yêu cầu của anh trai, **ngọn lửa cũng giảm theo**: độ rực của màu lửa nhân căn bậc hai của hệ số, kích thước nhân căn bậc ba của hệ số nên thể tích ngọn lửa ban ngày còn 30%. Trời tối dần thì lửa lớn và sáng dần.
 
@@ -112,7 +115,7 @@ Anh trai yêu cầu ngày 2026-12-15 ("kỹ xảo đổ bóng… mượt và đ�
 
 1. `Bloom` (mipmap blur, ngưỡng độ sáng 1): ngọn lửa, than, tàn lửa và đuốc vượt ngưỡng vì màu được nhân lên nhiều lần và đặt `toneMapped={false}`. Trời và đom đóm không bị bloom.
 2. `ToneMapping` với `ToneMappingMode.ACES_FILMIC`. `EffectComposer` tắt tone mapping của renderer, nên phải thêm bước này. **Phải ghi rõ `mode`**: mã của `postprocessing` 6.39.6 mặc định là AgX (dù chú thích trong file kiểu ghi ACES), và AgX làm cảnh nhạt hẳn so với ACES mà R3F dùng trước đây.
-3. `GradeEffect` ([grade-effect.ts](../../src/scene/grade-effect.ts), thêm ngày 2026-12-16): giảm bão hòa 22%, ngả vùng tối sang xanh `night-mid` và vùng sáng sang vàng `sunrise` (30%), thêm hạt phim nhẹ. Viết bằng lớp `Effect` của `postprocessing`, được gộp chung lượt vẽ với `ToneMapping` và `Vignette`.
+3. `GradeEffect` ([grade-effect.ts](../../src/scene/grade-effect.ts), thêm ngày 2026-12-16): giảm bão hòa 22% ban đêm, 6% ban ngày (`fadeFor`), ngả vùng tối sang xanh `night-mid` và vùng sáng sang vàng `sunrise` (30%), thêm hạt phim nhẹ. Viết bằng lớp `Effect` của `postprocessing`, được gộp chung lượt vẽ với `ToneMapping` và `Vignette`.
 4. `Vignette` (offset 0,32, darkness 0,55): tối dần ở mép.
 5. `SMAA` thay cho MSAA (`multisampling={0}`).
 
@@ -126,7 +129,7 @@ Anh trai yêu cầu ngày 2026-12-16 để bản đồ hợp với thẻ bài ta
 
 - **Màu model làng và rừng:** [gothic-tint.ts](../../src/scene/gothic-tint.ts) đổi bảng màu của Kenney lúc chạy, không sửa file gốc. Mỗi màu được xếp theo sắc độ vào một nhóm (`stone`, `timber`, `leaf`, `thatch`, `shingle`) rồi đổi sang dải tối–sáng pha từ `tokens.css`: mái xanh dương thành mái phủ rêu, mái tím thành ván gỗ sẫm, tường cam thành gỗ cũ. [gothic-material.ts](../../src/scene/gothic-material.ts) vẽ lại `colormap.png` ở 256px một lần cho mỗi pack và dùng chung một material cho cả pack.
 - **Texture mái nhà và lá cây** (anh trai yêu cầu): [surface-detail.ts](../../src/scene/surface-detail.ts) vẽ hai texture lặp 256px bằng Canvas 2D, ngói vảy và tán lá chồng lớp, rồi nhân vào màu vật liệu qua `onBeforeCompile`. Model Kenney chỉ có UV trỏ vào ô màu nên không dán texture thường được; shader tự tính tọa độ theo hướng của từng mặt. `tintPixels` ghi dấu mái (`ROOF_MARK`) và lá (`LEAF_MARK`) vào kênh alpha của bảng màu để shader biết chỗ nào cần vẽ gì; vật liệu không trong suốt nên alpha không ảnh hưởng hình. Lều và mái chòi dùng kiểu mái, bụi cây dùng kiểu lá, mái giếng và mái cổng đánh dấu bằng thuộc tính `roof` của `mergePainted`. Không tải thêm tài nguyên nào.
-- **Nền đất:** chỗ ngồi quanh lửa và nền chung là đất sẫm có vệt loang và sỏi nhỏ, texture Canvas 2D 512px lặp lại ([Ground.tsx](../../src/scene/Ground.tsx)). Từ 2026-12-16 (anh trai chọn gói "lửa, gió, mặt đất") shader của nền phủ thêm, theo tọa độ thế giới nên không lộ vết lặp: mảng rêu, mảng cỏ úa, đất mòn quanh chỗ ngồi và vệt tro quanh lửa ([soil-cover.ts](../../src/scene/soil-cover.ts)). Trong bán kính 4,2 (`CLEARING_RADIUS`) không có rêu, nên chỗ ngồi vẫn là đất. Trên mảng rêu mọc thêm cỏ thấp (`mossClumps`, dùng chung hàm nhiễu với shader nên khớp vị trí) và rải 260 lá rụng (`fallenLeaves`).
+- **Nền đất:** chỗ ngồi quanh lửa và nền chung là đất sẫm có vệt loang và sỏi nhỏ, texture Canvas 2D 512px lặp lại ([Ground.tsx](../../src/scene/Ground.tsx)). Từ 2026-12-16 (anh trai chọn gói "lửa, gió, mặt đất") shader của nền phủ thêm, theo tọa độ thế giới nên không lộ vết lặp: mảng rêu, mảng cỏ úa, đất mòn quanh chỗ ngồi và vệt tro quanh lửa ([soil-cover.ts](../../src/scene/soil-cover.ts)). Trong bán kính 4,2 (`CLEARING_RADIUS`) không có rêu, nên chỗ ngồi vẫn là đất. Trên mảng rêu mọc thêm cỏ thấp (`mossClumps`, dùng chung hàm nhiễu với shader nên khớp vị trí) và rải lá rụng (`fallenLeaves`). Ngày 2026-12-17 phủ thêm: rêu dày hơn từ rìa chỗ ngồi tới bán kính 9, thưa dần tới 13 (`LUSH`), 420 lá rụng (trước là 260), đất mòn ấm hơn. Bụi cỏ nhận sáng như mặt đất (pháp tuyến hướng lên) nên không còn đen khi ngược nắng. Phần mặt đất này đổi cả ban ngày lẫn ban đêm.
 - **Tường nhà** (anh trai chọn gói "nhà, đuốc, NPC" ngày 2026-12-16): [wall-texture.ts](../../src/scene/wall-texture.ts) vẽ một texture Canvas 2D 512px gồm ván gỗ có vân, khung dầm, thanh chống chéo và chân đá. [wall-cover.ts](../../src/scene/wall-cover.ts) trải texture đó lên tường theo tọa độ của model, thêm rêu ẩm ở chân và vệt nước dưới mái; mỗi nhà khác nhau về độ sáng và chiều ván. Cửa dùng cùng ván, thêm nẹp sắt. Model GLB không đổi.
 - **Dây leo:** [ivy.ts](../../src/scene/ivy.ts) cho mỗi nhà một mảng dây leo ở một hông và góc trước, không che cửa; [HouseIvy.tsx](../../src/scene/HouseIvy.tsx) vẽ tất cả bằng một `InstancedMesh`, lay nhẹ theo gió.
 - **Lửa trại:** [fire-effects.ts](../../src/scene/fire-effects.ts) thay hai khối nón cũ bằng một tấm phẳng luôn quay về camera, shader uốn ngọn lửa theo nhiễu với ba dải màu; thêm 16 cục than thở sáng, 34 tàn lửa và 7 cụm khói bay theo gió. Tàn lửa và khói tính vị trí trong shader, CPU chỉ ghi vài số mỗi khung. Ban ngày còn 30%: ngọn thấp, ít tàn lửa, khói rõ hơn; ban đêm ngược lại. Đèn lửa và bóng đổ giữ nguyên. Ngọn lửa tách ra ở [flame.ts](../../src/scene/flame.ts) để đuốc NPC và đuốc cổng dùng chung.
@@ -148,6 +151,8 @@ Anh trai yêu cầu ngày 2026-12-16 để bản đồ hợp với thẻ bài ta
 - **Đèn ban đêm:** mỗi nhà hai cửa sổ có khung gỗ, đèn lồng có bóng sáng và vũng sáng dưới đất. Tất cả là `InstancedMesh` với material không nhận sáng, đổi theo `skyState.nightness`; **không thêm đèn thật**.
 - **Lửa:** cường độ đèn tăng từ 18 lên 30 để ánh hổ phách hắt rõ lên mặt đất.
 - **Mặt trăng:** đã thử vẽ bóng trăng trên sông và anh trai yêu cầu bỏ. Góc camera nhìn xuống nên bầu trời không lọt vào khung hình.
+
+Gói ban ngày đo ngày 2026-12-17, 8 người, cùng máy và khổ màn hình dưới đây: 73–75 FPS, khoảng 283 draw call, khoảng 108 nghìn tam giác ban ngày trong ván (trước khi sửa: khoảng 75 FPS, 282 draw call, 102 nghìn tam giác). Phòng chờ chạy gần trọn một vòng ngày: 60–72 FPS, thấp nhất lúc tối. **Chưa thử trên iPhone thật.**
 
 Gói nhà, đuốc, NPC đo cùng cách dưới đây, cùng ngày: 48–50 FPS, 297 draw call, khoảng 106 nghìn tam giác, 78 texture; hạ `dpr` xuống 1,5 thì 65 FPS.
 
@@ -186,6 +191,16 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 - Mỗi nhân vật có 32 hoạt ảnh (`idle`, `sit`, `die`, `emote-yes`…). Người chơi dùng `sit`, `idle`, `die`; NPC dùng `walk`, `idle`.
 - Nhà ghép từ 4 mảnh tường 1 ô và một mái, phóng to 1.8 lần, cửa quay vào lửa.
 
+## Chân dung người chơi
+
+Thêm ngày 2026-12-17 cho khung chọn, bỏ phiếu và màn hết ván ([in-game.md](in-game.md#chân-dung-người-chơi)). Không thêm file ảnh nào.
+
+- Mỗi `Avatar` nạp xong model thì gọi `requestPortrait` trong [portrait-studio.ts](../../src/scene/portrait-studio.ts). [PortraitBooth.tsx](../../src/scene/PortraitBooth.tsx) nằm trong `<Canvas>`, mỗi khung hình chụp tối đa một nhân vật để không khựng.
+- Chụp bằng chính renderer của cảnh vào `WebGLRenderTarget` 144px (MSAA 4), **không mở thêm WebGL context**. Nhân vật được clone, đứng ở khung đầu của hoạt ảnh `idle`, có sân khấu và đèn riêng nên ảnh giống nhau cả ngày lẫn đêm.
+- three.js không đổi màu sang sRGB khi vẽ vào render target, nên material chụp ảnh tự đổi trong shader. `uprightPixels` ([portraits.ts](../../src/scene/portraits.ts)) lật ảnh cho đúng chiều và trả lại màu cho viền bán trong suốt, rồi ảnh thành data URL.
+- `portraitStore` giữ ảnh theo model suốt phiên, mỗi model chỉ chụp một lần. 14 chân dung ở phòng 15 người tổng khoảng 255 KB.
+- Cảnh ngừng vẽ khi chiếu cutscene, nên vào phòng đúng lúc đang chiếu thì chiếu xong mới có chân dung.
+
 ## Tài nguyên và hiệu năng
 
 - Model nạp bằng `useGLTF` của drei với `useDraco = false`, `useMeshopt = false` để không tải bộ giải nén từ CDN. Model làng được nạp trước lúc tải trang; nhân vật chỉ nạp khi có người ngồi ghế tương ứng.
@@ -210,8 +225,10 @@ Tất cả từ [Kenney](https://kenney.nl), giấy phép **CC0** (bản `Licens
 - `scene/soft-noise.test.ts`, `scene/soil-cover.test.ts`, `scene/wind.test.ts`: nhiễu lặp liền mạch, rêu và lá không lấn chỗ ngồi, gió không nhảy cóc.
 - `scene/herd.test.ts`: gia súc trong hàng rào, không chắn đường, không đè lên vật khác, cử động không giật.
 - `scene/ivy.test.ts`, `scene/cloth-flow.test.ts`: dây leo bám sát tường và không che cửa, vạt áo không giật khi đi hay dừng.
+- `scene/day-cycle.test.ts`, `scene/grade-effect.test.ts`: một ngày 60 giây trôi đều, đổi mặt trời sang mặt trăng lúc đèn đã tắt, màu ban đêm giữ mức cũ.
 - `scene/torch.test.ts`, `scene/fire-share.test.ts`: đuốc chỉ cháy từ buổi tối, lửa trại ban ngày còn 30%.
 - `scene/flowers.test.ts`, `scene/cell-pattern.test.ts`: hoa không mọc trong vòng ngồi, vân nước ghép liền khi lặp.
+- `scene/portraits.test.ts`: ảnh chân dung đọc từ WebGL được lật đúng chiều, viền bán trong suốt không bị tối.
 - Phần render chưa có test tự động (cần WebGL).
 
 ## Giới hạn
