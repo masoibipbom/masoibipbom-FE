@@ -61,6 +61,7 @@ describe('roleSetupText', () => {
     detective: false,
     wolf_shaman: false,
     alpha_wolf: false,
+    priest: false,
   }
 
   it('lists wolves, enabled specials and villagers', () => {

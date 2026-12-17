@@ -4,7 +4,7 @@
 
 ## Mục đích
 
-Người chơi tra được cả 18 vai (thêm Kẻ phản bội, Người nuôi gấu, Già làng ngày 2026-12-15, Kẻ thổi sáo, Thợ săn quái thú, Thợ săn người và Thám tử ngày 2026-12-16, Sói Đầu Đàn và Sói Pháp Sư ngày 2026-12-17): thuộc phe nào, khi nào thắng, ban đêm làm gì và các điều cần nhớ. Anh trai yêu cầu ngày 2026-12-15 và chốt:
+Người chơi tra được cả 19 vai (thêm Kẻ phản bội, Người nuôi gấu, Già làng ngày 2026-12-15, Kẻ thổi sáo, Thợ săn quái thú, Thợ săn người và Thám tử ngày 2026-12-16, Sói Đầu Đàn, Sói Pháp Sư và Mục Sư ngày 2026-12-17): thuộc phe nào, khi nào thắng, ban đêm làm gì và các điều cần nhớ. Anh trai yêu cầu ngày 2026-12-15 và chốt:
 
 - **Bố cục:** lưới thẻ 3 cột, chạm một lá thì mở thẻ 3D lật ra kèm luật của vai.
 - **Lối vào:** nút icon quyển sách ở cuối màn hình chính (từ 2026-12-15 thay nút chữ, anh trai yêu cầu) mở trang `/roles`; trong phòng chờ và trong ván thì mở dạng lớp phủ để không rời `/room/:code` (rời trang là đóng kết nối).

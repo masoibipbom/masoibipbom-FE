@@ -23,6 +23,7 @@ export const ROLE_NAMES: Record<RoleView, string> = {
   detective: 'Thám tử',
   wolf_shaman: 'Sói Pháp Sư',
   alpha_wolf: 'Sói Đầu Đàn',
+  priest: 'Mục Sư',
 }
 
 export const TURNED_ROLE_NAME = 'Bán sói (đã hóa Sói)'
@@ -64,6 +65,8 @@ export const ROLE_DESCRIPTIONS: Record<RoleView, string> = {
     'Bạn là Sói, đi cắn cùng bầy. Mỗi ngày lúc thảo luận được yểm một người không phải Sói: đêm đó Tiên tri soi người này ra Xấu.',
   alpha_wolf:
     'Bạn là Sói, đi cắn cùng bầy. Lựa chọn cắn của bạn tính 2 phiếu, và Tiên tri soi bạn ra Không rõ. Ban ngày bỏ phiếu như mọi người.',
+  priest:
+    'Bạn thuộc phe Dân. Một lần cả ván, lúc thảo luận được vẩy nước thánh lên một người: người đó là Sói thì chết, không phải Sói thì bạn chết.',
 }
 
 export const PHASE_TITLES: Record<PhaseKindView, string> = {

@@ -131,6 +131,13 @@ export function YouPanel({ view }: { view: StateView }) {
       {knowledge?.trap_target && (
         <Fact label="Đang có bẫy">{directory.name(knowledge.trap_target)}</Fact>
       )}
+      {knowledge !== null && role === 'priest' && (
+        <Fact label="Nước thánh">
+          {knowledge.holy_water_target === null
+            ? 'Chưa dùng'
+            : `Đã vẩy lên ${directory.name(knowledge.holy_water_target)}`}
+        </Fact>
+      )}
       {knowledge?.headhunter && (
         <Fact label="Mục tiêu của bạn">{contractText(knowledge.headhunter, directory)}</Fact>
       )}
@@ -259,6 +266,9 @@ export function ModeratorBoard({ view }: { view: StateView }) {
           <Fact label="Bẫy đang canh">{directory.name(board.trap_target)}</Fact>
         )}
         {board.hexed && <Fact label="Đang bị yểm">{directory.name(board.hexed)}</Fact>}
+        {board.holy_water_target && (
+          <Fact label="Mục Sư đã vẩy nước thánh">{directory.name(board.holy_water_target)}</Fact>
+        )}
         {board.headhunter && (
           <Fact label="Mục tiêu của Thợ săn người">
             {contractText(board.headhunter, directory)}

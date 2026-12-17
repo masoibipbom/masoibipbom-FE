@@ -25,6 +25,7 @@ export type FilmLinkKind =
   | 'shot'
   | 'contract'
   | 'hex'
+  | 'holy_water'
 
 export type FilmLink = {
   readonly from: string
@@ -57,6 +58,7 @@ const DEATH_TEXT: Readonly<Record<DeathCauseView, string>> = {
   shot: 'bị Thợ săn kéo chết theo',
   lynched: 'bị treo cổ',
   trapped: 'dính bẫy chết',
+  holy_water: 'chết vì nước thánh',
 }
 
 type Entry<K extends FilmEntry['kind']> = Extract<FilmEntry, { kind: K }>
@@ -364,6 +366,19 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     showDawn(entry)
   }
 
+  const showHolyWater = (entry: Entry<'holy_water'>) => {
+    act('priest', entry.target, 'holy_water', `vẩy nước thánh lên ${withRole(entry.target)}`)
+    const contract = contractText(entry.deaths)
+    const outcome = `${deathText(entry.deaths)}.`
+    bury(entry.deaths)
+    shoot({
+      caption: contract === null ? outcome : `${outcome} ${contract}`,
+      links: dragLinks(entry.deaths),
+      focus: entry.deaths.map((death) => death.player),
+      ms: RESULT_MS,
+    })
+  }
+
   const showVote = (entry: Entry<'vote'>) => {
     const links = linksTo(entry.votes, 'vote')
     shoot({
@@ -418,6 +433,9 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
         break
       case 'night':
         showNight(entry)
+        break
+      case 'holy_water':
+        showHolyWater(entry)
         break
       case 'vote':
         showVote(entry)

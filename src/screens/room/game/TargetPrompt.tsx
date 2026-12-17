@@ -13,6 +13,7 @@ import {
   promptCommand,
   selectionLimit,
   toggleTarget,
+  withoutGoneTargets,
 } from '../../../game/prompt'
 import type { PromptView } from '../../../protocol/generated/PromptView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -40,7 +41,7 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const locked = prompt.submitted && !canChange
   const charmed = action === 'piper_charm' ? (knowledge?.charmed ?? []) : []
   const blocked = blockedTargets(action, youId, knowledge)
-  const command = promptCommand(action, selection, limit)
+  const command = promptCommand(action, withoutGoneTargets(selection, prompt.targets), limit)
   const aimed = action === 'hunter_aim' ? (knowledge?.hunter_target ?? null) : null
   const trapped = action === 'beast_hunter_trap' ? (knowledge?.trap_target ?? null) : null
   const hexed = wolfChoices === null ? null : (knowledge?.hexed ?? null)
@@ -92,6 +93,13 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
         <p className={styles.note}>
           Đêm nay Tiên tri soi người này ra Xấu. Mỗi ngày yểm một người, gửi rồi không đổi được. Hết
           giờ thảo luận mà chưa yểm thì bỏ qua.
+        </p>
+      )}
+
+      {action === 'priest_splash' && (
+        <p className={styles.note}>
+          Người này là Sói thì họ chết. <strong>Không phải Sói thì bạn chết.</strong> Cả ván chỉ vẩy
+          một lần, gửi rồi không rút lại được. Chưa muốn dùng thì để dành cho ngày sau.
         </p>
       )}
 

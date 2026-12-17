@@ -67,6 +67,11 @@ export const PROMPT_COPY: Record<TargetAction, PromptCopy> = {
     confirm: 'Yểm',
     done: 'Đã yểm',
   },
+  priest_splash: {
+    title: 'Chọn người để vẩy nước thánh',
+    confirm: 'Vẩy',
+    done: 'Đã vẩy nước thánh',
+  },
 }
 
 export type Selection = {
@@ -150,10 +155,21 @@ export function promptCommand(
     case 'seer_check':
     case 'decoy':
     case 'shaman_hex':
+    case 'priest_splash':
       return first === undefined ? null : { type: action, data: { target: first } }
   }
 }
 
+const DAYTIME_ACTIONS: ReadonlySet<PromptActionView> = new Set(['shaman_hex', 'priest_splash'])
+
+export function isDaytimeAction(action: PromptActionView): boolean {
+  return DAYTIME_ACTIONS.has(action)
+}
+
 export function awaitsAction(prompt: PromptView | null): boolean {
-  return prompt !== null && !prompt.submitted && prompt.action !== 'shaman_hex'
+  return prompt !== null && !prompt.submitted && !isDaytimeAction(prompt.action)
+}
+
+export function withoutGoneTargets(selection: Selection, targets: readonly string[]): Selection {
+  return { ...selection, targets: selection.targets.filter((id) => targets.includes(id)) }
 }

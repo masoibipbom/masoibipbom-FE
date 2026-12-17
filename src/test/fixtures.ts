@@ -19,6 +19,7 @@ export const NO_KNOWLEDGE: KnowledgeView = {
   trap_target: null,
   trap_outcome: null,
   headhunter: null,
+  holy_water_target: null,
 }
 
 export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.000Z'): StateView {
@@ -49,6 +50,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
           detective: false,
           wolf_shaman: false,
           alpha_wolf: false,
+          priest: false,
         },
         roles_customized: false,
         wolves_customized: false,
@@ -90,6 +92,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
       deadline_at: null,
       cutscene_until: null,
       last_deaths: [],
+      holy_water_deaths: [],
       suspects: [],
       votes: null,
       result: null,

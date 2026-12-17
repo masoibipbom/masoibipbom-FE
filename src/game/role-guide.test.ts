@@ -30,6 +30,7 @@ describe('ROLES_LOSING_POWER', () => {
     for (const role of ROLES_LOSING_POWER) {
       expect(ROLE_GUIDE[role].camp).toBe('village')
     }
+    expect(ROLES_LOSING_POWER.has('priest')).toBe(true)
     expect(ROLES_LOSING_POWER.has('cupid')).toBe(false)
     expect(ROLES_LOSING_POWER.has('half_wolf')).toBe(false)
     expect(ROLES_LOSING_POWER.has('elder')).toBe(false)

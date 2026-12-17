@@ -39,6 +39,7 @@ export const ROLE_ORDER: readonly RoleKey[] = [
   'beast_hunter',
   'headhunter',
   'detective',
+  'priest',
 ]
 
 export const ROLE_LABELS: Record<RoleKey, string> = {
@@ -58,6 +59,7 @@ export const ROLE_LABELS: Record<RoleKey, string> = {
   detective: 'Thám tử',
   wolf_shaman: 'Sói Pháp Sư',
   alpha_wolf: 'Sói Đầu Đàn',
+  priest: 'Mục Sư',
 }
 
 export type RoleGroup = {

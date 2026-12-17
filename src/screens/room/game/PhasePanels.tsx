@@ -13,7 +13,7 @@ import {
 } from '../../../game/labels'
 import { packNames } from '../../../game/pack'
 import { bySeat, playerDirectory } from '../../../game/players'
-import { isTargetAction } from '../../../game/prompt'
+import { isDaytimeAction, isTargetAction } from '../../../game/prompt'
 import { knowsWolfTeam } from '../../../game/role-review'
 import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -138,15 +138,17 @@ export function NightPanel({ view }: { view: StateView }) {
   return <p className={styles.text}>{idleText(view) ?? 'Chờ tới lượt tiếp theo…'}</p>
 }
 
-export function Deaths({ view, empty }: { view: StateView; empty: string | null }) {
+type DeathListProps = {
+  readonly view: StateView
+  readonly title: string
+  readonly deaths: readonly string[]
+}
+
+function DeathList({ view, title, deaths }: DeathListProps) {
   const directory = playerDirectory(view.players)
-  const deaths = view.phase.last_deaths
-  if (deaths.length === 0) {
-    return empty === null ? null : <p className={styles.text}>{empty}</p>
-  }
   return (
     <div className={styles.stack}>
-      <p className={styles.text}>Người vừa chết:</p>
+      <p className={styles.text}>{title}</p>
       <ul className={styles.deaths}>
         {deaths.map((id) => {
           const player = directory.get(id)
@@ -162,6 +164,21 @@ export function Deaths({ view, empty }: { view: StateView; empty: string | null 
         })}
       </ul>
     </div>
+  )
+}
+
+export function Deaths({ view, empty }: { view: StateView; empty: string | null }) {
+  const deaths = view.phase.last_deaths
+  if (deaths.length === 0) {
+    return empty === null ? null : <p className={styles.text}>{empty}</p>
+  }
+  return <DeathList view={view} title="Người vừa chết:" deaths={deaths} />
+}
+
+export function HolyWaterDeaths({ view }: { view: StateView }) {
+  const deaths = view.phase.holy_water_deaths
+  return deaths.length === 0 ? null : (
+    <DeathList view={view} title="Nước thánh đã lấy mạng:" deaths={deaths} />
   )
 }
 
@@ -195,17 +212,20 @@ export function DawnPanel({ view }: { view: StateView }) {
 }
 
 export function DiscussionPanel({ view }: { view: StateView }) {
-  const hex = view.prompt?.action === 'shaman_hex' ? view.prompt : null
+  const prompt = view.prompt
   return (
     <div className={styles.stack}>
       <p className={styles.text}>
         Mọi người thảo luận trực tiếp, tìm ra Sói rồi chuẩn bị bỏ phiếu.
       </p>
+      <HolyWaterDeaths view={view} />
       <Deaths view={view} empty={null} />
       <BearGrowl view={view} />
       <VillageHunch view={view} />
       <IdleText view={view} />
-      {hex !== null && <TargetPrompt view={view} prompt={hex} action="shaman_hex" />}
+      {prompt !== null && isDaytimeAction(prompt.action) && isTargetAction(prompt.action) && (
+        <TargetPrompt key={prompt.action} view={view} prompt={prompt} action={prompt.action} />
+      )}
     </div>
   )
 }
@@ -373,7 +393,7 @@ export function HeadhunterNotice({ view }: { view: StateView }) {
 }
 
 export const POWERS_LOST_TEXT =
-  'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu và Thợ săn quái thú mất năng lực tới hết ván.'
+  'Làng đã treo cổ Già làng. Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú, Thám tử và Mục Sư mất năng lực tới hết ván.'
 
 export function PowersLostNotice({ view }: { view: StateView }) {
   const [dismissed, setDismissed] = useState(false)

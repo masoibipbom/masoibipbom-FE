@@ -20,6 +20,8 @@ describe('roomAssets', () => {
     expect(urls).toContain('/cards/detective.webp')
     expect(urls).toContain('/cards/wolf_shaman.webp')
     expect(urls).toContain('/cards/alpha_wolf.webp')
+    expect(urls).toContain('/cards/priest.webp')
+    expect(urls).toContain('/cutscenes/holy_water.mp4')
     expect(urls).toContain('/cutscenes/win_piper.mp4')
     expect(urls).toContain('/cutscenes/win_headhunter.mp4')
     expect(urls).toContain('/ui/wood.png')
@@ -32,6 +34,6 @@ describe('roomAssets', () => {
 
   it('không tải trùng file nào', () => {
     expect(new Set(urls).size).toBe(urls.length)
-    expect(CARD_FACES).toHaveLength(19)
+    expect(CARD_FACES).toHaveLength(20)
   })
 })

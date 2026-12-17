@@ -66,7 +66,7 @@ Từ ngày 2026-12-17, thay danh sách 14 công tắc xếp dọc trong cài đ�
 - **Ô Dân** chỉ để xem, lấy từ `role_setup.villagers`.
 - **Chân bảng** đứng yên khi cuộn: thanh màu tỉ lệ Sói / vai đặc biệt / Dân, dòng đếm kèm số người mà bộ vai đang chia (dưới 5 người thì server tính cho 5), hoặc câu cảnh báo khi `role_setup.valid = false`. Nút **Về gợi ý** gửi `roles: "suggested"` (số Sói cũng về tự động); đang theo gợi ý thì nút bị khóa và ghi "Đang gợi ý".
 - **Bật liền nhiều vai:** mỗi lần chạm gửi `update_settings` chỉ có vai đó. BE giữ nguyên trường không gửi, nên các lệnh gửi gần nhau không ghi đè nhau. Lá đang chờ server thì mờ nhịp nhàng và bỏ qua lần chạm thêm.
-- Sói Đầu Đàn, Sói Pháp Sư và chín vai từ Bán sói trở đi trong `ROLE_ORDER` không có trong bộ gợi ý nên chủ phòng tự bật.
+- Sói Đầu Đàn, Sói Pháp Sư và mười vai từ Bán sói trở đi trong `ROLE_ORDER` không có trong bộ gợi ý nên chủ phòng tự bật.
 
 ## Lệnh WebSocket dùng tới
 

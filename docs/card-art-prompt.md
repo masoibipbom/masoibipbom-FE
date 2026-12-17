@@ -1,6 +1,6 @@
 # Prompt tạo ảnh thẻ vai
 
-Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 18 vai, tổng 19 ảnh). Anh trai chốt ngày 2026-12-14:
+Hướng dẫn tạo bằng AI ảnh cho thẻ vai 3D ở màn xem vai: 1 mặt sau chung và mỗi vai một mặt trước (ban đầu 9 vai, nay 19 vai, tổng 20 ảnh). Anh trai chốt ngày 2026-12-14:
 
 - Anh trai tự tạo ảnh, Claude dán ảnh lên thẻ.
 - **Ảnh không có chữ.** FE phủ tối dải ở đáy mặt trước và hiện tên vai ở đó bằng font Cormorant Unicase của game. Tên là một lớp chữ riêng nằm trên thẻ, không lật cùng thẻ.
@@ -28,15 +28,15 @@ Prompt viết bằng tiếng Anh vì công cụ AI tạo ảnh hiểu tiếng An
 
 Quy cách do Claude đề xuất. Anh trai muốn đổi mục nào thì báo để Claude sửa code theo.
 
-| Mục          | Giá trị                                                                                                                                                                                                                                                                                                                                         |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Thư mục      | `public/cards/`                                                                                                                                                                                                                                                                                                                                 |
-| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `fool.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp`, `piper.webp`, `beast_hunter.webp`, `headhunter.webp`, `detective.webp`, `alpha_wolf.webp`, `wolf_shaman.webp` (trùng id vai của giao thức) |
-| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                                                                                                                                     |
-| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                                                                                                                                      |
-| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                                                                                                                                            |
-| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                                                                                                                                    |
-| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                                                                                                                                        |
+| Mục          | Giá trị                                                                                                                                                                                                                                                                                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Thư mục      | `public/cards/`                                                                                                                                                                                                                                                                                                                                                |
+| Tên file     | `back.webp`, `werewolf.webp`, `villager.webp`, `seer.webp`, `guard.webp`, `witch.webp`, `hunter.webp`, `cupid.webp`, `half_wolf.webp`, `fool.webp`, `traitor.webp`, `bear_tamer.webp`, `elder.webp`, `piper.webp`, `beast_hunter.webp`, `headhunter.webp`, `detective.webp`, `alpha_wolf.webp`, `wolf_shaman.webp`, `priest.webp` (trùng id vai của giao thức) |
+| Kích thước   | Dọc **2:3**, đúng **1024×1536** px. Thẻ vẽ ảnh kín cả mặt; ảnh khác tỉ lệ 2:3 sẽ bị kéo méo                                                                                                                                                                                                                                                                    |
+| Định dạng    | WebP, chất lượng khoảng 85. Công cụ chỉ xuất PNG/JPG thì chuyển sang WebP (ví dụ bằng Squoosh chạy trong trình duyệt, hoặc Photoshop/GIMP)                                                                                                                                                                                                                     |
+| Dung lượng   | Dưới 300 KB mỗi file                                                                                                                                                                                                                                                                                                                                           |
+| Chữ trên ảnh | Không có chữ, số, logo, chữ ký hay watermark                                                                                                                                                                                                                                                                                                                   |
+| Dải tên      | Mặt trước: **26% chiều cao dưới cùng** (khoảng 400 px) sẽ bị phủ tối và hiện tên vai. Không đặt chi tiết quan trọng ở đó                                                                                                                                                                                                                                       |
 
 Thiếu file nào thì thẻ vẽ kiểu cũ cho mặt đó, nên có thể thả từng file vào dần.
 
@@ -244,9 +244,19 @@ SCENE: A lean werewolf shaman with dark grey fur, wearing a ragged hooded cloak 
 
 Negative prompt thêm: `crystal orb, cauldron, potion vials, pentagram, letters or runes, pins in the doll, skull, fire`.
 
+### `priest`: Mục Sư
+
+Tên file: `priest.webp`, thêm ngày 2026-12-17, làm cùng cách bằng Chrome headless: PNG 1664×2496 thu về 1024×1536, WebP chất lượng 0,8, 287 KB. PNG gốc ở `card-art-goc/`. Vẫn có dấu ngôi sao nhỏ ở góc dưới bên phải như các lá cũ. Ảnh khác prompt ở chỗ nhà nguyện to như nhà thờ và không có hàng nến. Nét riêng là bình nước bạc và tia nước vàng; không có quả cầu (của Tiên tri) hay lọ thuốc, vạc (của Phù thủy).
+
+```text
+SCENE: A solemn village priest in a long cream-white hooded robe with faded gold trim, face completely lost in the shadow of the hood, standing in front of the stone doorway of a small old mountain chapel at night. At chest height, in the center of the card, the left hand holds an ornate round silver flask; the right hand sweeps forward, scattering a bright arc of holy water across the upper half of the card, every droplet glowing soft gold (#F4C97A) in the dark. Where the droplets touch the cold mist, the mist burns away in thin pale steam. A row of small candles flickers on the stone ledge beside the door, the full moon behind the bell tower. Devout, brave, desperate, quiet, not gory.
+```
+
+Negative prompt thêm: `crystal orb, potion vials, cauldron, wand, wizard hat, weapon, wolf, readable symbols`.
+
 ## 6. Checklist trước khi thả vào repo
 
-- [ ] Đủ 19 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
+- [ ] Đủ 20 file, đúng tên, đúng 1024×1536, WebP dưới 300 KB.
 - [ ] Không có chữ hay ký tự giả chữ nào trên ảnh.
 - [ ] 26% dưới cùng của mặt trước trống, không có chi tiết quan trọng.
 - [ ] Mặt sau không gợi ý vai nào.

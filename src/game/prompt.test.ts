@@ -8,6 +8,7 @@ import {
   promptCommand,
   selectionLimit,
   toggleTarget,
+  withoutGoneTargets,
 } from './prompt'
 
 describe('toggleTarget', () => {
@@ -51,6 +52,11 @@ describe('promptCommand', () => {
     expect(promptCommand('shaman_hex', EMPTY_SELECTION)).toBeNull()
     expect(promptCommand('shaman_hex', { targets: ['x'], save: false })).toEqual({
       type: 'shaman_hex',
+      data: { target: 'x' },
+    })
+    expect(promptCommand('priest_splash', EMPTY_SELECTION)).toBeNull()
+    expect(promptCommand('priest_splash', { targets: ['x'], save: false })).toEqual({
+      type: 'priest_splash',
       data: { target: 'x' },
     })
   })
@@ -99,6 +105,16 @@ describe('promptCommand', () => {
   })
 })
 
+describe('withoutGoneTargets', () => {
+  it('người đang chọn chết giữa lúc thảo luận thì không gửi được nữa', () => {
+    const selection = { targets: ['a'], save: false }
+    const send = (targets: string[]) =>
+      promptCommand('shaman_hex', withoutGoneTargets(selection, targets))
+    expect(send(['a', 'b'])).toEqual({ type: 'shaman_hex', data: { target: 'a' } })
+    expect(send(['b'])).toBeNull()
+  })
+})
+
 describe('blockedTargets', () => {
   it('Kẻ thổi sáo không chọn được chính mình và người đã bị mê hoặc', () => {
     const knowledge = { ...NO_KNOWLEDGE, charmed: ['a', 'b'] }
@@ -140,5 +156,6 @@ describe('awaitsAction', () => {
 
   it('không báo khi chờ yểm, vì ban ngày chỉ Sói Pháp Sư có prompt', () => {
     expect(awaitsAction({ action: 'shaman_hex', targets: ['p2'], submitted: false })).toBe(false)
+    expect(awaitsAction({ action: 'priest_splash', targets: ['p2'], submitted: false })).toBe(false)
   })
 })

@@ -27,6 +27,7 @@ export const GUIDE_ROLES: readonly RoleView[] = [
   'witch',
   'hunter',
   'beast_hunter',
+  'priest',
   'bear_tamer',
   'elder',
   'cupid',
@@ -50,6 +51,7 @@ export const ROLES_LOSING_POWER: ReadonlySet<RoleView> = new Set([
   'hunter',
   'bear_tamer',
   'beast_hunter',
+  'priest',
 ])
 
 const VILLAGE_WIN = 'Không còn Sói nào sống. Cả phe cùng thắng, kể cả người đã chết.'
@@ -198,6 +200,22 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       OPT_IN,
     ],
   },
+  priest: {
+    camp: 'village',
+    win: VILLAGE_WIN,
+    night: `${NO_NIGHT_ACTION} Nước thánh vẩy vào ban ngày, lúc thảo luận.`,
+    notes: [
+      'Vẩy trúng Sói, Sói Đầu Đàn, Sói Pháp Sư hay Bán sói đã hóa thì người đó chết.',
+      'Vẩy trúng bất kỳ ai khác thì bạn chết, kể cả Kẻ phản bội, Bán sói chưa hóa và người đang bị yểm.',
+      'Cả ván chỉ một lần, gửi rồi không rút lại được. Chưa muốn dùng thì để dành cho ngày sau.',
+      'Cả làng chỉ được báo ai chết vì nước thánh, không biết ai vẩy hay vẩy trúng ai.',
+      'Không gì chặn được nước thánh. Người yêu và mục tiêu của Thợ săn chết theo như thường.',
+      'Có người chết là xét thắng ngay. Chưa ai thắng thì thảo luận tiếp rồi bỏ phiếu.',
+      `${ELDER_LYNCHED}: chưa vẩy thì không vẩy được nữa.`,
+      'Tiên tri soi ra Tốt.',
+      OPT_IN,
+    ],
+  },
   traitor: {
     camp: 'werewolves',
     win: 'Phe Sói thắng: số Sói còn sống bằng hoặc nhiều hơn số người còn lại. Bạn thắng cùng bầy, kể cả khi đã chết.',
@@ -234,8 +252,8 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
       'Sống sót qua lần đầu bị Sói cắn trúng. Được Bảo vệ đỡ hay Phù thủy cứu thì chưa tính là trúng.',
       'Đêm bạn sống sót, cả làng chỉ thấy không ai chết. Sáng hôm sau bạn được báo riêng.',
       'Bị cắn trúng lần thứ hai thì chết. Bị đầu độc thì chết, kể cả đêm bị cắn lần đầu.',
-      'Làng treo cổ bạn thì Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu và Thợ săn quái thú mất năng lực tới hết ván, và cả làng đều được báo.',
-      'Chết vì độc, bị Thợ săn kéo theo hay chết theo người yêu thì không ai mất năng lực.',
+      'Làng treo cổ bạn thì Tiên tri, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú, Thám tử và Mục Sư mất năng lực tới hết ván, và cả làng đều được báo.',
+      'Chết vì độc, vì nước thánh, bị Thợ săn kéo theo hay chết theo người yêu thì không ai mất năng lực.',
       OPT_IN,
     ],
   },
@@ -266,7 +284,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     win: 'Chính bạn bị làng treo cổ, kể cả ngày đầu tiên. Ván kết thúc ngay và chỉ mình bạn thắng.',
     night: NO_NIGHT_ACTION,
     notes: [
-      'Chết kiểu khác thì không thắng: bị cắn, bị đầu độc, bị Thợ săn kéo theo hay chết theo người yêu.',
+      'Chết kiểu khác thì không thắng: bị cắn, bị đầu độc, vì nước thánh, bị Thợ săn kéo theo hay chết theo người yêu.',
       'Dân thắng thì bạn thua, dù còn sống.',
       'Bị ghép đôi với Sói thì có thêm cách thắng của cặp đôi: chỉ còn hai người sống.',
       'Tiên tri soi ra Không rõ.',
@@ -297,7 +315,7 @@ export const ROLE_GUIDE: Record<RoleView, RoleGuide> = {
     notes: [
       'Máy chọn mục tiêu ngẫu nhiên lúc chia vai, luôn là người phe Dân. Bạn thấy tên ngay khi xem vai.',
       'Mục tiêu không được báo. Cả làng chỉ biết khi xem cuốn phim sự thật.',
-      'Mục tiêu bị cắn, bị đầu độc, chết theo người yêu hay bị Thợ săn kéo theo thì bạn về phe Dân tới hết ván và được báo riêng. Dân thắng là bạn thắng, kể cả khi bạn đã chết.',
+      'Mục tiêu bị cắn, bị đầu độc, chết vì nước thánh, chết theo người yêu hay bị Thợ săn kéo theo thì bạn về phe Dân tới hết ván và được báo riêng. Dân thắng là bạn thắng, kể cả khi bạn đã chết.',
       'Bạn chết trước rồi làng mới treo mục tiêu thì bạn không thắng.',
       'Mục tiêu bị treo mà kéo bạn chết theo thì bạn vẫn thắng.',
       'Hết Sói mà mục tiêu còn sống thì Dân thắng và bạn thua, dù còn sống.',
