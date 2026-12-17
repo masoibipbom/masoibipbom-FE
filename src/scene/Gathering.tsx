@@ -10,7 +10,7 @@ import { nameColor } from '../game/name-color'
 import { bySeat } from '../game/players'
 import type { FilmPlayer } from '../protocol/generated/FilmPlayer'
 import { useRoom } from '../store/room-store'
-import { Avatar } from './Avatar'
+import { Avatar, type AvatarPose } from './Avatar'
 import { characterForSeat } from './characters'
 import { cameraMode } from './camera-mode'
 import { cameraSpin, coast, driftSpeed } from './camera-spin'
@@ -31,12 +31,24 @@ import {
   zoomFactor,
 } from './camera-path'
 import { FilmLinks } from './FilmLinks'
-import { cameraDistance, circleRadius, seatPlacements, standingPlacements } from './layout'
+import {
+  type Placement,
+  cameraDistance,
+  circleRadius,
+  seatPlacements,
+  standingPlacements,
+} from './layout'
+import { arrangeLabels } from './name-labels'
+import type { Palette } from './palette'
 import { skyState } from './sky-state'
+import { Victory } from './Victory'
+import { useVictoryMood } from './victory-mood'
 
 const CAMERA_EASE = 4
 const SHEET_SHIFT = 0.55
 const MAX_DRIFT_DELTA = 0.1
+const LABEL_EVERY_SECS = 0.1
+const NO_WINNERS: readonly string[] = []
 
 function CameraRig({ radius }: { radius: number }) {
   const blend = useRef({ value: cameraMode.getState().overview ? 1 : 0 })
@@ -44,6 +56,7 @@ function CameraRig({ radius }: { radius: number }) {
   const gatherDistance = useRef<number | null>(null)
   const frames = useRef(0)
   const drift = useRef(0)
+  const sinceLabels = useRef(LABEL_EVERY_SECS)
   const zoom = useRef({ value: zoomFactor(cameraZoom.getState().level) })
 
   useEffect(() => {
@@ -147,6 +160,12 @@ function CameraRig({ radius }: { radius: number }) {
       fog.near = near
       fog.far = far
     }
+    sinceLabels.current += delta
+    if (sinceLabels.current >= LABEL_EVERY_SECS) {
+      sinceLabels.current = 0
+      camera.updateMatrixWorld()
+      arrangeLabels(camera, state.size, zoom.current.value)
+    }
   })
   return null
 }
@@ -170,7 +189,7 @@ function filmSeats(
   }))
 }
 
-export function Gathering() {
+export function Gathering({ palette }: { palette: Palette }) {
   const players = useRoom((state) => (state.end === null ? state.view?.players : undefined))
   const you = useRoom((state) => state.view?.you)
   const youId = you?.player_id
@@ -193,15 +212,24 @@ export function Gathering() {
   const seats = useMemo(() => seatPlacements(seated.length, radius), [seated.length, radius])
   const spots = standingPlacements(standing.length, radius)
 
-  const places = new Map(
-    seated.flatMap((player, index) => {
-      const seat = seats[index]
-      return seat ? [[player.id, seat] as const] : []
-    }),
+  const places = useMemo(
+    () =>
+      new Map(
+        seated.flatMap((player, index) => {
+          const seat = seats[index]
+          return seat ? [[player.id, seat] as const] : []
+        }),
+      ),
+    [seated, seats],
+  )
+  const celebrating = useVictoryMood() !== null
+  const winnerIds = useRoom((state) => state.view?.phase.result?.winners ?? NO_WINNERS)
+  const winners = useMemo(
+    () => winnerIds.flatMap((id) => places.get(id) ?? []),
+    [winnerIds, places],
   )
 
-  const avatar = (player: Seated, index: number, pose: 'sit' | 'idle') => {
-    const placement = (pose === 'sit' ? seats : spots)[index]
+  const avatar = (player: Seated, placement: Placement | undefined, pose: AvatarPose) => {
     if (!placement) {
       return null
     }
@@ -227,9 +255,16 @@ export function Gathering() {
 
   return (
     <>
-      {seated.map((player, index) => avatar(player, index, 'sit'))}
-      {standing.map((player, index) => avatar(player, index, 'idle'))}
+      {seated.map((player, index) =>
+        avatar(
+          player,
+          seats[index],
+          celebrating && winnerIds.includes(player.id) ? 'emote-yes' : 'sit',
+        ),
+      )}
+      {standing.map((player, index) => avatar(player, spots[index], 'idle'))}
       {beat !== null && <FilmLinks key={beatIndex} links={beat.links} places={places} />}
+      <Victory palette={palette} winners={winners} />
       <CameraRig radius={radius} />
     </>
   )

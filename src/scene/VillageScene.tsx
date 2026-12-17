@@ -49,7 +49,7 @@ export function VillageScene() {
           <Wanderers palette={palette} />
           <GateGuards palette={palette} />
         </Suspense>
-        <Gathering />
+        <Gathering palette={palette} />
         <PortraitBooth palette={palette} />
         <Effects palette={palette} />
       </Canvas>

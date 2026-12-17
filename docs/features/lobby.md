@@ -57,7 +57,7 @@ Mỗi thao tác gửi một lệnh rồi **chờ `state` mới**, không cập n
 
 ### Bảng chọn vai
 
-Từ ngày 2026-12-17, thay danh sách 14 công tắc xếp dọc trong cài đặt (anh trai yêu cầu tối ưu khi có nhiều vai; bố cục do Claude chọn). Mã: [RolePicker.tsx](../../src/screens/room/RolePicker.tsx). Chỉ chủ phòng mở được, bằng nút **Chọn vai** luôn hiện cạnh **Bắt đầu ván**. Đang mở mà bị chuyển quyền chủ phòng thì bảng tự đóng.
+Từ ngày 2026-12-17, thay danh sách 14 công tắc xếp dọc trong cài đặt (anh trai yêu cầu tối ưu khi có nhiều vai; bố cục do Claude chọn). Mã: [RolePicker.tsx](../../src/screens/room/RolePicker.tsx). Chỉ chủ phòng mở được, bằng nút **Chọn vai** luôn hiện cạnh **Bắt đầu ván**. Đang mở mà bị chuyển quyền chủ phòng thì bảng tự đóng. Ô Sói căn tranh riêng (`.wolves`) để con Sói nằm gọn giữa khoảng trống bên trái bộ nút, không bị nút che.
 
 - **Lưới thẻ** 3 cột, chia theo phe của thư viện vai (`ROLE_GROUPS`): Phe Sói, Phe Dân, Chơi một mình. Đầu mỗi nhóm ghi số vai đang bật.
 - **Chạm lá** để bật hoặc tắt: bật thì tranh có màu, viền hổ phách và dấu tích; tắt thì tranh xám tối. Nút **i** ở góc lá mở luật của vai (`RoleDetail`, dùng chung với [thư viện vai trò](role-library.md)).

@@ -229,7 +229,7 @@ function WolfTile({ roleSetup, special, customized, onChange, onInfo }: WolfTile
   const { wolves } = roleSetup
   const limit = wolfLimit(roleSetup)
   return (
-    <li className={`${styles.tile} ${styles.wide}`} data-on="true">
+    <li className={`${styles.tile} ${styles.wide} ${styles.wolves}`} data-on="true">
       <RoleArt role="werewolf" />
       <div className={styles.wideBody}>
         <span className={styles.wideName}>{ROLE_NAMES.werewolf}</span>

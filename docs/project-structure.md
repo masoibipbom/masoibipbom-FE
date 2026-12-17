@@ -83,7 +83,7 @@
     │   ├── roles/         #   /roles: thư viện vai trò, và nút mở thư viện dạng lớp phủ trong phòng, xem features/role-library.md
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, bảng chọn vai (RolePicker) và dải vai (RoleStrip), đầu trang có mã QR mời vào phòng, nút thu phóng/xoay cảnh (SceneControls), thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
-    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, chụp chân dung, bố trí, camera (toàn cảnh lúc tải rồi lướt vào, thu phóng, vuốt xoay), bóng đổ và hậu kỳ, rừng và sông, đường gạch, giếng, cầu, cổng và hàng rào, đèn đêm, NPC cầm đuốc, lính canh, gia súc, gió và sương, núi và đổi màu gothic cho model làng, ngày/đêm và chu kỳ ngày ở phòng chờ, thẻ vai lật 3D
+    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, chụp chân dung, bố trí, camera (toàn cảnh lúc tải rồi lướt vào, thu phóng, vuốt xoay), bóng đổ và hậu kỳ, rừng và sông, đường gạch, giếng, cầu, cổng và hàng rào, đèn đêm, NPC cầm đuốc, lính canh, gia súc, gió và sương, núi và đổi màu gothic cho model làng, ngày/đêm và chu kỳ ngày ở phòng chờ, không khí khi hết ván, thẻ vai lật 3D
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)

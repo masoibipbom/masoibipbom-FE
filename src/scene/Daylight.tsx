@@ -1,7 +1,14 @@
 import { Stars } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
-import { Color, type DirectionalLight, Fog, type Group, type HemisphereLight, Vector3 } from 'three'
+import {
+  Color,
+  type DirectionalLight,
+  Fog,
+  type HemisphereLight,
+  type Points,
+  Vector3,
+} from 'three'
 import { useStore } from 'zustand'
 import { useFilmBeat } from '../film/film-store'
 import { useRoom } from '../store/room-store'
@@ -10,49 +17,17 @@ import { FOG_FAR, FOG_NEAR } from './camera-path'
 import { type DayPeriod, cycleBlend, isDaytime, skyArc, stepDaylight } from './day-cycle'
 import type { Palette } from './palette'
 import { SUN_SHADOW_EXTENT, SUN_SHADOW_MAP } from './shadows'
-import { skyState } from './sky-state'
+import { type Look, dayLooks, emptyLook, mixLook, victoryLooks } from './sky-look'
+import { nightShare, skyState } from './sky-state'
+import { type VictoryMood, useVictoryMood } from './victory-mood'
 
 const MAX_DELTA = 0.1
 const NIGHT_LIGHT = new Vector3(-6, 12, -4)
 const DAY_LIGHT = new Vector3(-15, 12, -5)
 const ARC_DEPTH = -5
-
-type Look = {
-  readonly sky: Color
-  readonly upper: Color
-  readonly ground: Color
-  readonly sun: Color
-  hemisphere: number
-  sunIntensity: number
-  nightness: number
-}
-
-function look(
-  sky: Color,
-  upper: Color,
-  ground: Color,
-  sun: Color,
-  hemisphere: number,
-  sunIntensity: number,
-  nightness: number,
-): Look {
-  return { sky, upper, ground, sun, hemisphere, sunIntensity, nightness }
-}
-
-function emptyLook(): Look {
-  return look(new Color(), new Color(), new Color(), new Color(), 0, 0, 0)
-}
-
-function mixLook(out: Look, a: Look, b: Look, t: number): Look {
-  out.sky.lerpColors(a.sky, b.sky, t)
-  out.upper.lerpColors(a.upper, b.upper, t)
-  out.ground.lerpColors(a.ground, b.ground, t)
-  out.sun.lerpColors(a.sun, b.sun, t)
-  out.hemisphere = a.hemisphere + (b.hemisphere - a.hemisphere) * t
-  out.sunIntensity = a.sunIntensity + (b.sunIntensity - a.sunIntensity) * t
-  out.nightness = a.nightness + (b.nightness - a.nightness) * t
-  return out
-}
+const STAR_COUNT = 1200
+const STARS_FROM = 0.3
+const STARS_FULL = 0.95
 
 function passDay(
   out: Look,
@@ -67,48 +42,6 @@ function passDay(
   place.set(x, y, ARC_DEPTH)
 }
 
-function buildLooks(palette: Palette): Record<DayPeriod, Look> {
-  const c = (key: keyof Palette) => new Color(palette[key])
-  return {
-    morning: look(
-      c('mist').lerp(c('sunrise'), 0.5),
-      c('moonlight').lerp(c('sunrise'), 0.15),
-      c('wood').lerp(c('night-mid'), 0.25),
-      c('sunrise').lerp(c('moonlight'), 0.25),
-      1.8,
-      5.4,
-      0,
-    ),
-    afternoon: look(
-      c('mist').lerp(c('sunrise'), 0.65).lerp(c('amber'), 0.12),
-      c('moonlight').lerp(c('sunrise'), 0.35),
-      c('wood').lerp(c('night-mid'), 0.25),
-      c('sunrise').lerp(c('amber'), 0.25),
-      1.5,
-      5.4,
-      0,
-    ),
-    evening: look(
-      c('night-mid').lerp(c('amber'), 0.35),
-      c('amber'),
-      c('night').lerp(c('wood'), 0.4),
-      c('amber'),
-      1.35,
-      0.9,
-      0.6,
-    ),
-    late_night: look(
-      c('night').lerp(c('night-mid'), 0.35).lerp(c('mist'), 0.04),
-      c('night-mid').lerp(c('moonlight'), 0.35),
-      c('night').lerp(c('night-mid'), 0.3),
-      c('moonlight'),
-      1.5,
-      1.4,
-      1,
-    ),
-  }
-}
-
 export function Daylight({ palette }: { palette: Palette }) {
   const phaseDay = useRoom((state) => isDaytime(state.view?.phase.kind))
   const filmNight = useFilmBeat()?.night
@@ -118,14 +51,25 @@ export function Daylight({ palette }: { palette: Palette }) {
   const cycling = inLobby || loading
   const hemisphere = useRef<HemisphereLight>(null)
   const sun = useRef<DirectionalLight>(null)
-  const stars = useRef<Group>(null)
+  const stars = useRef<Points>(null)
   const progress = useRef(day ? 1 : 0)
   const cycleWeight = useRef(cycling ? 1 : 0)
   const cycleClock = useRef<number | null>(null)
 
-  const looks = useMemo(() => buildLooks(palette), [palette])
+  const looks = useMemo(() => dayLooks(palette), [palette])
+  const victories = useMemo(() => victoryLooks(palette), [palette])
+  const mood = useVictoryMood()
+  const lastMood = useRef<VictoryMood | null>(mood)
+  const moodWeight = useRef(mood === null ? 0 : 1)
   const scratch = useMemo(
-    () => ({ phase: emptyLook(), cycle: emptyLook(), final: emptyLook(), arc: new Vector3() }),
+    () => ({
+      phase: emptyLook(),
+      cycle: emptyLook(),
+      blend: emptyLook(),
+      final: emptyLook(),
+      arc: new Vector3(),
+      place: new Vector3(),
+    }),
     [],
   )
   const background = useMemo(() => new Color(palette.night), [palette])
@@ -143,7 +87,12 @@ export function Daylight({ palette }: { palette: Palette }) {
 
     mixLook(scratch.phase, looks.late_night, looks.afternoon, progress.current)
     passDay(scratch.cycle, scratch.arc, looks, cycleClock.current ?? 0)
-    const final = mixLook(scratch.final, scratch.phase, scratch.cycle, cycleWeight.current)
+    const usual = mixLook(scratch.blend, scratch.phase, scratch.cycle, cycleWeight.current)
+    lastMood.current = mood ?? lastMood.current
+    moodWeight.current = stepDaylight(moodWeight.current, mood === null ? 0 : 1, delta)
+    const victory = lastMood.current === null ? usual : victories[lastMood.current]
+    const final = mixLook(scratch.final, usual, victory, moodWeight.current)
+    scratch.place.lerpVectors(DAY_LIGHT, NIGHT_LIGHT, victory.nightness)
 
     background.copy(final.sky)
     fog.color.copy(background)
@@ -158,9 +107,12 @@ export function Daylight({ palette }: { palette: Palette }) {
       sun.current.position
         .lerpVectors(NIGHT_LIGHT, DAY_LIGHT, progress.current)
         .lerp(scratch.arc, cycleWeight.current)
+        .lerp(scratch.place, moodWeight.current)
     }
     if (stars.current) {
-      stars.current.visible = final.nightness > 0.5
+      const shown = Math.round(STAR_COUNT * nightShare(final.nightness, STARS_FROM, STARS_FULL))
+      stars.current.visible = shown > 0
+      stars.current.geometry.setDrawRange(0, shown)
     }
     skyState.nightness = final.nightness
   })
@@ -189,9 +141,7 @@ export function Daylight({ palette }: { palette: Palette }) {
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
       />
-      <group ref={stars}>
-        <Stars radius={70} depth={25} count={1200} factor={3} fade speed={0.4} />
-      </group>
+      <Stars ref={stars} radius={70} depth={25} count={STAR_COUNT} factor={3} fade speed={0.4} />
     </>
   )
 }

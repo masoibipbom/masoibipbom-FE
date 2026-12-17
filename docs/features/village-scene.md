@@ -27,7 +27,7 @@ Một bãi lửa trại giữa làng ban đêm. Người trong phòng ngồi th�
 | [Mist.tsx](../../src/scene/Mist.tsx)                   | Sương trôi sát đất quanh làng, đồng thời chạy đồng hồ gió                                                                                                                                                      |
 | [Village.tsx](../../src/scene/Village.tsx)             | Nhà, cây, đá, đèn lồng từ model GLB, vị trí cố định theo seed; từ 2026-12-15 thêm model Mini Forest và dòng sông                                                                                               |
 | [Gathering.tsx](../../src/scene/Gathering.tsx)         | Đọc `players` từ store (từ phim khi đang chiếu phim), xếp chỗ ngồi, điều khiển camera (toàn cảnh lúc tải, lướt vào bằng GSAP)                                                                                  |
-| [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit`, `idle` hoặc `die` (người chết), nhãn tên bằng `Html`                                                                                                                       |
+| [Avatar.tsx](../../src/scene/Avatar.tsx)               | Một nhân vật GLB có hoạt ảnh `sit`, `idle` hoặc `die` (người chết), nhãn tên bằng `Html`; hết ván thì người thắng còn sống đứng dậy ăn mừng (`emote-yes`)                                                      |
 | [FilmLinks.tsx](../../src/scene/FilmLinks.tsx)         | Đường nối giữa hai nhân vật khi chiếu [cuốn phim sự thật](truth-film.md)                                                                                                                                       |
 | [layout.ts](../../src/scene/layout.ts)                 | Hàm thuần: bán kính vòng, vị trí ghế, khoảng cách camera theo tỉ lệ màn hình, vị trí nhà cây                                                                                                                   |
 | [characters.ts](../../src/scene/characters.ts)         | Ghế → nhân vật                                                                                                                                                                                                 |
@@ -89,7 +89,7 @@ Anh trai yêu cầu ngày 2026-12-15 (45 giây, bốn buổi dừng lại từng
 | Tối (`evening`)      | `night-mid` pha 35% `amber`                              | `amber`                                                       | `night` pha 40% `wood`      | Có           |
 | Khuya (`late_night`) | `night` pha 35% `night-mid`, thêm chút `mist`            | `night-mid` pha 35% `moonlight` / `moonlight`                 | `night` pha 30% `night-mid` | Có           |
 
-- Mức tối ở mỗi mốc (`nightness`: sáng 0, chiều 0, tối 0,6, khuya 1) được ghi vào `skyState` để sao và đom đóm hiện khi từ 0,5 trở lên.
+- Mức tối ở mỗi mốc (`nightness`: sáng 0, chiều 0, tối 0,6, khuya 1) được ghi vào `skyState`. Từ 2026-12-17 sao và đom đóm **hiện dần** theo mức tối (`nightShare`): sao mọc từng ngôi từ 0,3 tới 0,95 (đổi số sao được vẽ bằng `setDrawRange`), đom đóm rõ dần từ 0,35 tới 0,75.
 - Không thêm đèn: chỉ đổi màu và cường độ đèn bán cầu, đèn hướng, nền và sương.
 - **Ban ngày hổ phách mờ sương (anh trai duyệt ngày 2026-12-16):** thay cho trời vàng tươi `daylight` ngày 2026-12-15, để giống nắng xuyên sương trong cutscene. Token `--color-daylight` còn dùng cho đường nối trong [cuốn phim](truth-film.md).
 - **Tăng tương phản ban ngày (anh trai yêu cầu ngày 2026-12-17):** giữ tông hổ phách, sửa chỗ đất, sương và nhà gần như cùng màu. Đèn bán cầu / nắng: 1,8 / 5,4 ở mốc sáng (trước là 1,9 / 3), 1,5 / 5,4 ở mốc chiều và ban ngày trong ván (trước là 2 / 3,6); khuya giữ 1,5 / 1,4. Ban ngày trong ván, nắng chiếu xiên từ bên trái (`DAY_LIGHT`). Sương ban ngày lùi xa thêm 5 đơn vị (`DAY_FOG_RETREAT`), sương sát đất còn độ đục 0,3 (trước là 0,45), giảm bão hòa còn 6%. Các mức này đi theo `nightness`, nên khi `nightness` bằng 1 ánh sáng, sương và màu phim ban đêm như cũ.
@@ -98,6 +98,28 @@ Anh trai yêu cầu ngày 2026-12-15 (45 giây, bốn buổi dừng lại từng
 - **Đèn lửa ban ngày còn 30%** (`DAY_FIRE_SHARE` trong [fire-share.ts](../../src/scene/fire-share.ts), anh trai chốt): cường độ đèn lửa nhân `0,3 + 0,7 × nightness`. Từ 2026-12-16, theo yêu cầu của anh trai, **ngọn lửa cũng giảm theo**: độ rực của màu lửa nhân căn bậc hai của hệ số, kích thước nhân căn bậc ba của hệ số nên thể tích ngọn lửa ban ngày còn 30%. Trời tối dần thì lửa lớn và sáng dần.
 
 Đã xem ảnh chụp Chrome headless ngày 2026-12-15: buổi chiều sáng, buổi tối ngả đỏ cam, buổi khuya tối; màn tải thấy toàn cảnh làng và cảnh lướt vào giữa chừng, lúc tới nơi đúng góc thường. Không có lỗi console. **Chưa thử trên iPhone thật.**
+
+## Không khí khi hết ván
+
+Anh trai duyệt ngày 2026-12-17. Khi `phase.kind` là `game_over` và server đã gửi `phase.result`, cảnh chuyển trong 3 giây sang không khí của phe thắng, lấy đúng tông của video thắng tương ứng để video vừa hết là cảnh nối tiếp. Lúc này vai đã công khai nên được dùng màu `wolf` và `lovers`. Đang chiếu cuốn phim sự thật thì tắt, hết phim thì bật lại.
+
+| Kết quả        | Trời và ánh sáng                | Hạt bay                  |
+| -------------- | ------------------------------- | ------------------------ |
+| `village`      | Nắng vàng `sunrise`, sáng rực   | Đốm vàng bay lên         |
+| `werewolves`   | Đêm trăng đỏ `wolf`             | Tàn lửa đỏ bay lên       |
+| `lovers`       | Rạng đông hồng `lovers`, `dawn` | Cánh hoa rơi             |
+| `fool`         | Hoàng hôn hổ phách              | Giấy màu rơi             |
+| `piper`        | Đêm xanh, trăng sáng            | Đốm vàng nhạt lượn quanh |
+| `headhunter`   | Đêm sương lạnh, ánh hổ phách    | Đốm hổ phách nhỏ         |
+| không ai thắng | Xám, vắng                       | Tro rơi                  |
+
+- Người thắng (`phase.result.winners`) có vũng sáng dưới chân; người thắng còn sống đứng dậy ăn mừng.
+- Mã: [victory-mood.ts](../../src/scene/victory-mood.ts) chọn không khí, [sky-look.ts](../../src/scene/sky-look.ts) giữ màu ánh sáng, [Victory.tsx](../../src/scene/Victory.tsx) vẽ hạt bay ([victory-drift.ts](../../src/scene/victory-drift.ts), một `Points` 150 hạt chạy trong shader) và vũng sáng ([winner-glow.ts](../../src/scene/winner-glow.ts), một `InstancedMesh`). Không thêm đèn thật.
+
+## Thẻ tên
+
+- Từ 2026-12-17 các thẻ tên tự né nhau: cứ 0,1 giây, `arrangeLabels` đo vị trí thẻ trên màn hình rồi `spreadLabels` ([label-spread.ts](../../src/scene/label-spread.ts)) đẩy thẻ đè nhau ra, mỗi thẻ lệch tối đa 30px mỗi chiều. Camera lùi xa thì thẻ nhỏ dần, tối thiểu 82%.
+- Người chết: icon đầu lâu ([SkullIcon](../../src/components/SkullIcon.tsx)) nằm trên thẻ tên, tên gạch ngang màu `mist`, không còn mờ 25% vì khó đọc. Đã thử bia mộ và nến, anh trai yêu cầu bỏ cùng ngày.
 
 ## Bóng đổ và hậu kỳ
 
@@ -226,6 +248,8 @@ Thêm ngày 2026-12-17 cho khung chọn, bỏ phiếu và màn hết ván ([in-g
 - `scene/herd.test.ts`: gia súc trong hàng rào, không chắn đường, không đè lên vật khác, cử động không giật.
 - `scene/ivy.test.ts`, `scene/cloth-flow.test.ts`: dây leo bám sát tường và không che cửa, vạt áo không giật khi đi hay dừng.
 - `scene/day-cycle.test.ts`, `scene/grade-effect.test.ts`: một ngày 60 giây trôi đều, đổi mặt trời sang mặt trăng lúc đèn đã tắt, màu ban đêm giữ mức cũ.
+- `scene/label-spread.test.ts`: 15 thẻ tên quanh vòng nhỏ không đè nhau, thẻ không bị đẩy quá xa.
+- `scene/victory-mood.test.ts`, `scene/sky-state.test.ts`: chỉ đổi không khí khi hết ván và có kết quả, sao và đom đóm hiện dần.
 - `scene/torch.test.ts`, `scene/fire-share.test.ts`: đuốc chỉ cháy từ buổi tối, lửa trại ban ngày còn 30%.
 - `scene/flowers.test.ts`, `scene/cell-pattern.test.ts`: hoa không mọc trong vòng ngồi, vân nước ghép liền khi lặp.
 - `scene/portraits.test.ts`: ảnh chân dung đọc từ WebGL được lật đúng chiều, viền bán trong suốt không bị tối.
