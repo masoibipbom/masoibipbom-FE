@@ -11,7 +11,22 @@ export const LOADING_TIPS: readonly string[] = [
   'Sói Đầu Đàn tính hai phiếu khi bầy Sói chọn người cắn.',
 ]
 
-export const SLIDE_MS = 4000
+export const SLIDE_MS = 5000
+export const SLIDE_FADE_MS = 800
+export const SLIDE_ZOOM = 1.08
+
+type SlideState = 'current' | 'previous' | 'idle'
+
+export function slideState(
+  url: string,
+  current: string | undefined,
+  previous: string | undefined,
+): SlideState {
+  if (url === current) {
+    return 'current'
+  }
+  return url === previous ? 'previous' : 'idle'
+}
 
 export function cycled<T>(items: readonly T[], step: number): T | undefined {
   if (items.length === 0) {

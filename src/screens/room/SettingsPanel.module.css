@@ -102,3 +102,17 @@
 .switch:disabled {
   opacity: 0.75;
 }
+
+.rowHint {
+  display: block;
+  color: var(--color-mist);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-mist);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}

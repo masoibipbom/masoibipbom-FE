@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { Button } from '../../components/Button'
 import { ErrorText } from '../../components/Field'
+import { SECRET_MODES, SECRET_MODE_DESCRIPTIONS, SECRET_MODE_NAMES } from '../../game/labels'
 import {
   MODERATOR_MODES,
   MODERATOR_MODE_LABELS,
@@ -12,6 +13,7 @@ import {
 } from '../../lobby/settings'
 import type { RoleSetupView } from '../../protocol/generated/RoleSetupView'
 import type { SettingsData } from '../../protocol/generated/SettingsData'
+import type { CheatView } from '../../protocol/generated/CheatView'
 import type { SettingsView } from '../../protocol/generated/SettingsView'
 import { RoleStrip } from './RoleStrip'
 import { useCommand } from './room-commands'
@@ -21,6 +23,7 @@ type SettingsPanelProps = {
   readonly settings: SettingsView
   readonly roleSetup: RoleSetupView
   readonly editable: boolean
+  readonly cheat: CheatView | null
 }
 
 const NUMBER_ROWS: readonly { key: NumberSettingKey; label: string }[] = [
@@ -30,7 +33,7 @@ const NUMBER_ROWS: readonly { key: NumberSettingKey; label: string }[] = [
   { key: 'vote_secs', label: 'Bỏ phiếu' },
 ]
 
-export function SettingsPanel({ settings, roleSetup, editable }: SettingsPanelProps) {
+export function SettingsPanel({ settings, roleSetup, editable, cheat }: SettingsPanelProps) {
   const { send, pending, error } = useCommand()
   const locked = !editable || pending
   const rolesId = useId()
@@ -62,7 +65,7 @@ export function SettingsPanel({ settings, roleSetup, editable }: SettingsPanelPr
         <h3 id={rolesId} className={styles.legend}>
           Bộ vai trong ván
         </h3>
-        <RoleStrip roles={settings.roles} roleSetup={roleSetup} />
+        <RoleStrip roles={settings.roles} roleSetup={roleSetup} cheat={cheat} />
       </section>
 
       <fieldset className={styles.group} disabled={locked}>
@@ -103,6 +106,32 @@ export function SettingsPanel({ settings, roleSetup, editable }: SettingsPanelPr
           checked={settings.announce_suspects}
           onChange={() => update({ announce_suspects: !settings.announce_suspects })}
         />
+      </fieldset>
+
+      <fieldset className={styles.group} disabled={locked}>
+        <legend className={styles.legend}>Túi mù</legend>
+        <Switch
+          label="Mỗi ván bốc ngẫu nhiên một mode bí mật"
+          checked={settings.secret_mode}
+          onChange={() => update({ secret_mode: !settings.secret_mode })}
+        />
+        {settings.secret_mode && (
+          <>
+            <p className={styles.hint}>
+              Mode nào bật thì có trong túi, mỗi mode có cơ hội như nhau. Hết ván cả phòng mới biết
+              ván đó ra mode gì.
+            </p>
+            {SECRET_MODES.map((mode) => (
+              <Switch
+                key={mode}
+                label={SECRET_MODE_NAMES[mode]}
+                hint={SECRET_MODE_DESCRIPTIONS[mode]}
+                checked={settings.secret_pool[mode]}
+                onChange={() => update({ secret_pool: { [mode]: !settings.secret_pool[mode] } })}
+              />
+            ))}
+          </>
+        )}
       </fieldset>
 
       <ErrorText>{error}</ErrorText>
@@ -156,10 +185,12 @@ function Stepper({ label, value, text, limit, editable, onChange }: StepperProps
 
 function Switch({
   label,
+  hint,
   checked,
   onChange,
 }: {
   label: string
+  hint?: string
   checked: boolean
   onChange: () => void
 }) {
@@ -168,6 +199,7 @@ function Switch({
     <div className={styles.row}>
       <label className={styles.rowLabel} htmlFor={id}>
         {label}
+        {hint !== undefined && <span className={styles.rowHint}>{hint}</span>}
       </label>
       <input
         id={id}

@@ -85,13 +85,15 @@ export function isTargetAction(action: PromptActionView): action is TargetAction
   return action !== 'ready' && action !== 'vote'
 }
 
-export function selectionLimit(action: TargetAction, charmCount = 1): number {
+export function selectionLimit(action: TargetAction, charmCount = 1, biteCount = 1): number {
   switch (action) {
     case 'cupid_pair':
     case 'detective_check':
       return 2
     case 'piper_charm':
       return charmCount
+    case 'wolf_choose':
+      return biteCount
     default:
       return 1
   }
@@ -101,6 +103,7 @@ export function blockedTargets(
   action: TargetAction,
   youId: string,
   knowledge: KnowledgeView | null,
+  biteCount = 1,
 ): ReadonlySet<string> {
   switch (action) {
     case 'piper_charm':
@@ -110,9 +113,23 @@ export function blockedTargets(
       return new Set([youId])
     case 'beast_hunter_trap':
       return new Set(knowledge?.trap_target ? [knowledge.trap_target] : [])
+    case 'wolf_choose':
+      return new Set(biteCount > 1 ? [youId] : [])
     default:
       return new Set()
   }
+}
+
+export function wolvesOn(
+  target: string,
+  ...choices: readonly Readonly<Record<string, string>>[]
+): readonly string[] {
+  const wolves = choices.flatMap((picks) =>
+    Object.entries(picks)
+      .filter(([, chosen]) => chosen === target)
+      .map(([wolf]) => wolf),
+  )
+  return [...new Set(wolves)]
 }
 
 export function toggleTarget(
@@ -148,10 +165,16 @@ export function promptCommand(
         : null
     case 'witch_act':
       return { type: 'witch_act', data: { save: selection.save, poison: first ?? null } }
+    case 'wolf_choose':
+      if (limit > 1) {
+        return first !== undefined && second !== undefined
+          ? { type: 'wolf_choose', data: { targets: [first, second] } }
+          : null
+      }
+      return first === undefined ? null : { type: 'wolf_choose', data: { target: first } }
     case 'guard_protect':
     case 'beast_hunter_trap':
     case 'hunter_aim':
-    case 'wolf_choose':
     case 'seer_check':
     case 'decoy':
     case 'shaman_hex':
@@ -172,4 +195,14 @@ export function awaitsAction(prompt: PromptView | null): boolean {
 
 export function withoutGoneTargets(selection: Selection, targets: readonly string[]): Selection {
   return { ...selection, targets: selection.targets.filter((id) => targets.includes(id)) }
+}
+
+export function isSpinPrompt(prompt: PromptView): boolean {
+  return prompt.spin_mode && isTargetAction(prompt.action) && !isDaytimeAction(prompt.action)
+}
+
+export const SPIN_COMMAND: ClientMessage = { type: 'spin' }
+
+export function witchSpinCommand(save: boolean): ClientMessage {
+  return { type: 'witch_act', data: { save, poison: null } }
 }

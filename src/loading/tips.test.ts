@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { LOADING_TIPS, SLIDE_MS, cycled } from './tips'
+import { LOADING_TIPS, SLIDE_FADE_MS, SLIDE_MS, SLIDE_ZOOM, cycled, slideState } from './tips'
 
 describe('mẹo màn tải', () => {
   it('có 8 mẹo đã duyệt, không câu nào rỗng hay trùng', () => {
@@ -8,8 +8,18 @@ describe('mẹo màn tải', () => {
     expect(LOADING_TIPS.every((tip) => tip.trim().length > 0)).toBe(true)
   })
 
-  it('đổi mỗi 4 giây', () => {
-    expect(SLIDE_MS).toBe(4000)
+  it('đổi mỗi 5 giây, mờ chéo 0,8 giây, phóng tới 108%', () => {
+    expect(SLIDE_MS).toBe(5000)
+    expect(SLIDE_FADE_MS).toBe(800)
+    expect(SLIDE_ZOOM).toBe(1.08)
+  })
+
+  it('slideState đánh dấu ảnh đang hiện và ảnh đang mờ đi', () => {
+    expect(slideState('a', 'a', undefined)).toBe('current')
+    expect(slideState('b', 'a', 'b')).toBe('previous')
+    expect(slideState('c', 'a', 'b')).toBe('idle')
+    expect(slideState('a', undefined, undefined)).toBe('idle')
+    expect(slideState('a', 'a', 'a')).toBe('current')
   })
 
   it('cycled quay vòng và không lỗi khi danh sách rỗng', () => {

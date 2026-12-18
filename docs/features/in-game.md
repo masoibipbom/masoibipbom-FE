@@ -68,6 +68,11 @@ Sau đó anh trai cho phép Claude tự quyết theo phương án đề xuất. 
 
 Sau khi gửi (`prompt.submitted`) thì danh sách khóa và hiện câu chờ, trừ Sói. Lựa chọn trên màn được xóa khi sang bước mới (component có `key` theo đêm, bước, hành động).
 
+Hai trường hợp riêng của [túi mù](secret-mode.md):
+
+- Prompt Sói có `bite_count: 2` (mode Sói Đầu Đàn đơn độc) thì phải chọn 2 người, không chọn được mình, và gửi `wolf_choose {targets}`.
+- Prompt có `spin_mode: true` (mode vòng quay) thì `NightPanel` hiện bánh xe quay ([SpinPrompt.tsx](../../src/screens/room/game/SpinPrompt.tsx)) thay cho danh sách chọn tay.
+
 ### Sói Pháp Sư yểm
 
 Thêm ngày 2026-12-17 (luật: [game-rules.md](../../../masoibipbom-BE/docs/game-rules.md#sói-pháp-sư-yểm)). Pha `discussion`, máy của Sói Pháp Sư còn sống nhận `prompt.action = shaman_hex`; `DiscussionPanel` đặt khung `TargetPrompt` dưới phần thảo luận chung. `targets` do server lọc sẵn (không có Sói). Gửi xong thì danh sách biến mất, chỉ còn một dòng "Đã yểm …". Máy khác không hiện gì.
@@ -86,7 +91,8 @@ Thêm ngày 2026-12-17 (luật: [game-rules.md](../../../masoibipbom-BE/docs/gam
 ### Chi tiết
 
 - **Của bạn:** vai, người yêu (`you.lover_id`), đồng đội Sói kèm "(Sói Đầu Đàn)" hoặc "(Sói Pháp Sư)" nếu có (Kẻ phản bội thấy nhãn "Sói trong làng", không kèm vai vì server không gửi), người đang bị yểm (chỉ bầy Sói), kết quả soi, kết quả điều tra của Thám tử (`you.knowledge.detective_results`, mỗi cặp ghi "Cùng phe" hoặc "Khác phe"), bình thuốc, người đã bảo vệ đêm trước. Thợ săn có dòng "Đang nhắm" (`you.knowledge.hunter_target`), Thợ săn quái thú có dòng "Đang có bẫy" (`you.knowledge.trap_target`). Thợ săn người có dòng "Mục tiêu của bạn" (`you.knowledge.headhunter`), thêm "đã chết, về phe Dân" khi `joined_village`. Già làng có dòng "Bị Sói cắn trúng" (`you.knowledge.elder_bitten`). Kẻ thổi sáo và người đã bị mê hoặc có dòng "Đã bị mê hoặc" liệt kê mọi người trong `you.knowledge.charmed`. Khi `phase.powers_lost` là `true` và vai nằm trong `ROLES_LOSING_POWER` (Tiên tri, Thám tử, Bảo vệ, Phù thủy, Thợ săn, Người nuôi gấu, Thợ săn quái thú, Mục Sư) thì có dòng "Năng lực: Đã mất tới hết ván…". Danh sách vai này lặp lại `Role::loses_power_when_elder_lynched` của BE chỉ để hiển thị; ván vẫn do server quyết, người mất năng lực nhận `decoy` như mọi người.
-- **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì in đậm, gạch ngang, opacity 25%, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, vai trong bầy (đồng đội: Sói, Sói Đầu Đàn hoặc Sói Pháp Sư), Bị yểm (chỉ bầy Sói thấy), Chủ phòng, Đứng ngoài.
+- **Người chơi:** chấm kết nối, ghế, tên (của mình màu vàng; người chết thì in đậm, gạch ngang, opacity 25%, kèm icon đầu lâu [SkullIcon](../../src/components/SkullIcon.tsx), anh trai chốt ngày 2026-12-15), vai (khi `players[].role` có giá trị), Bạn, Người yêu, vai trong bầy (đồng đội: Sói, Sói Đầu Đàn hoặc Sói Pháp Sư), Bị yểm (chỉ bầy Sói thấy), "Tên thật: …" (khi có `players[].real_nickname`, xem [secret-mode.md](secret-mode.md)), Chủ phòng, Đứng ngoài.
+- **Người cheat j97:** bảng quản trò nằm cuối phần này với tiêu đề "Ghi chú thêm", không hiện ở nội dung chính. Xem [cheat-code.md](cheat-code.md).
 
 ### Quản trò
 
@@ -96,7 +102,7 @@ Nút nào hiện do `moderatorControls(view)` trong [game/moderator.ts](../../sr
 - `auto`: chỉ Bỏ qua và +30 giây ở `discussion`, `vote`; Kết thúc ván.
 - "Kết thúc ván": từ 2026-12-14 anh trai đổi bước xác nhận thành **nhấn giữ 5 giây** (`END_GAME_HOLD_MS`) vì nút dễ bị bấm nhầm. Nút "Giữ 5 giây để kết thúc ván" nằm riêng một hàng dưới các nút quản trò; khi giữ thì có lớp tối chạy từ trái sang và chữ "Giữ thêm N giây…". Thả tay, kéo ngón tay làm mất pointer capture hoặc rời focus thì hủy; giữ đủ 5 giây thì gửi `end_game`. Bàn phím: giữ phím cách hoặc Enter. Nút đặt `touch-action: none` để kéo nhẹ ngón tay không thành cuộn trang và tự hủy.
 - **Tạm dừng** (`room.paused`): sheet hiện người mất kết nối. Chủ phòng có "Chơi tiếp" (`mod_resume`). Khi chủ phòng đang mất kết nối, người khác có "Đồng ý chơi tiếp" (`vote_resume`, `aria-pressed` khi đã đồng ý) và số người đã đồng ý trên số người đang kết nối.
-- **Quản trò đứng ngoài** (`view.moderator` khác `null`): bảng cặp đôi, bình thuốc, người Bảo vệ đêm trước, kết quả soi, kết quả điều tra của Thám tử (`moderator.detective_results`), người đã bị mê hoặc, mục tiêu của Thợ săn, bẫy đang canh, mục tiêu của Thợ săn người (`moderator.headhunter`, có từ lúc xem vai), người đang bị yểm (`moderator.hexed`), và trong đêm: ai đã gửi, lựa chọn của Cupid, Bảo vệ, Thợ săn quái thú, Sói, Phù thủy, Kẻ thổi sáo.
+- **Quản trò đứng ngoài** (`view.moderator` khác `null`): bảng cặp đôi, bình thuốc, người Bảo vệ đêm trước, kết quả soi, kết quả điều tra của Thám tử (`moderator.detective_results`), người đã bị mê hoặc, mục tiêu của Thợ săn, bẫy đang canh, mục tiêu của Thợ săn người (`moderator.headhunter`, có từ lúc xem vai), người đang bị yểm (`moderator.hexed`), mode túi mù đã bốc (`moderator.secret_mode`), và trong đêm: ai đã gửi, lựa chọn của Cupid, Bảo vệ, Thợ săn quái thú, Sói (cả mục tiêu thứ hai khi Sói cắn 2 người), Phù thủy, Kẻ thổi sáo.
 
 ### Thông báo cặp đôi
 

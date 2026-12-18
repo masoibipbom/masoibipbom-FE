@@ -15,6 +15,7 @@ import {
   selectionLimit,
   toggleTarget,
   withoutGoneTargets,
+  wolvesOn as wolvesChoosing,
 } from '../../../game/prompt'
 import type { PromptView } from '../../../protocol/generated/PromptView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -33,15 +34,17 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const { send, pending, error } = useCommand()
   const directory = playerDirectory(view.players)
   const copy = PROMPT_COPY[action]
-  const limit = selectionLimit(action, prompt.charm_count)
+  const biteCount = action === 'wolf_choose' ? (prompt.bite_count ?? 1) : 1
+  const limit = selectionLimit(action, prompt.charm_count, biteCount)
   const youId = view.you.player_id
   const knowledge = view.you.knowledge
   const witch = action === 'witch_act' ? (knowledge?.witch ?? null) : null
   const wolfChoices = action === 'wolf_choose' ? (prompt.wolf_choices ?? {}) : null
+  const secondChoices = action === 'wolf_choose' ? (prompt.wolf_second_choices ?? {}) : {}
   const canChange = action === 'wolf_choose'
   const locked = prompt.submitted && !canChange
   const charmed = action === 'piper_charm' ? (knowledge?.charmed ?? []) : []
-  const blocked = blockedTargets(action, youId, knowledge)
+  const blocked = blockedTargets(action, youId, knowledge, biteCount)
   const command = promptCommand(action, withoutGoneTargets(selection, prompt.targets), limit)
   const aimed = action === 'hunter_aim' ? (knowledge?.hunter_target ?? null) : null
   const trapped = action === 'beast_hunter_trap' ? (knowledge?.trap_target ?? null) : null
@@ -53,10 +56,9 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
   const wolvesOn = (target: string) =>
     wolfChoices === null
       ? []
-      : Object.entries(wolfChoices)
-          .filter(([, chosen]) => chosen === target)
-          .map(([wolf]) => wolf)
-          .sort((a, b) => directory.seat(a) - directory.seat(b))
+      : [...wolvesChoosing(target, wolfChoices, secondChoices)].sort(
+          (a, b) => directory.seat(a) - directory.seat(b),
+        )
 
   const seerResult =
     action === 'seer_check' && prompt.submitted
@@ -80,9 +82,18 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
 
   return (
     <div className={styles.prompt}>
-      <p className={styles.title}>{copy.title}</p>
+      <p className={styles.title}>
+        {biteCount > 1 ? `Chọn ${biteCount} người để cắn` : copy.title}
+      </p>
 
-      {action === 'wolf_choose' && (
+      {action === 'wolf_choose' && biteCount > 1 && (
+        <p className={styles.note}>
+          Đêm nay bạn cắn {biteCount} người khác nhau, không được chọn chính mình. Vẫn đổi được tới
+          khi hết giờ; hết giờ mà chưa chọn thì máy chọn thay.
+        </p>
+      )}
+
+      {action === 'wolf_choose' && biteCount === 1 && (
         <p className={styles.note}>
           Cả bầy chọn giống nhau thì chốt ngay. Hết giờ mà còn lệch thì ai nhiều phiếu nhất bị cắn,
           hòa thì máy chọn ngẫu nhiên.
@@ -160,7 +171,7 @@ export function TargetPrompt({ view, prompt, action }: TargetPromptProps) {
           const pressed =
             selection.targets.length > 0
               ? selection.targets.includes(id)
-              : wolfChoices !== null && wolfChoices[youId] === id
+              : wolfChoices !== null && (wolfChoices[youId] === id || secondChoices[youId] === id)
           return (
             <li key={id}>
               <Button

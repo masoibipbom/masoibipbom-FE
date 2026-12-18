@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Button } from '../../components/Button'
 import { useOverlayMotion, usePresence } from '../../components/motion'
@@ -14,10 +14,11 @@ type RoleDetailProps = {
   readonly role: RoleView
   readonly open: boolean
   readonly notice?: string | null
+  readonly action?: ReactNode
   readonly onClose: () => void
 }
 
-export function RoleDetail({ role, open, notice = null, onClose }: RoleDetailProps) {
+export function RoleDetail({ role, open, notice = null, action = null, onClose }: RoleDetailProps) {
   const presence = usePresence(open)
   if (!presence.mounted) {
     return null
@@ -26,6 +27,7 @@ export function RoleDetail({ role, open, notice = null, onClose }: RoleDetailPro
     <RoleDetailOverlay
       role={role}
       notice={notice}
+      action={action}
       closing={presence.closing}
       onClose={onClose}
       onExited={presence.exited}
@@ -37,12 +39,20 @@ export function RoleDetail({ role, open, notice = null, onClose }: RoleDetailPro
 type RoleDetailOverlayProps = {
   readonly role: RoleView
   readonly notice: string | null
+  readonly action: ReactNode
   readonly closing: boolean
   readonly onClose: () => void
   readonly onExited: () => void
 }
 
-function RoleDetailOverlay({ role, notice, closing, onClose, onExited }: RoleDetailOverlayProps) {
+function RoleDetailOverlay({
+  role,
+  notice,
+  action,
+  closing,
+  onClose,
+  onExited,
+}: RoleDetailOverlayProps) {
   const [revealed, setRevealed] = useState(false)
   const { overlay, panel } = useOverlayMotion(closing, onExited)
   const guide = ROLE_GUIDE[role]
@@ -87,6 +97,7 @@ function RoleDetailOverlay({ role, notice, closing, onClose, onExited }: RoleDet
             revealed={revealed}
             onFlip={() => setRevealed((value) => !value)}
           />
+          {action}
           <p className={styles.camp} data-camp={guide.camp}>
             {CAMP_NAMES[guide.camp]}
           </p>

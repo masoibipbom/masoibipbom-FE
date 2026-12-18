@@ -53,6 +53,8 @@ Cảnh 3D phủ nền ([village-scene.md](village-scene.md)), giao diện nổi 
   - Chế độ quản trò (3 lựa chọn).
   - `max_players` (bước 1), `night_step_secs` (bước 5 giây), `discussion_secs` (bước 30 giây), `vote_secs` (bước 5 giây). Nút +/− dừng ở giới hạn ghi trong tài liệu BE; server vẫn là nơi kiểm tra. Bước nhảy do Claude chọn.
   - `reveal_role_on_death`, `witch_sees_bite_after_save`, `announce_suspects` (nhãn "Linh cảm của làng").
+  - Mục **Túi mù**: `secret_mode` và một công tắc cho mỗi mode trong `secret_pool`. Xem [secret-mode.md](secret-mode.md).
+- **Người cheat j97** chọn vai của mình trong dải _Bộ vai trong ván_: [cheat-code.md](cheat-code.md).
 
 Mỗi thao tác gửi một lệnh rồi **chờ `state` mới**, không cập nhật lạc quan. Trong lúc chờ `ack`, nhóm nút liên quan bị khóa; riêng bảng chọn vai chỉ khóa lá vừa chạm.
 

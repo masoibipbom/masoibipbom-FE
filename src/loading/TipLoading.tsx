@@ -1,13 +1,22 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
-import { InkReveal } from './InkReveal'
-import { LOADING_TIPS, cycled, useSlideStep } from './tips'
+import {
+  LOADING_TIPS,
+  SLIDE_FADE_MS,
+  SLIDE_MS,
+  SLIDE_ZOOM,
+  cycled,
+  slideState,
+  useSlideStep,
+} from './tips'
 import styles from './TipLoading.module.css'
 
 export const LOADING_FADE_MS = 600
 
 type TipLoadingProps = {
   readonly images?: readonly string[]
+  readonly tips?: readonly string[]
+  readonly pairedTips?: boolean
   readonly showTips?: boolean
   readonly framed?: boolean
   readonly percent: number
@@ -20,6 +29,8 @@ type TipLoadingProps = {
 
 export function TipLoading({
   images = [],
+  tips = LOADING_TIPS,
+  pairedTips = false,
   showTips = true,
   framed = true,
   percent,
@@ -30,13 +41,10 @@ export function TipLoading({
   onSkip,
 }: TipLoadingProps) {
   const step = useSlideStep()
-  const [tipOffset] = useState(() => Math.floor(Math.random() * LOADING_TIPS.length))
-  const tip = cycled(LOADING_TIPS, tipOffset + step)
+  const [tipOffset] = useState(() => Math.floor(Math.random() * tips.length))
+  const tip = cycled(tips, pairedTips ? step : tipOffset + step)
   const current = cycled(images, step)
-  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [painted, setPainted] = useState<string | undefined>(undefined)
-  const shown = still ? current : painted
-  const drawing = !still && current !== painted ? current : undefined
+  const previous = step > 0 ? cycled(images, step - 1) : undefined
 
   useEffect(() => {
     if (!leaving || !onExited) {
@@ -55,25 +63,25 @@ export function TipLoading({
       aria-busy={!leaving}
     >
       {images.length > 0 && (
-        <div className={styles.slides} aria-hidden>
+        <div
+          className={styles.slides}
+          style={{
+            '--slide-fade': `${SLIDE_FADE_MS}ms`,
+            '--slide-zoom': `${SLIDE_MS + SLIDE_FADE_MS}ms`,
+            '--slide-scale': SLIDE_ZOOM,
+          }}
+          aria-hidden
+        >
           {images.map((url) => (
             <img
               key={url}
               className={styles.slide}
-              data-current={url === shown}
+              data-state={slideState(url, current, previous)}
               src={url}
               alt=""
               decoding="async"
             />
           ))}
-          {drawing && (
-            <InkReveal
-              key={`${drawing}-${step}`}
-              src={drawing}
-              seed={tipOffset * 131 + step}
-              onDone={() => setPainted(drawing)}
-            />
-          )}
         </div>
       )}
       <div className={styles.panel} data-framed={framed}>

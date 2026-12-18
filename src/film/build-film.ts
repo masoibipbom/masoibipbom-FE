@@ -1,5 +1,12 @@
 import { CHAT_TEXT } from '../chat/phrases'
-import { ALIGNMENT_TEXT, NO_WINNER_TEXT, WINNER_TEXT, roleName, sameSideText } from '../game/labels'
+import {
+  ALIGNMENT_TEXT,
+  NO_WINNER_TEXT,
+  SECRET_MODE_NAMES,
+  WINNER_TEXT,
+  roleName,
+  sameSideText,
+} from '../game/labels'
 import { UNKNOWN_PLAYER } from '../game/players'
 import { isWolfRole } from '../game/role-guide'
 import type { ChatPhrase } from '../protocol/generated/ChatPhrase'
@@ -207,9 +214,25 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
     })
   }
 
-  const showWolves = ({ bitten, wolf_choices: choices }: Entry<'night'>) => {
+  const showWolves = ({ bitten, second_bitten: second, wolf_choices: choices }: Entry<'night'>) => {
     if (bitten === null) {
       shoot({ caption: 'Bầy Sói không chọn ai để cắn.' })
+      return
+    }
+    if (second !== null) {
+      const biters = Object.keys(choices)
+      const prey = `${withRole(bitten)} và ${withRole(second)}`
+      shoot({
+        caption:
+          biters.length === 0
+            ? `Sói không chọn kịp, máy cắn thay ${prey}.`
+            : `Sói ${names(biters)} cắn ${prey}.`,
+        links: biters.flatMap((from) => [
+          { from, to: bitten, kind: 'bite' as const },
+          { from, to: second, kind: 'bite' as const },
+        ]),
+        focus: [...biters, bitten, second],
+      })
       return
     }
     const wolves = Object.keys(choices)
@@ -402,6 +425,10 @@ export function buildFilm(film: FilmView, result: ResultView | null): readonly F
       focus: entry.deaths.map((death) => death.player),
       ms: RESULT_MS,
     })
+  }
+
+  if (film.secret_mode !== null) {
+    shoot({ caption: `Túi mù ván này: ${SECRET_MODE_NAMES[film.secret_mode]}.`, ms: RESULT_MS })
   }
 
   const pack = film.players.filter((player) => isWolfRole(player.role))

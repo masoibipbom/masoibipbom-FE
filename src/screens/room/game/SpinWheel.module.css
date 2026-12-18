@@ -1,0 +1,51 @@
+.wheel {
+  width: min(17rem, 82vw);
+  margin: 0 auto;
+}
+
+.wheel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.rim {
+  fill: var(--color-stone-dark);
+  stroke: color-mix(in srgb, var(--color-amber) 45%, var(--color-stone-dark));
+  stroke-width: 2;
+}
+
+.segment {
+  fill: var(--color-night-mid);
+  stroke: var(--color-stone-dark);
+  stroke-width: 1;
+  transition: fill 0.3s;
+}
+
+.segment[data-alt='true'] {
+  fill: var(--color-night);
+}
+
+.segment[data-landed='true'] {
+  fill: color-mix(in srgb, var(--color-amber) 70%, var(--color-wood));
+}
+
+.label {
+  fill: var(--color-moonlight);
+  font-family: var(--font-body);
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.hub {
+  fill: var(--color-stone);
+  stroke: var(--color-stone-dark);
+  stroke-width: 2;
+}
+
+.pointer {
+  fill: var(--color-amber);
+  stroke: var(--color-wood);
+  stroke-width: 1.5;
+}
