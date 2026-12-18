@@ -20,6 +20,8 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
   - [Thư viện vai trò](docs/features/role-library.md): trang `/roles` và lớp phủ trong phòng, luật của 9 vai
   - [Chat mẫu](docs/features/quick-chat.md): 12 câu có sẵn, bong bóng trên đầu nhân vật
   - [Cuốn phim sự thật](docs/features/truth-film.md): chiếu lại diễn biến thật của ván khi hết ván
+  - [Túi mù và các mode bí mật](docs/features/secret-mode.md): cài đặt túi mù, tráo tên, tên giả, vòng quay, Sói Đầu Đàn đơn độc
+  - [Cheat code j97](docs/features/cheat-code.md): chọn vai kín đáo ở phòng chờ, xem thông tin trong phần chi tiết
   - [Ảnh mặt người chơi](docs/features/player-faces.md): crop ảnh ở lobby, mặt nạ trên nhân vật 3D, chân dung
   - [Cài đặt](docs/features/settings.md): âm lượng nhạc/hiệu ứng, đồ họa 4 mức
   - [Hiệu ứng mở, đóng và chuyển trang](docs/features/motion.md): GSAP, `Collapse`, lớp phủ, chạy cả khi bật giảm chuyển động

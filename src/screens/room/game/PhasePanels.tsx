@@ -14,7 +14,7 @@ import {
 } from '../../../game/labels'
 import { packNames } from '../../../game/pack'
 import { bySeat, playerDirectory } from '../../../game/players'
-import { isDaytimeAction, isTargetAction } from '../../../game/prompt'
+import { isDaytimeAction, isSpinPrompt, isTargetAction } from '../../../game/prompt'
 import { knowsWolfTeam } from '../../../game/role-review'
 import type { RoleView } from '../../../protocol/generated/RoleView'
 import type { StateView } from '../../../protocol/generated/StateView'
@@ -22,6 +22,7 @@ import type { TrapOutcomeView } from '../../../protocol/generated/TrapOutcomeVie
 import { useRoom } from '../../../store/room-store'
 import { useCommand } from '../room-commands'
 import { LazyRoleCard3D } from '../../../scene/LazyRoleCard3D'
+import { SpinPrompt } from './SpinPrompt'
 import { TargetPrompt } from './TargetPrompt'
 import styles from './PhasePanels.module.css'
 
@@ -127,14 +128,11 @@ function IdleText({ view }: { view: StateView }) {
 export function NightPanel({ view }: { view: StateView }) {
   const prompt = view.prompt
   if (prompt && isTargetAction(prompt.action)) {
-    return (
-      <TargetPrompt
-        key={`${view.phase.night}-${view.phase.step}-${prompt.action}`}
-        view={view}
-        prompt={prompt}
-        action={prompt.action}
-      />
-    )
+    const key = `${view.phase.night}-${view.phase.step}-${prompt.action}`
+    if (isSpinPrompt(prompt)) {
+      return <SpinPrompt key={key} view={view} prompt={prompt} action={prompt.action} />
+    }
+    return <TargetPrompt key={key} view={view} prompt={prompt} action={prompt.action} />
   }
   return <p className={styles.text}>{idleText(view) ?? 'Chờ tới lượt tiếp theo…'}</p>
 }
@@ -147,13 +145,17 @@ type DeathListProps = {
 
 function DeathList({ view, title, deaths }: DeathListProps) {
   const directory = playerDirectory(view.players)
+  const hideRoles =
+    view.you.cheat !== null &&
+    !view.room.settings.reveal_role_on_death &&
+    view.phase.kind !== 'game_over'
   return (
     <div className={styles.stack}>
       <p className={styles.text}>{title}</p>
       <ul className={styles.deaths}>
         {deaths.map((id) => {
           const player = directory.get(id)
-          const role = player?.role ?? null
+          const role = hideRoles ? null : (player?.role ?? null)
           return (
             <li key={id} className={styles.death}>
               <span>{directory.name(id)}</span>

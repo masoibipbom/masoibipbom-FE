@@ -4,11 +4,14 @@ import {
   awaitsAction,
   blockedTargets,
   EMPTY_SELECTION,
+  isSpinPrompt,
   isTargetAction,
   promptCommand,
   selectionLimit,
   toggleTarget,
   withoutGoneTargets,
+  witchSpinCommand,
+  wolvesOn,
 } from './prompt'
 
 describe('toggleTarget', () => {
@@ -150,12 +153,95 @@ describe('blockedTargets', () => {
 describe('awaitsAction', () => {
   it('chỉ báo cần thao tác khi có prompt chưa gửi', () => {
     expect(awaitsAction(null)).toBe(false)
-    expect(awaitsAction({ action: 'vote', targets: ['p2'], submitted: false, spin_result: null, spin_mode: false })).toBe(true)
-    expect(awaitsAction({ action: 'decoy', targets: ['p2'], submitted: true, spin_result: null, spin_mode: false })).toBe(false)
+    expect(
+      awaitsAction({
+        action: 'vote',
+        targets: ['p2'],
+        submitted: false,
+        spin_result: null,
+        spin_mode: false,
+      }),
+    ).toBe(true)
+    expect(
+      awaitsAction({
+        action: 'decoy',
+        targets: ['p2'],
+        submitted: true,
+        spin_result: null,
+        spin_mode: false,
+      }),
+    ).toBe(false)
   })
 
   it('không báo khi chờ yểm, vì ban ngày chỉ Sói Pháp Sư có prompt', () => {
-    expect(awaitsAction({ action: 'shaman_hex', targets: ['p2'], submitted: false, spin_result: null, spin_mode: false })).toBe(false)
-    expect(awaitsAction({ action: 'priest_splash', targets: ['p2'], submitted: false, spin_result: null, spin_mode: false })).toBe(false)
+    expect(
+      awaitsAction({
+        action: 'shaman_hex',
+        targets: ['p2'],
+        submitted: false,
+        spin_result: null,
+        spin_mode: false,
+      }),
+    ).toBe(false)
+    expect(
+      awaitsAction({
+        action: 'priest_splash',
+        targets: ['p2'],
+        submitted: false,
+        spin_result: null,
+        spin_mode: false,
+      }),
+    ).toBe(false)
+  })
+})
+
+describe('Sói cắn 2 người', () => {
+  it('cần đúng 2 người và gửi dạng targets', () => {
+    expect(selectionLimit('wolf_choose', 1, 2)).toBe(2)
+    expect(selectionLimit('wolf_choose')).toBe(1)
+    expect(promptCommand('wolf_choose', { targets: ['a'], save: false }, 2)).toBeNull()
+    expect(promptCommand('wolf_choose', { targets: ['a', 'b'], save: false }, 2)).toEqual({
+      type: 'wolf_choose',
+      data: { targets: ['a', 'b'] },
+    })
+    expect(promptCommand('wolf_choose', { targets: ['a'], save: false })).toEqual({
+      type: 'wolf_choose',
+      data: { target: 'a' },
+    })
+  })
+
+  it('chỉ chặn chính mình khi cắn 2 người', () => {
+    expect(blockedTargets('wolf_choose', 'me', NO_KNOWLEDGE, 2)).toEqual(new Set(['me']))
+    expect(blockedTargets('wolf_choose', 'me', NO_KNOWLEDGE).size).toBe(0)
+  })
+
+  it('gom Sói chọn một người ở cả mục tiêu thứ nhất lẫn thứ hai', () => {
+    expect(wolvesOn('b', { w1: 'a' }, { w1: 'b' })).toEqual(['w1'])
+    expect(wolvesOn('a', { w1: 'a', w2: 'a' }, { w1: 'c' })).toEqual(['w1', 'w2'])
+    expect(wolvesOn('z', { w1: 'a' }, {})).toEqual([])
+  })
+})
+
+describe('vòng quay', () => {
+  const prompt = (action: 'decoy' | 'priest_splash' | 'vote', spinMode: boolean) => ({
+    action,
+    targets: ['p2'],
+    submitted: false,
+    spin_result: null,
+    spin_mode: spinMode,
+  })
+
+  it('chỉ thay chọn tay bằng vòng quay ở thao tác đêm khi bật mode', () => {
+    expect(isSpinPrompt(prompt('decoy', true))).toBe(true)
+    expect(isSpinPrompt(prompt('decoy', false))).toBe(false)
+    expect(isSpinPrompt(prompt('priest_splash', true))).toBe(false)
+    expect(isSpinPrompt(prompt('vote', true))).toBe(false)
+  })
+
+  it('Phù thủy xác nhận không kèm bình độc', () => {
+    expect(witchSpinCommand(true)).toEqual({
+      type: 'witch_act',
+      data: { save: true, poison: null },
+    })
   })
 })

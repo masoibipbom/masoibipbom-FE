@@ -76,7 +76,7 @@
     ├── cover/             # màn intro khi mở game: khi nào hiện, logo và dòng chạm để vào, thứ tự bìa → màn tải → menu (start-flow.ts) và menu hiện dần (MenuReveal), xem features/cover.md
     ├── backdrop/          # nền đêm dùng chung ngoài phòng (NightBackdrop), hạt bay canvas (embers.ts, EmberCanvas.tsx), useNightTheme (night-theme.ts), khung logo chung của intro và menu (TitleStage), xem features/main-menu.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
-    ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
+    ├── game/              # logic thuần của F3: nhãn vai/pha/mode túi mù, lệnh theo prompt, hình học bánh xe quay (spin.ts), gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
     ├── loading/           # hai màn tải (mở game, vào phòng): khung chung TipLoading, mẹo và nhịp chuyển ảnh, các cặp ảnh–mẹo màn vào phòng (room-slides), danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
     ├── faces/             # ảnh mặt người chơi: crop, nén JPEG, tải ảnh theo state, mặt nạ trên đầu nhân vật, nút ở lobby, xem features/player-faces.md
     ├── chat/              # chat mẫu: chữ của 12 câu, quyền gửi, vị trí bảng và bong bóng, hẹn giờ xóa, xem features/quick-chat.md
@@ -89,7 +89,7 @@
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
     │   ├── roles/         #   /roles: thư viện vai trò, và nút mở thư viện dạng lớp phủ trong phòng, xem features/role-library.md
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, bảng chọn vai (RolePicker) và dải vai (RoleStrip), đầu trang có mã QR mời vào phòng, cử chỉ chỉnh camera (xoay, nghiêng, chụm zoom) và nút về góc gốc cảnh (SceneControls), thông báo kết thúc phiên, useCommand
-    │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
+    │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bánh xe quay (SpinPrompt, SpinWheel), bỏ phiếu, tạm dừng, quản trò, hết ván
     ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, chụp chân dung, bố trí, camera (toàn cảnh lúc tải rồi lướt vào, thu phóng, vuốt xoay), bóng đổ và hậu kỳ, rừng và sông, đường gạch, giếng, cầu, cổng và hàng rào, đèn đêm, NPC cầm đuốc, lính canh, gia súc, gió và sương, núi và đổi màu gothic cho model làng, ngày/đêm và chu kỳ ngày ở phòng chờ, không khí khi hết ván, thẻ vai lật 3D (nạp lazy qua LazyRoleCard3D), 5 mức đồ họa (graphics-quality.ts), gom model thành InstancedMesh (model-instances.ts), né bong bóng chat (chat-bubbles.ts)
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/

@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react'
 import { SkullIcon } from '../../../components/SkullIcon'
-import { ALIGNMENT_TEXT, ROLE_NAMES, roleName, sameSideText } from '../../../game/labels'
+import {
+  ALIGNMENT_TEXT,
+  ROLE_NAMES,
+  SECRET_MODE_NAMES,
+  roleName,
+  sameSideText,
+} from '../../../game/labels'
 import { COUPLE_COLOR, PACK_COLOR, nameColor } from '../../../game/name-color'
 import { biterNames, packNames } from '../../../game/pack'
 import { type PlayerDirectory, bySeat, playerDirectory } from '../../../game/players'
@@ -186,6 +192,9 @@ export function GamePlayerList({ view }: { view: StateView }) {
             <span className={styles.wolf}>{ROLE_NAMES[wolfRoles[player.id] ?? 'werewolf']}</span>
           )}
           {player.id === hexed && <span className={styles.tag}>Bị yểm</span>}
+          {player.real_nickname !== null && player.real_nickname !== player.nickname && (
+            <span className={styles.tag}>Tên thật: {player.real_nickname}</span>
+          )}
           {player.is_host && <span className={styles.host}>Chủ phòng</span>}
           {player.is_spectator && <span className={styles.tag}>Đứng ngoài</span>}
         </li>
@@ -206,9 +215,12 @@ function NightFacts({ board, directory }: { board: ModeratorView; directory: Pla
     }),
   )
   const wolfChoices = Object.entries(night.wolf_choices)
-    .map(
-      ([wolf, target]) => `${biterNames([wolf], wolfRoles, directory)} → ${directory.name(target)}`,
-    )
+    .map(([wolf, target]) => {
+      const second = night.wolf_second_choices[wolf]
+      const targets =
+        second === undefined ? directory.name(target) : directory.names([target, second])
+      return `${biterNames([wolf], wolfRoles, directory)} → ${targets}`
+    })
     .join(' · ')
   return (
     <>
@@ -219,7 +231,13 @@ function NightFacts({ board, directory }: { board: ModeratorView; directory: Pla
       {night.guard_target && <Fact label="Bảo vệ chọn">{directory.name(night.guard_target)}</Fact>}
       {night.trap_target && <Fact label="Vừa đặt bẫy">{directory.name(night.trap_target)}</Fact>}
       {wolfChoices !== '' && <Fact label="Sói đang chọn">{wolfChoices}</Fact>}
-      {night.bitten && <Fact label="Sói chốt cắn">{directory.name(night.bitten)}</Fact>}
+      {night.bitten && (
+        <Fact label="Sói chốt cắn">
+          {night.second_bitten
+            ? directory.names([night.bitten, night.second_bitten])
+            : directory.name(night.bitten)}
+        </Fact>
+      )}
       {night.witch_save && <Fact label="Phù thủy">Dùng bình cứu</Fact>}
       {night.witch_poison && (
         <Fact label="Phù thủy đầu độc">{directory.name(night.witch_poison)}</Fact>
@@ -231,16 +249,25 @@ function NightFacts({ board, directory }: { board: ModeratorView; directory: Pla
   )
 }
 
-export function ModeratorBoard({ view }: { view: StateView }) {
+export function ModeratorBoard({
+  view,
+  title = 'Bảng quản trò',
+}: {
+  view: StateView
+  title?: string
+}) {
   const board = view.moderator
   if (board === null) {
     return null
   }
   const directory = playerDirectory(view.players)
   return (
-    <section className={styles.board} aria-label="Bảng quản trò">
-      <p className={styles.boardTitle}>Bảng quản trò</p>
+    <section className={styles.board} aria-label={title}>
+      <p className={styles.boardTitle}>{title}</p>
       <dl className={styles.facts}>
+        {board.secret_mode !== null && (
+          <Fact label="Túi mù ra">{SECRET_MODE_NAMES[board.secret_mode]}</Fact>
+        )}
         <Fact label="Cặp đôi">{board.lovers ? directory.names(board.lovers) : 'Chưa ghép'}</Fact>
         <Fact label="Phù thủy">{witchText(board.witch)}</Fact>
         <Fact label="Đêm trước Bảo vệ">

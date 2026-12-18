@@ -81,6 +81,7 @@ export function GameScreen({ view }: { view: StateView }) {
   const [expanded, setExpanded] = useState(false)
   const { kind, night, step } = view.phase
   const reviewRole = reviewableRole(view)
+  const cheating = view.you.cheat !== null
 
   return (
     <Screen align="stretch">
@@ -132,7 +133,7 @@ export function GameScreen({ view }: { view: StateView }) {
             <HeadhunterNotice view={view} />
             <PowersLostNotice view={view} />
             <PhaseBody view={view} />
-            <ModeratorBoard view={view} />
+            {!cheating && <ModeratorBoard view={view} />}
             <HostControls view={view} />
             <Button
               variant="secondary"
@@ -146,6 +147,7 @@ export function GameScreen({ view }: { view: StateView }) {
               <div className={styles.details}>
                 <YouPanel view={view} />
                 <GamePlayerList view={view} />
+                {cheating && <ModeratorBoard view={view} title="Ghi chú thêm" />}
               </div>
             </Collapse>
           </div>

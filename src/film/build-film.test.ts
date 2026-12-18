@@ -606,3 +606,57 @@ describe('mostSuspected', () => {
     expect(mostSuspected({})).toEqual([])
   })
 })
+
+describe('chế độ túi mù trong phim', () => {
+  const LONE_CAST: readonly (readonly [string, RoleView])[] = [
+    ['An', 'alpha_wolf'],
+    ['Bình', 'priest'],
+    ['Chi', 'villager'],
+    ['Dũng', 'villager'],
+    ['Em', 'villager'],
+  ]
+
+  it('mở đầu bằng mode túi mù đã bốc', () => {
+    const view = { ...film([night()]), secret_mode: 'spin' as const }
+    expect(buildFilm(view, null)[0]?.caption).toBe('Túi mù ván này: Vòng quay.')
+    expect(buildFilm(film([night()]), null)[0]?.caption).toBe('Sói của ván này: An, Bình.')
+  })
+
+  it('Sói Đầu Đàn đơn độc cắn 2 người trong cùng một cảnh', () => {
+    const view = {
+      ...film(
+        [
+          night({
+            wolf_choices: { An: 'Chi' },
+            bitten: 'Chi',
+            second_bitten: 'Dũng',
+            deaths: [
+              { player: 'Chi', cause: 'bitten' },
+              { player: 'Dũng', cause: 'bitten' },
+            ],
+          }),
+        ],
+        LONE_CAST,
+      ),
+      secret_mode: 'lone_alpha' as const,
+    }
+    const beats = buildFilm(view, null)
+    expect(beats[0]?.caption).toBe('Túi mù ván này: Sói Đầu Đàn đơn độc.')
+    const bite = beats.find((beat) => beat.links.some((link) => link.kind === 'bite'))
+    expect(bite?.caption).toBe('Sói An cắn Chi (Dân) và Dũng (Dân).')
+    expect(bite?.links).toEqual([
+      { from: 'An', to: 'Chi', kind: 'bite' },
+      { from: 'An', to: 'Dũng', kind: 'bite' },
+    ])
+  })
+
+  it('Sói không chọn kịp thì nói máy cắn thay', () => {
+    const beats = buildFilm(
+      film([night({ bitten: 'Chi', second_bitten: 'Dũng' })], LONE_CAST),
+      null,
+    )
+    expect(beats.map((beat) => beat.caption)).toContain(
+      'Sói không chọn kịp, máy cắn thay Chi (Dân) và Dũng (Dân).',
+    )
+  })
+})
