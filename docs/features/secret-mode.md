@@ -8,7 +8,7 @@ Chủ phòng bật **túi mù** thì mỗi ván server bốc một mode bí mậ
 
 ## Cài đặt ở phòng chờ
 
-- Mục **Túi mù** trong [SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx), dưới mục *Luật thêm*. Theo việc phía FE ghi trong kế hoạch BE.
+- Mục **Túi mù** trong [SettingsPanel.tsx](../../src/screens/room/SettingsPanel.tsx), dưới mục _Luật thêm_. Theo việc phía FE ghi trong kế hoạch BE.
   - Công tắc "Mỗi ván bốc ngẫu nhiên một mode bí mật" gửi `update_settings {secret_mode}`.
   - Bật túi mù thì hiện thêm một công tắc cho mỗi mode, kèm mô tả ngắn. Mỗi công tắc gửi `update_settings {secret_pool: {<mode>: bool}}`.
   - Tắt mode cuối cùng thì server tự tắt túi mù, FE chỉ hiển thị lại `state`.
@@ -25,7 +25,7 @@ Chủ phòng bật **túi mù** thì mỗi ván server bốc một mode bí mậ
 ### Đổi tên giả (`fake_names`)
 
 - Tên giả nằm sẵn trong `players[].nickname`, FE hiển thị như tên thường. Tên giả dài tới 11 ký tự.
-- Quản trò đứng ngoài và người cheat nhận thêm `players[].real_nickname`. Danh sách người chơi trong phần *Xem chi tiết* ([GameDetails.tsx](../../src/screens/room/game/GameDetails.tsx)) hiện thêm nhãn "Tên thật: …" khi trường này khác tên đang hiện.
+- Quản trò đứng ngoài và người cheat nhận thêm `players[].real_nickname`. Danh sách người chơi trong phần _Xem chi tiết_ ([GameDetails.tsx](../../src/screens/room/game/GameDetails.tsx)) hiện thêm nhãn "Tên thật: …" khi trường này khác tên đang hiện.
 
 ### Vòng quay (`spin`)
 
