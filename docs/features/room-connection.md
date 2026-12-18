@@ -66,11 +66,12 @@ Màn hình hiển thị theo `code`, không hiện nguyên `message` kỹ thuậ
 `createRoomConnection(options)` trả `start()`, `stop()`, `request(message)`.
 
 - **Mở kết nối:** ngay khi socket mở thì gửi `auth {token, protocol_version: 1}` và bắt đầu `ping` mỗi 25 giây. Trạng thái chỉ thành `open` khi nhận `welcome`.
+- **Hạn chờ `welcome`** (thêm ngày 2026-12-18, anh trai chốt hướng sửa): quá 15 giây (`WELCOME_TIMEOUT_MS`) sau khi gửi `auth` mà chưa có `welcome` thì đóng socket bằng mã 1000 và kết nối lại theo backoff, như mất mạng. Trước đây màn tải có thể đứng mãi ở "Đang vào phòng…".
 - **Gửi lệnh:** `request(ClientMessage)` gắn `req_id` dạng `c-1`, `c-2`… rồi chờ `ack` hoặc `error` có cùng `req_id`. Kết quả:
   - `{ ok: true }` khi nhận `ack`.
   - `{ ok: false, code }` với `code` là mã lỗi của server, `'disconnected'` (chưa nhận `welcome`, hoặc mất kết nối trước khi có trả lời) hoặc `'timeout'` (quá 10 giây; Claude chọn).
   - Không cập nhật lạc quan: giao diện đợi `state` mới từ server.
-- **Message nhận về:** `ack` và `error` có `req_id` đang chờ chỉ dùng để trả kết quả lệnh. `pong` bị bỏ qua. Mọi message khác (`welcome`, `state`, `cutscene`, `error` không gắn lệnh như `rate_limited`) chuyển cho store. Message hỏng bị bỏ qua.
+- **Message nhận về:** `ack` và `error` có `req_id` đang chờ chỉ dùng để trả kết quả lệnh. `pong` bị bỏ qua. `closing {code, reason}` được xử lý như nhận close frame cùng mã: FE tự đóng socket bằng mã 1000 và bỏ qua close frame của socket đó nếu nó tới sau. Có message này vì trên server production (Render) close frame của server không tới được client, xem bảng mã đóng trong `realtime-protocol.md` của BE (thêm ngày 2026-12-18; trước đó bấm Rời phòng thì kẹt trong phòng). Mọi message khác (`welcome`, `state`, `cutscene`, `error` không gắn lệnh như `rate_limited`) chuyển cho store. Message hỏng bị bỏ qua.
 - **Mã đóng kết thúc phiên** (không kết nối lại):
 
 | Mã   | `ConnectionEnd`    | Token |
@@ -119,7 +120,7 @@ Nhận `state` bằng `version` hiện tại vẫn thay (Claude chọn) vì sau 
 - `protocol/constants.test.ts`, `protocol/guards.test.ts`: mã đóng, backoff, kiểm tra message.
 - `net/http.test.ts`: đường dẫn, body, lỗi server, lỗi mạng, response sai dạng (dùng `fetch` giả).
 - `net/credentials.test.ts`: lưu theo mã phòng, dữ liệu hỏng, storage ném lỗi.
-- `net/connection.test.ts`: `auth`, `ping`, `req_id` với `ack`/`error`, hết hạn chờ, mã đóng kết thúc phiên, backoff, `room_gone`, `stop()`, `resume()` (bỏ qua backoff, `ping` thử giữ hoặc bỏ socket, bỏ qua sự kiện của socket cũ).
+- `net/connection.test.ts`: `auth`, `ping`, `req_id` với `ack`/`error`, hết hạn chờ, mã đóng kết thúc phiên, message `closing` (kết thúc phiên, kết nối lại đúng một lần, `auth_failed` trước `welcome`), hạn chờ `welcome`, backoff, `room_gone`, `stop()`, `resume()` (bỏ qua backoff, `ping` thử giữ hoặc bỏ socket, bỏ qua sự kiện của socket cũ).
 - `net/wake.test.ts`: gọi lại khi trang hiện lại, `online`, `pageshow`; bỏ qua khi trang bị ẩn; gỡ listener. Dùng socket giả (`src/test/fake-socket.ts`) và đồng hồ giả của Vitest.
 - `net/room-session.test.ts`, `store/*.test.ts`: nối vào store, xóa token, bỏ `state` cũ, hàng đợi cutscene, đồng hồ khi tạm dừng.
 

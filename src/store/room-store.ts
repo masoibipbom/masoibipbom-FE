@@ -95,6 +95,7 @@ export function applyServerMessage(
       return { lastError: { code: message.data.code, message: message.data.message } }
     case 'ack':
     case 'pong':
+    case 'closing':
       return {}
   }
 }

@@ -34,6 +34,7 @@ export type SocketFactory = (url: string, handlers: SocketHandlers) => SocketHan
 
 export const ABNORMAL_CLOSE = 1006
 export const RESUME_PROBE_MS = 5_000
+export const WELCOME_TIMEOUT_MS = 15_000
 const NORMAL_CLOSE = 1000
 
 export const browserSocketFactory: SocketFactory = (url, handlers) => {
@@ -58,6 +59,7 @@ export type RoomConnectionOptions = {
   readonly now?: () => number
   readonly requestTimeoutMs?: number
   readonly probeTimeoutMs?: number
+  readonly welcomeTimeoutMs?: number
 }
 
 export type RoomConnection = {
@@ -77,6 +79,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
   const now = options.now ?? Date.now
   const timeoutMs = options.requestTimeoutMs ?? REQUEST_TIMEOUT_MS
   const probeMs = options.probeTimeoutMs ?? RESUME_PROBE_MS
+  const welcomeMs = options.welcomeTimeoutMs ?? WELCOME_TIMEOUT_MS
   const pending = new Map<string, Pending>()
 
   let socket: SocketHandle | null = null
@@ -89,6 +92,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
   let heartbeat: ReturnType<typeof setInterval> | null = null
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
   let probeTimer: ReturnType<typeof setTimeout> | null = null
+  let welcomeTimer: ReturnType<typeof setTimeout> | null = null
 
   function send(payload: object): void {
     socket?.send(JSON.stringify(payload))
@@ -139,6 +143,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
     generation += 1
     stopHeartbeat()
     stopProbe()
+    stopWelcomeWait()
     cancelReconnect()
     socket?.close(NORMAL_CLOSE)
     socket = null
@@ -170,9 +175,26 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
     }, delay)
   }
 
+  function dropSocket(code: number): void {
+    const dropped = socket
+    generation += 1
+    handleClose(generation, code)
+    dropped?.close(NORMAL_CLOSE)
+  }
+
+  function stopWelcomeWait(): void {
+    if (welcomeTimer !== null) {
+      clearTimeout(welcomeTimer)
+      welcomeTimer = null
+    }
+  }
+
   function handleMessage(message: ServerMessage): void {
     switch (message.type) {
       case 'pong':
+        return
+      case 'closing':
+        dropSocket(message.data.code)
         return
       case 'ack':
         if (message.data.req_id !== undefined) {
@@ -189,6 +211,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
         return
       }
       case 'welcome':
+        stopWelcomeWait()
         ready = true
         attempt = 0
         options.onStatus('open')
@@ -205,6 +228,7 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
     }
     stopHeartbeat()
     stopProbe()
+    stopWelcomeWait()
     socket = null
     ready = false
     failPending()
@@ -246,6 +270,12 @@ export function createRoomConnection(options: RoomConnectionOptions): RoomConnec
         opened = true
         send({ type: 'auth', data: { token: options.token, protocol_version: PROTOCOL_VERSION } })
         heartbeat = setInterval(() => send({ type: 'ping' }), HEARTBEAT_INTERVAL_MS)
+        welcomeTimer = setTimeout(() => {
+          welcomeTimer = null
+          if (current === generation && !ready) {
+            dropSocket(ABNORMAL_CLOSE)
+          }
+        }, welcomeMs)
       },
       onMessage: (data) => {
         if (current !== generation || typeof data !== 'string') {

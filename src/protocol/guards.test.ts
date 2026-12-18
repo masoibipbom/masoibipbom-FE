@@ -14,6 +14,7 @@ describe('parseServerMessage', () => {
       JSON.stringify({ type: 'ack', data: { req_id: 'c-1' } }),
       JSON.stringify({ type: 'error', data: { code: 'not_host', message: 'x' } }),
       JSON.stringify({ type: 'pong' }),
+      JSON.stringify({ type: 'closing', data: { code: 4006, reason: 'left' } }),
     ]
     for (const text of texts) {
       expect(parseServerMessage(text)).not.toBeNull()
@@ -31,6 +32,7 @@ describe('parseServerMessage', () => {
       JSON.stringify({ type: 'state' }),
       JSON.stringify({ type: 'state', data: { version: '1', server_time: 'x' } }),
       JSON.stringify({ type: 'error', data: { code: 'not_host' } }),
+      JSON.stringify({ type: 'closing', data: { code: '4006', reason: 'left' } }),
       JSON.stringify({ data: {} }),
     ]
     for (const text of texts) {
