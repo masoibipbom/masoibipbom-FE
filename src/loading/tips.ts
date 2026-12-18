@@ -11,7 +11,7 @@ export const LOADING_TIPS: readonly string[] = [
   'Sói Đầu Đàn tính hai phiếu khi bầy Sói chọn người cắn.',
 ]
 
-export const SLIDE_MS = 5000
+export const SLIDE_MS = 2500
 export const SLIDE_FADE_MS = 800
 export const SLIDE_ZOOM = 1.08
 
@@ -34,6 +34,29 @@ export function cycled<T>(items: readonly T[], step: number): T | undefined {
   }
   const index = ((Math.trunc(step) % items.length) + items.length) % items.length
   return items[index]
+}
+
+export function shuffledOrder(length: number, random: () => number = Math.random): number[] {
+  const order = Array.from({ length }, (_, index) => index)
+  for (let index = order.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1))
+    const picked = order[other]
+    const current = order[index]
+    if (picked !== undefined && current !== undefined) {
+      order[index] = picked
+      order[other] = current
+    }
+  }
+  return order
+}
+
+export function inOrder<T>(
+  items: readonly T[],
+  order: readonly number[],
+  step: number,
+): T | undefined {
+  const index = cycled(order, step)
+  return index === undefined ? undefined : items[index]
 }
 
 export function useSlideStep(intervalMs: number = SLIDE_MS): number {

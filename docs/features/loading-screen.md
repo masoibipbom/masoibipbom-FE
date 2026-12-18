@@ -2,10 +2,10 @@
 
 Game có hai màn tải, cùng một khung chung [TipLoading.tsx](../../src/loading/TipLoading.tsx): thanh tiến độ bạc kiểu gothic và dòng trạng thái ở nửa dưới màn hình. Màn vào phòng đặt chúng trong bảng đen `night-panel.webp`; màn mở game không có bảng. Anh trai yêu cầu ngày 2026-12-18 và duyệt bố cục cùng ngày.
 
-| Màn       | Lúc hiện                                  | Nền                                        | Mẹo                | Nhạc                                                                                          |
-| --------- | ----------------------------------------- | ------------------------------------------ | ------------------ | --------------------------------------------------------------------------------------------- |
-| Mở game   | Sau khi chạm bìa, trước menu chính        | Nền đêm dùng chung (`NightBackdrop`)       | Không có           | `loading.mp3`                                                                                 |
-| Vào phòng | Khi mở trang phòng, tới lúc vào phòng chờ | 4 ảnh `loading-room-1..4.webp` phủ kín màn | Có, đổi mỗi 5 giây | `loading.mp3` (anh trai đổi từ `menu.mp3` ngày 2026-12-18), vào phòng chờ thì sang `room.mp3` |
+| Màn       | Lúc hiện                                  | Nền                                          | Mẹo                                     | Nhạc                                                                                          |
+| --------- | ----------------------------------------- | -------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Mở game   | Sau khi chạm bìa, trước menu chính        | Nền đêm dùng chung (`NightBackdrop`)         | Không có                                | `loading.mp3`                                                                                 |
+| Vào phòng | Khi mở trang phòng, tới lúc vào phòng chờ | 11 ảnh `loading-room-1..11.webp` phủ kín màn | Có, đổi mỗi 2,5 giây, thứ tự ngẫu nhiên | `loading.mp3` (anh trai đổi từ `menu.mp3` ngày 2026-12-18), vào phòng chờ thì sang `room.mp3` |
 
 Lúc đầu màn mở game cũng có mẹo và bảng đen; anh trai bỏ cả hai cùng ngày, chỉ giữ thanh tải và dòng trạng thái.
 
@@ -29,8 +29,8 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 - [RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx) gọi `roomPreload.start(roomAssets(), browserLoaders)` khi mở. Lời gọi này chỉ chạy một lần mỗi lần tải trang. Kết nối WebSocket vẫn chạy song song.
 - [LoadingScreen.tsx](../../src/screens/room/LoadingScreen.tsx) thay cho dòng "Đang vào phòng…" cũ và hiện khi asset chưa xong (chưa bấm Vào luôn) hoặc chưa nhận `state` đầu tiên.
-  - Bố cục (từ 2026-12-18): 4 ảnh `public/ui/loading-room-1..4.webp` phủ kín màn (`object-fit: cover`, canh mép trên), đổi mỗi 5 giây (anh trai đổi từ 4 giây ngày 2026-12-18; mẹo đổi cùng nhịp), mờ chéo 0,8 giây và phóng chậm, xem mục Chuyển ảnh bên dưới. Bảng đen ở nửa dưới có chữ "Mẹo", một câu mẹo, thanh tiến độ bạc (`role="progressbar"`) và dòng trạng thái. Bỏ trăng lưỡi liềm, tiêu đề "Làng đang lên đèn" và khung gỗ cũ (anh trai chọn). Nguồn ảnh: [room-loading-prompt.md](../room-loading-prompt.md).
-  - Mẹo đổi cùng lúc với ảnh, lấy từ cả bộ mẹo, bắt đầu ở một câu ngẫu nhiên.
+  - Bố cục (từ 2026-12-18): 11 ảnh `public/ui/loading-room-1..11.webp` phủ kín màn (`object-fit: cover`, canh mép trên), đổi mỗi 2,5 giây (`SLIDE_MS`; anh trai đổi từ 4 giây sang 5 giây rồi sang 2,5 giây cùng ngày 2026-12-18; mẹo đổi cùng nhịp), mờ chéo 0,8 giây và phóng chậm, xem mục Chuyển ảnh bên dưới. Bảng đen ở nửa dưới có chữ "Mẹo", một câu mẹo, thanh tiến độ bạc (`role="progressbar"`) và dòng trạng thái. Bỏ trăng lưỡi liềm, tiêu đề "Làng đang lên đèn" và khung gỗ cũ (anh trai chọn). Nguồn ảnh: [room-loading-prompt.md](../room-loading-prompt.md).
+  - **Thứ tự ngẫu nhiên** (anh trai yêu cầu ngày 2026-12-18): mỗi lần màn tải hiện, `TipLoading` xáo thứ tự các trang một lần (`shuffledOrder` trong [tips.ts](../../src/loading/tips.ts)) rồi đi lần lượt và quay vòng theo thứ tự đó (`inOrder`). Ảnh và mẹo ghép cặp dùng chung thứ tự nên vẫn đi cùng nhau; bộ cũ không ghép cặp thì ảnh và mẹo xáo riêng.
   - Dòng trạng thái: "Đang tải hình ảnh, âm thanh và video _x_/_y_". Khi asset đã xong mà chưa có `state`, dòng này đổi thành "Đang vào phòng _mã_…".
   - Sau `SKIP_AFTER_MS` (10 giây), nếu asset chưa xong, hiện câu "Mạng chậm? Vào trước, phần còn lại tải tiếp ở nền." cùng nút **Vào luôn**.
   - Tải xong và có `state` thì phòng chờ hiện bên dưới, màn tải mờ dần trong 0,6 giây để lộ làng. `RoomScreen` giữ màn tải ở cùng một chỗ trong cây React suốt lúc này, nên ảnh và mẹo không nhảy về đầu khi bắt đầu mờ. Nếu `state` mất rồi có lại (kết nối lại từ đầu), màn tải hiện lại.
@@ -72,7 +72,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 ## Chuyển ảnh
 
 - Ảnh đang hiện có `data-state="current"`, ảnh vừa bị thay có `data-state="previous"` (`slideState` trong [tips.ts](../../src/loading/tips.ts)). Ảnh mới hiện dần, ảnh cũ mờ đi trong `SLIDE_FADE_MS` = 0,8 giây.
-- Phóng chậm (anh trai chọn ngày 2026-12-18): mỗi ảnh phóng đều từ 100% tới `SLIDE_ZOOM` = 108% trong `SLIDE_MS + SLIDE_FADE_MS` = 5,8 giây, tâm phóng ở 50% ngang, 30% dọc để giữ phần hình ở nửa trên. Ảnh cũ giữ nguyên hoạt ảnh khi chuyển từ `current` sang `previous` nên vẫn phóng tiếp trong lúc mờ đi, không bật về 100%. Ảnh đầu hiện ngay khi mở màn, không mờ vào.
+- Phóng chậm (anh trai chọn ngày 2026-12-18): mỗi ảnh phóng đều từ 100% tới `SLIDE_ZOOM` = 108% trong `SLIDE_MS + SLIDE_FADE_MS` = 3,3 giây (5,8 giây trước khi đổi sang 2,5 giây mỗi trang), tâm phóng ở 50% ngang, 30% dọc để giữ phần hình ở nửa trên. Ảnh cũ giữ nguyên hoạt ảnh khi chuyển từ `current` sang `previous` nên vẫn phóng tiếp trong lúc mờ đi, không bật về 100%. Ảnh đầu hiện ngay khi mở màn, không mờ vào.
 - Ba giá trị trên được truyền xuống CSS qua biến `--slide-fade`, `--slide-zoom`, `--slide-scale` (khai báo kiểu trong `src/css-vars.d.ts`). Chỉ đổi `opacity` và `transform` nên trình duyệt chạy trên GPU, không vẽ lại.
 - Lịch sử: ngày 2026-12-18 đã thử hiệu ứng nét cọ mực vẽ ảnh bằng canvas (anh trai yêu cầu, có cả bản chỉnh lại chậm hơn, nét to cong và vệt mực đen). Anh trai thấy giật khung hình trên trình duyệt máy tính; đo được khung chậm tới 10–23 ms ở tỉ lệ điểm ảnh 2. Anh trai quyết định bỏ hẳn, quay về mờ chéo và thêm phóng chậm. Mã cũ còn trong commit `a8c1bf1`.
 
@@ -81,7 +81,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 Chỉ màn vào phòng dùng. Mọi câu Claude soạn theo `../masoibipbom-BE/docs/game-rules.md`; sửa luật ở BE thì phải xem lại các câu này.
 
 - **Bộ ghép theo ảnh** ([room-slides.ts](../../src/loading/room-slides.ts) `ROOM_SLIDES`): 11 cặp ảnh–mẹo, mẹo viết hoa mỹ. Anh trai yêu cầu và duyệt ngày 2026-12-18: mỗi ảnh đi với đúng một mẹo, ảnh 1 là Thợ săn người, anh trai sẽ tạo thêm ảnh cho đủ các mẹo. Thứ tự: Thợ săn người, Sói cắn Sói, Phù thủy, Cặp đôi, màn hình trong đêm, Bảo vệ, Tiên tri, Gã hề, hòa phiếu, bình minh, Sói Đầu Đàn. Ảnh của cặp `id` là `public/ui/room-slide-<id>.webp`; prompt ở [room-loading-prompt.md](../room-loading-prompt.md).
-- **Bật dần theo ảnh** (anh trai chọn): mỗi cặp có cờ `ready`, có ảnh thì Claude nén WebP và bật cờ. `roomDeck()` chỉ lấy các cặp đã bật, giữ thứ tự, ảnh và mẹo đổi cùng nhịp, luôn bắt đầu từ cặp đầu.
+- **Bật dần theo ảnh** (anh trai chọn): mỗi cặp có cờ `ready`, có ảnh thì Claude nén WebP và bật cờ. `roomDeck()` chỉ lấy các cặp đã bật, theo thứ tự khai báo; `TipLoading` xáo thứ tự đó lúc hiện (xem _Thứ tự ngẫu nhiên_ ở trên), ảnh và mẹo đổi cùng nhịp.
 - **Bộ cũ khi chưa có ảnh mới** (tới ngày 2026-12-18 chưa cặp nào bật): `roomDeck()` trả 4 ảnh `loading-room-1..4.webp` và `LOADING_TIPS` trong [tips.ts](../../src/loading/tips.ts) (8 câu anh trai duyệt ngày 2026-12-18), mẹo bắt đầu ngẫu nhiên và xoay vòng riêng với ảnh như trước. Khi đã bật cặp đầu tiên thì không dùng bộ cũ nữa; bỏ hẳn bộ cũ cần anh trai đồng ý.
 
 ## Message WebSocket
@@ -102,7 +102,7 @@ Không dùng message mới. Kết nối phòng vẫn theo [room-connection.md](r
   - Tạo phòng mới: màn tải chạy từ 0/54 tới 54/54 trong khoảng 1,2 giây rồi vào phòng chờ. 12 video ẩn đều đạt `readyState` 4.
   - Giả lập mạng chậm bằng cách chặn sự kiện `canplaythrough`: thanh tiến độ dừng ở 42/54; sau 10 giây hiện câu gợi ý và nút Vào luôn; bấm nút thì vào phòng chờ ngay.
   - Không có lỗi console mới.
-- `src/loading/room-slides.test.ts`: 11 cặp, id và mẹo không trùng, cặp đầu là Thợ săn người; chưa cặp nào bật thì dùng bộ cũ, có cặp bật thì chỉ lấy các cặp đó theo thứ tự, ảnh và mẹo cùng vị trí. `src/loading/tips.test.ts`: 8 mẹo không rỗng, không trùng; đổi mỗi 5 giây, mờ chéo 0,8 giây, phóng tới 108%; `slideState` đánh dấu ảnh đang hiện và ảnh đang mờ đi; `cycled` quay vòng. `src/cover/start-flow.test.ts`: thứ tự bìa → màn tải → menu, lớp nào hiện ở bước nào, bỏ qua tín hiệu đến sai lúc. `assets.test.ts` thêm `startAssets` và `ROOM_LOADING_IMAGES`.
+- `src/loading/room-slides.test.ts`: 11 cặp, id và mẹo không trùng, cặp đầu là Thợ săn người; chưa cặp nào bật thì dùng bộ cũ, có cặp bật thì chỉ lấy các cặp đó theo thứ tự, ảnh và mẹo cùng vị trí. `src/loading/tips.test.ts`: 8 mẹo không rỗng, không trùng; đổi mỗi 2,5 giây, mờ chéo 0,8 giây, phóng tới 108%; `slideState` đánh dấu ảnh đang hiện và ảnh đang mờ đi; `cycled` quay vòng; `shuffledOrder` là hoán vị đủ mọi trang; `inOrder` đi theo thứ tự đã xáo. `src/cover/start-flow.test.ts`: thứ tự bìa → màn tải → menu, lớp nào hiện ở bước nào, bỏ qua tín hiệu đến sai lúc. `assets.test.ts` thêm `startAssets` và `ROOM_LOADING_IMAGES`.
 - Trình duyệt trong app Claude, ngày 2026-12-18, khổ 390×844, BE và dev server chạy trên máy:
   - Chuyển ảnh (ngày 2026-12-18, dev server, 390×844): vào phòng thì ảnh đầu đang phóng (1,039 sau khoảng 2,8 giây, hoạt ảnh 5,8 giây). Gắn riêng `TipLoading` lên trang để xem lần đổi ảnh: ở 5,3 giây ảnh 1 độ mờ 0,92, phóng 1,073 và ảnh 2 độ mờ 0,08, phóng 1,002; ở 5,7 giây là 0,19/1,078 và 0,81/1,008; ở 6,1 giây ảnh 1 ẩn hẳn ở 1,080, ảnh 2 hiện hẳn. Khung trình duyệt của Claude bị ẩn nên không đánh giá được độ mượt bằng mắt.
   - Mẹo theo ảnh (ngày 2026-12-18, dev server): chưa bật cặp nào thì `TipLoading` hiện `loading-room-1.webp` với một mẹo cũ. Gắn riêng `TipLoading` với 3 cặp đầu bật thử: ảnh và mẹo lần lượt là Thợ săn người, Sói, Phù thủy, đổi sau mỗi 5 giây (ảnh chưa có nên chỉ kiểm tra thuộc tính `src` và chữ, không xem hình).
