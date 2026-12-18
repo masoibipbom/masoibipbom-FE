@@ -68,6 +68,7 @@ function RoleDetailOverlay({ role, notice, closing, onClose, onExited }: RoleDet
           variant="secondary"
           size="sm"
           className={styles.close}
+          data-icon
           aria-label="Đóng"
           title="Đóng"
           onClick={onClose}

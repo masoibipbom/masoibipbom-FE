@@ -15,36 +15,6 @@
   stroke-linejoin: round;
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 25;
-  display: grid;
-  place-items: center;
-  padding: calc(env(safe-area-inset-top) + 0.75rem) calc(env(safe-area-inset-right) + 0.75rem)
-    calc(env(safe-area-inset-bottom) + 0.75rem) calc(env(safe-area-inset-left) + 0.75rem);
-  background: color-mix(in srgb, var(--color-night) 82%, transparent);
-}
-
-.overlay[data-closing='true'] {
-  pointer-events: none;
-}
-
-.panel {
-  composes: panel from '../components/Screen.module.css';
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  max-width: 22rem;
-  max-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.overlay .panel::before {
-  inset: 0;
-}
-
 .group {
   display: flex;
   flex-direction: column;
@@ -277,4 +247,126 @@
 .current {
   color: var(--color-sunrise);
   font-weight: 700;
+}
+
+:global(html[data-backdrop='night']) .group {
+  --silver: color-mix(in srgb, var(--color-moonlight) 82%, var(--color-mist));
+  --silver-dim: color-mix(in srgb, var(--color-mist) 45%, var(--color-void));
+  --groove: color-mix(in srgb, var(--color-stone-dark) 35%, var(--color-void));
+}
+
+:global(html[data-backdrop='night']) .value,
+:global(html[data-backdrop='night']) .current {
+  color: var(--silver);
+}
+
+:global(html[data-backdrop='night']) .range {
+  height: 2rem;
+}
+
+:global(html[data-backdrop='night']) .range::-webkit-slider-runnable-track {
+  height: 0.35rem;
+  border: 1px solid var(--silver-dim);
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    var(--silver-dim),
+    var(--silver) var(--fill),
+    var(--groove) var(--fill) 100%
+  );
+  box-shadow: inset 0 1px 2px var(--color-void);
+}
+
+:global(html[data-backdrop='night']) .range::-moz-range-track {
+  height: 0.35rem;
+  border: 1px solid var(--silver-dim);
+  border-radius: 0;
+  background: linear-gradient(
+    90deg,
+    var(--silver-dim),
+    var(--silver) var(--fill),
+    var(--groove) var(--fill) 100%
+  );
+}
+
+:global(html[data-backdrop='night']) .range::-webkit-slider-thumb {
+  width: 1rem;
+  height: 1rem;
+  margin-top: calc(0.175rem - 0.5rem - 1px);
+  border: 1px solid var(--silver);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--silver), var(--silver)) center / 0.3rem 0.3rem no-repeat,
+    linear-gradient(135deg, var(--color-stone-dark), var(--color-void));
+  box-shadow:
+    0 0 0 2px var(--color-void),
+    0 0 8px color-mix(in srgb, var(--color-moonlight) 35%, transparent);
+  transform: rotate(45deg);
+}
+
+:global(html[data-backdrop='night']) .range::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--silver);
+  border-radius: 0;
+  background:
+    linear-gradient(var(--silver), var(--silver)) center / 0.3rem 0.3rem no-repeat,
+    linear-gradient(135deg, var(--color-stone-dark), var(--color-void));
+  transform: rotate(45deg);
+}
+
+:global(html[data-backdrop='night']) .range:focus-visible,
+:global(html[data-backdrop='night']) .stepped:has(.stepRange:focus-visible) {
+  outline: 1px solid color-mix(in srgb, var(--color-moonlight) 45%, transparent);
+  outline-offset: 3px;
+}
+
+:global(html[data-backdrop='night']) .graphics {
+  --rail-empty: var(--groove);
+}
+
+:global(html[data-backdrop='night']) .stepped {
+  border-radius: 0;
+}
+
+:global(html[data-backdrop='night']) .rail::before,
+:global(html[data-backdrop='night']) .railFill {
+  height: 0.35rem;
+  border: 1px solid var(--silver-dim);
+  border-radius: 0;
+}
+
+:global(html[data-backdrop='night']) .rail::before {
+  box-shadow: inset 0 1px 2px var(--color-void);
+}
+
+:global(html[data-backdrop='night']) .railFill {
+  background: linear-gradient(90deg, var(--silver-dim), var(--silver));
+}
+
+:global(html[data-backdrop='night']) .node {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1px solid var(--silver-dim);
+  border-radius: 0;
+  background: var(--color-void);
+  box-shadow: 0 0 0 2px var(--color-void);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+:global(html[data-backdrop='night']) .nodePassed {
+  border-color: var(--silver);
+  background: var(--silver-dim);
+}
+
+:global(html[data-backdrop='night']) .nodeCurrent {
+  width: 1rem;
+  height: 1rem;
+  border-color: var(--silver);
+  background:
+    linear-gradient(var(--silver), var(--silver)) center / 0.3rem 0.3rem no-repeat,
+    linear-gradient(135deg, var(--color-stone-dark), var(--color-void));
+  box-shadow:
+    0 0 0 2px var(--color-void),
+    0 0 8px color-mix(in srgb, var(--color-moonlight) 35%, transparent);
 }

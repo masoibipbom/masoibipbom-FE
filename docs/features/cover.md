@@ -2,37 +2,40 @@
 
 Anh trai yêu cầu và duyệt plan ngày 2026-12-15.
 
-## Ảnh bìa
+## Màn intro
 
-Tên game nằm ở nửa dưới, ngay trên dòng "Chạm để vào làng", để không che mặt Sói trong ảnh (đổi ngày 2026-12-16; trước đó ở trên cùng). Dùng `GameTitle`, xem [stone-ui.md](stone-ui.md#tên-game).
+Từ ngày 2026-12-18, bìa là **màn intro nền đen có hạt bay**. Anh trai muốn không khí giống màn tiêu đề của _Clair Obscur: Expedition 33_, nhưng chỉ mượn không khí, không chép logo hay hình của game đó. Các lựa chọn anh trai đã chốt:
 
-Bìa kín màn hiện khi mở game: ảnh `public/cover.webp`, tên game (ảnh riêng) và dòng "Chạm để vào làng". Cả hai đều không nằm trong ảnh bìa.
+- **Nền và hạt bay:** bìa trong suốt, nằm trên nền đêm dùng chung (`NightBackdrop`: nền đen, khói, hạt đỏ bên trái và trắng bên phải). Nền này cũng là nền của menu chính, màn nhập tên và thư viện vai trò, xem [main-menu.md](main-menu.md#nền-đêm-dùng-chung).
+- **Hiện dần từ màn đen:** khói và hạt hiện trước. Tên game hiện dần kèm bớt nhòe từ giây 0,7 tới 2,5. Dòng "Chạm để vào làng" màu vàng `--color-sunrise` (anh trai chọn ngày 2026-12-18, trước là trắng trăng) có quầng hổ phách mờ, hiện lúc 2,3 giây rồi nhấp nháy. Chạm sớm vẫn vào được ngay vì nút phủ cả màn từ đầu.
+- **Tên game:** logo chữ vàng cổ `public/intro-title.webp`, anh trai tạo theo [intro-logo-prompt.md](../intro-logo-prompt.md). Bìa và menu chính dùng chung khung `TitleStage` nên logo nằm đúng một chỗ ở cả hai màn. Dòng "Chạm để vào làng" nằm ở vùng menu sẽ hiện ra.
+- **Chạm để hiện menu tại chỗ** (anh trai chốt ngày 2026-12-18): chạm thì bìa mờ đi trong 0,6 giây, menu chính gắn ngay phía dưới với cùng nền và cùng logo, các mục menu hiện dần. Logo và hạt bay không nhảy, nên trông như menu hiện ra trên cùng một màn. Vào bằng QR (`/join/:code`) thì sau bìa là màn nhập tên.
 
-`public/cover.webp` là **WebP động lặp vô hạn** (720×1280, 43 khung, 12,5 khung/giây, 2,9 MB), làm từ video 4 giây anh trai tạo. Đang chạy thử, anh trai chưa chốt bìa động hay bìa tĩnh. Nguồn ảnh, bản tĩnh và prompt: [cover-prompt.md](../cover-prompt.md).
+### Logo intro
 
-- Dùng thẻ `<img>` nên lặp và tự chạy mà không cần mã phát video. Không có tiếng.
-- Hai dải tối ở trên và dưới (`.cover::after`) giữ cho tên game và dòng chữ đọc được trên ảnh sáng.
-- Khi ảnh thiếu hoặc lỗi, bìa hiện nền đêm và `logo.png`, vẫn chạm vào được. Ảnh đang tải thì hiện nền đêm và chữ.
+- **File:** `public/intro-title.webp`, 900×736, 180 KB, có kênh trong suốt. Bản gốc là `scripts/logo/intro-title.png` (1254×1254, nền đen, 790 KB), không đưa vào bản build. Tên gốc gõ thừa chữ "l" (`intro-titlle.png`), đổi lại ngày 2026-12-18 theo ý anh trai.
+- **Cách chuyển:** ảnh gốc là chữ vàng trên nền đen thuần, không có kênh trong suốt. Claude tách nền bằng cách lấy độ trong suốt bằng kênh màu sáng nhất của từng điểm rồi chia ngược màu cho độ trong suốt đó, nên ảnh đặt trên nền đen trông y như bản gốc mà không lộ khung vuông. Điểm có kênh sáng nhất dưới 14/255 bị xóa hẳn để bỏ nhiễu. Sau đó cắt sát (chừa 1,5% mỗi bên), thu nhỏ còn rộng 900 px rồi nén WebP chất lượng 0,86 bằng canvas của Chrome headless. Script nằm ngoài repo; đổi ảnh thì làm lại các bước này.
+- Không dùng `mix-blend-mode: screen` để giấu nền đen: tên game có hiệu ứng `filter` lúc hiện dần, `filter` tạo nhóm hòa màu riêng nên nền đen vẫn lộ ra.
+- Không có tia lấp lánh như huy hiệu. Ảnh lỗi thì hiện chữ `alt` "Ma Sói Bịp Bợm".
+
+Ảnh động `public/cover.webp` không còn được dùng. File vẫn nằm trong repo chờ anh trai quyết định giữ hay xóa; nguồn và prompt của ảnh ở [cover-prompt.md](../cover-prompt.md).
 
 ### Khi nào hiện
 
-`shouldShowCover(pathname, storage)` trong [cover.ts](../../src/cover/cover.ts):
+`shouldShowCover(pathname)` trong [cover.ts](../../src/cover/cover.ts):
 
-- Một lần cho mỗi lần mở game, kể cả vào bằng QR (`/join/:code`). Sau khi chạm, cờ `masoibipbom:cover-seen` được ghi vào `sessionStorage`, nên tải lại trang trong cùng tab thì không hiện nữa; mở tab mới thì hiện lại.
+- **Mỗi lần tải trang** (anh trai chốt ngày 2026-12-18): mở game, tải lại trang hay vào bằng QR (`/join/:code`) đều hiện. Trước đó intro chỉ hiện một lần mỗi tab nhờ cờ `masoibipbom:cover-seen` trong `sessionStorage`; cờ này đã bỏ. Chuyển trang trong app (ví dụ từ Thư viện vai trò quay về menu) không tải lại trang nên không hiện intro.
 - Mở thẳng `/room/:code` thì không hiện, để người đang chơi không mất giờ của pha.
-- `sessionStorage` bị chặn thì vẫn hiện và vẫn vào được, nhưng tải lại trang sẽ hiện lại.
 
 ### Luồng
 
-1. `App.tsx` (`Game`) giữ trạng thái `open` → `closing` → `gone`. Khi còn `open` thì chưa gắn route nào, nên màn nhập tên chưa tra phòng và bàn phím không nhảy vào ô nhập phía sau. Cảnh làng 3D vẫn tải phía sau.
-2. Chạm bất kỳ đâu trên bìa: ghi cờ đã xem, **bật tiếng**, thử khóa màn hình dọc, rồi gắn route.
+1. `App.tsx` (`Game`) giữ trạng thái `open` → `closing` → `gone`. Khi còn `open` thì chưa gắn route nào, nên màn nhập tên chưa tra phòng và bàn phím không nhảy vào ô nhập phía sau. Từ ngày 2026-12-18 cảnh làng 3D không tải lúc này nữa, chỉ tải khi vào `/room/`.
+2. Chạm bất kỳ đâu trên bìa: **bật tiếng**, thử khóa màn hình dọc, rồi gắn route.
 3. [CoverScreen.tsx](../../src/cover/CoverScreen.tsx) mờ dần bằng CSS transition trong 0,6 giây (`COVER_FADE_MS`) rồi gỡ theo `setTimeout`. Không dùng GSAP ở đây: GSAP chỉ tính tối đa 33ms mỗi khung khi máy giật, nên bìa từng mờ hơn 10 giây trong trình duyệt vẽ chậm. Lúc đang mờ thì không nhận chạm.
 
-Trước đây tiếng mặc định tắt. Giờ cú chạm bìa bật tiếng luôn vì trình duyệt chỉ cho phát tiếng sau thao tác của người dùng; ai không muốn thì bấm nút loa. Không qua bìa (tải lại trang, mở thẳng phòng) thì tiếng vẫn tắt như cũ.
+Trước đây tiếng mặc định tắt. Giờ cú chạm bìa bật tiếng luôn vì trình duyệt chỉ cho phát tiếng sau thao tác của người dùng; ai không muốn thì bấm nút loa. Không qua bìa (mở thẳng phòng hoặc tải lại trang trong phòng) thì tiếng vẫn tắt như cũ.
 
-`index.html` có `<link rel="preload">` cho ảnh bìa. Thẻ này chạy ở mọi đường dẫn, nên mở thẳng phòng cũng tải ảnh bìa một lần dù không hiện.
-
-Màn hình rộng hơn tỉ lệ 3:4 thì ảnh hiện trọn (`contain`) trên nền đêm; điện thoại dọc thì phủ kín (`cover`).
+`index.html` có `<link rel="preload">` cho `intro-title.webp` (trước đây là `cover.webp`) để tên game có sẵn khi bắt đầu hiện dần. Thẻ này chạy ở mọi đường dẫn, nên mở thẳng phòng vẫn tải thừa 180 KB, thay vì 2,9 MB như trước.
 
 ## Chặn màn hình ngang
 
@@ -49,6 +52,8 @@ Không dùng message WebSocket nào.
 ## Kiểm thử
 
 - `src/cover/cover.test.ts`: hiện lần đầu, thôi sau khi chạm, bỏ qua `/room/`, `sessionStorage` bị chặn.
+- `src/backdrop/embers.test.ts`: số hạt theo diện tích, hạt đỏ bên trái và trắng bên phải, hạt mới sinh dưới mép, bước thời gian có trần, mờ dần ở mép trên, đổi cỡ màn giữ hạt cũ.
 - `src/app/orientation.test.ts`: chỉ chặn điện thoại nằm ngang; khóa được, bị từ chối, không có `lock`.
 - Đã xem trong trình duyệt ngày 2026-12-15 ở khổ 390×844 và 740×360 giả lập điện thoại: bìa không ảnh, bìa động, bìa tĩnh, chạm vào từ `/join/:code` và `/`, tải lại không hiện lại, xoay ngang rồi xoay dọc.
-- **Chưa thử trên iPhone và Android thật:** bìa động có lặp mượt không, xoay máy, phát nhạc sau khi chạm bìa, khóa hướng trên Android.
+- Đã xem màn intro trong trình duyệt trên máy tính ngày 2026-12-18 ở khổ 390×844: hiện dần từ màn đen, hạt hai màu bay, logo intro không lộ khung nền, chạm vào trang chủ (trang chủ vẫn là huy hiệu), console không có lỗi. Chưa xem lại khổ nằm ngang và chế độ giảm chuyển động.
+- **Chưa thử trên iPhone và Android thật:** canvas hạt bay có mượt không, hiệu ứng nhòe khi tên game hiện ra có giật không, xoay máy, phát nhạc sau khi chạm bìa, khóa hướng trên Android.

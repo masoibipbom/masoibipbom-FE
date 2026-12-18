@@ -177,6 +177,7 @@
   );
   color: var(--color-mist);
   font-family: var(--font-name);
+  text-transform: uppercase;
   font-size: clamp(0.85rem, 3.8vw, 1rem);
   font-weight: 700;
   line-height: 1.05;
@@ -288,6 +289,7 @@
 .wideName {
   color: var(--color-sunrise);
   font-family: var(--font-name);
+  text-transform: uppercase;
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.1;

@@ -8,20 +8,20 @@ Cho từng người chơi chỉnh âm lượng và chất lượng đồ họa t
 
 ## Quyết định của anh trai (2026-12-17)
 
-| Điểm              | Chốt                                                                      |
-| ----------------- | ------------------------------------------------------------------------- |
-| Chỗ đặt           | Nút bánh răng cạnh nút loa ở mọi màn có nút loa, trừ góc lớp phủ cutscene |
-| Nút loa           | Giữ riêng bên ngoài để tắt tiếng nhanh                                    |
-| Chất lượng đồ họa | Mặc định Cao, chỉ đổi khi người chơi chọn (không tự hạ theo FPS)          |
-| Mức đồ họa        | Thanh kéo 4 nấc: Rất thấp, Thấp, Vừa, Cao (trước đó là hai nút Cao/Thấp)  |
-| Chú thích         | Bỏ hết các dòng chữ giải thích dưới thanh trượt (anh trai yêu cầu)        |
-| Âm lượng          | Thanh trượt 0–100%, bước 5%; tiếng cutscene đi theo thanh Nhạc            |
-| Kiểu bảng         | Lớp phủ giữa màn hình như bảng Chọn vai                                   |
-| Bóng tĩnh         | Không làm, vì mặt trời di chuyển theo chu kỳ ngày và nhân vật cử động     |
+| Điểm              | Chốt                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| Chỗ đặt           | Nút bánh răng cạnh nút loa ở mọi màn có nút loa, trừ góc lớp phủ cutscene và menu chính (menu có mục Cài đặt) |
+| Nút loa           | Giữ riêng bên ngoài để tắt tiếng nhanh                                                                        |
+| Chất lượng đồ họa | Mặc định Cao, chỉ đổi khi người chơi chọn (không tự hạ theo FPS)                                              |
+| Mức đồ họa        | Thanh kéo 4 nấc: Rất thấp, Thấp, Vừa, Cao (trước đó là hai nút Cao/Thấp)                                      |
+| Chú thích         | Bỏ hết các dòng chữ giải thích dưới thanh trượt (anh trai yêu cầu)                                            |
+| Âm lượng          | Thanh trượt 0–100%, bước 5%; tiếng cutscene đi theo thanh Nhạc                                                |
+| Kiểu bảng         | Lớp phủ giữa màn hình như bảng Chọn vai                                                                       |
+| Bóng tĩnh         | Không làm, vì mặt trời di chuyển theo chu kỳ ngày và nhân vật cử động                                         |
 
 ## Màn hình
 
-- **Nút** ([SettingsButton.tsx](../../src/app/SettingsButton.tsx)): icon bánh răng, `aria-label` "Cài đặt". Nằm ngay sau nút loa ở màn hình chính, màn nhập tên (`CornerSoundToggle`), thư viện vai và cuốn phim sự thật. Ở phòng chờ và màn trong ván, từ 2026-12-17 nút nằm ở cột nút bên phải cảnh làng, ngay dưới nút Thư viện vai và trên nút Về góc nhìn gốc (anh trai yêu cầu chuyển xuống từ thanh mã phòng); bảng dưới mở rộng thì nút ẩn cùng cột.
+- **Nút** ([SettingsButton.tsx](../../src/app/SettingsButton.tsx)): icon bánh răng, `aria-label` "Cài đặt". Từ ngày 2026-12-18 menu chính mở lớp phủ bằng mục **Cài đặt** (`SettingsDialog`), không còn nút bánh răng ở góc. Nút nằm ngay sau nút loa ở màn nhập tên (`CornerSoundToggle`), thư viện vai và cuốn phim sự thật. Ở phòng chờ và màn trong ván, từ 2026-12-17 nút nằm ở cột nút bên phải cảnh làng, ngay dưới nút Thư viện vai và trên nút Về góc nhìn gốc (anh trai yêu cầu chuyển xuống từ thanh mã phòng); bảng dưới mở rộng thì nút ẩn cùng cột.
 - **Bảng cài đặt**: lớp phủ `z-index` 25, khung gỗ viền sắt. Đóng bằng nút Xong, chạm ra ngoài hoặc Escape. Đổi gì cũng áp dụng và lưu ngay.
   - **Âm lượng**: hai thanh trượt, Nhạc (nhạc nền và tiếng cutscene) và Hiệu ứng (tiếng bấm, âm báo chat). Ở 0% thì chữ hiện "Tắt". Thả tay khỏi thanh Hiệu ứng thì phát thử một tiếng bấm.
   - **Đồ họa**: thanh kéo 4 nấc vẽ theo hình anh trai phác ngày 2026-12-17: rãnh dày viền tối chạy từ tâm nấc đầu tới tâm nấc cuối (anh trai yêu cầu bỏ đoạn nhô ra hai đầu), mỗi nấc là một vòng tròn lớn. Phần rãnh tới nấc đang chọn và các nấc đã qua tô `amber`; nấc đang chọn to hơn, tô chuyển `sunrise` sang `amber`; nấc phía sau là vòng rỗng viền `mist`. Dưới mỗi nấc có tên nấc, tên nấc đang chọn tô `sunrise` và hiện bên phải nhãn "Chất lượng". Phần nhìn thấy chỉ để trang trí (`aria-hidden`); bên trên là một `input type="range"` 0–3 bước 1 trong suốt (`opacity: 0`), con trượt rộng bằng `2 × --node-pad` để vị trí chạm khớp tâm từng nấc, nên chạm, kéo, phím mũi tên và trình đọc màn hình (`aria-valuetext` là tên nấc) dùng hành vi gốc. Khi focus bằng bàn phím, cả thanh có viền `amber` (`:has(:focus-visible)`).
@@ -68,4 +68,4 @@ Từ Cao tới Thấp, tone mapping ACES, chỉnh màu (`GradeEffect`) và vigne
 
 - Không tự hạ đồ họa khi máy giật; người chơi phải tự kéo xuống.
 - Âm lượng tiếng cutscene không tách riêng khỏi nhạc nền.
-- Safari iOS có thể vẽ thanh trượt khác Chromium; chưa xem trên iPhone.
+- Safari iOS có thể vẽ thanh trượt khác Chromium; chưa xem trên iPhone. Ngoài phòng, thanh trượt dùng kiểu gothic bạc với nút kéo hình thoi, xem [main-menu.md](main-menu.md#khung-bảng-ngoài-phòng); trong phòng vẫn màu hổ phách.

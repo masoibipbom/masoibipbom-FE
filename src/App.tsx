@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router'
+import { NightBackdrop } from './backdrop/NightBackdrop'
 import { Panel, Screen } from './components/Screen'
 import { HistoryGuard } from './app/HistoryGuard'
 import { tryLockPortrait } from './app/orientation'
@@ -8,7 +9,7 @@ import { RotateNotice } from './app/RotateNotice'
 import { AudioProvider } from './audio/AudioProvider'
 import { useSound } from './audio/sound-context'
 import { endpoints } from './config'
-import { markCoverSeen, shouldShowCover, tabStorage } from './cover/cover'
+import { shouldShowCover } from './cover/cover'
 import { CoverScreen } from './cover/CoverScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { JoinScreen } from './screens/JoinScreen'
@@ -24,12 +25,11 @@ type CoverStage = 'open' | 'closing' | 'gone'
 function Game() {
   const { setSound } = useSound()
   const [cover, setCover] = useState<CoverStage>(() =>
-    shouldShowCover(window.location.pathname, tabStorage()) ? 'open' : 'gone',
+    shouldShowCover(window.location.pathname) ? 'open' : 'gone',
   )
   const coverExited = useCallback(() => setCover('gone'), [])
 
   function enter() {
-    markCoverSeen(tabStorage())
     setSound(true)
     void tryLockPortrait(screen.orientation ?? null)
     setCover('closing')
@@ -57,13 +57,23 @@ function Game() {
   )
 }
 
+function Backdrop() {
+  const inRoom = useLocation().pathname.startsWith('/room/')
+  if (!inRoom) {
+    return <NightBackdrop />
+  }
+  return (
+    <Suspense fallback={null}>
+      <VillageScene />
+    </Suspense>
+  )
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <HistoryGuard />
-      <Suspense fallback={null}>
-        <VillageScene />
-      </Suspense>
+      <Backdrop />
       {endpoints ? (
         <AudioProvider>
           <Game />

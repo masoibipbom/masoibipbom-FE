@@ -16,7 +16,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
   - Dòng trạng thái: "Đang tải hình ảnh, âm thanh và video _x_/_y_". Khi asset đã xong mà chưa có `state`, dòng này đổi thành "Đang vào phòng _mã_…".
   - Sau `SKIP_AFTER_MS` (10 giây), nếu asset chưa xong, hiện câu "Mạng chậm? Vào trước, phần còn lại tải tiếp ở nền." cùng nút **Vào luôn**.
   - Bật giảm chuyển động thì trăng không nhấp nháy và thanh tiến độ không chạy mượt.
-- Cảnh làng 3D nền nằm ở `App.tsx` nên vẫn hiện phía sau màn tải. Trong lúc màn tải hiện, camera ở góc toàn cảnh xoay chậm quanh làng và ánh sáng chạy chu kỳ sáng, chiều, tối, khuya; tải xong hoặc bấm Vào luôn thì camera lướt về góc thường trong 2,5 giây. Chi tiết: [village-scene.md](village-scene.md#camera).
+- Cảnh làng 3D gắn khi đường dẫn là `/room/` (từ ngày 2026-12-18, trước đó gắn sẵn từ trang chủ), nên mở trang phòng mới bắt đầu tải chunk three.js; lúc chunk chưa về thì sau màn tải là nền trống. Cảnh hiện phía sau màn tải. Trong lúc màn tải hiện, camera ở góc toàn cảnh xoay chậm quanh làng và ánh sáng chạy chu kỳ sáng, chiều, tối, khuya; tải xong hoặc bấm Vào luôn thì camera lướt về góc thường trong 2,5 giây. Chi tiết: [village-scene.md](village-scene.md#camera).
 
 ## Danh sách asset
 

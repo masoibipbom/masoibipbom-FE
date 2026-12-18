@@ -1,0 +1,31 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 13dvh) calc(env(safe-area-inset-right) + 1rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem) calc(env(safe-area-inset-left) + 1rem);
+}
+
+.title {
+  flex: none;
+  width: min(84vw, 24rem, 40dvh);
+  margin: 0;
+  pointer-events: none;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.below {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: 3dvh;
+}

@@ -25,25 +25,27 @@
 │   ├── apple-touch-icon.png # icon "Thêm vào Màn hình chính" trên iPhone, 180×180, huy hiệu trên nền xanh đêm
 │   ├── fonts/             # 4 font OFL tự host, mỗi font một thư mục, xem features/stone-ui.md#font-chữ
 │   ├── game-title.webp    # tên game dạng huy hiệu, từ scripts/logo/game-title.png
-│   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md
+│   ├── intro-title.webp   # logo chữ vàng của màn intro, nền trong suốt, từ scripts/logo/intro-title.png
+│   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md; ảnh giao diện ngoài phòng nén từ scripts/ui/ cùng tên: night-backdrop.webp (nền đêm), menu-button.webp (nút chữ), icon-button.webp (nút icon), night-panel.webp (bảng dọc), room-panel.webp (bảng ngang Tạo/Vào phòng), xem features/main-menu.md
 │   ├── cutscenes/         # 14 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
 │   ├── mascot/            # ảnh sói: lost.webp, error.webp (màn báo lỗi), rotate.webp (nhắc cầm dọc máy), xem mascot-prompt.md
-│   ├── cover.webp         # ảnh bìa động khi mở game, xem features/cover.md và cover-prompt.md
+│   ├── cover.webp         # ảnh bìa động cũ, không còn dùng từ 2026-12-18, chờ anh trai quyết định, xem features/cover.md
 │   ├── cards/             # ảnh thẻ vai anh trai tạo: back.webp + 9 vai, WebP 1024×1536, xem card-art-prompt.md
 │   └── models/            # model GLB CC0 của Kenney, xem features/village-scene.md
 │       ├── town/          #   Fantasy Town Kit: nhà, cây, đá, đèn lồng
 │       ├── forest/        #   Mini Forest: thông, lều, chòi, cầu, cờ, đá bờ sông, thảm cỏ
 │       └── characters/    #   Mini Characters: 13 nhân vật có hoạt ảnh
 ├── scripts/
-│   ├── logo/              # ảnh gốc anh trai tạo: logo3.png (make-icons.ps1 dùng), game-title.png (tên game)
+│   ├── logo/              # logo gốc anh trai tạo: logo3.png (make-icons.ps1 dùng), game-title.png (tên game), intro-title.png (logo màn intro)
+│   ├── ui/                # ảnh giao diện gốc anh trai tạo, không vào bản build: night-backdrop.png, menu-button.png, icon-button.png, night-panel.png, room-panel.png; bản web cùng tên nằm ở public/ui/
 │   ├── make-icons.ps1     # tạo lại logo và các icon trong public/ từ logo3.png (Windows PowerShell)
 │   ├── make-ui-textures.mjs # vẽ lại texture khung và nút trong public/ui/ (node)
 │   └── sync-protocol.mjs  # pnpm sync:protocol: chép kiểu ts-rs từ ../masoibipbom-BE/bindings
 ├── .agents/skills/react-frontend/  # skill cho AI agent: quy trình, client realtime, video/âm thanh iOS, cảnh 3D, kiểm thử
 └── src/
     ├── main.tsx           # điểm vào: gắn App vào #root, nạp CSS toàn cục, gọi blockZoom() và blockSwipeNavigation()
-    ├── App.tsx            # router + HistoryGuard + cảnh 3D nền (nạp lazy, three.js nằm ở chunk riêng) + ảnh bìa + RotateNotice; báo lỗi khi thiếu VITE_API_URL
+    ├── App.tsx            # router + HistoryGuard + nền theo đường dẫn (cảnh 3D nạp lazy chỉ ở /room/, three.js nằm ở chunk riêng; nơi khác là nền đêm) + màn intro + RotateNotice; báo lỗi khi thiếu VITE_API_URL
     ├── vite-env.d.ts      # khai kiểu cho import.meta.env.VITE_API_URL
     ├── css-vars.d.ts      # thêm biến CSS --fill vào CSSProperties của React (thanh âm lượng)
     ├── config.ts          # resolveEndpoints: URL HTTP và WebSocket của BE
@@ -70,7 +72,8 @@
     │   ├── SettingsButton.tsx # nút bánh răng và lớp phủ Cài đặt: âm lượng Nhạc/Hiệu ứng, thanh kéo đồ họa 4 nấc, xem features/settings.md
     │   ├── HistoryGuard.tsx # gắn history-guard theo location của react-router
     │   └── PageTransition.tsx # giữ trang cũ tới khi hiệu ứng đóng xong, xem features/motion.md
-    ├── cover/             # ảnh bìa khi mở game: khi nào hiện, màn bìa chạm để vào, xem features/cover.md
+    ├── cover/             # màn intro khi mở game: khi nào hiện, logo và dòng chạm để vào, xem features/cover.md
+    ├── backdrop/          # nền đêm dùng chung ngoài phòng (NightBackdrop), hạt bay canvas (embers.ts, EmberCanvas.tsx), khung logo chung của intro và menu (TitleStage), xem features/main-menu.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
     ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
@@ -79,9 +82,9 @@
     ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md
     ├── cutscene/          # CutsceneStage (phát video, nối tiếng video vào engine), danh sách cutscene
     ├── audio/             # AudioProvider (một engine cho cả app), SoundToggle (icon loa), âm lượng lưu trên máy (volume.ts), Web Audio: tiếng bấm và âm báo chat tự tạo, nhạc nền theo màn và pha
-    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, GameTitle, QrCode, Portrait (chân dung), SkullIcon, Mascot, Collapse, hook hiệu ứng GSAP trong motion.ts và hook vuốt tay nắm sheet swipe-toggle.ts (giao diện đá rêu)
+    ├── components/        # Button, HoldButton, Field/ErrorText, Screen/Panel, Title/Heading, GameTitle (huy hiệu, hiện không dùng), Dialog (khung đá nổi), QrCode, Portrait (chân dung), SkullIcon, Mascot, Collapse, hook hiệu ứng GSAP trong motion.ts và hook vuốt tay nắm sheet swipe-toggle.ts (giao diện đá rêu)
     ├── screens/
-    │   ├── HomeScreen.tsx #   /: tạo phòng, nhập mã
+    │   ├── HomeScreen.tsx #   /: menu chính (Tạo phòng, Vào phòng, Thư viện vai trò, Cài đặt), khung đá nhập tên hoặc mã, xem features/main-menu.md
     │   ├── JoinScreen.tsx #   /join/:code: xem phòng, nhập tên
     │   ├── roles/         #   /roles: thư viện vai trò, và nút mở thư viện dạng lớp phủ trong phòng, xem features/role-library.md
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, bảng chọn vai (RolePicker) và dải vai (RoleStrip), đầu trang có mã QR mời vào phòng, cử chỉ chỉnh camera (xoay, nghiêng, chụm zoom) và nút về góc gốc cảnh (SceneControls), thông báo kết thúc phiên, useCommand
