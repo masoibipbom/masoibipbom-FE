@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/Button'
+import { InkReveal } from './InkReveal'
 import { LOADING_TIPS, cycled, useSlideStep } from './tips'
 import styles from './TipLoading.module.css'
 
@@ -32,6 +33,10 @@ export function TipLoading({
   const [tipOffset] = useState(() => Math.floor(Math.random() * LOADING_TIPS.length))
   const tip = cycled(LOADING_TIPS, tipOffset + step)
   const current = cycled(images, step)
+  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [painted, setPainted] = useState<string | undefined>(undefined)
+  const shown = still ? current : painted
+  const drawing = !still && current !== painted ? current : undefined
 
   useEffect(() => {
     if (!leaving || !onExited) {
@@ -55,12 +60,20 @@ export function TipLoading({
             <img
               key={url}
               className={styles.slide}
-              data-current={url === current}
+              data-current={url === shown}
               src={url}
               alt=""
               decoding="async"
             />
           ))}
+          {drawing && (
+            <InkReveal
+              key={`${drawing}-${step}`}
+              src={drawing}
+              seed={tipOffset * 131 + step}
+              onDone={() => setPainted(drawing)}
+            />
+          )}
         </div>
       )}
       <div className={styles.panel} data-framed={framed}>
