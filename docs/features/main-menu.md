@@ -32,7 +32,7 @@ Bốn mục, từ trên xuống (anh trai chốt; game chạy trên web nên kh�
 - Hạt bay vẽ bằng canvas 2D trong [EmberCanvas.tsx](../../src/backdrop/EmberCanvas.tsx), không thêm thư viện. Hạt đỏ máu dồn về bên trái, hạt trắng ánh trăng dồn về bên phải. Hạt bay lên, lắc ngang, xoay lật như cánh hoa, mờ dần khi gần mép trên.
 - Chuyển giữa các màn ngoài phòng thì nền không gắn lại, nên hạt bay liền mạch.
 
-[TitleStage.tsx](../../src/backdrop/TitleStage.tsx) là khung bố cục chung của màn intro và menu: logo `intro-title.webp` cách mép trên 13% chiều cao màn (cộng vùng an toàn), rộng `min(84vw, 24rem, 40dvh)`, nội dung bên dưới. Hai màn dùng chung khung này nên logo nằm đúng một chỗ khi chuyển từ intro sang menu.
+[TitleStage.tsx](../../src/backdrop/TitleStage.tsx) là khung bố cục chung của màn intro và menu: logo `intro-title.webp` cách mép trên 13% chiều cao màn (cộng vùng an toàn), rộng `min(84vw, 24rem, 40dvh)`, nội dung bên dưới. Hai màn dùng chung khung này nên logo nằm đúng một chỗ khi chuyển từ intro sang menu. Từ 2026-12-18 logo có vệt sáng lướt qua mỗi 6 giây, xem [cover.md](cover.md#logo-intro).
 
 ### Hạt bay
 

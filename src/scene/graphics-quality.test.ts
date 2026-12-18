@@ -3,6 +3,7 @@ import {
   GRAPHICS_KEY,
   GRAPHICS_LEVELS,
   QUALITY_PROFILES,
+  densified,
   qualityAt,
   readQuality,
   saveQuality,
@@ -20,10 +21,10 @@ function memoryStorage(initial: Record<string, string> = {}) {
 }
 
 describe('readQuality', () => {
-  it('mặc định là Cao khi chưa lưu, lưu sai hay không có bộ nhớ', () => {
-    expect(readQuality(memoryStorage())).toBe('high')
-    expect(readQuality(memoryStorage({ [GRAPHICS_KEY]: 'ultra' }))).toBe('high')
-    expect(readQuality(null)).toBe('high')
+  it('mặc định là Cực cao khi chưa lưu, lưu sai hay không có bộ nhớ', () => {
+    expect(readQuality(memoryStorage())).toBe('ultra')
+    expect(readQuality(memoryStorage({ [GRAPHICS_KEY]: 'max' }))).toBe('ultra')
+    expect(readQuality(null)).toBe('ultra')
   })
 
   it('đọc lại mọi nấc đã lưu', () => {
@@ -49,7 +50,7 @@ describe('readQuality', () => {
         throw new Error('blocked')
       },
     }
-    expect(readQuality(blocked)).toBe('high')
+    expect(readQuality(blocked)).toBe('ultra')
     expect(() => saveQuality(blocked, 'low')).not.toThrow()
   })
 })
@@ -66,6 +67,7 @@ describe('QUALITY_PROFILES', () => {
       Number(profile.postEffects),
       Number(profile.bloom),
       Number(profile.smaa),
+      profile.multisampling,
     ]
   }
 
@@ -82,6 +84,14 @@ describe('QUALITY_PROFILES', () => {
     const { very_low: lowest } = QUALITY_PROFILES
     expect([lowest.sunShadow, lowest.fireShadow, lowest.postEffects]).toEqual([false, false, false])
   })
+
+  it('Cực cao nặng hơn Cao ở dpr, bản đồ bóng, MSAA và cỏ hoa', () => {
+    const { ultra, high } = QUALITY_PROFILES
+    expect(ultra.maxPixelRatio).toBeGreaterThan(high.maxPixelRatio)
+    expect(ultra.sunShadowMap).toBeGreaterThan(high.sunShadowMap)
+    expect(ultra.multisampling).toBeGreaterThan(high.multisampling)
+    expect(ultra.undergrowthShare).toBeGreaterThan(high.undergrowthShare)
+  })
 })
 
 describe('qualityAt', () => {
@@ -89,9 +99,18 @@ describe('qualityAt', () => {
     expect(qualityAt(0)).toBe('very_low')
     expect(qualityAt(2)).toBe('medium')
     expect(qualityAt(3)).toBe('high')
-    expect(qualityAt(9)).toBe('high')
+    expect(qualityAt(4)).toBe('ultra')
+    expect(qualityAt(9)).toBe('ultra')
     expect(qualityAt(-1)).toBe('very_low')
-    expect(qualityAt(Number.NaN)).toBe('high')
+    expect(qualityAt(Number.NaN)).toBe('ultra')
+  })
+})
+
+describe('densified', () => {
+  it('nhân số lượng khi tỉ lệ trên 1, giữ nguyên khi từ 1 trở xuống', () => {
+    expect(densified(80, 2)).toBe(160)
+    expect(densified(80, 1)).toBe(80)
+    expect(densified(80, 0.5)).toBe(80)
   })
 })
 

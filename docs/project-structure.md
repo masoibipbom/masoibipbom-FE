@@ -69,7 +69,7 @@
     │   ├── history-guard.ts # đẩy mục lịch sử trùng URL để Back không rời trang, xem features/swipe-lock.md
     │   ├── orientation.ts # nhận biết điện thoại nằm ngang, thử khóa hướng dọc, xem features/cover.md
     │   ├── RotateNotice.tsx # lớp phủ nhắc cầm dọc máy
-    │   ├── SettingsButton.tsx # nút bánh răng và lớp phủ Cài đặt: âm lượng Nhạc/Hiệu ứng, thanh kéo đồ họa 4 nấc, xem features/settings.md
+    │   ├── SettingsButton.tsx # nút bánh răng và lớp phủ Cài đặt: âm lượng Nhạc/Hiệu ứng, thanh kéo đồ họa 5 nấc, xem features/settings.md
     │   ├── HistoryGuard.tsx # gắn history-guard theo location của react-router
     │   └── PageTransition.tsx # giữ trang cũ tới khi hiệu ứng đóng xong, xem features/motion.md
     ├── cover/             # màn intro khi mở game: khi nào hiện, logo và dòng chạm để vào, xem features/cover.md
@@ -89,7 +89,7 @@
     │   ├── roles/         #   /roles: thư viện vai trò, và nút mở thư viện dạng lớp phủ trong phòng, xem features/role-library.md
     │   └── room/          #   /room/:code: màn tải asset, kết nối, phòng chờ, cài đặt, bảng chọn vai (RolePicker) và dải vai (RoleStrip), đầu trang có mã QR mời vào phòng, cử chỉ chỉnh camera (xoay, nghiêng, chụm zoom) và nút về góc gốc cảnh (SceneControls), thông báo kết thúc phiên, useCommand
     │       └── game/      #     màn hình trong ván: sheet pha, chọn mục tiêu, bỏ phiếu, tạm dừng, quản trò, hết ván
-    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, chụp chân dung, bố trí, camera (toàn cảnh lúc tải rồi lướt vào, thu phóng, vuốt xoay), bóng đổ và hậu kỳ, rừng và sông, đường gạch, giếng, cầu, cổng và hàng rào, đèn đêm, NPC cầm đuốc, lính canh, gia súc, gió và sương, núi và đổi màu gothic cho model làng, ngày/đêm và chu kỳ ngày ở phòng chờ, không khí khi hết ván, thẻ vai lật 3D (nạp lazy qua LazyRoleCard3D), 4 mức đồ họa (graphics-quality.ts), gom model thành InstancedMesh (model-instances.ts), né bong bóng chat (chat-bubbles.ts)
+    ├── scene/             # cảnh làng 3D (R3F + drei): lửa trại, làng, nhân vật, chụp chân dung, bố trí, camera (toàn cảnh lúc tải rồi lướt vào, thu phóng, vuốt xoay), bóng đổ và hậu kỳ, rừng và sông, đường gạch, giếng, cầu, cổng và hàng rào, đèn đêm, NPC cầm đuốc, lính canh, gia súc, gió và sương, núi và đổi màu gothic cho model làng, ngày/đêm và chu kỳ ngày ở phòng chờ, không khí khi hết ván, thẻ vai lật 3D (nạp lazy qua LazyRoleCard3D), 5 mức đồ họa (graphics-quality.ts), gom model thành InstancedMesh (model-instances.ts), né bong bóng chat (chat-bubbles.ts)
     ├── test/              # dữ liệu mẫu StateView, PlayerView và socket giả cho test
     └── styles/
         ├── tokens.css     # bảng màu và font dùng chung (biến CSS)

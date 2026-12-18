@@ -7,6 +7,7 @@ import {
   musicLevel,
   musicTrackFor,
   sfxKindFor,
+  screenTrack,
   startsFromBeginning,
 } from './sounds'
 
@@ -50,11 +51,21 @@ describe('musicTrackFor', () => {
   })
 
   it('trỏ đúng file anh trai đặt trong public/music', () => {
+    expect(MUSIC_TRACKS.loading).toBe('/music/loading.mp3')
     expect(MUSIC_TRACKS.menu).toBe('/music/menu.mp3')
     expect(MUSIC_TRACKS.win_village).toBe('/music/win_villager.mp3')
     expect(MUSIC_TRACKS.win_werewolves).toBe('/music/win_werewolves.m4a')
     expect(MUSIC_TRACKS.win_lovers).toBe('/music/win_cupid.mp3')
     expect(MUSIC_TRACKS.win_fool).toBe('/music/win_fool.mp3')
+  })
+})
+
+describe('screenTrack', () => {
+  it('ngoài phòng phát nhạc loading, vào phòng thì theo pha', () => {
+    expect(screenTrack(false, 'menu')).toBe('loading')
+    expect(screenTrack(false, 'night')).toBe('loading')
+    expect(screenTrack(true, 'menu')).toBe('menu')
+    expect(screenTrack(true, 'night')).toBe('night')
   })
 })
 
@@ -76,6 +87,7 @@ describe('musicLevel', () => {
 
 describe('startsFromBeginning', () => {
   it('nhạc chờ và nhạc thắng phát lại từ đầu, ngày đêm phát tiếp', () => {
+    expect(startsFromBeginning('loading')).toBe(true)
     expect(startsFromBeginning('menu')).toBe(true)
     expect(startsFromBeginning('win_lovers')).toBe(true)
     expect(startsFromBeginning('day')).toBe(false)

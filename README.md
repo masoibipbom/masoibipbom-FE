@@ -30,6 +30,7 @@ Frontend cho game **Ma Sói Bịp Bợm**: webview màn hình dọc cho điện 
 - [Prompt tạo ảnh thẻ vai](docs/card-art-prompt.md): quy cách file và prompt cho 10 lá thẻ
 - [Prompt tạo ảnh bìa](docs/cover-prompt.md): ảnh dọc hiện khi mở game
 - [Prompt tạo ảnh mascot](docs/mascot-prompt.md): con sói cho trang lỗi và phòng không tồn tại
+- [Prompt tạo ảnh màn tải vào phòng](docs/room-loading-prompt.md): 4 ảnh nền đổi luân phiên khi vào phòng
 - Luật chơi và giao thức với server nằm trong repo BE: `docs/game-rules.md`, `docs/features/rooms.md`, `docs/features/realtime-protocol.md`
 
 ## 1. Cài đặt

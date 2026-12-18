@@ -17,10 +17,10 @@ const VIGNETTE_DARKNESS = 0.55
 export function Effects({ palette }: { palette: Palette }) {
   const grade = useMemo(() => new GradeEffect(palette), [palette])
   useEffect(() => () => grade.dispose(), [grade])
-  const { bloom, smaa } = useQualityProfile()
+  const { bloom, smaa, multisampling } = useQualityProfile()
   useFrame(() => grade.followSky(skyState.nightness))
   return (
-    <EffectComposer multisampling={0}>
+    <EffectComposer multisampling={multisampling}>
       {bloom && (
         <Bloom
           mipmapBlur
