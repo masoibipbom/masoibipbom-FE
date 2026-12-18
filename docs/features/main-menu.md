@@ -26,7 +26,7 @@ Bốn mục, từ trên xuống (anh trai chốt; game chạy trên web nên kh�
 
 ## Nền đêm dùng chung
 
-[NightBackdrop.tsx](../../src/backdrop/NightBackdrop.tsx) gắn trong `App.tsx` cho **mọi đường dẫn trừ `/room/`**: màn intro, menu chính, màn nhập tên (`/join`) và thư viện vai trò (`/roles`).
+[NightBackdrop.tsx](../../src/backdrop/NightBackdrop.tsx) gắn trong `App.tsx` cho **mọi trang trừ trang phòng**, theo trang đang hiện chứ không theo URL ([shown-page.ts](../../src/app/shown-page.ts)), nên lúc trang menu còn đang đóng sau khi bấm Tạo phòng thì nền đêm vẫn còn: màn intro, menu chính, màn nhập tên (`/join`) và thư viện vai trò (`/roles`).
 
 - Nền đen `--color-void` (token thêm ngày 2026-12-18) phủ ảnh `public/ui/night-backdrop.webp` (khói sơn dầu, trái ánh đỏ thẫm, phải ánh bạc) và viền tối quanh mép. Ảnh trôi rất chậm (dời 2%, phóng 4% trong 22 giây rồi quay lại), chỉ đổi `transform`. Ảnh chưa tải xong thì thấy nền đen; ảnh hiện dần trong 2,4 giây.
 - Hạt bay vẽ bằng canvas 2D trong [EmberCanvas.tsx](../../src/backdrop/EmberCanvas.tsx), không thêm thư viện. Hạt đỏ máu dồn về bên trái, hạt trắng ánh trăng dồn về bên phải. Hạt bay lên, lắc ngang, xoay lật như cánh hoa, mờ dần khi gần mép trên.

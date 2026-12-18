@@ -71,6 +71,7 @@
     │   ├── RotateNotice.tsx # lớp phủ nhắc cầm dọc máy
     │   ├── SettingsButton.tsx # nút bánh răng và lớp phủ Cài đặt: âm lượng Nhạc/Hiệu ứng, thanh kéo đồ họa 5 nấc, xem features/settings.md
     │   ├── HistoryGuard.tsx # gắn history-guard theo location của react-router
+    │   ├── shown-page.ts      # đường dẫn của trang đang hiện, để chọn nền đêm hay làng
     │   └── PageTransition.tsx # giữ trang cũ tới khi hiệu ứng đóng xong, xem features/motion.md
     ├── cover/             # màn intro khi mở game: khi nào hiện, logo và dòng chạm để vào, thứ tự bìa → màn tải → menu (start-flow.ts) và menu hiện dần (MenuReveal), xem features/cover.md
     ├── backdrop/          # nền đêm dùng chung ngoài phòng (NightBackdrop), hạt bay canvas (embers.ts, EmberCanvas.tsx), useNightTheme (night-theme.ts), khung logo chung của intro và menu (TitleStage), xem features/main-menu.md

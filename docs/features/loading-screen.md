@@ -34,6 +34,7 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
   - Dòng trạng thái: "Đang tải hình ảnh, âm thanh và video _x_/_y_". Khi asset đã xong mà chưa có `state`, dòng này đổi thành "Đang vào phòng _mã_…".
   - Sau `SKIP_AFTER_MS` (10 giây), nếu asset chưa xong, hiện câu "Mạng chậm? Vào trước, phần còn lại tải tiếp ở nền." cùng nút **Vào luôn**.
   - Tải xong và có `state` thì phòng chờ hiện bên dưới, màn tải mờ dần trong 0,6 giây để lộ làng. `RoomScreen` giữ màn tải ở cùng một chỗ trong cây React suốt lúc này, nên ảnh và mẹo không nhảy về đầu khi bắt đầu mờ. Nếu `state` mất rồi có lại (kết nối lại từ đầu), màn tải hiện lại.
+  - Từ lúc bấm Tạo phòng hay Vào phòng, nền đêm giữ nguyên tới khi trang phòng gắn xong, rồi làng 3D mới gắn bên dưới màn tải (đo từng khung hình ngày 2026-12-18: không có khung hình nào vừa có bảng Tạo phòng vừa mất nền đêm hay có làng).
   - Lúc đang hiện (chưa mờ), màn tải đặt `data-backdrop="night"` lên `<html>` qua `useNightTheme`, để nút Vào luôn và nút cài đặt theo kiểu nền đêm.
   - Bật giảm chuyển động thì ảnh, mẹo và thanh tiến độ đổi ngay, không chạy mượt.
 - Cảnh làng 3D gắn khi đường dẫn là `/room/` (từ ngày 2026-12-18, trước đó gắn sẵn từ trang chủ), nên mở trang phòng mới bắt đầu tải chunk three.js. Ảnh nền che kín cảnh trong lúc tải. Trong lúc màn tải hiện, camera ở góc toàn cảnh xoay chậm quanh làng và ánh sáng chạy chu kỳ sáng, chiều, tối, khuya; tải xong hoặc bấm Vào luôn thì camera lướt về góc thường trong 2,5 giây. Chi tiết: [village-scene.md](village-scene.md#camera).

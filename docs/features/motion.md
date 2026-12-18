@@ -31,7 +31,7 @@ Mã nằm ở [src/components/motion.ts](../../src/components/motion.ts) và [sr
 
 Anh trai yêu cầu ngày 2026-12-16. Thời lượng và kiểu do Claude chọn theo nhịp các hiệu ứng có sẵn.
 
-- **Đóng trang:** [PageTransition.tsx](../../src/app/PageTransition.tsx) bọc `<Routes>` trong `App.tsx`. Khi `pathname` đổi, trang cũ được giữ lại thêm `PAGE_EXIT_SECS` (0,18 giây) để mờ và trôi lên 14px (`usePageExit`), rồi mới đổi sang trang mới. Trong lúc đóng, trang cũ có `inert` nên bấm tiếp không ăn.
+- **Đóng trang:** [PageTransition.tsx](../../src/app/PageTransition.tsx) bọc `<Routes>` trong `App.tsx`. Khi `pathname` đổi, trang cũ được giữ lại thêm `PAGE_EXIT_SECS` (0,18 giây) để mờ và trôi lên 14px (`usePageExit`), rồi mới đổi sang trang mới. Trong lúc đóng, trang cũ có `inert` nên bấm tiếp không ăn. `PageTransition` cũng ghi đường dẫn trang đang hiện vào `shownPage` để nền (đêm hay làng) chỉ đổi khi trang mới đã gắn. Hộp thoại (`Dialog`) portal ra `body` nên không mờ theo trang cũ; nó vẫn hiện nguyên tới khi trang cũ gỡ.
 - **Mở trang:** `Screen` gọi `usePageEnter` khi gắn vào DOM: từng khối con trực tiếp hiện dần và nhô lên 18px trong 0,28 giây, khối sau trễ hơn khối trước 0,06 giây. Vì nằm ở `Screen` nên các màn trong phòng (màn tải, phòng chờ, trong ván, cuốn phim) cũng có hiệu ứng này khi đổi màn, nhưng không có hiệu ứng đóng.
 - Hiệu ứng đặt lên từng khối, không đặt lên `<main>`: khối có `transform` làm lệch con `position: fixed`. Khối con trực tiếp đang `fixed` chỉ mờ, không dịch chuyển. Xong thì xóa thuộc tính inline.
 - Vào phòng chậm thêm 0,18 giây, vì trang phòng chỉ gắn vào DOM (và mở WebSocket) sau khi trang cũ đóng xong.
