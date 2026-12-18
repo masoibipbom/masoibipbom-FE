@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import type { Asset } from './assets'
-import { type AssetLoaders, type PreloadProgress, preloadAssets, progressRatio } from './preload'
+import {
+  type AssetLoaders,
+  type Pacing,
+  type PreloadProgress,
+  LOAD_SPEED,
+  preloadAssets,
+  progressRatio,
+  restAfter,
+  timedPercent,
+} from './preload'
 
 function deferred() {
   let resolve: () => void = () => undefined
@@ -74,5 +83,69 @@ describe('progressRatio', () => {
     expect(progressRatio({ done: 3, total: 6 })).toBe(0.5)
     expect(progressRatio({ done: 0, total: 0 })).toBe(0)
     expect(progressRatio({ done: 9, total: 6 })).toBe(1)
+  })
+})
+
+describe('chậm 20% ở cả hai màn tải', () => {
+  it('LOAD_SPEED là 80% tốc độ', () => {
+    expect(LOAD_SPEED).toBe(0.8)
+  })
+
+  it('restAfter nghỉ 25% thời gian tải ở tốc độ 80%, không nghỉ khi đủ tốc hoặc số lạ', () => {
+    expect(restAfter(1000, 0.8)).toBeCloseTo(250)
+    expect(restAfter(1000, 1)).toBe(0)
+    expect(restAfter(1000, 0)).toBe(0)
+    expect(restAfter(1000, Number.NaN)).toBe(0)
+    expect(restAfter(0, 0.8)).toBe(0)
+  })
+
+  it('mỗi mục nghỉ đúng phần chậm rồi mới tính là xong', async () => {
+    let clock = 0
+    const rests: number[] = []
+    const pacing: Pacing = {
+      speed: 0.8,
+      now: () => clock,
+      wait: (ms) => {
+        rests.push(ms)
+        clock += ms
+        return Promise.resolve()
+      },
+    }
+    const loaders: AssetLoaders = {
+      fonts: () => {
+        clock += 400
+        return Promise.resolve()
+      },
+      file: () => Promise.resolve(),
+      video: () => {
+        clock += 2000
+        return Promise.resolve()
+      },
+    }
+    const seen: PreloadProgress[] = []
+    await preloadAssets(
+      [{ kind: 'fonts' }, { kind: 'video', url: '/1.mp4' }],
+      loaders,
+      (progress) => seen.push(progress),
+      1,
+      pacing,
+    )
+    expect(rests).toEqual([100, 500])
+    expect(seen.at(-1)).toEqual({ done: 2, total: 2 })
+  })
+})
+
+describe('timedPercent', () => {
+  it('lấy số nhỏ hơn giữa tiến độ tải và thời gian đã qua', () => {
+    expect(timedPercent(1, 1000, 4000)).toBe(25)
+    expect(timedPercent(0.5, 4000, 4000)).toBe(50)
+    expect(timedPercent(1, 4000, 4000)).toBe(100)
+    expect(timedPercent(1, 9000, 4000)).toBe(100)
+  })
+
+  it('không vượt 0..100 với số lạ', () => {
+    expect(timedPercent(1, 0, 0)).toBe(100)
+    expect(timedPercent(Number.NaN, 1000, 4000)).toBe(0)
+    expect(timedPercent(-1, 1000, 4000)).toBe(0)
   })
 })

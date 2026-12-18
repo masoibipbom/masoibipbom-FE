@@ -12,7 +12,7 @@ import {
 } from 'three'
 import { createFlowerGeometry, flowerPatches } from './flowers'
 import { nearRiver } from './forest-layout'
-import { thinned, useQualityProfile } from './graphics-quality'
+import { densified, thinned, useQualityProfile } from './graphics-quality'
 import { tuftPositions } from './grass-tuft'
 import { nearHerd } from './herd'
 import { type Scatter, groundScatter } from './layout'
@@ -205,8 +205,13 @@ export function Undergrowth({ palette }: { palette: Palette }) {
       items: thinned(
         offPath(
           [
-            ...groundScatter(11, NEAR_GRASS, INNER_RADIUS, NEAR_RADIUS),
-            ...groundScatter(12, FAR_GRASS, NEAR_RADIUS, OUTER_RADIUS),
+            ...groundScatter(
+              11,
+              densified(NEAR_GRASS, undergrowthShare),
+              INNER_RADIUS,
+              NEAR_RADIUS,
+            ),
+            ...groundScatter(12, densified(FAR_GRASS, undergrowthShare), NEAR_RADIUS, OUTER_RADIUS),
           ],
           0,
         ),
@@ -254,7 +259,7 @@ export function Undergrowth({ palette }: { palette: Palette }) {
   )
   const flowerLayer = useMemo<Layer>(
     () => ({
-      items: thinned(offPath(flowerPatches(), 0), undergrowthShare),
+      items: thinned(offPath(flowerPatches(undergrowthShare), 0), undergrowthShare),
       lift: 0,
       baseScale: [1.15, 1.15, 1.15],
       tilt: 0.12,

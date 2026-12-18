@@ -4,7 +4,7 @@ import { incomingChatSeq } from '../chat/quick-chat'
 import { useRoom } from '../store/room-store'
 import { createAudioEngine } from './audio-engine'
 import { AudioEngineContext, type Sound, SoundContext } from './sound-context'
-import { musicTrackFor, sfxKindFor } from './sounds'
+import { musicTrackFor, screenTrack, sfxKindFor } from './sounds'
 import { useVolumes } from './volume'
 
 export function AudioProvider({ children }: { children: ReactNode }) {
@@ -17,7 +17,7 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   const cutscenePlaying = useRoom((state) => state.cutscenes.length > 0)
   const incomingChat = useRoom((state) => incomingChatSeq(state, state.view?.you.player_id))
   const volumes = useVolumes((state) => state.volumes)
-  const track = inRoom ? roomTrack : 'menu'
+  const track = screenTrack(inRoom, roomTrack)
   const ducked = inRoom && cutscenePlaying
 
   useEffect(() => () => engine.dispose(), [engine])

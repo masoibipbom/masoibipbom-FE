@@ -37,9 +37,17 @@ export function sfxKindFor(variant: string | undefined): SfxKind {
 }
 
 export type MusicTrack =
-  'menu' | 'night' | 'day' | 'win_village' | 'win_werewolves' | 'win_lovers' | 'win_fool'
+  | 'loading'
+  | 'menu'
+  | 'night'
+  | 'day'
+  | 'win_village'
+  | 'win_werewolves'
+  | 'win_lovers'
+  | 'win_fool'
 
 export const MUSIC_TRACKS: Readonly<Record<MusicTrack, string>> = {
+  loading: '/music/loading.mp3',
   menu: '/music/menu.mp3',
   night: '/music/night.mp3',
   day: '/music/day.mp3',
@@ -60,7 +68,11 @@ const WIN_TRACKS: Readonly<Record<WinnerView, MusicTrack>> = {
 
 const AFTER_CUTSCENE: ReadonlySet<MusicTrack> = new Set(Object.values(WIN_TRACKS))
 
-const FROM_START: ReadonlySet<MusicTrack> = new Set<MusicTrack>(['menu', ...AFTER_CUTSCENE])
+const FROM_START: ReadonlySet<MusicTrack> = new Set<MusicTrack>([
+  'loading',
+  'menu',
+  ...AFTER_CUTSCENE,
+])
 
 export const MUSIC_VOLUME = 0.35
 export const MUSIC_DUCK = 0.15
@@ -77,6 +89,10 @@ export function musicTrackFor(
     return WIN_TRACKS[winner]
   }
   return isDaytime(kind) ? 'day' : 'night'
+}
+
+export function screenTrack(inRoom: boolean, roomTrack: MusicTrack): MusicTrack {
+  return inRoom ? roomTrack : 'loading'
 }
 
 export function musicLevel(track: MusicTrack, enabled: boolean, ducked: boolean): number {

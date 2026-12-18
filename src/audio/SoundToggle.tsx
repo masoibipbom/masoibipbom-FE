@@ -10,6 +10,7 @@ export function SoundToggle() {
       variant="secondary"
       size="sm"
       className={styles.toggle}
+      data-icon
       aria-pressed={soundOn}
       aria-label={soundOn ? 'Tắt tiếng' : 'Bật tiếng'}
       title={soundOn ? 'Tắt tiếng' : 'Bật tiếng'}
@@ -20,11 +21,11 @@ export function SoundToggle() {
   )
 }
 
-export function CornerSoundToggle() {
+export function CornerSoundToggle({ settings = true }: { readonly settings?: boolean }) {
   return (
     <div className={styles.corner}>
       <SoundToggle />
-      <SettingsButton />
+      {settings && <SettingsButton />}
     </div>
   )
 }

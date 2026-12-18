@@ -49,3 +49,19 @@
   border-image: url('/ui/iron-frame.png') 84 / 42px stretch;
   pointer-events: none;
 }
+
+:global(html[data-backdrop='night']) .panel {
+  --frame: 56px;
+  padding: 2.9rem 1.8rem 2.6rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--color-void) 80%, transparent);
+}
+
+:global(html[data-backdrop='night']) .panel::before {
+  inset: 0;
+  border: var(--frame) solid transparent;
+  border-image: var(--panel-art, url('/ui/night-panel.webp')) var(--panel-slice, 160) fill /
+    var(--frame) stretch;
+}

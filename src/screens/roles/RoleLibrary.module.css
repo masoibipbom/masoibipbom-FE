@@ -77,6 +77,7 @@
   );
   color: var(--color-sunrise);
   font-family: var(--font-name);
+  text-transform: uppercase;
   font-size: clamp(0.75rem, 3.8vw, 1rem);
   font-weight: 700;
   line-height: 1.2;
@@ -112,6 +113,10 @@
     calc(env(safe-area-inset-bottom) + 1.5rem) calc(env(safe-area-inset-left) + 1.25rem);
   overflow-y: auto;
   background: color-mix(in srgb, var(--color-night) 94%, transparent);
+}
+
+:global(html[data-backdrop='night']) .overlay {
+  background: color-mix(in srgb, var(--color-void) 92%, transparent);
 }
 
 .overlay[data-closing='true'] {

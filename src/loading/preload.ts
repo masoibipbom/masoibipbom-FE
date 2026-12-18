@@ -13,6 +13,35 @@ export type PreloadProgress = {
 
 export const VIDEO_CONCURRENCY = 2
 
+export const LOAD_SPEED = 0.8
+
+export type Pacing = {
+  readonly speed: number
+  readonly now: () => number
+  readonly wait: (ms: number) => Promise<void>
+}
+
+export const FULL_SPEED: Pacing = {
+  speed: 1,
+  now: () => performance.now(),
+  wait: () => Promise.resolve(),
+}
+
+export function restAfter(loadMs: number, speed: number): number {
+  if (!(speed > 0) || speed >= 1 || !(loadMs > 0)) {
+    return 0
+  }
+  return loadMs * (1 / speed - 1)
+}
+
+export function paced(speed: number): Pacing {
+  return {
+    speed,
+    now: () => performance.now(),
+    wait: (ms) => new Promise((resolve) => window.setTimeout(resolve, ms)),
+  }
+}
+
 function settle(load: () => Promise<unknown>): Promise<void> {
   return load().then(
     () => undefined,
@@ -39,15 +68,21 @@ export async function preloadAssets(
   loaders: AssetLoaders,
   onProgress: (progress: PreloadProgress) => void,
   videoConcurrency = VIDEO_CONCURRENCY,
+  pacing: Pacing = FULL_SPEED,
 ): Promise<void> {
   const total = assets.length
   let done = 0
   onProgress({ done, total })
-  const track = (load: () => Promise<unknown>) => () =>
-    settle(load).then(() => {
-      done += 1
-      onProgress({ done, total })
-    })
+  const track = (load: () => Promise<unknown>) => async () => {
+    const startedAt = pacing.now()
+    await settle(load)
+    const rest = restAfter(pacing.now() - startedAt, pacing.speed)
+    if (rest > 0) {
+      await pacing.wait(rest)
+    }
+    done += 1
+    onProgress({ done, total })
+  }
 
   const firstWave: (() => Promise<void>)[] = []
   const videos: (() => Promise<void>)[] = []
@@ -69,3 +104,9 @@ export function progressRatio({ done, total }: PreloadProgress): number {
 }
 
 export const SKIP_AFTER_MS = 10_000
+
+export function timedPercent(loadRatio: number, elapsedMs: number, minMs: number): number {
+  const timeRatio = minMs > 0 ? elapsedMs / minMs : 1
+  const ratio = Math.min(loadRatio, timeRatio)
+  return Math.round(Math.max(0, Math.min(1, Number.isFinite(ratio) ? ratio : 0)) * 100)
+}

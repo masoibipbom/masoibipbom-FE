@@ -26,6 +26,7 @@
     0 calc(var(--stone-depth) + 3px) 12px color-mix(in srgb, var(--color-night) 70%, transparent);
   color: var(--color-moonlight);
   font-family: var(--font-name);
+  text-transform: uppercase;
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.03em;
@@ -140,6 +141,7 @@
   min-height: 2.75rem;
   padding: 0.45rem 0.8rem 0.4rem;
   font-family: var(--font-name);
+  text-transform: uppercase;
   font-size: 1.05rem;
 }
 
@@ -152,5 +154,80 @@
   .button,
   .button::before {
     transition: none;
+  }
+}
+
+:global(html[data-backdrop='night']) .button:not(.ghost) {
+  --h: 3rem;
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  padding-inline: calc(var(--h) * 0.75) calc(var(--h) * 0.5);
+  white-space: nowrap;
+  background: none;
+  box-shadow: none;
+  color: var(--color-moonlight);
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--color-void) 90%, transparent),
+    0 1px 2px var(--color-void);
+}
+
+:global(html[data-backdrop='night']) .button.sm:not(.ghost) {
+  --h: 2.75rem;
+}
+
+:global(html[data-backdrop='night']) .button:not(.ghost)::before {
+  inset: 0;
+  z-index: -1;
+  height: auto;
+  border-style: solid;
+  border-width: 0 calc(var(--h) * 80 / 155) 0 calc(var(--h) * 400 / 155);
+  border-image: url('/ui/menu-button.webp') 0 80 0 400 fill / 0 calc(var(--h) * 80 / 155) 0
+    calc(var(--h) * 400 / 155) stretch;
+  background: none;
+  filter: brightness(0.85);
+}
+
+:global(html[data-backdrop='night']) .button.primary:not(.ghost) {
+  color: var(--color-sunrise);
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--color-amber) 40%, transparent),
+    0 1px 2px var(--color-void);
+}
+
+:global(html[data-backdrop='night']) .button:not(.ghost):active:not(:disabled)::before,
+:global(html[data-backdrop='night']) .button:not(.ghost):focus-visible::before {
+  filter: brightness(1.4);
+}
+
+:global(html[data-backdrop='night']) .button[data-icon]:not(.ghost) {
+  width: 2.9rem;
+  min-width: 2.9rem;
+  height: 2.9rem;
+  min-height: 2.9rem;
+  padding: 0;
+  background: url('/ui/icon-button.webp') center / 100% 100% no-repeat;
+  color: color-mix(in srgb, var(--color-moonlight) 85%, var(--color-mist));
+}
+
+:global(html[data-backdrop='night']) .button[data-icon]:not(.ghost)::before {
+  content: none;
+}
+
+:global(html[data-backdrop='night']) .button[data-icon][aria-pressed='true'] {
+  color: var(--color-sunrise);
+}
+
+:global(html[data-backdrop='night']) .button[data-icon]:not(.ghost):active:not(:disabled) {
+  filter: brightness(1.35);
+}
+
+@media (hover: hover) {
+  :global(html[data-backdrop='night']) .button:not(.ghost):hover:not(:disabled)::before {
+    filter: brightness(1.4);
+  }
+
+  :global(html[data-backdrop='night']) .button[data-icon]:not(.ghost):hover:not(:disabled) {
+    filter: brightness(1.35);
   }
 }

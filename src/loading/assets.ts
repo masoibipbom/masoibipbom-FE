@@ -33,6 +33,23 @@ const TEXTURES = [
   '/ui/moss-small.png',
 ]
 
+export const ROOM_LOADING_IMAGES: readonly string[] = [1, 2, 3, 4].map(
+  (index) => `/ui/loading-room-${index}.webp`,
+)
+
+const START_FILES = [
+  '/intro-title.webp',
+  '/ui/night-backdrop.webp',
+  '/ui/night-panel.webp',
+  '/ui/room-panel.webp',
+  '/ui/menu-button.webp',
+  '/ui/icon-button.webp',
+]
+
+export function startAssets(): readonly Asset[] {
+  return [{ kind: 'fonts' }, ...START_FILES.map((url) => ({ kind: 'file' as const, url }))]
+}
+
 export function roomAssets(): readonly Asset[] {
   const files = [
     ...VILLAGE_MODELS.map(villageModelUrl),

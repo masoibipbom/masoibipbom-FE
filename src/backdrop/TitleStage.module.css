@@ -1,0 +1,69 @@
+.stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + 13dvh) calc(env(safe-area-inset-right) + 1rem)
+    calc(env(safe-area-inset-bottom) + 1.5rem) calc(env(safe-area-inset-left) + 1rem);
+}
+
+.title {
+  position: relative;
+  flex: none;
+  width: min(84vw, 24rem, 40dvh);
+  margin: 0;
+  pointer-events: none;
+}
+
+.title::after {
+  --glint: color-mix(in srgb, var(--color-daylight) 45%, var(--color-moonlight));
+
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      110deg,
+      transparent 42%,
+      color-mix(in srgb, var(--glint) 55%, transparent) 47%,
+      color-mix(in srgb, var(--glint) 95%, transparent) 50%,
+      color-mix(in srgb, var(--glint) 55%, transparent) 53%,
+      transparent 58%
+    )
+    150% 0 / 250% 100% no-repeat;
+  -webkit-mask: url('/intro-title.webp') center / 100% 100% no-repeat;
+  mask: url('/intro-title.webp') center / 100% 100% no-repeat;
+  animation: shine 6s ease-in-out 3s infinite;
+}
+
+@keyframes shine {
+  0% {
+    background-position: 150% 0;
+  }
+
+  40%,
+  100% {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title::after {
+    display: none;
+  }
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.below {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: 3dvh;
+}

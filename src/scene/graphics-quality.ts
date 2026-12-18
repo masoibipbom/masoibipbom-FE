@@ -1,14 +1,17 @@
 import { create } from 'zustand'
 
-export const GRAPHICS_LEVELS = ['very_low', 'low', 'medium', 'high'] as const
+export const GRAPHICS_LEVELS = ['very_low', 'low', 'medium', 'high', 'ultra'] as const
 
 export type GraphicsQuality = (typeof GRAPHICS_LEVELS)[number]
+
+export const DEFAULT_QUALITY: GraphicsQuality = 'ultra'
 
 export const QUALITY_LABELS: Readonly<Record<GraphicsQuality, string>> = {
   very_low: 'Rất thấp',
   low: 'Thấp',
   medium: 'Vừa',
   high: 'Cao',
+  ultra: 'Cực cao',
 }
 
 export type QualityProfile = {
@@ -19,10 +22,22 @@ export type QualityProfile = {
   readonly postEffects: boolean
   readonly bloom: boolean
   readonly smaa: boolean
+  readonly multisampling: number
   readonly undergrowthShare: number
 }
 
 export const QUALITY_PROFILES: Readonly<Record<GraphicsQuality, QualityProfile>> = {
+  ultra: {
+    maxPixelRatio: 3,
+    sunShadow: true,
+    fireShadow: true,
+    sunShadowMap: 2048,
+    postEffects: true,
+    bloom: true,
+    smaa: true,
+    multisampling: 4,
+    undergrowthShare: 2,
+  },
   high: {
     maxPixelRatio: 2,
     sunShadow: true,
@@ -31,6 +46,7 @@ export const QUALITY_PROFILES: Readonly<Record<GraphicsQuality, QualityProfile>>
     postEffects: true,
     bloom: true,
     smaa: true,
+    multisampling: 0,
     undergrowthShare: 1,
   },
   medium: {
@@ -41,6 +57,7 @@ export const QUALITY_PROFILES: Readonly<Record<GraphicsQuality, QualityProfile>>
     postEffects: true,
     bloom: true,
     smaa: false,
+    multisampling: 0,
     undergrowthShare: 1,
   },
   low: {
@@ -51,6 +68,7 @@ export const QUALITY_PROFILES: Readonly<Record<GraphicsQuality, QualityProfile>>
     postEffects: true,
     bloom: false,
     smaa: false,
+    multisampling: 0,
     undergrowthShare: 0.5,
   },
   very_low: {
@@ -61,6 +79,7 @@ export const QUALITY_PROFILES: Readonly<Record<GraphicsQuality, QualityProfile>>
     postEffects: false,
     bloom: false,
     smaa: false,
+    multisampling: 0,
     undergrowthShare: 0.5,
   },
 }
@@ -76,15 +95,15 @@ function isQuality(value: string | null | undefined): value is GraphicsQuality {
 export function readQuality(storage: QualityStorage | null): GraphicsQuality {
   try {
     const stored = storage?.getItem(GRAPHICS_KEY)
-    return isQuality(stored) ? stored : 'high'
+    return isQuality(stored) ? stored : DEFAULT_QUALITY
   } catch {
-    return 'high'
+    return DEFAULT_QUALITY
   }
 }
 
 export function qualityAt(index: number): GraphicsQuality {
   const clamped = Math.min(GRAPHICS_LEVELS.length - 1, Math.max(0, Math.round(index)))
-  return GRAPHICS_LEVELS[clamped] ?? 'high'
+  return GRAPHICS_LEVELS[clamped] ?? DEFAULT_QUALITY
 }
 
 export function saveQuality(storage: QualityStorage | null, quality: GraphicsQuality): void {
@@ -101,6 +120,10 @@ export function thinned<T>(items: readonly T[], share: number): readonly T[] {
   }
   const step = 1 / Math.max(share, 0.01)
   return items.filter((_, index) => Math.floor(index % step) === 0)
+}
+
+export function densified(count: number, share: number): number {
+  return Math.round(count * Math.max(1, share))
 }
 
 function deviceStorage(): Storage | null {

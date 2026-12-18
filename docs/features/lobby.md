@@ -10,13 +10,13 @@ Hợp đồng gốc nằm ở BE: `docs/features/rooms.md` (HTTP) và `docs/feat
 
 ## Định tuyến
 
-| Đường dẫn     | Màn hình                                               | Mã                                                               |
-| ------------- | ------------------------------------------------------ | ---------------------------------------------------------------- |
-| `/`           | Màn chính: tạo phòng, nhập mã phòng                    | [HomeScreen.tsx](../../src/screens/HomeScreen.tsx)               |
-| `/join/:code` | Xem phòng, nhập tên rồi vào. QR của phòng trỏ tới đây  | [JoinScreen.tsx](../../src/screens/JoinScreen.tsx)               |
-| `/roles`      | Thư viện vai trò: [role-library.md](role-library.md)   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx) |
-| `/room/:code` | Kết nối WebSocket, phòng chờ, thông báo kết thúc phiên | [room/RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx)     |
-| Khác          | Chuyển về `/`                                          | [App.tsx](../../src/App.tsx)                                     |
+| Đường dẫn     | Màn hình                                                               | Mã                                                               |
+| ------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `/`           | Menu chính: tạo phòng, nhập mã phòng, xem [main-menu.md](main-menu.md) | [HomeScreen.tsx](../../src/screens/HomeScreen.tsx)               |
+| `/join/:code` | Xem phòng, nhập tên rồi vào. QR của phòng trỏ tới đây                  | [JoinScreen.tsx](../../src/screens/JoinScreen.tsx)               |
+| `/roles`      | Thư viện vai trò: [role-library.md](role-library.md)                   | [roles/RolesScreen.tsx](../../src/screens/roles/RolesScreen.tsx) |
+| `/room/:code` | Kết nối WebSocket, phòng chờ, thông báo kết thúc phiên                 | [room/RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx)     |
+| Khác          | Chuyển về `/`                                                          | [App.tsx](../../src/App.tsx)                                     |
 
 - Đường dẫn `/join/{CODE}` theo tài liệu BE. `/room/:code` do Claude chọn.
 - Lần đầu mở `/`, `/join/:code` hoặc `/roles` thì [ảnh bìa](cover.md) hiện trước, chạm mới vào màn hình.
@@ -26,7 +26,7 @@ Hợp đồng gốc nằm ở BE: `docs/features/rooms.md` (HTTP) và `docs/feat
 ## Luồng chính
 
 1. **Tạo phòng:** nhập tên → `POST /api/v1/rooms` → lưu token theo mã phòng → `/room/{code}`.
-2. **Vào bằng mã:** nhập 6 chữ số ở màn chính → `/join/{code}`. Quét QR cũng tới đây.
+2. **Vào bằng mã:** chọn **Vào phòng** ở menu chính, nhập 6 chữ số → `/join/{code}`. Quét QR cũng tới đây.
 3. **`/join/{code}`:**
    - Đã có token của phòng này trong máy thì chuyển ngay sang `/room/{code}` để vào lại.
    - Chưa có token: gọi `GET /api/v1/rooms/{code}`, hiện số người. Phòng không ở `lobby` hoặc đã đủ người thì báo và không cho nhập tên. Server vẫn kiểm tra lại khi vào.

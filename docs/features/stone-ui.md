@@ -35,6 +35,7 @@ Anh trai chọn bộ này ngày 2026-12-16, phong cách gothic và huyền bí.
 | `--font-body`    | Philosopher       | Mọi chữ còn lại, gồm ô nhập, mã phòng, nút `ghost` và **tên người chơi** (kể cả khi nằm trên nút chọn) |
 
 - Cormorant Unicase trộn dáng chữ hoa với chữ thường nên không dùng cho tên người chơi, để tên đọc đúng như người chơi gõ.
+- **Mọi chỗ dùng `--font-name` đều ép `text-transform: uppercase`** (anh trai chốt ngày 2026-12-18). Lý do: ở chữ thường, Cormorant Unicase vẽ phần lớn chữ thành chữ hoa nhỏ nhưng chữ "đ" vẫn là chữ thường cao, nên "để", "đặt" trông như lỗi font. Viết hoa hết thì mọi chữ cùng một dáng. Chữ hoa rộng hơn nên tên vai dài có thể xuống hai dòng. Thêm chỗ dùng `--font-name` mới thì nhớ thêm `text-transform: uppercase`.
 - Alegreya SC là chữ hoa nhỏ, hợp với nhãn vài chữ. Anh trai chọn ngày 2026-12-16 thay cho Kings (viết tay), vì Kings khó đọc ở cỡ nhỏ.
 - Grenze Gotisch, Alegreya SC và Cormorant Unicase chỉ có một độ đậm trong repo, khai báo `font-weight: 400 700` để trình duyệt không tự làm đậm giả.
 - Từ 2026-12-17 (anh trai chọn), `index.html` tải sẵn (`<link rel="preload" as="font" crossorigin>`) hai file Philosopher tiếng Việt 400 và 700, tổng khoảng 13 KB. Lý do: file font chỉ tải khi trang có chữ cần đến nó, mà màn hình chính chưa có chữ Philosopher có dấu, nên lúc mở bảng cài đặt mà file chưa về (mạng chậm, mất mạng) thì chữ hai dấu như "ấ" bị tách dấu. Các font khác vẫn tải khi cần. Xem [settings.md](settings.md#lỗi).

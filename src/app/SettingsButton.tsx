@@ -1,22 +1,21 @@
-import { useEffect, useId, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useId, useState } from 'react'
 import { useAudioEngine } from '../audio/sound-context'
 import { VOLUME_STEP, type VolumeKind, useVolumes } from '../audio/volume'
 import { Button } from '../components/Button'
-import { usePresence, useOverlayMotion } from '../components/motion'
+import { Dialog } from '../components/Dialog'
 import { Heading } from '../components/Title'
 import { GRAPHICS_LEVELS, QUALITY_LABELS, qualityAt, useGraphics } from '../scene/graphics-quality'
 import styles from './SettingsButton.module.css'
 
 export function SettingsButton() {
   const [open, setOpen] = useState(false)
-  const presence = usePresence(open)
   return (
     <>
       <Button
         variant="secondary"
         size="sm"
         className={styles.toggle}
+        data-icon
         aria-haspopup="dialog"
         aria-label="Cài đặt"
         title="Cài đặt"
@@ -24,23 +23,9 @@ export function SettingsButton() {
       >
         <GearIcon />
       </Button>
-      {presence.mounted &&
-        createPortal(
-          <SettingsDialog
-            closing={presence.closing}
-            onClose={() => setOpen(false)}
-            onExited={presence.exited}
-          />,
-          document.body,
-        )}
+      <SettingsDialog open={open} onClose={() => setOpen(false)} />
     </>
   )
-}
-
-type DialogProps = {
-  readonly closing: boolean
-  readonly onClose: () => void
-  readonly onExited: () => void
 }
 
 function notchAt(step: number, last: number): string {
@@ -54,48 +39,31 @@ function nodeClass(step: number, index: number): string | undefined {
   return step < index ? `${styles.node} ${styles.nodePassed}` : styles.node
 }
 
-function SettingsDialog({ closing, onClose, onExited }: DialogProps) {
-  const { overlay, panel } = useOverlayMotion(closing, onExited)
+type SettingsDialogProps = {
+  readonly open: boolean
+  readonly onClose: () => void
+}
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
+export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
   return (
-    <div
-      ref={overlay}
-      className={styles.overlay}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Cài đặt"
-      data-closing={closing}
-      onClick={onClose}
-    >
-      <div ref={panel} className={styles.panel} onClick={(event) => event.stopPropagation()}>
-        <Heading>Cài đặt</Heading>
+    <Dialog open={open} label="Cài đặt" onClose={onClose}>
+      <Heading>Cài đặt</Heading>
 
-        <section className={styles.group}>
-          <h3 className={styles.legend}>Âm lượng</h3>
-          <VolumeSlider kind="music" label="Nhạc" />
-          <VolumeSlider kind="sfx" label="Hiệu ứng" />
-        </section>
+      <section className={styles.group}>
+        <h3 className={styles.legend}>Âm lượng</h3>
+        <VolumeSlider kind="music" label="Nhạc" />
+        <VolumeSlider kind="sfx" label="Hiệu ứng" />
+      </section>
 
-        <section className={styles.group}>
-          <h3 className={styles.legend}>Đồ họa</h3>
-          <GraphicsSlider />
-        </section>
+      <section className={styles.group}>
+        <h3 className={styles.legend}>Đồ họa</h3>
+        <GraphicsSlider />
+      </section>
 
-        <Button variant="primary" onClick={onClose}>
-          Xong
-        </Button>
-      </div>
-    </div>
+      <Button variant="primary" onClick={onClose}>
+        Xong
+      </Button>
+    </Dialog>
   )
 }
 

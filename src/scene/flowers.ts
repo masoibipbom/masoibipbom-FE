@@ -10,6 +10,7 @@ import type { Palette } from './palette'
 import { mergePainted } from './vertex-paint'
 
 const PATCH_SEED = 20261222
+const EXTRA_SEED = PATCH_SEED + 1000
 const NEAR_PATCHES = 16
 const FAR_PATCHES = 44
 const NEAR_RADIUS = 4.4
@@ -20,13 +21,34 @@ const MAX_RADIUS = 20
 const PETALS = 5
 const STEM = 0.2
 
-export function flowerPatches(): Scatter[] {
+export function flowerPatches(density = 1): Scatter[] {
+  const scale = Math.max(1, density)
+  const near = groundScatter(
+    PATCH_SEED,
+    Math.round(NEAR_PATCHES * scale),
+    NEAR_RADIUS,
+    MIDDLE_RADIUS,
+  )
+  const far = groundScatter(
+    PATCH_SEED + 100,
+    Math.round(FAR_PATCHES * scale),
+    MIDDLE_RADIUS,
+    MAX_RADIUS,
+  )
+  const base = NEAR_PATCHES + FAR_PATCHES
   const patches = [
-    ...groundScatter(PATCH_SEED, NEAR_PATCHES, NEAR_RADIUS, MIDDLE_RADIUS),
-    ...groundScatter(PATCH_SEED + 100, FAR_PATCHES, MIDDLE_RADIUS, MAX_RADIUS),
+    ...near.slice(0, NEAR_PATCHES),
+    ...far.slice(0, FAR_PATCHES),
+    ...near.slice(NEAR_PATCHES),
+    ...far.slice(FAR_PATCHES),
   ]
   return patches.flatMap((patch, index) =>
-    groundScatter(PATCH_SEED + index + 1, PER_PATCH, 0, PATCH_RADIUS).map((flower, order) => ({
+    groundScatter(
+      index < base ? PATCH_SEED + index + 1 : EXTRA_SEED + index,
+      PER_PATCH,
+      0,
+      PATCH_RADIUS,
+    ).map((flower, order) => ({
       ...flower,
       x: flower.x + patch.x,
       z: flower.z + patch.z,

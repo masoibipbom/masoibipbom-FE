@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
-import { GameTitle } from '../components/GameTitle'
-import { COVER_FADE_MS, COVER_URL } from './cover'
+import { useEffect } from 'react'
+import { TitleStage } from '../backdrop/TitleStage'
+import { COVER_FADE_MS } from './cover'
 import styles from './CoverScreen.module.css'
 
 type CoverScreenProps = {
@@ -10,8 +10,6 @@ type CoverScreenProps = {
 }
 
 export function CoverScreen({ closing, onEnter, onExited }: CoverScreenProps) {
-  const [art, setArt] = useState<'loading' | 'ready' | 'failed'>('loading')
-
   useEffect(() => {
     if (!closing) {
       return
@@ -27,24 +25,16 @@ export function CoverScreen({ closing, onEnter, onExited }: CoverScreenProps) {
       style={{ transitionDuration: `${COVER_FADE_MS}ms` }}
       aria-label="Bìa trò chơi"
     >
-      {art !== 'failed' && (
-        <img
-          className={styles.art}
-          data-ready={art === 'ready'}
-          src={COVER_URL}
-          alt=""
-          fetchPriority="high"
-          onLoad={() => setArt('ready')}
-          onError={() => setArt('failed')}
-        />
-      )}
-      <GameTitle className={styles.title} />
-      {art === 'failed' && (
-        <img className={styles.logo} src="/logo.png" alt="" width={288} height={288} />
-      )}
-      <button type="button" className={styles.enter} disabled={closing} onClick={onEnter}>
+      <TitleStage titleClassName={styles.title}>
         <span className={styles.hint}>Chạm để vào làng</span>
-      </button>
+      </TitleStage>
+      <button
+        type="button"
+        className={styles.enter}
+        disabled={closing}
+        aria-label="Chạm để vào làng"
+        onClick={onEnter}
+      />
     </section>
   )
 }

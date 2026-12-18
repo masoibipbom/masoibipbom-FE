@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router'
 import { credentialStore, roomsApi } from '../../app/services'
 import { watchChatExpiry } from '../../chat/chat-expiry'
@@ -45,6 +45,8 @@ function Room({ code }: { code: string }) {
   const preloaded = useRoomPreload((state) => state.finished)
   const [skipped, setSkipped] = useState(false)
   const assetsReady = preloaded || skipped
+  const [veilGone, setVeilGone] = useState(false)
+  const hideVeil = useCallback(() => setVeilGone(true), [])
   const filmBeat = useFilmBeat()
   useFilmDirector()
 
@@ -118,26 +120,41 @@ function Room({ code }: { code: string }) {
   if (end) {
     return <EndNotice end={end} code={code} onReconnect={() => setAttempt((n) => n + 1)} />
   }
-  if (!view || !assetsReady) {
-    return <LoadingScreen code={code} assetsReady={assetsReady} onSkip={() => setSkipped(true)} />
+  const loading = !view || !assetsReady
+  if (loading && veilGone) {
+    setVeilGone(false)
   }
+  const veil = (loading || !veilGone) && (
+    <LoadingScreen
+      code={code}
+      assetsReady={assetsReady}
+      onSkip={() => setSkipped(true)}
+      leaving={!loading}
+      onExited={hideVeil}
+    />
+  )
 
   return (
     <RoomCommandsContext value={commands}>
-      {status === 'reconnecting' && (
-        <div className={styles.banner} role="status">
-          Mất kết nối, đang thử lại…
-        </div>
+      {veil}
+      {view && assetsReady && (
+        <>
+          {status === 'reconnecting' && (
+            <div className={styles.banner} role="status">
+              Mất kết nối, đang thử lại…
+            </div>
+          )}
+          <CutsceneStage>
+            {view.room.status === 'lobby' ? (
+              <Lobby view={view} />
+            ) : filmBeat === null ? (
+              <GameScreen view={view} />
+            ) : (
+              <FilmScreen beat={filmBeat} />
+            )}
+          </CutsceneStage>
+        </>
       )}
-      <CutsceneStage>
-        {view.room.status === 'lobby' ? (
-          <Lobby view={view} />
-        ) : filmBeat === null ? (
-          <GameScreen view={view} />
-        ) : (
-          <FilmScreen beat={filmBeat} />
-        )}
-      </CutsceneStage>
     </RoomCommandsContext>
   )
 }
