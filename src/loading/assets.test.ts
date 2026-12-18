@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CUTSCENE_IDS } from '../cutscene/cutscenes'
-import { CARD_FACES, roomAssets } from './assets'
+import { CARD_FACES, ROOM_LOADING_IMAGES, roomAssets, startAssets } from './assets'
 
 describe('roomAssets', () => {
   const assets = roomAssets()
@@ -35,5 +35,29 @@ describe('roomAssets', () => {
   it('không tải trùng file nào', () => {
     expect(new Set(urls).size).toBe(urls.length)
     expect(CARD_FACES).toHaveLength(20)
+  })
+})
+
+describe('startAssets', () => {
+  const urls = startAssets().flatMap((asset) => (asset.kind === 'file' ? [asset.url] : []))
+
+  it('chờ font và các ảnh giao diện của bìa và menu, không chờ video', () => {
+    expect(startAssets()[0]).toEqual({ kind: 'fonts' })
+    expect(startAssets().some((asset) => asset.kind === 'video')).toBe(false)
+    expect(urls).toContain('/intro-title.webp')
+    expect(urls).toContain('/ui/night-backdrop.webp')
+    expect(urls).toContain('/ui/night-panel.webp')
+    expect(new Set(urls).size).toBe(urls.length)
+  })
+})
+
+describe('ROOM_LOADING_IMAGES', () => {
+  it('gồm 4 ảnh WebP trong public/ui', () => {
+    expect(ROOM_LOADING_IMAGES).toEqual([
+      '/ui/loading-room-1.webp',
+      '/ui/loading-room-2.webp',
+      '/ui/loading-room-3.webp',
+      '/ui/loading-room-4.webp',
+    ])
   })
 })

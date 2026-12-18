@@ -2,7 +2,11 @@
 
 Bốn ảnh nền cho màn tải khi vào phòng ("Làng đang lên đèn"). Anh trai yêu cầu ngày 2026-12-18: màn này có 3–4 ảnh phủ kín màn hình, đổi mỗi 4 giây và mờ dần sang ảnh sau, mẹo chơi do FE viết đè lên bảng đen. Anh trai tự tạo ảnh. Màn tải khi mở game dùng nền đêm có sẵn, không cần ảnh mới.
 
-**Trạng thái (2026-12-18):** mới có prompt, chưa có ảnh, chưa có mã.
+**Trạng thái (2026-12-18):** anh trai đã tạo đủ 4 ảnh, màn tải vào phòng đã dùng (xem [loading-screen.md](features/loading-screen.md)).
+
+- **Bản gốc:** `scripts/ui/loading-room-1.png` tới `loading-room-4.png`, không đưa vào bản build. Anh trai đặt tên `loading-room-N` (khác gợi ý `room-loading-N` bên dưới) và để ở `public/ui/`; Claude dời sang `scripts/ui/` cùng ngày để PNG không vào bản build. Cỡ: ảnh 1, 2, 4 là 830×1896; ảnh 3 là 1080×2340.
+- **Bản dùng:** `public/ui/loading-room-1.webp` tới `loading-room-4.webp`, rộng 830 px (ảnh 3 thu từ 1080 còn 830×1798, nên tỉ lệ hơi khác ba ảnh kia), WebP chất lượng 0,9 như nền đêm (vùng tối mịn dễ bị vệt màu ở chất lượng thấp hơn). Dung lượng 111 KB, 145 KB, 108 KB, 160 KB. Nén bằng canvas của Chrome headless qua CDP; script nằm ngoài repo.
+- **Nội dung theo số file** (thứ tự khác các mục prompt bên dưới): 1 là con sói hòa vào khói, 2 là quảng trường lúc lên đèn, 3 là dân làng quanh đống lửa, 4 là bình minh trên làng. Cả bốn đều có 50% phía dưới gần đen, hợp với bố cục bảng ở nửa dưới.
 
 Thế giới theo bộ nhận diện của video cutscene ở repo BE (`../masoibipbom-BE/docs/cutscene-prompt.md`, mục 3), để ảnh cùng một làng với cảnh 3D và video. Nét vẽ theo yêu cầu của anh trai ngày 2026-12-18: phong cách giống _Clair Obscur: Expedition 33_, cùng không khí với [nền đêm](night-backdrop-prompt.md) (sơn dầu và than chì trên nền gần đen, khói tối, ánh đỏ thẫm và bạc lạnh). Như prompt nền đêm, prompt chỉ tả không khí, không nhắc tên game đó. Một ảnh có con sói hòa vào màu khói của màn (ảnh 2, anh trai yêu cầu cùng ngày).
 
@@ -16,7 +20,7 @@ Thế giới theo bộ nhận diện của video cutscene ở repo BE (`../masoi
 | Chữ        | Không có chữ, logo hay watermark trong ảnh. Mẹo do FE viết                                                                  |
 | Đồng bộ    | Bốn ảnh cùng nét vẽ, cùng độ tối, để lúc mờ dần sang nhau không bị giật tông. Nên tạo cùng một phiên, giữ nguyên phần STYLE |
 
-Bố cục bảng ở nửa dưới là đề xuất của Claude, **anh trai chưa chốt**. Nếu bảng đặt giữa màn thì sửa dòng COMPOSITION của cả bốn prompt.
+Bố cục bảng ở nửa dưới anh trai đã chốt ngày 2026-12-18.
 
 ## Phần dùng chung
 

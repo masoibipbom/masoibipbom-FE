@@ -1,15 +1,9 @@
-import { useEffect } from 'react'
 import { EmberCanvas } from './EmberCanvas'
+import { useNightTheme } from './night-theme'
 import styles from './NightBackdrop.module.css'
 
 export function NightBackdrop() {
-  useEffect(() => {
-    const root = document.documentElement
-    root.dataset.backdrop = 'night'
-    return () => {
-      delete root.dataset.backdrop
-    }
-  }, [])
+  useNightTheme(true)
 
   return (
     <div className={styles.backdrop} aria-hidden>

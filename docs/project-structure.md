@@ -26,7 +26,7 @@
 │   ├── fonts/             # 4 font OFL tự host, mỗi font một thư mục, xem features/stone-ui.md#font-chữ
 │   ├── game-title.webp    # tên game dạng huy hiệu, từ scripts/logo/game-title.png
 │   ├── intro-title.webp   # logo chữ vàng của màn intro, nền trong suốt, từ scripts/logo/intro-title.png
-│   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md; ảnh giao diện ngoài phòng nén từ scripts/ui/ cùng tên: night-backdrop.webp (nền đêm), menu-button.webp (nút chữ), icon-button.webp (nút icon), night-panel.webp (bảng dọc), room-panel.webp (bảng ngang Tạo/Vào phòng), xem features/main-menu.md
+│   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md; ảnh giao diện ngoài phòng nén từ scripts/ui/ cùng tên: night-backdrop.webp (nền đêm), menu-button.webp (nút chữ), icon-button.webp (nút icon), night-panel.webp (bảng dọc), room-panel.webp (bảng ngang Tạo/Vào phòng), loading-room-1..4.webp (ảnh nền màn tải vào phòng, xem room-loading-prompt.md), xem features/main-menu.md
 │   ├── cutscenes/         # 14 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
 │   ├── mascot/            # ảnh sói: lost.webp, error.webp (màn báo lỗi), rotate.webp (nhắc cầm dọc máy), xem mascot-prompt.md
@@ -72,11 +72,11 @@
     │   ├── SettingsButton.tsx # nút bánh răng và lớp phủ Cài đặt: âm lượng Nhạc/Hiệu ứng, thanh kéo đồ họa 5 nấc, xem features/settings.md
     │   ├── HistoryGuard.tsx # gắn history-guard theo location của react-router
     │   └── PageTransition.tsx # giữ trang cũ tới khi hiệu ứng đóng xong, xem features/motion.md
-    ├── cover/             # màn intro khi mở game: khi nào hiện, logo và dòng chạm để vào, xem features/cover.md
-    ├── backdrop/          # nền đêm dùng chung ngoài phòng (NightBackdrop), hạt bay canvas (embers.ts, EmberCanvas.tsx), khung logo chung của intro và menu (TitleStage), xem features/main-menu.md
+    ├── cover/             # màn intro khi mở game: khi nào hiện, logo và dòng chạm để vào, thứ tự bìa → màn tải → menu (start-flow.ts) và menu hiện dần (MenuReveal), xem features/cover.md
+    ├── backdrop/          # nền đêm dùng chung ngoài phòng (NightBackdrop), hạt bay canvas (embers.ts, EmberCanvas.tsx), useNightTheme (night-theme.ts), khung logo chung của intro và menu (TitleStage), xem features/main-menu.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
-    ├── loading/           # màn tải khi mở trang phòng: danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
+    ├── loading/           # hai màn tải (mở game, vào phòng): khung chung TipLoading, mẹo, danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
     ├── faces/             # ảnh mặt người chơi: crop, nén JPEG, tải ảnh theo state, mặt nạ trên đầu nhân vật, nút ở lobby, xem features/player-faces.md
     ├── chat/              # chat mẫu: chữ của 12 câu, quyền gửi, vị trí bảng và bong bóng, hẹn giờ xóa, xem features/quick-chat.md
     ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md

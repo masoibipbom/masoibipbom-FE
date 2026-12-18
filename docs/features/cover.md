@@ -30,7 +30,7 @@ Từ ngày 2026-12-18, bìa là **màn intro nền đen có hạt bay**. Anh tra
 
 ### Luồng
 
-1. `App.tsx` (`Game`) giữ trạng thái `open` → `closing` → `gone`. Khi còn `open` thì chưa gắn route nào, nên màn nhập tên chưa tra phòng và bàn phím không nhảy vào ô nhập phía sau. Từ ngày 2026-12-18 cảnh làng 3D không tải lúc này nữa, chỉ tải khi vào `/room/`.
+1. `App.tsx` (`Game`) giữ trạng thái `cover` → `closing` → `loading` → `leaving` → `gone` theo [start-flow.ts](../../src/cover/start-flow.ts). Từ ngày 2026-12-18, sau bìa là [màn tải khi mở game](loading-screen.md#màn-tải-khi-mở-game) rồi mới tới menu (màn tải mờ hết 1 giây rồi menu hiện dần 1 giây). Khi còn bìa hoặc màn tải thì chưa gắn route nào, nên màn nhập tên chưa tra phòng và bàn phím không nhảy vào ô nhập phía sau. Từ ngày 2026-12-18 cảnh làng 3D không tải lúc này nữa, chỉ tải khi vào `/room/`.
 2. Chạm bất kỳ đâu trên bìa: **bật tiếng**, thử khóa màn hình dọc, rồi gắn route.
 3. [CoverScreen.tsx](../../src/cover/CoverScreen.tsx) mờ dần bằng CSS transition trong 0,6 giây (`COVER_FADE_MS`) rồi gỡ theo `setTimeout`. Không dùng GSAP ở đây: GSAP chỉ tính tối đa 33ms mỗi khung khi máy giật, nên bìa từng mờ hơn 10 giây trong trình duyệt vẽ chậm. Lúc đang mờ thì không nhận chạm.
 

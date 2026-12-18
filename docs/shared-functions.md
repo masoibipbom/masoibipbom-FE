@@ -111,10 +111,15 @@ Hàm thuần cho màn hình trong ván, không I/O. Không tự tính luật: ch
 ## Tải asset — [src/loading/](../src/loading/)
 
 - **`roomAssets()`** ([assets.ts](../src/loading/assets.ts)) → danh sách `Asset` (`fonts`, `file` có `url`, `video` có `url`) gồm font, model làng, model nhân vật, texture, ảnh thẻ, video. `CARD_FACES`: mặt sau + mọi vai.
-- **`preloadAssets(assets, loaders, onProgress, videoConcurrency?)`** ([preload.ts](../src/loading/preload.ts)): tải font và file song song, rồi video tối đa `VIDEO_CONCURRENCY` (2) cùng lúc; gọi `onProgress({done, total})` mỗi khi một mục xong. Mục lỗi vẫn tính là xong; không bao giờ reject. `progressRatio` → 0..1 (chưa có tổng thì 0). `SKIP_AFTER_MS` = 10 giây.
+- **`preloadAssets(assets, loaders, onProgress, videoConcurrency?, pacing?)`** ([preload.ts](../src/loading/preload.ts)): tải font và file song song, rồi video tối đa `VIDEO_CONCURRENCY` (2) cùng lúc; gọi `onProgress({done, total})` mỗi khi một mục xong. Mục lỗi vẫn tính là xong; không bao giờ reject. `progressRatio` → 0..1 (chưa có tổng thì 0). `SKIP_AFTER_MS` = 10 giây. `pacing` (`Pacing`: `speed`, `now`, `wait`; mặc định `FULL_SPEED`) cho mỗi mục nghỉ `restAfter(loadMs, speed)` sau khi tải; `paced(speed)` dùng đồng hồ và timer thật; `LOAD_SPEED` = 0,8. `timedPercent(loadRatio, elapsedMs, minMs)` → 0..100, số nhỏ hơn giữa tiến độ tải và thời gian.
 - **`browserLoaders`** ([browser-loaders.ts](../src/loading/browser-loaders.ts)): `fonts` qua `document.fonts.load`, `file` qua `fetch`, `video` tạo thẻ `<video>` ẩn giữ trong `body` suốt trang và chờ `canplaythrough`/`error`. Tác dụng phụ: gắn một `div` ẩn vào `body`.
-- **`roomPreload`**, **`useRoomPreload(select)`** ([preload-store.ts](../src/loading/preload-store.ts)): store `{started, finished, done, total}`; `roomPreload.start(assets, loaders)` chỉ chạy lần đầu mỗi trang. `createPreloadStore()` tạo store riêng cho test.
-- Màn hình dùng chúng: `LoadingScreen` trong `src/screens/room/`. Chi tiết: [features/loading-screen.md](features/loading-screen.md).
+- **`roomPreload`**, **`useRoomPreload(select)`** ([preload-store.ts](../src/loading/preload-store.ts)): store `{started, finished, done, total}`; `roomPreload.start(assets, loaders)` chỉ chạy lần đầu mỗi trang. `createPreloadStore(pacing?)` tạo store riêng; `roomPreload` và `startPreload` chạy ở `LOAD_SPEED`.
+- **`startAssets()`**, **`ROOM_LOADING_IMAGES`** ([assets.ts](../src/loading/assets.ts)): font và 6 ảnh giao diện ngoài phòng cho màn mở game; 4 ảnh nền màn vào phòng.
+- **`startPreload`**, **`useStartPreload(select)`** ([preload-store.ts](../src/loading/preload-store.ts)): store tiến độ riêng của màn mở game, cùng kiểu `roomPreload`.
+- **`TipLoading`** ([TipLoading.tsx](../src/loading/TipLoading.tsx)): khung màn tải chung, phủ toàn màn (`position: fixed`, `z-index: 30`). Props: `images?` (ảnh nền đổi mỗi 4 giây; không có thì trong suốt), `showTips?` (mặc định có), `framed?` (bảng đen, mặc định có), `percent`, `status`, `leaving?` (mờ dần `fadeMs?`, mặc định `LOADING_FADE_MS` = 0,6 giây, rồi gọi `onExited?`), `onSkip?` (có thì hiện nút Vào luôn).
+- **`LOADING_TIPS`**, **`SLIDE_MS`**, **`cycled(items, step)`**, **`useSlideStep(intervalMs?)`** ([tips.ts](../src/loading/tips.ts)): bộ mẹo, nhịp 4 giây, lấy phần tử quay vòng (danh sách rỗng trả `undefined`), hook đếm bước có dọn timer.
+- **`StartLoading`** ([StartLoading.tsx](../src/loading/StartLoading.tsx)): màn tải khi mở game, gọi `onReady` khi đã tải xong và thanh đầy sau `START_MIN_MS` (4 giây).
+- Màn hình dùng chúng: `StartLoading` (gắn trong `App.tsx`) và `LoadingScreen` trong `src/screens/room/`. Chi tiết: [features/loading-screen.md](features/loading-screen.md).
 
 ## Âm thanh — [src/audio/](../src/audio/)
 
@@ -162,7 +167,8 @@ Chi tiết: [features/player-faces.md](features/player-faces.md).
 
 ## Nền đêm — [src/backdrop/](../src/backdrop/)
 
-- **`NightBackdrop`** ([NightBackdrop.tsx](../src/backdrop/NightBackdrop.tsx)): nền đen phủ màn, `position: fixed`, `z-index: 0`, không nhận chạm: ảnh `night-backdrop.webp` trôi chậm và hạt bay canvas. `App.tsx` gắn nó cho mọi đường dẫn trừ `/room/`. Tác dụng phụ: lúc gắn đặt `data-backdrop="night"` lên `<html>`, lúc gỡ thì xóa; khung `Panel` dựa vào thuộc tính này. Chi tiết: [features/main-menu.md](features/main-menu.md#nền-đêm-dùng-chung).
+- **`NightBackdrop`** ([NightBackdrop.tsx](../src/backdrop/NightBackdrop.tsx)): nền đen phủ màn, `position: fixed`, `z-index: 0`, không nhận chạm: ảnh `night-backdrop.webp` trôi chậm và hạt bay canvas. `App.tsx` gắn nó cho mọi đường dẫn trừ `/room/`. Tác dụng phụ: lúc gắn đặt `data-backdrop="night"` lên `<html>`, lúc gỡ thì xóa (qua `useNightTheme`); khung `Panel` dựa vào thuộc tính này.
+- **`useNightTheme(active)`** ([night-theme.ts](../src/backdrop/night-theme.ts)): khi `active` thì đặt `data-backdrop="night"` lên `<html>`, hết `active` hoặc gỡ thì xóa. Dùng trong `NightBackdrop` và màn tải vào phòng. Chi tiết: [features/main-menu.md](features/main-menu.md#nền-đêm-dùng-chung).
 - **`EmberCanvas({className?})`** ([EmberCanvas.tsx](../src/backdrop/EmberCanvas.tsx)): canvas hạt bay, tự đo cỡ bằng `ResizeObserver`, chạy `requestAnimationFrame`; gỡ thì hủy cả hai. Logic thuần ở [embers.ts](../src/backdrop/embers.ts).
 - **`TitleStage({children, titleClassName?, belowClassName?})`** ([TitleStage.tsx](../src/backdrop/TitleStage.tsx)): khung bố cục phủ màn có logo `intro-title.webp` (thẻ `h1`, có vệt sáng lướt qua mỗi 6 giây bằng `::after`) ở trên và `children` bên dưới. Màn intro và menu chính cùng dùng để logo nằm đúng một chỗ.
 
