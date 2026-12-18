@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNightTheme } from '../../backdrop/night-theme'
-import { ROOM_LOADING_IMAGES } from '../../loading/assets'
 import { SKIP_AFTER_MS, progressRatio } from '../../loading/preload'
 import { useRoomPreload } from '../../loading/preload-store'
+import { roomDeck } from '../../loading/room-slides'
 import { TipLoading } from '../../loading/TipLoading'
+
+const DECK = roomDeck()
 
 type LoadingScreenProps = {
   readonly code: string
@@ -39,7 +41,9 @@ export function LoadingScreen({
 
   return (
     <TipLoading
-      images={ROOM_LOADING_IMAGES}
+      images={DECK.images}
+      tips={DECK.tips}
+      pairedTips={DECK.paired}
       percent={percent}
       status={status}
       leaving={leaving}

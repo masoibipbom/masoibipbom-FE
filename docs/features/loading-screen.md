@@ -78,7 +78,11 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 ## Mẹo
 
-[src/loading/tips.ts](../../src/loading/tips.ts) `LOADING_TIPS`, 8 câu Claude soạn theo `../masoibipbom-BE/docs/game-rules.md`, anh trai duyệt ngày 2026-12-18. Sửa luật ở BE thì phải xem lại các câu này. Chỉ màn vào phòng dùng.
+Chỉ màn vào phòng dùng. Mọi câu Claude soạn theo `../masoibipbom-BE/docs/game-rules.md`; sửa luật ở BE thì phải xem lại các câu này.
+
+- **Bộ ghép theo ảnh** ([room-slides.ts](../../src/loading/room-slides.ts) `ROOM_SLIDES`): 11 cặp ảnh–mẹo, mẹo viết hoa mỹ. Anh trai yêu cầu và duyệt ngày 2026-12-18: mỗi ảnh đi với đúng một mẹo, ảnh 1 là Thợ săn người, anh trai sẽ tạo thêm ảnh cho đủ các mẹo. Thứ tự: Thợ săn người, Sói cắn Sói, Phù thủy, Cặp đôi, màn hình trong đêm, Bảo vệ, Tiên tri, Gã hề, hòa phiếu, bình minh, Sói Đầu Đàn. Ảnh của cặp `id` là `public/ui/room-slide-<id>.webp`; prompt ở [room-loading-prompt.md](../room-loading-prompt.md).
+- **Bật dần theo ảnh** (anh trai chọn): mỗi cặp có cờ `ready`, có ảnh thì Claude nén WebP và bật cờ. `roomDeck()` chỉ lấy các cặp đã bật, giữ thứ tự, ảnh và mẹo đổi cùng nhịp, luôn bắt đầu từ cặp đầu.
+- **Bộ cũ khi chưa có ảnh mới** (tới ngày 2026-12-18 chưa cặp nào bật): `roomDeck()` trả 4 ảnh `loading-room-1..4.webp` và `LOADING_TIPS` trong [tips.ts](../../src/loading/tips.ts) (8 câu anh trai duyệt ngày 2026-12-18), mẹo bắt đầu ngẫu nhiên và xoay vòng riêng với ảnh như trước. Khi đã bật cặp đầu tiên thì không dùng bộ cũ nữa; bỏ hẳn bộ cũ cần anh trai đồng ý.
 
 ## Message WebSocket
 
@@ -98,9 +102,10 @@ Không dùng message mới. Kết nối phòng vẫn theo [room-connection.md](r
   - Tạo phòng mới: màn tải chạy từ 0/54 tới 54/54 trong khoảng 1,2 giây rồi vào phòng chờ. 12 video ẩn đều đạt `readyState` 4.
   - Giả lập mạng chậm bằng cách chặn sự kiện `canplaythrough`: thanh tiến độ dừng ở 42/54; sau 10 giây hiện câu gợi ý và nút Vào luôn; bấm nút thì vào phòng chờ ngay.
   - Không có lỗi console mới.
-- `src/loading/tips.test.ts`: 8 mẹo không rỗng, không trùng; đổi mỗi 5 giây, mờ chéo 0,8 giây, phóng tới 108%; `slideState` đánh dấu ảnh đang hiện và ảnh đang mờ đi; `cycled` quay vòng. `src/cover/start-flow.test.ts`: thứ tự bìa → màn tải → menu, lớp nào hiện ở bước nào, bỏ qua tín hiệu đến sai lúc. `assets.test.ts` thêm `startAssets` và `ROOM_LOADING_IMAGES`.
+- `src/loading/room-slides.test.ts`: 11 cặp, id và mẹo không trùng, cặp đầu là Thợ săn người; chưa cặp nào bật thì dùng bộ cũ, có cặp bật thì chỉ lấy các cặp đó theo thứ tự, ảnh và mẹo cùng vị trí. `src/loading/tips.test.ts`: 8 mẹo không rỗng, không trùng; đổi mỗi 5 giây, mờ chéo 0,8 giây, phóng tới 108%; `slideState` đánh dấu ảnh đang hiện và ảnh đang mờ đi; `cycled` quay vòng. `src/cover/start-flow.test.ts`: thứ tự bìa → màn tải → menu, lớp nào hiện ở bước nào, bỏ qua tín hiệu đến sai lúc. `assets.test.ts` thêm `startAssets` và `ROOM_LOADING_IMAGES`.
 - Trình duyệt trong app Claude, ngày 2026-12-18, khổ 390×844, BE và dev server chạy trên máy:
   - Chuyển ảnh (ngày 2026-12-18, dev server, 390×844): vào phòng thì ảnh đầu đang phóng (1,039 sau khoảng 2,8 giây, hoạt ảnh 5,8 giây). Gắn riêng `TipLoading` lên trang để xem lần đổi ảnh: ở 5,3 giây ảnh 1 độ mờ 0,92, phóng 1,073 và ảnh 2 độ mờ 0,08, phóng 1,002; ở 5,7 giây là 0,19/1,078 và 0,81/1,008; ở 6,1 giây ảnh 1 ẩn hẳn ở 1,080, ảnh 2 hiện hẳn. Khung trình duyệt của Claude bị ẩn nên không đánh giá được độ mượt bằng mắt.
+  - Mẹo theo ảnh (ngày 2026-12-18, dev server): chưa bật cặp nào thì `TipLoading` hiện `loading-room-1.webp` với một mẹo cũ. Gắn riêng `TipLoading` với 3 cặp đầu bật thử: ảnh và mẹo lần lượt là Thợ săn người, Sói, Phù thủy, đổi sau mỗi 5 giây (ảnh chưa có nên chỉ kiểm tra thuộc tính `src` và chữ, không xem hình).
   - Chạm bìa: màn tải mở game hiện trên nền đêm, không bảng, chỉ có thanh bạc và "Làng đã sẵn sàng". Đo bằng script: thanh lên 20, 30, … 100% mỗi 0,4 giây, tới 100% thì đổi chữ rồi mờ sang menu, không đứng chờ.
   - Thứ tự mờ (đo opacity mỗi 150 ms): màn tải từ 1,00 về 0,04 trong khoảng 0,9 giây, gỡ đi rồi menu hiện từ 0,17 lên 0,90 trong khoảng 0,6 giây tiếp theo. Sau đó mở bảng Tạo phòng vẫn nổi đúng trên menu.
   - Chưa đo trong trình duyệt thời gian tải phòng sau khi thêm chậm 20%; mới kiểm bằng test `preload.test.ts` (đồng hồ giả: tải 400 ms nghỉ 100 ms, tải 2000 ms nghỉ 500 ms).

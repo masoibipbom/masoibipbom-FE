@@ -15,6 +15,8 @@ export const LOADING_FADE_MS = 600
 
 type TipLoadingProps = {
   readonly images?: readonly string[]
+  readonly tips?: readonly string[]
+  readonly pairedTips?: boolean
   readonly showTips?: boolean
   readonly framed?: boolean
   readonly percent: number
@@ -27,6 +29,8 @@ type TipLoadingProps = {
 
 export function TipLoading({
   images = [],
+  tips = LOADING_TIPS,
+  pairedTips = false,
   showTips = true,
   framed = true,
   percent,
@@ -37,8 +41,8 @@ export function TipLoading({
   onSkip,
 }: TipLoadingProps) {
   const step = useSlideStep()
-  const [tipOffset] = useState(() => Math.floor(Math.random() * LOADING_TIPS.length))
-  const tip = cycled(LOADING_TIPS, tipOffset + step)
+  const [tipOffset] = useState(() => Math.floor(Math.random() * tips.length))
+  const tip = cycled(tips, pairedTips ? step : tipOffset + step)
   const current = cycled(images, step)
   const previous = step > 0 ? cycled(images, step - 1) : undefined
 
