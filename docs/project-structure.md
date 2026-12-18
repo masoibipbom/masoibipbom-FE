@@ -77,7 +77,7 @@
     ├── backdrop/          # nền đêm dùng chung ngoài phòng (NightBackdrop), hạt bay canvas (embers.ts, EmberCanvas.tsx), useNightTheme (night-theme.ts), khung logo chung của intro và menu (TitleStage), xem features/main-menu.md
     ├── lobby/             # logic thuần của F2: kiểm tra tên/mã phòng, câu báo lỗi, nhãn và giới hạn cài đặt
     ├── game/              # logic thuần của F3: nhãn vai/pha, lệnh theo prompt, gom phiếu, quyền quản trò, khi nào xem lại vai, nội dung thư viện vai trò, useNow
-    ├── loading/           # hai màn tải (mở game, vào phòng): khung chung TipLoading, nét cọ mực vẽ ảnh (ink.ts, InkReveal), mẹo, danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
+    ├── loading/           # hai màn tải (mở game, vào phòng): khung chung TipLoading, mẹo và nhịp chuyển ảnh, danh sách asset, tải trước có giới hạn video song song, store tiến độ, xem features/loading-screen.md
     ├── faces/             # ảnh mặt người chơi: crop, nén JPEG, tải ảnh theo state, mặt nạ trên đầu nhân vật, nút ở lobby, xem features/player-faces.md
     ├── chat/              # chat mẫu: chữ của 12 câu, quyền gửi, vị trí bảng và bong bóng, hẹn giờ xóa, xem features/quick-chat.md
     ├── film/              # cuốn phim sự thật: dựng kịch bản, store, khi nào tự chiếu, màn chiếu, xem features/truth-film.md

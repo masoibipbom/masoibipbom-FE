@@ -34,10 +34,28 @@
   object-fit: cover;
   object-position: center top;
   opacity: 0;
+  transform-origin: 50% 30%;
+  transition: opacity var(--slide-fade) ease-in-out;
+  will-change: opacity, transform;
 }
 
-.slide[data-current='true'] {
+.slide[data-state='current'] {
   opacity: 1;
+}
+
+.slide[data-state='current'],
+.slide[data-state='previous'] {
+  animation: slide-zoom var(--slide-zoom) linear forwards;
+}
+
+@keyframes slide-zoom {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(var(--slide-scale));
+  }
 }
 
 .panel {
@@ -122,10 +140,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .slide,
   .fill {
     transition: none;
   }
 
+  .slide[data-state],
   .tip {
     animation: none;
   }

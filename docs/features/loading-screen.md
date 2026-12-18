@@ -5,7 +5,7 @@ Game có hai màn tải, cùng một khung chung [TipLoading.tsx](../../src/load
 | Màn       | Lúc hiện                                  | Nền                                        | Mẹo                | Nhạc                                                                                          |
 | --------- | ----------------------------------------- | ------------------------------------------ | ------------------ | --------------------------------------------------------------------------------------------- |
 | Mở game   | Sau khi chạm bìa, trước menu chính        | Nền đêm dùng chung (`NightBackdrop`)       | Không có           | `loading.mp3`                                                                                 |
-| Vào phòng | Khi mở trang phòng, tới lúc vào phòng chờ | 4 ảnh `loading-room-1..4.webp` phủ kín màn | Có, đổi mỗi 4 giây | `loading.mp3` (anh trai đổi từ `menu.mp3` ngày 2026-12-18), vào phòng chờ thì sang `room.mp3` |
+| Vào phòng | Khi mở trang phòng, tới lúc vào phòng chờ | 4 ảnh `loading-room-1..4.webp` phủ kín màn | Có, đổi mỗi 5 giây | `loading.mp3` (anh trai đổi từ `menu.mp3` ngày 2026-12-18), vào phòng chờ thì sang `room.mp3` |
 
 Lúc đầu màn mở game cũng có mẹo và bảng đen; anh trai bỏ cả hai cùng ngày, chỉ giữ thanh tải và dòng trạng thái.
 
@@ -29,14 +29,14 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 - [RoomScreen.tsx](../../src/screens/room/RoomScreen.tsx) gọi `roomPreload.start(roomAssets(), browserLoaders)` khi mở. Lời gọi này chỉ chạy một lần mỗi lần tải trang. Kết nối WebSocket vẫn chạy song song.
 - [LoadingScreen.tsx](../../src/screens/room/LoadingScreen.tsx) thay cho dòng "Đang vào phòng…" cũ và hiện khi asset chưa xong (chưa bấm Vào luôn) hoặc chưa nhận `state` đầu tiên.
-  - Bố cục (từ 2026-12-18): 4 ảnh `public/ui/loading-room-1..4.webp` phủ kín màn (`object-fit: cover`, canh mép trên), đổi mỗi 4 giây. Từ ngày 2026-12-18, mỗi ảnh (cả ảnh đầu) được "vẽ" lên bằng nét cọ mực thay cho mờ chéo, xem mục Hiệu ứng nét cọ mực bên dưới. Bảng đen ở nửa dưới có chữ "Mẹo", một câu mẹo, thanh tiến độ bạc (`role="progressbar"`) và dòng trạng thái. Bỏ trăng lưỡi liềm, tiêu đề "Làng đang lên đèn" và khung gỗ cũ (anh trai chọn). Nguồn ảnh: [room-loading-prompt.md](../room-loading-prompt.md).
+  - Bố cục (từ 2026-12-18): 4 ảnh `public/ui/loading-room-1..4.webp` phủ kín màn (`object-fit: cover`, canh mép trên), đổi mỗi 5 giây (anh trai đổi từ 4 giây ngày 2026-12-18; mẹo đổi cùng nhịp), mờ chéo 0,8 giây và phóng chậm, xem mục Chuyển ảnh bên dưới. Bảng đen ở nửa dưới có chữ "Mẹo", một câu mẹo, thanh tiến độ bạc (`role="progressbar"`) và dòng trạng thái. Bỏ trăng lưỡi liềm, tiêu đề "Làng đang lên đèn" và khung gỗ cũ (anh trai chọn). Nguồn ảnh: [room-loading-prompt.md](../room-loading-prompt.md).
   - Mẹo đổi cùng lúc với ảnh, lấy từ cả bộ mẹo, bắt đầu ở một câu ngẫu nhiên.
   - Dòng trạng thái: "Đang tải hình ảnh, âm thanh và video _x_/_y_". Khi asset đã xong mà chưa có `state`, dòng này đổi thành "Đang vào phòng _mã_…".
   - Sau `SKIP_AFTER_MS` (10 giây), nếu asset chưa xong, hiện câu "Mạng chậm? Vào trước, phần còn lại tải tiếp ở nền." cùng nút **Vào luôn**.
   - Tải xong và có `state` thì phòng chờ hiện bên dưới, màn tải mờ dần trong 0,6 giây để lộ làng. `RoomScreen` giữ màn tải ở cùng một chỗ trong cây React suốt lúc này, nên ảnh và mẹo không nhảy về đầu khi bắt đầu mờ. Nếu `state` mất rồi có lại (kết nối lại từ đầu), màn tải hiện lại.
   - Từ lúc bấm Tạo phòng hay Vào phòng, nền đêm giữ nguyên tới khi trang phòng gắn xong, rồi làng 3D mới gắn bên dưới màn tải (đo từng khung hình ngày 2026-12-18: không có khung hình nào vừa có bảng Tạo phòng vừa mất nền đêm hay có làng).
   - Lúc đang hiện (chưa mờ), màn tải đặt `data-backdrop="night"` lên `<html>` qua `useNightTheme`, để nút Vào luôn và nút cài đặt theo kiểu nền đêm.
-  - Bật giảm chuyển động thì không vẽ nét cọ; ảnh, mẹo và thanh tiến độ đổi ngay, không chạy mượt.
+  - Bật giảm chuyển động thì ảnh không phóng; ảnh, mẹo và thanh tiến độ đổi ngay, không chạy mượt.
 - Cảnh làng 3D gắn khi đường dẫn là `/room/` (từ ngày 2026-12-18, trước đó gắn sẵn từ trang chủ), nên mở trang phòng mới bắt đầu tải chunk three.js. Ảnh nền che kín cảnh trong lúc tải. Trong lúc màn tải hiện, camera ở góc toàn cảnh xoay chậm quanh làng và ánh sáng chạy chu kỳ sáng, chiều, tối, khuya; tải xong hoặc bấm Vào luôn thì camera lướt về góc thường trong 2,5 giây. Chi tiết: [village-scene.md](village-scene.md#camera).
 
 ## Danh sách asset
@@ -69,15 +69,12 @@ Tải trước model 3D, ảnh thẻ vai, font và video cutscene khi người c
 
 [src/loading/preload-store.ts](../../src/loading/preload-store.ts) là store zustand `{started, finished, done, total}` cùng hook `useRoomPreload(select)`; `startPreload`/`useStartPreload` là store riêng cho màn mở game.
 
-## Hiệu ứng nét cọ mực
+## Chuyển ảnh
 
-Anh trai yêu cầu ngày 2026-12-18: màn tải vào phòng chuyển ảnh như có người vẽ ảnh lên. Anh trai chọn: nét cọ quét lần lượt, chạy cả lúc vào và mỗi lần đổi ảnh (lúc vào phòng chờ vẫn mờ ra như cũ), mỗi lần khoảng 1,5 giây, nét cọ do Claude tạo bằng mã.
-
-- [ink.ts](../../src/loading/ink.ts) tính nét: `brushStrokes(seed, width, height)` cho 6 nét chéo dốc (57–72°), xếp lần lượt từ góc trên phải sang dưới trái, mỗi nét đi hết bề dài màn và lượn nhẹ. Nét sau bắt đầu khi nét trước còn khoảng 20% quãng (`start`, `end`), nét cuối xong đúng 1,5 giây (`INK_DRAW_MS`). Mỗi nét có 44 sợi lông: sợi giữa (70% bề rộng, `CORE_SHARE`) to và đi hết nét để phủ kín; sợi mép nhỏ, dừng sớm ngẫu nhiên. Đầu nét nhỏ rồi mở rộng như cọ chạm giấy (`tipScale`).
-- Nét chéo dốc thay vì nằm ngang vì phần hình của cả 4 ảnh nằm ở nửa trên: nét ngang sẽ vẽ xong phần có hình trong khoảng 0,5 giây rồi sơn đen lên đen; nét dốc nào cũng đi qua nửa trên nên suốt 1,5 giây đều thấy đang vẽ.
-- [InkReveal.tsx](../../src/loading/InkReveal.tsx) vẽ bằng `canvas` 2D (tỉ lệ điểm ảnh tối đa 2): mỗi khung hình vẽ thêm đoạn mới của các sợi lông lên một canvas mặt nạ (mỗi sợi là đường liền đầu tròn; độ lệch và độ dày trôi dần ngẫu nhiên; sợi mép có đoạn khô ngắt quãng), rồi cắt ảnh mới theo mặt nạ (`source-in`) lên canvas chính, đè lên ảnh trước. Xong thì gọi `onDone`; `TipLoading` hiện ảnh đó bằng thẻ `img` và gỡ canvas trong cùng một lần vẽ, nên không có chớp. Dùng canvas chứ không dùng mặt nạ SVG vì WebKit hay không vẽ lại mặt nạ SVG khi nội dung bên trong chuyển động.
-- Trước khi vẽ, ảnh được giải mã lại (`decode()`); ảnh lỗi thì bỏ qua hiệu ứng. Giải mã mất vài trăm mili giây ở lần đầu.
-- Test `ink.test.ts`: phần lõi các nét phủ kín màn 390×844, 430×932 và 844×390 với 40 seed; các nét nối tiếp, nét cuối xong đúng lúc; `strokeProgress`, `pathLength`, `pointAt`, `tipScale`, `coverRect`.
+- Ảnh đang hiện có `data-state="current"`, ảnh vừa bị thay có `data-state="previous"` (`slideState` trong [tips.ts](../../src/loading/tips.ts)). Ảnh mới hiện dần, ảnh cũ mờ đi trong `SLIDE_FADE_MS` = 0,8 giây.
+- Phóng chậm (anh trai chọn ngày 2026-12-18): mỗi ảnh phóng đều từ 100% tới `SLIDE_ZOOM` = 108% trong `SLIDE_MS + SLIDE_FADE_MS` = 5,8 giây, tâm phóng ở 50% ngang, 30% dọc để giữ phần hình ở nửa trên. Ảnh cũ giữ nguyên hoạt ảnh khi chuyển từ `current` sang `previous` nên vẫn phóng tiếp trong lúc mờ đi, không bật về 100%. Ảnh đầu hiện ngay khi mở màn, không mờ vào.
+- Ba giá trị trên được truyền xuống CSS qua biến `--slide-fade`, `--slide-zoom`, `--slide-scale` (khai báo kiểu trong `src/css-vars.d.ts`). Chỉ đổi `opacity` và `transform` nên trình duyệt chạy trên GPU, không vẽ lại.
+- Lịch sử: ngày 2026-12-18 đã thử hiệu ứng nét cọ mực vẽ ảnh bằng canvas (anh trai yêu cầu, có cả bản chỉnh lại chậm hơn, nét to cong và vệt mực đen). Anh trai thấy giật khung hình trên trình duyệt máy tính; đo được khung chậm tới 10–23 ms ở tỉ lệ điểm ảnh 2. Anh trai quyết định bỏ hẳn, quay về mờ chéo và thêm phóng chậm. Mã cũ còn trong commit `a8c1bf1`.
 
 ## Mẹo
 
@@ -101,17 +98,17 @@ Không dùng message mới. Kết nối phòng vẫn theo [room-connection.md](r
   - Tạo phòng mới: màn tải chạy từ 0/54 tới 54/54 trong khoảng 1,2 giây rồi vào phòng chờ. 12 video ẩn đều đạt `readyState` 4.
   - Giả lập mạng chậm bằng cách chặn sự kiện `canplaythrough`: thanh tiến độ dừng ở 42/54; sau 10 giây hiện câu gợi ý và nút Vào luôn; bấm nút thì vào phòng chờ ngay.
   - Không có lỗi console mới.
-- `src/loading/tips.test.ts`: 8 mẹo không rỗng, không trùng; đổi mỗi 4 giây; `cycled` quay vòng. `src/cover/start-flow.test.ts`: thứ tự bìa → màn tải → menu, lớp nào hiện ở bước nào, bỏ qua tín hiệu đến sai lúc. `assets.test.ts` thêm `startAssets` và `ROOM_LOADING_IMAGES`.
+- `src/loading/tips.test.ts`: 8 mẹo không rỗng, không trùng; đổi mỗi 5 giây, mờ chéo 0,8 giây, phóng tới 108%; `slideState` đánh dấu ảnh đang hiện và ảnh đang mờ đi; `cycled` quay vòng. `src/cover/start-flow.test.ts`: thứ tự bìa → màn tải → menu, lớp nào hiện ở bước nào, bỏ qua tín hiệu đến sai lúc. `assets.test.ts` thêm `startAssets` và `ROOM_LOADING_IMAGES`.
 - Trình duyệt trong app Claude, ngày 2026-12-18, khổ 390×844, BE và dev server chạy trên máy:
+  - Chuyển ảnh (ngày 2026-12-18, dev server, 390×844): vào phòng thì ảnh đầu đang phóng (1,039 sau khoảng 2,8 giây, hoạt ảnh 5,8 giây). Gắn riêng `TipLoading` lên trang để xem lần đổi ảnh: ở 5,3 giây ảnh 1 độ mờ 0,92, phóng 1,073 và ảnh 2 độ mờ 0,08, phóng 1,002; ở 5,7 giây là 0,19/1,078 và 0,81/1,008; ở 6,1 giây ảnh 1 ẩn hẳn ở 1,080, ảnh 2 hiện hẳn. Khung trình duyệt của Claude bị ẩn nên không đánh giá được độ mượt bằng mắt.
   - Chạm bìa: màn tải mở game hiện trên nền đêm, không bảng, chỉ có thanh bạc và "Làng đã sẵn sàng". Đo bằng script: thanh lên 20, 30, … 100% mỗi 0,4 giây, tới 100% thì đổi chữ rồi mờ sang menu, không đứng chờ.
   - Thứ tự mờ (đo opacity mỗi 150 ms): màn tải từ 1,00 về 0,04 trong khoảng 0,9 giây, gỡ đi rồi menu hiện từ 0,17 lên 0,90 trong khoảng 0,6 giây tiếp theo. Sau đó mở bảng Tạo phòng vẫn nổi đúng trên menu.
   - Chưa đo trong trình duyệt thời gian tải phòng sau khi thêm chậm 20%; mới kiểm bằng test `preload.test.ts` (đồng hồ giả: tải 400 ms nghỉ 100 ms, tải 2000 ms nghỉ 500 ms).
   - Tạo phòng: ảnh 1 (sói) phủ kín, bảng đen có mẹo, thanh bạc chạy tới 71/86; không còn khung gỗ. Vào phòng chờ thì màn tải mờ ra làng.
-  - Nét cọ mực (ngày 2026-12-18, dev server, 390×844): tạo phòng thì ảnh sói được vẽ lên nền đen bằng các nét chéo; chụp canvas giữa chừng thấy mép nét là các vệt sợi cọ khô so le. Gắn riêng `InkReveal` vào trang thử, đếm điểm phủ mỗi khoảng 120 ms: tăng dần từ 4% tới 100% màn và xong ở 1 517 ms. Khung trình duyệt của Claude bị ẩn lúc đo nên không chụp được từng khung đúng nhịp; chưa thấy lần đổi ảnh thứ hai trong phòng thật vì tải trên máy xong trong khoảng 3 giây.
 
 ## Giới hạn
 
-- Nét cọ mực chưa thử trên iPhone thật: canvas toàn màn ở tỉ lệ 2 vẽ lại mỗi khung hình trong 1,5 giây, cần xem có giật trên iPhone 12 Pro không.
+- Phóng chậm chưa thử trên iPhone thật. Ảnh 830 px rộng phóng 108% trên màn iPhone tỉ lệ 3 có thể hơi mềm ở cuối lần phóng.
 
 - Màn mở game luôn giữ người chơi ít nhất 4 giây sau khi chạm bìa, kể cả khi đã tải xong; thanh bạc vì vậy phản ánh cả thời gian chờ, không chỉ tiến độ tải thật.
 - Ảnh 3 rộng tỉ lệ khác ba ảnh kia (830×1798 so với 830×1896); `object-fit: cover` cắt mép nên không lộ viền, nhưng độ cắt mỗi ảnh hơi khác nhau.
