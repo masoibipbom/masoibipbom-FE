@@ -41,6 +41,8 @@ export function isServerMessage(value: unknown): value is ServerMessage {
       return isObject(data)
     case 'error':
       return isObject(data) && hasString(data, 'code') && hasString(data, 'message')
+    case 'closing':
+      return isObject(data) && hasNumber(data, 'code') && hasString(data, 'reason')
     default:
       return false
   }
