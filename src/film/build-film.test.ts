@@ -54,6 +54,7 @@ function film(entries: FilmEntry[], cast = CAST): FilmView {
   return {
     players: cast.map(([nickname, role], seat) => ({ id: nickname, nickname, seat, role })),
     entries,
+    secret_mode: null,
   }
 }
 
@@ -68,6 +69,7 @@ function night(
     hunter_target: null,
     wolf_choices: {},
     bitten: null,
+    second_bitten: null,
     witch_saved: false,
     witch_poison: null,
     hexed: null,

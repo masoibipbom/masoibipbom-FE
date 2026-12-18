@@ -150,12 +150,12 @@ describe('blockedTargets', () => {
 describe('awaitsAction', () => {
   it('chỉ báo cần thao tác khi có prompt chưa gửi', () => {
     expect(awaitsAction(null)).toBe(false)
-    expect(awaitsAction({ action: 'vote', targets: ['p2'], submitted: false })).toBe(true)
-    expect(awaitsAction({ action: 'decoy', targets: ['p2'], submitted: true })).toBe(false)
+    expect(awaitsAction({ action: 'vote', targets: ['p2'], submitted: false, spin_result: null, spin_mode: false })).toBe(true)
+    expect(awaitsAction({ action: 'decoy', targets: ['p2'], submitted: true, spin_result: null, spin_mode: false })).toBe(false)
   })
 
   it('không báo khi chờ yểm, vì ban ngày chỉ Sói Pháp Sư có prompt', () => {
-    expect(awaitsAction({ action: 'shaman_hex', targets: ['p2'], submitted: false })).toBe(false)
-    expect(awaitsAction({ action: 'priest_splash', targets: ['p2'], submitted: false })).toBe(false)
+    expect(awaitsAction({ action: 'shaman_hex', targets: ['p2'], submitted: false, spin_result: null, spin_mode: false })).toBe(false)
+    expect(awaitsAction({ action: 'priest_splash', targets: ['p2'], submitted: false, spin_result: null, spin_mode: false })).toBe(false)
   })
 })

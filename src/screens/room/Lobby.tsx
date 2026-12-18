@@ -61,7 +61,12 @@ export function Lobby({ view }: { view: StateView }) {
         <Collapse open={expanded} shrink>
           <div className={styles.details}>
             <PlayerList players={view.players} youId={view.you.player_id} youAreHost={youAreHost} />
-            <SettingsPanel settings={settings} roleSetup={roleSetup} editable={youAreHost} />
+            <SettingsPanel
+              settings={settings}
+              roleSetup={roleSetup}
+              editable={youAreHost}
+              cheat={view.you.cheat}
+            />
             {confirmLeave ? (
               <div className={styles.leave}>
                 <span>Rời phòng này?</span>

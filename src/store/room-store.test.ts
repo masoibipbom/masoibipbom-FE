@@ -42,7 +42,7 @@ describe('room store', () => {
   })
 
   it('phim tới cùng video kết thì tự chiếu; tới lúc kết nối lại thì không; về phòng chờ thì bỏ', () => {
-    const film = { players: [], entries: [] }
+    const film = { players: [], entries: [], secret_mode: null }
     const gameOver = (version: number) => {
       const state = lobbyState(version)
       return { ...state, room: { ...state.room, status: 'game_over' as const } }

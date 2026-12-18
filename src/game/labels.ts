@@ -2,6 +2,7 @@ import type { AlignmentView } from '../protocol/generated/AlignmentView'
 import type { NightStepView } from '../protocol/generated/NightStepView'
 import type { PhaseKindView } from '../protocol/generated/PhaseKindView'
 import type { RoleView } from '../protocol/generated/RoleView'
+import type { SecretModeView } from '../protocol/generated/SecretModeView'
 import type { WinnerView } from '../protocol/generated/WinnerView'
 
 export const ROLE_NAMES: Record<RoleView, string> = {
@@ -118,4 +119,25 @@ export function phaseTitle(kind: PhaseKindView, night: number | null, step: Nigh
 
 export function sameSideText(sameSide: boolean): string {
   return sameSide ? 'Cùng phe' : 'Khác phe'
+}
+
+export const SECRET_MODES: readonly SecretModeView[] = [
+  'shuffle_names',
+  'fake_names',
+  'spin',
+  'lone_alpha',
+]
+
+export const SECRET_MODE_NAMES: Record<SecretModeView, string> = {
+  shuffle_names: 'Tráo tên',
+  fake_names: 'Đổi tên giả',
+  spin: 'Vòng quay',
+  lone_alpha: 'Sói Đầu Đàn đơn độc',
+}
+
+export const SECRET_MODE_DESCRIPTIONS: Record<SecretModeView, string> = {
+  shuffle_names: 'Mỗi người thấy người khác dưới tên, ảnh, ghế của người khác',
+  fake_names: 'Cả phòng bị đổi sang tên giả',
+  spin: 'Ban đêm không tự chọn người mà bấm quay',
+  lone_alpha: 'Chỉ có 1 Sói Đầu Đàn, 1 Mục Sư, còn lại là Dân; Sói cắn 2 người mỗi đêm',
 }

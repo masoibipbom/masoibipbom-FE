@@ -60,6 +60,8 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
         reveal_role_on_death: false,
         witch_sees_bite_after_save: true,
         announce_suspects: true,
+        secret_mode: false,
+        secret_pool: { shuffle_names: true, fake_names: true, spin: true, lone_alpha: true },
       },
       role_setup: { wolves: 1, max_wolves: 2, villagers: 2, valid: true },
       paused: null,
@@ -68,6 +70,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
       {
         id: HOST_ID,
         nickname: 'An',
+        real_nickname: null,
         seat: 0,
         connected: true,
         alive: true,
@@ -85,6 +88,7 @@ export function lobbyState(version: number, serverTime = '2026-12-14T13:00:00.00
       alive: true,
       lover_id: null,
       knowledge: null,
+      cheat: null,
     },
     phase: {
       kind: 'lobby',
@@ -126,6 +130,7 @@ export function lobbyPlayer(seat: number, overrides: Partial<PlayerView> = {}): 
   return {
     id: `player-${seat}`,
     nickname: `Người ${seat + 1}`,
+    real_nickname: null,
     seat,
     connected: true,
     alive: true,
