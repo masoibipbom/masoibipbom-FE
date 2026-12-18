@@ -1,13 +1,20 @@
 import { seededRandom } from '../scene/layout'
 
-export const INK_DRAW_MS = 1500
-export const INK_STROKES = 6
-export const BRISTLES = 44
+export const INK_DRAW_MS = 2500
+export const INK_STROKES = 4
+export const BRISTLES = 56
 export const CORE_SHARE = 0.7
-const STROKE_OVERLAP = 1.25
-const BRUSH_SPREAD = 1.9
-const TIP_SHARE = 0.08
-const POINTS = 28
+export const PRESSURE_FLOOR = 0.8
+export const STROKES_END = 0.9
+export const WET_HALF_LIFE_MS = 110
+const STROKE_OVERLAP = 1.3
+const BRUSH_SPREAD = 2.3
+const PRESS_SHARE = 0.08
+const LIFT_SHARE = 0.12
+const END_MARGIN = 0.18
+const BOW = 0.9
+const SWAY = 0.04
+const POINTS = 40
 
 export type Point = { readonly x: number; readonly y: number }
 
@@ -59,8 +66,8 @@ function bristlesFor(random: () => number): Bristle[] {
     const core = Math.abs(offset) <= CORE_SHARE / 2
     return {
       offset,
-      radius: core ? 0.035 + random() * 0.02 : 0.01 + random() * 0.02,
-      reach: core ? 1 : 0.45 + random() * 0.55,
+      radius: core ? 0.02 + random() * 0.014 : 0.005 + random() * 0.012,
+      reach: core ? 1 : 0.4 + random() * 0.6,
       core,
     }
   })
@@ -84,14 +91,14 @@ export function brushStrokes(
   ]
   const across = corners.map((corner) => corner.x * normal.x + corner.y * normal.y)
   const lengthwise = corners.map((corner) => corner.x * along.x + corner.y * along.y)
-  const acrossMin = Math.min(...across)
-  const acrossMax = Math.max(...across)
-  const margin = (Math.max(...lengthwise) - Math.min(...lengthwise)) * 0.12
-  const alongMin = Math.min(...lengthwise) - margin
-  const alongMax = Math.max(...lengthwise) + margin
-  const spacing = (acrossMax - acrossMin) / count
+  const spacing = (Math.max(...across) - Math.min(...across)) / (count - BOW)
+  const bow = spacing * BOW * (random() < 0.5 ? -1 : 1)
+  const acrossMin = Math.min(...across) - Math.max(bow, 0)
+  const reach = Math.max(...lengthwise) - Math.min(...lengthwise)
+  const alongMin = Math.min(...lengthwise) - reach * END_MARGIN
+  const alongMax = Math.max(...lengthwise) + reach * END_MARGIN
   const strokeWidth = spacing * BRUSH_SPREAD
-  const slot = 1 / (count - 1 + STROKE_OVERLAP)
+  const slot = STROKES_END / (count - 1 + STROKE_OVERLAP)
 
   return Array.from({ length: count }, (_, index) => {
     const centre = acrossMin + spacing * (index + 0.5)
@@ -100,8 +107,10 @@ export function brushStrokes(
     const points = Array.from({ length: POINTS }, (_, step) => {
       const t = step / (POINTS - 1)
       const distance = alongMin + (alongMax - alongMin) * (forward ? t : 1 - t)
-      const sway = Math.sin(t * Math.PI * 1.5 + wobble) * spacing * 0.1
-      const shift = centre + sway
+      const across = (distance - alongMin) / (alongMax - alongMin)
+      const curve = Math.sin(across * Math.PI) * bow
+      const sway = Math.sin(t * Math.PI * 2 + wobble) * spacing * SWAY
+      const shift = centre + curve + sway
       return {
         x: along.x * distance + normal.x * shift,
         y: along.y * distance + normal.y * shift,
@@ -114,7 +123,7 @@ export function brushStrokes(
       normal,
       bristles: bristlesFor(random),
       start,
-      end: Math.min(1, start + slot * STROKE_OVERLAP),
+      end: Math.min(STROKES_END, start + slot * STROKE_OVERLAP),
     }
   })
 }
@@ -162,9 +171,29 @@ export function pointAt(points: readonly Point[], distance: number): Point {
   return points.at(-1) ?? { x: 0, y: 0 }
 }
 
-export function tipScale(fraction: number): number {
-  if (fraction >= TIP_SHARE) {
+export function pressureAt(fraction: number): number {
+  const f = Math.min(1, Math.max(0, fraction))
+  if (f < PRESS_SHARE) {
+    return 0.45 + (0.6 * f) / PRESS_SHARE
+  }
+  const liftFrom = 1 - LIFT_SHARE
+  if (f <= liftFrom) {
+    return 1.05 - (1.05 - PRESSURE_FLOOR) * ((f - PRESS_SHARE) / (liftFrom - PRESS_SHARE))
+  }
+  return PRESSURE_FLOOR * (1 - 0.75 * ((f - liftFrom) / LIFT_SHARE))
+}
+
+export function dryness(fraction: number): number {
+  return Math.min(1, Math.max(0, (fraction - 0.5) / 0.5))
+}
+
+export function fillAlpha(time: number): number {
+  return Math.min(1, Math.max(0, (time - STROKES_END) / (1 - STROKES_END)))
+}
+
+export function wetKeep(elapsedMs: number, halfLifeMs: number = WET_HALF_LIFE_MS): number {
+  if (!(elapsedMs > 0) || !(halfLifeMs > 0)) {
     return 1
   }
-  return 0.35 + (0.65 * Math.max(0, fraction)) / TIP_SHARE
+  return 0.5 ** (elapsedMs / halfLifeMs)
 }

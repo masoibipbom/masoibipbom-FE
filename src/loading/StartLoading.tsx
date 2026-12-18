@@ -5,9 +5,8 @@ import { browserLoaders } from './browser-loaders'
 import { SKIP_AFTER_MS, progressRatio, timedPercent } from './preload'
 import { startPreload, useStartPreload } from './preload-store'
 import { TipLoading } from './TipLoading'
-import { SLIDE_MS } from './tips'
 
-export const START_MIN_MS = SLIDE_MS
+export const START_MIN_MS = 4000
 const TICK_MS = 100
 
 type StartLoadingProps = {

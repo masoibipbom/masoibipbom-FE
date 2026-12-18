@@ -1,23 +1,25 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 import {
   type BrushStroke,
-  type Point,
   INK_DRAW_MS,
+  type Point,
   brushStrokes,
   coverRect,
+  dryness,
+  fillAlpha,
   pathLength,
   pointAt,
+  pressureAt,
   strokeProgress,
-  tipScale,
+  wetKeep,
 } from './ink'
 import styles from './InkReveal.module.css'
 
 const MAX_PIXEL_RATIO = 2
-const STAMP_STEP = 0.05
+const STAMP_STEP = 0.04
 const DRIFT = 0.004
 const DRIFT_LIMIT = 0.012
-const DRY_START = 0.05
-const DRY_END = 0.3
+const WET_ALPHA = 0.85
 
 type InkRevealProps = {
   readonly src: string
@@ -39,6 +41,11 @@ type StrokeState = {
   drawn: number
 }
 
+type Layers = {
+  readonly mask: CanvasRenderingContext2D
+  readonly wet: CanvasRenderingContext2D | null
+}
+
 function startStroke(stroke: BrushStroke): StrokeState {
   return {
     stroke,
@@ -52,11 +59,27 @@ function drift(value: number, step: number, limit: number): number {
   return Math.min(limit, Math.max(-limit, value + (Math.random() - 0.5) * step))
 }
 
-function stamp(mask: CanvasRenderingContext2D, state: StrokeState, distance: number) {
+function staysInked(inked: boolean, core: boolean, dry: number): boolean {
+  if (core) {
+    return inked ? Math.random() >= dry * 0.08 : Math.random() < 0.1 + (1 - dry) * 0.5
+  }
+  return inked ? Math.random() >= 0.05 + dry * 0.1 : Math.random() < 0.3 - dry * 0.15
+}
+
+function line(context: CanvasRenderingContext2D, from: Point, to: Point, width: number) {
+  context.lineWidth = width
+  context.beginPath()
+  context.moveTo(from.x, from.y)
+  context.lineTo(to.x + 0.01, to.y)
+  context.stroke()
+}
+
+function stamp(layers: Layers, state: StrokeState, distance: number) {
   const { stroke, length } = state
   const fraction = length > 0 ? distance / length : 1
   const centre = pointAt(stroke.points, distance)
-  const spread = stroke.width * tipScale(fraction)
+  const spread = stroke.width * pressureAt(fraction)
+  const dry = dryness(fraction)
   stroke.bristles.forEach((bristle, index) => {
     const ink = state.bristles[index]
     if (!ink) {
@@ -68,9 +91,7 @@ function stamp(mask: CanvasRenderingContext2D, state: StrokeState, distance: num
     }
     ink.shift = drift(ink.shift, DRIFT, DRIFT_LIMIT)
     ink.thickness = Math.min(1.2, Math.max(0.7, ink.thickness + (Math.random() - 0.5) * 0.08))
-    if (!bristle.core) {
-      ink.inked = ink.inked ? Math.random() >= DRY_START : Math.random() < DRY_END
-    }
+    ink.inked = staysInked(ink.inked, bristle.core, dry)
     const offset = bristle.offset + ink.shift
     const here = {
       x: centre.x + stroke.normal.x * offset * spread,
@@ -81,21 +102,36 @@ function stamp(mask: CanvasRenderingContext2D, state: StrokeState, distance: num
       return
     }
     const from = ink.last ?? here
-    mask.lineWidth = Math.max(0.5, bristle.radius * spread * 2 * ink.thickness)
-    mask.beginPath()
-    mask.moveTo(from.x, from.y)
-    mask.lineTo(here.x + 0.01, here.y)
-    mask.stroke()
+    const width = Math.max(0.5, bristle.radius * spread * 2 * ink.thickness * (1 - dry * 0.35))
+    line(layers.mask, from, here, width)
+    if (layers.wet) {
+      line(layers.wet, from, here, width)
+    }
     ink.last = here
   })
 }
 
-function paintUpTo(mask: CanvasRenderingContext2D, state: StrokeState, target: number) {
+function paintUpTo(layers: Layers, state: StrokeState, target: number) {
   const step = Math.max(1, state.stroke.width * STAMP_STEP)
   while (state.drawn < target) {
     state.drawn = Math.min(target, state.drawn + step)
-    stamp(mask, state, state.drawn)
+    stamp(layers, state, state.drawn)
   }
+}
+
+function layer(width: number, height: number, ratio: number, colour: string) {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) {
+    return null
+  }
+  context.scale(ratio, ratio)
+  context.strokeStyle = colour
+  context.lineCap = 'round'
+  context.lineJoin = 'round'
+  return { canvas, context }
 }
 
 export function InkReveal({ src, seed, onDone }: InkRevealProps) {
@@ -123,37 +159,64 @@ export function InkReveal({ src, seed, onDone }: InkRevealProps) {
       const height = canvas.clientHeight
       canvas.width = Math.round(width * ratio)
       canvas.height = Math.round(height * ratio)
-      const maskCanvas = document.createElement('canvas')
-      maskCanvas.width = canvas.width
-      maskCanvas.height = canvas.height
-      const mask = maskCanvas.getContext('2d')
+      const mask = layer(canvas.width, canvas.height, ratio, 'white')
       if (!mask || width === 0 || height === 0) {
         finish()
         return
       }
-      mask.scale(ratio, ratio)
-      mask.strokeStyle = 'white'
-      mask.lineCap = 'round'
-      mask.lineJoin = 'round'
+      const inkColour = getComputedStyle(canvas).getPropertyValue('--color-void').trim()
+      const wet = inkColour ? layer(canvas.width, canvas.height, ratio, inkColour) : null
+      if (wet) {
+        wet.context.globalAlpha = WET_ALPHA
+      }
+      const layers = { mask: mask.context, wet: wet?.context ?? null }
       const rect = coverRect(image.naturalWidth, image.naturalHeight, width, height)
       const strokes = brushStrokes(seed, width, height).map(startStroke)
       const startedAt = performance.now()
+      let previous = startedAt
+
+      const dryWet = (elapsed: number, fill: number) => {
+        if (!wet) {
+          return
+        }
+        const keep = wetKeep(elapsed) * (1 - fill)
+        wet.context.save()
+        wet.context.setTransform(1, 0, 0, 1, 0, 0)
+        wet.context.globalCompositeOperation = 'destination-out'
+        wet.context.globalAlpha = 1 - keep
+        wet.context.fillRect(0, 0, wet.canvas.width, wet.canvas.height)
+        wet.context.restore()
+      }
 
       const draw = (now: number) => {
         if (cancelled) {
           return
         }
         const time = Math.min(1, (now - startedAt) / INK_DRAW_MS)
+        const fill = fillAlpha(time)
+        dryWet(now - previous, fill)
+        previous = now
         for (const state of strokes) {
-          paintUpTo(mask, state, state.length * strokeProgress(state.stroke, time))
+          paintUpTo(layers, state, state.length * strokeProgress(state.stroke, time))
         }
         context.setTransform(1, 0, 0, 1, 0, 0)
         context.globalCompositeOperation = 'source-over'
+        context.globalAlpha = 1
         context.clearRect(0, 0, canvas.width, canvas.height)
-        context.drawImage(maskCanvas, 0, 0)
+        context.drawImage(mask.canvas, 0, 0)
         context.globalCompositeOperation = 'source-in'
         context.setTransform(ratio, 0, 0, ratio, 0, 0)
         context.drawImage(image, rect.x, rect.y, rect.width, rect.height)
+        context.globalCompositeOperation = 'source-over'
+        if (fill > 0) {
+          context.globalAlpha = fill
+          context.drawImage(image, rect.x, rect.y, rect.width, rect.height)
+          context.globalAlpha = 1
+        }
+        if (wet) {
+          context.setTransform(1, 0, 0, 1, 0, 0)
+          context.drawImage(wet.canvas, 0, 0)
+        }
         if (time >= 1) {
           finish()
           return

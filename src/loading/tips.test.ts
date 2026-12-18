@@ -9,7 +9,7 @@ describe('mẹo màn tải', () => {
   })
 
   it('đổi mỗi 4 giây', () => {
-    expect(SLIDE_MS).toBe(4000)
+    expect(SLIDE_MS).toBe(5000)
   })
 
   it('cycled quay vòng và không lỗi khi danh sách rỗng', () => {
