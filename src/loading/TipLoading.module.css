@@ -34,7 +34,6 @@
   object-fit: cover;
   object-position: center top;
   opacity: 0;
-  transition: opacity 0.8s ease-in-out;
 }
 
 .slide[data-current='true'] {
@@ -123,7 +122,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide,
   .fill {
     transition: none;
   }
