@@ -2,10 +2,10 @@
 
 Game có hai màn tải, cùng một khung chung [TipLoading.tsx](../../src/loading/TipLoading.tsx): thanh tiến độ bạc kiểu gothic và dòng trạng thái ở nửa dưới màn hình. Màn vào phòng đặt chúng trong bảng đen `night-panel.webp`; màn mở game không có bảng. Anh trai yêu cầu ngày 2026-12-18 và duyệt bố cục cùng ngày.
 
-| Màn       | Lúc hiện                                  | Nền                                        | Mẹo                | Nhạc          |
-| --------- | ----------------------------------------- | ------------------------------------------ | ------------------ | ------------- |
-| Mở game   | Sau khi chạm bìa, trước menu chính        | Nền đêm dùng chung (`NightBackdrop`)       | Không có           | `loading.mp3` |
-| Vào phòng | Khi mở trang phòng, tới lúc vào phòng chờ | 4 ảnh `loading-room-1..4.webp` phủ kín màn | Có, đổi mỗi 4 giây | `menu.mp3`    |
+| Màn       | Lúc hiện                                  | Nền                                        | Mẹo                | Nhạc                                                                                          |
+| --------- | ----------------------------------------- | ------------------------------------------ | ------------------ | --------------------------------------------------------------------------------------------- |
+| Mở game   | Sau khi chạm bìa, trước menu chính        | Nền đêm dùng chung (`NightBackdrop`)       | Không có           | `loading.mp3`                                                                                 |
+| Vào phòng | Khi mở trang phòng, tới lúc vào phòng chờ | 4 ảnh `loading-room-1..4.webp` phủ kín màn | Có, đổi mỗi 4 giây | `loading.mp3` (anh trai đổi từ `menu.mp3` ngày 2026-12-18), vào phòng chờ thì sang `room.mp3` |
 
 Lúc đầu màn mở game cũng có mẹo và bảng đen; anh trai bỏ cả hai cùng ngày, chỉ giữ thanh tải và dòng trạng thái.
 

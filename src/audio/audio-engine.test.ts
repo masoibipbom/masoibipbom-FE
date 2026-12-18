@@ -92,7 +92,7 @@ describe('vị trí phát nhạc', () => {
     vi.useRealTimers()
   })
 
-  it.each<MusicTrack>(['menu', 'night', 'day', 'win_village'])(
+  it.each<MusicTrack>(['room', 'night', 'day', 'win_village'])(
     'tắt rồi bật tiếng thì %s phát tiếp từ chỗ đã tắt',
     (track) => {
       engine.setMusic(track, false)
@@ -109,21 +109,21 @@ describe('vị trí phát nhạc', () => {
 
   it('quay lại nhạc menu sau bài khác thì phát từ đầu', async () => {
     await turnOnAndUnlock(engine)
-    const menu = deckOf('menu')
+    const menu = deckOf('room')
     menu.currentTime = 42
     engine.setMusic('night', false)
     finishFade()
     expect(menu.paused).toBe(true)
-    engine.setMusic('menu', false)
+    engine.setMusic('room', false)
     expect(menu.paused).toBe(false)
     expect(menu.currentTime).toBe(0)
   })
 
   it('quay lại nhạc menu khi bài cũ chưa tắt hẳn, sau đó tắt rồi bật tiếng thì vẫn phát tiếp', async () => {
     await turnOnAndUnlock(engine)
-    const menu = deckOf('menu')
+    const menu = deckOf('room')
     engine.setMusic('night', false)
-    engine.setMusic('menu', false)
+    engine.setMusic('room', false)
     menu.currentTime = 42
     engine.setEnabled(false)
     engine.setEnabled(true)
@@ -135,7 +135,7 @@ describe('vị trí phát nhạc', () => {
     await turnOnAndUnlock(engine)
     const win = deckOf('win_village')
     win.currentTime = 42
-    engine.setMusic('menu', false)
+    engine.setMusic('room', false)
     finishFade()
     engine.setMusic('win_village', true)
     finishFade()

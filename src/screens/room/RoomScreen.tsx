@@ -11,6 +11,7 @@ import { useFilmDirector } from '../../film/use-film-director'
 import { roomAssets } from '../../loading/assets'
 import { browserLoaders } from '../../loading/browser-loaders'
 import { roomPreload, useRoomPreload } from '../../loading/preload-store'
+import { setRoomReady } from '../../loading/room-ready'
 import { normalizeRoomCode } from '../../lobby/validation'
 import type { RoomConnection } from '../../net/connection'
 import { connectRoom } from '../../net/room-session'
@@ -67,10 +68,12 @@ function Room({ code }: { code: string }) {
   const loadingShown = credentials !== null && end === null && (!view || !assetsReady)
   useEffect(() => {
     setOverview(loadingShown)
+    setRoomReady(!loadingShown)
   }, [loadingShown])
   useEffect(
     () => () => {
       setOverview(false)
+      setRoomReady(false)
       resetCameraView()
       stopSpin()
     },

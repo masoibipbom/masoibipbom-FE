@@ -32,8 +32,8 @@ describe('tiếng bấm', () => {
 
 describe('musicTrackFor', () => {
   it('phòng chờ phát nhạc menu, đêm và ngày theo pha', () => {
-    expect(musicTrackFor('lobby', null)).toBe('menu')
-    expect(musicTrackFor(undefined, null)).toBe('menu')
+    expect(musicTrackFor('lobby', null)).toBe('room')
+    expect(musicTrackFor(undefined, null)).toBe('room')
     expect(musicTrackFor('role_reveal', null)).toBe('night')
     expect(musicTrackFor('night', null)).toBe('night')
     expect(musicTrackFor('discussion', null)).toBe('day')
@@ -52,7 +52,7 @@ describe('musicTrackFor', () => {
 
   it('trỏ đúng file anh trai đặt trong public/music', () => {
     expect(MUSIC_TRACKS.loading).toBe('/music/loading.mp3')
-    expect(MUSIC_TRACKS.menu).toBe('/music/menu.mp3')
+    expect(MUSIC_TRACKS.room).toBe('/music/room.mp3')
     expect(MUSIC_TRACKS.win_village).toBe('/music/win_villager.mp3')
     expect(MUSIC_TRACKS.win_werewolves).toBe('/music/win_werewolves.m4a')
     expect(MUSIC_TRACKS.win_lovers).toBe('/music/win_cupid.mp3')
@@ -61,11 +61,16 @@ describe('musicTrackFor', () => {
 })
 
 describe('screenTrack', () => {
-  it('ngoài phòng phát nhạc loading, vào phòng thì theo pha', () => {
-    expect(screenTrack(false, 'menu')).toBe('loading')
-    expect(screenTrack(false, 'night')).toBe('loading')
-    expect(screenTrack(true, 'menu')).toBe('menu')
-    expect(screenTrack(true, 'night')).toBe('night')
+  it('ngoài phòng, lúc đang chuyển vào phòng và lúc màn tải còn hiện thì phát nhạc loading', () => {
+    expect(screenTrack(false, false, 'room')).toBe('loading')
+    expect(screenTrack(false, true, 'night')).toBe('loading')
+    expect(screenTrack(true, false, 'room')).toBe('loading')
+    expect(screenTrack(true, false, 'night')).toBe('loading')
+  })
+
+  it('phòng đã vào xong thì theo pha của phòng', () => {
+    expect(screenTrack(true, true, 'room')).toBe('room')
+    expect(screenTrack(true, true, 'night')).toBe('night')
   })
 })
 
@@ -88,7 +93,7 @@ describe('musicLevel', () => {
 describe('startsFromBeginning', () => {
   it('nhạc chờ và nhạc thắng phát lại từ đầu, ngày đêm phát tiếp', () => {
     expect(startsFromBeginning('loading')).toBe(true)
-    expect(startsFromBeginning('menu')).toBe(true)
+    expect(startsFromBeginning('room')).toBe(true)
     expect(startsFromBeginning('win_lovers')).toBe(true)
     expect(startsFromBeginning('day')).toBe(false)
     expect(startsFromBeginning('night')).toBe(false)

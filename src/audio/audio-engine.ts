@@ -150,7 +150,7 @@ function unlockDeck(deck: Deck, silent: string): void {
 export function createAudioEngine(): AudioEngine {
   let graph: Graph | null = null
   let enabled = false
-  let track: MusicTrack = 'menu'
+  let track: MusicTrack = 'room'
   let ducked = false
   let trackChanged = false
   let video: HTMLVideoElement | null = null
