@@ -4,7 +4,7 @@ Bốn ảnh nền cho màn tải khi vào phòng ("Làng đang lên đèn"). Anh
 
 **Trạng thái (2026-12-18):** anh trai đã tạo đủ 4 ảnh, màn tải vào phòng đã dùng (xem [loading-screen.md](features/loading-screen.md)).
 
-- **Bản gốc:** `scripts/ui/loading-room-1.png` tới `loading-room-4.png`, không đưa vào bản build. Anh trai đặt tên `loading-room-N` (khác gợi ý `room-loading-N` bên dưới) và để ở `public/ui/`; Claude dời sang `scripts/ui/` cùng ngày để PNG không vào bản build. Cỡ: ảnh 1, 2, 4 là 830×1896; ảnh 3 là 1080×2340.
+- **Bản gốc:** từng nằm ở `scripts/ui/loading-room-1.png` tới `loading-room-11.png`, không đưa vào bản build. Anh trai cho xóa cả 11 file PNG ngày 2026-12-18 cho gọn repo, vì app chỉ dùng bản WebP; cần nén lại thì lấy bản gốc từ lịch sử git (commit trước khi xóa). Anh trai đặt tên `loading-room-N` (khác gợi ý `room-loading-N` bên dưới) và để ở `public/ui/`; Claude dời sang `scripts/ui/` cùng ngày để PNG không vào bản build. Cỡ: ảnh 1, 2, 4 là 830×1896; ảnh 3 là 1080×2340.
 - **Bản dùng:** `public/ui/loading-room-1.webp` tới `loading-room-4.webp`, rộng 830 px (ảnh 3 thu từ 1080 còn 830×1798, nên tỉ lệ hơi khác ba ảnh kia), WebP chất lượng 0,9 như nền đêm (vùng tối mịn dễ bị vệt màu ở chất lượng thấp hơn). Dung lượng 111 KB, 145 KB, 108 KB, 160 KB. Nén bằng canvas của Chrome headless qua CDP; script nằm ngoài repo.
 - **Nội dung theo số file** (thứ tự khác các mục prompt bên dưới): 1 là con sói hòa vào khói, 2 là quảng trường lúc lên đèn, 3 là dân làng quanh đống lửa, 4 là bình minh trên làng. Cả bốn đều có 50% phía dưới gần đen, hợp với bố cục bảng ở nửa dưới.
 
@@ -16,7 +16,7 @@ Anh trai yêu cầu ngày 2026-12-18: bốn ảnh cũ chưa đẹp, làm bộ m�
 
 - Prompt chỉ tả nét vẽ, không nhắc tên game nào, không chép nhân vật hay mặt nạ của game khác. Anh trai từng muốn ảnh 1 là Geralt xứ Rivia; Claude không viết prompt cho nhân vật có bản quyền, thay bằng một thợ săn đội mũ trùm, đeo nỏ.
 - Ảnh 2 anh trai đổi hai lần: từ người nửa sói sang người trùm áo kiểu lá bài tarot, rồi chỉ còn con sói.
-- **Tên file:** anh trai đặt ảnh gốc ở `scripts/ui/`, Claude nén WebP thành `public/ui/room-slide-<id>.webp` rồi bật cờ `ready` của cặp đó trong `src/loading/room-slides.ts`.
+- **Tên file:** anh trai đặt ảnh gốc ở `scripts/ui/` (nén xong thì có thể xóa PNG, như bộ `loading-room` ngày 2026-12-18), Claude nén WebP thành `public/ui/room-slide-<id>.webp` rồi bật cờ `ready` của cặp đó trong `src/loading/room-slides.ts`.
 - **Trạng thái (2026-12-18):** chưa có ảnh nào.
 
 | Số  | `id`            | Nội dung                   |

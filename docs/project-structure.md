@@ -26,7 +26,7 @@
 │   ├── fonts/             # 4 font OFL tự host, mỗi font một thư mục, xem features/stone-ui.md#font-chữ
 │   ├── game-title.webp    # tên game dạng huy hiệu, từ scripts/logo/game-title.png
 │   ├── intro-title.webp   # logo chữ vàng của màn intro, nền trong suốt, từ scripts/logo/intro-title.png
-│   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md; ảnh giao diện ngoài phòng nén từ scripts/ui/ cùng tên: night-backdrop.webp (nền đêm), menu-button.webp (nút chữ), icon-button.webp (nút icon), night-panel.webp (bảng dọc), room-panel.webp (bảng ngang Tạo/Vào phòng), loading-room-1..4.webp (ảnh nền màn tải vào phòng, xem room-loading-prompt.md), xem features/main-menu.md
+│   ├── ui/                # texture gỗ, đá, sắt, rêu và thanh phân cách Kenney CC0, xem features/stone-ui.md; ảnh giao diện ngoài phòng nén từ scripts/ui/ cùng tên: night-backdrop.webp (nền đêm), menu-button.webp (nút chữ), icon-button.webp (nút icon), night-panel.webp (bảng dọc), room-panel.webp (bảng ngang Tạo/Vào phòng), loading-room-1..11.webp (ảnh nền màn tải vào phòng; bản gốc PNG đã xóa ngày 2026-12-18, còn trong lịch sử git; xem room-loading-prompt.md), xem features/main-menu.md
 │   ├── cutscenes/         # 14 video cutscene anh trai tạo, bản duy nhất trong repo, tên trùng cutscene.id, xem features/in-game.md
 │   ├── music/             # nhạc nền anh trai gửi (menu, night, day, win_*), xem features/in-game.md#âm-thanh
 │   ├── mascot/            # ảnh sói: lost.webp, error.webp (màn báo lỗi), rotate.webp (nhắc cầm dọc máy), xem mascot-prompt.md
