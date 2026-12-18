@@ -5,7 +5,8 @@ import {
   SLIDE_FADE_MS,
   SLIDE_MS,
   SLIDE_ZOOM,
-  cycled,
+  inOrder,
+  shuffledOrder,
   slideState,
   useSlideStep,
 } from './tips'
@@ -41,10 +42,13 @@ export function TipLoading({
   onSkip,
 }: TipLoadingProps) {
   const step = useSlideStep()
-  const [tipOffset] = useState(() => Math.floor(Math.random() * tips.length))
-  const tip = cycled(tips, pairedTips ? step : tipOffset + step)
-  const current = cycled(images, step)
-  const previous = step > 0 ? cycled(images, step - 1) : undefined
+  const [order] = useState(() => {
+    const imageOrder = shuffledOrder(images.length)
+    return { images: imageOrder, tips: pairedTips ? imageOrder : shuffledOrder(tips.length) }
+  })
+  const tip = inOrder(tips, order.tips, step)
+  const current = inOrder(images, order.images, step)
+  const previous = step > 0 ? inOrder(images, order.images, step - 1) : undefined
 
   useEffect(() => {
     if (!leaving || !onExited) {
