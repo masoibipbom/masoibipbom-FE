@@ -1,5 +1,8 @@
-import { ROOM_LOADING_IMAGES } from './assets'
 import { LOADING_TIPS } from './tips'
+
+export const ROOM_LOADING_IMAGES: readonly string[] = [1, 2, 3, 4].map(
+  (index) => `/ui/loading-room-${index}.webp`,
+)
 
 export type RoomSlide = {
   readonly id: string

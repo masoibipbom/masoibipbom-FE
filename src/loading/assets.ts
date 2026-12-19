@@ -9,6 +9,7 @@ import {
   VILLAGE_MODELS,
   villageModelUrl,
 } from '../scene/village-models'
+import { roomDeck } from './room-slides'
 
 export type Asset =
   | { readonly kind: 'fonts' }
@@ -33,10 +34,6 @@ const TEXTURES = [
   '/ui/moss-small.png',
 ]
 
-export const ROOM_LOADING_IMAGES: readonly string[] = [1, 2, 3, 4].map(
-  (index) => `/ui/loading-room-${index}.webp`,
-)
-
 const START_FILES = [
   '/intro-title.webp',
   '/ui/night-backdrop.webp',
@@ -47,7 +44,8 @@ const START_FILES = [
 ]
 
 export function startAssets(): readonly Asset[] {
-  return [{ kind: 'fonts' }, ...START_FILES.map((url) => ({ kind: 'file' as const, url }))]
+  const files = [...START_FILES, ...roomDeck().images]
+  return [{ kind: 'fonts' }, ...files.map((url) => ({ kind: 'file' as const, url }))]
 }
 
 export function roomAssets(): readonly Asset[] {

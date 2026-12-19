@@ -4,7 +4,7 @@ export const GRAPHICS_LEVELS = ['very_low', 'low', 'medium', 'high', 'ultra'] as
 
 export type GraphicsQuality = (typeof GRAPHICS_LEVELS)[number]
 
-export const DEFAULT_QUALITY: GraphicsQuality = 'ultra'
+export const DEFAULT_QUALITY: GraphicsQuality = 'high'
 
 export const QUALITY_LABELS: Readonly<Record<GraphicsQuality, string>> = {
   very_low: 'Rất thấp',
