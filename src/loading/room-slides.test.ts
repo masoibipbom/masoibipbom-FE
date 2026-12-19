@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ROOM_LOADING_IMAGES } from './assets'
-import { ROOM_SLIDES, roomDeck, roomSlideImage } from './room-slides'
+import { ROOM_LOADING_IMAGES, ROOM_SLIDES, roomDeck, roomSlideImage } from './room-slides'
 import { LOADING_TIPS } from './tips'
 
 describe('ROOM_SLIDES', () => {

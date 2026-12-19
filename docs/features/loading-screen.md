@@ -12,7 +12,7 @@ Lúc đầu màn mở game cũng có mẹo và bảng đen; anh trai bỏ cả h
 ## Màn tải khi mở game
 
 - [App.tsx](../../src/App.tsx) đi theo các bước trong [start-flow.ts](../../src/cover/start-flow.ts): `cover` → `closing` (bìa mờ dần, màn tải đã nằm bên dưới) → `loading` → `leaving` (màn tải mờ dần trong `START_FADE_MS` = 1 giây, chưa có menu bên dưới) → `gone` (lúc này mới gắn menu; [MenuReveal.tsx](../../src/cover/MenuReveal.tsx) cho cả menu hiện dần trong `MENU_REVEAL_MS` = 1 giây, cùng lúc với hiệu ứng trượt 0,28 giây sẵn có của trang). Anh trai chốt thứ tự này ngày 2026-12-18: thanh tải mờ hết rồi menu mới hiện, mỗi bước 1 giây. Bật giảm chuyển động thì menu hiện ngay. Mở thẳng `/room/<mã>` thì bỏ qua cả bìa lẫn màn tải, như bìa trước đây.
-- [StartLoading.tsx](../../src/loading/StartLoading.tsx) gọi `startPreload.start(startAssets(), browserLoaders)` khi hiện. `startAssets()` gồm font và 6 ảnh: `intro-title.webp`, `ui/night-backdrop.webp`, `ui/night-panel.webp`, `ui/room-panel.webp`, `ui/menu-button.webp`, `ui/icon-button.webp` (khoảng 0,5 MB).
+- [StartLoading.tsx](../../src/loading/StartLoading.tsx) gọi `startPreload.start(startAssets(), browserLoaders)` khi hiện. `startAssets()` gồm font, 6 ảnh giao diện `intro-title.webp`, `ui/night-backdrop.webp`, `ui/night-panel.webp`, `ui/room-panel.webp`, `ui/menu-button.webp`, `ui/icon-button.webp` (khoảng 0,5 MB), và từ ngày 2026-12-19 thêm mọi ảnh nền màn vào phòng mà `roomDeck().images` trả về, hiện là 11 ảnh `ui/loading-room-1..11.webp` (khoảng 1,8 MB; anh trai yêu cầu), để vào phòng thì ảnh nền đã có sẵn trong bộ nhớ đệm. Tổng khoảng 2,3 MB.
   - Danh sách anh trai duyệt có thêm `cover.webp`, nhưng không mã nào còn dùng file đó nên Claude không đưa vào.
 - Màn hiện ít nhất `START_MIN_MS` = 4 giây (anh trai chọn, để màn không chớp lên rồi tắt) và tới khi tải xong. Thanh bạc lấy số nhỏ hơn giữa tiến độ tải và thời gian đã qua trên 4 giây (`timedPercent`), nên chạy đều và đầy đúng lúc vào menu, không đứng ở 100% chờ (anh trai chọn ngày 2026-12-18 sau khi thấy thanh đầy rồi vẫn chờ vài giây). Dòng trạng thái: "Đang tải hình ảnh và phông chữ…" (không đếm _x_/_y_, vì số đếm đầy trước thanh), đầy thì "Làng đã sẵn sàng".
 - Sau 10 giây mà chưa xong thì hiện nút **Vào luôn** như màn vào phòng. Đây là Claude thêm để mạng treo không kẹt người chơi ở màn này; anh trai chưa duyệt riêng điểm này.
@@ -97,7 +97,7 @@ Không dùng message mới. Kết nối phòng vẫn theo [room-connection.md](r
 ## Kiểm thử
 
 - `src/loading/preload.test.ts`: file lỗi vẫn được đếm; video chỉ bắt đầu sau khi file xong và không quá giới hạn song song; `progressRatio`.
-- `src/loading/assets.test.ts`: danh sách có font, đủ video, đủ mặt thẻ, model; không có URL trùng.
+- `src/loading/assets.test.ts`: danh sách có font, đủ video, đủ mặt thẻ, model; không có URL trùng; `startAssets()` có đủ ảnh nền màn vào phòng.
 - Trình duyệt trong app Claude, ngày 2026-12-14, khổ 800×600, BE và dev server chạy trên máy:
   - Tạo phòng mới: màn tải chạy từ 0/54 tới 54/54 trong khoảng 1,2 giây rồi vào phòng chờ. 12 video ẩn đều đạt `readyState` 4.
   - Giả lập mạng chậm bằng cách chặn sự kiện `canplaythrough`: thanh tiến độ dừng ở 42/54; sau 10 giây hiện câu gợi ý và nút Vào luôn; bấm nút thì vào phòng chờ ngay.
@@ -110,11 +110,13 @@ Không dùng message mới. Kết nối phòng vẫn theo [room-connection.md](r
   - Thứ tự mờ (đo opacity mỗi 150 ms): màn tải từ 1,00 về 0,04 trong khoảng 0,9 giây, gỡ đi rồi menu hiện từ 0,17 lên 0,90 trong khoảng 0,6 giây tiếp theo. Sau đó mở bảng Tạo phòng vẫn nổi đúng trên menu.
   - Chưa đo trong trình duyệt thời gian tải phòng sau khi thêm chậm 20%; mới kiểm bằng test `preload.test.ts` (đồng hồ giả: tải 400 ms nghỉ 100 ms, tải 2000 ms nghỉ 500 ms).
   - Tạo phòng: ảnh 1 (sói) phủ kín, bảng đen có mẹo, thanh bạc chạy tới 71/86; không còn khung gỗ. Vào phòng chờ thì màn tải mờ ra làng.
+- Trình duyệt trong app Claude, ngày 2026-12-19, dev server, khổ 390×844: trước khi chạm bìa chưa có request `loading-room`; chạm bìa thì trong 1,5 giây cả 11 ảnh `loading-room-1..11.webp` được tải (đều 200) trong lúc màn tải mở game hiện, rồi vào menu. Không có lỗi console.
 
 ## Giới hạn
 
 - Phóng chậm chưa thử trên iPhone thật. Ảnh 830 px rộng phóng 108% trên màn iPhone tỉ lệ 3 có thể hơi mềm ở cuối lần phóng.
 
+- Từ khi thêm 11 ảnh nền màn vào phòng (khoảng 1,8 MB) vào màn mở game, trên mạng chậm màn này có thể kéo dài quá 4 giây; chưa đo trên 4G thật. Mở thẳng `/room/<mã>` thì bỏ qua màn mở game nên các ảnh này không được tải trước.
 - Màn mở game luôn giữ người chơi ít nhất 4 giây sau khi chạm bìa, kể cả khi đã tải xong; thanh bạc vì vậy phản ánh cả thời gian chờ, không chỉ tiến độ tải thật.
 - Ảnh 3 rộng tỉ lệ khác ba ảnh kia (830×1798 so với 830×1896); `object-fit: cover` cắt mép nên không lộ viền, nhưng độ cắt mỗi ảnh hơi khác nhau.
 

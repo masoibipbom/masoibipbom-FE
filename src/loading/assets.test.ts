@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CUTSCENE_IDS } from '../cutscene/cutscenes'
-import { CARD_FACES, ROOM_LOADING_IMAGES, roomAssets, startAssets } from './assets'
+import { CARD_FACES, roomAssets, startAssets } from './assets'
+import { ROOM_LOADING_IMAGES, roomDeck } from './room-slides'
 
 describe('roomAssets', () => {
   const assets = roomAssets()
@@ -48,6 +49,12 @@ describe('startAssets', () => {
     expect(urls).toContain('/ui/night-backdrop.webp')
     expect(urls).toContain('/ui/night-panel.webp')
     expect(new Set(urls).size).toBe(urls.length)
+  })
+
+  it('tải trước mọi ảnh nền màn vào phòng', () => {
+    expect(roomDeck().images).toHaveLength(11)
+    expect(urls).toEqual(expect.arrayContaining([...roomDeck().images]))
+    expect(urls).toContain('/ui/loading-room-11.webp')
   })
 })
 
